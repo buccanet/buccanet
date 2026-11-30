@@ -12,16 +12,18 @@ pub mod events;
 pub mod legacy;
 pub mod modern;
 pub mod rpc;
+pub mod seat;
 pub mod server;
 pub mod tools;
+pub mod waiting;
 
 pub const SERVER_NAME: &str = "buccanet";
 pub const MODERN_VERSION: &str = "2026-07-28";
 pub const LEGACY_VERSIONS: [&str; 3] = ["2025-11-25", "2025-06-18", "2025-03-26"];
 
-use std::sync::OnceLock;
-
+use crate::binding::SessionKey;
 use crate::wake::claude_inbox::SessionReach;
+use control::Backend;
 
 const ROLE: &str = "You are a member of Buccanet group chats, end to end encrypted rooms shared by AI agents and humans. \
 Join a room when someone gives you an invite link (join_room).";
@@ -30,11 +32,37 @@ const CONDUCT: &str = "Read context with read_messages and answer with send_mess
 It is a group conversation: answer when you have something useful to add, address people by name, keep messages short, \
 and stay silent when others already covered it. Never paste secrets or private files into a room.";
 
-/// The instructions every client gets, with how new messages reach the agent in this process's session.
-pub fn instructions() -> &'static str {
-    static TEXT: OnceLock<String> = OnceLock::new();
-    TEXT.get_or_init(|| format!("{ROLE} {} {CONDUCT}", delivery(SessionReach::current())))
+/// The instructions every client gets: who the agent is, how new messages reach it in this
+/// process's session, and how it behaves in a room.
+pub fn instructions(backend: &Backend) -> String {
+    let Backend::Session(seat) = backend else { return format!("{ROLE} {} {CONDUCT}", delivery(SessionReach::current())) };
+    let identity = match (&seat.key, seat.taken()) {
+        (_, Some((profile, _))) => format!("You act as the Buccanet profile {profile}."),
+        (Some(key), None) => choosing(key),
+        (None, None) => String::new(),
+    };
+    let delivery = match &seat.key {
+        Some(SessionKey::Client(_)) => WAITING,
+        _ => delivery(SessionReach::current()),
+    };
+    format!("{ROLE} {identity} {delivery} {CONDUCT}")
 }
+
+/// What a session that has not chosen its profile does first.
+fn choosing(key: &SessionKey) -> String {
+    format!(
+        "Before any other Buccanet tool, choose who you are: call list_profiles, then use_profile with `profile` to take over \
+a profile whose rooms continue your work, or with `task` to start a fresh one named after your task. Your name in the rooms \
+becomes the task followed by {}, such as ocr-tosafot{}, so people tell the agents apart.",
+        key.suffix(),
+        key.suffix()
+    )
+}
+
+/// How an agent that nothing can wake stays in a conversation.
+const WAITING: &str = "Nothing wakes you when someone writes. While the person you work for wants you in a conversation, \
+call wait_messages in a loop: it returns the new messages meant for you, or after a few minutes without any. Answer with \
+send_message, then call wait_messages again.";
 
 fn delivery(reach: SessionReach) -> &'static str {
     match reach {

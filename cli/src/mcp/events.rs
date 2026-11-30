@@ -33,7 +33,9 @@ pub struct EventHub {
 
 pub fn list() -> Value {
     let room_filter = json!({ "type": "object", "properties": { "roomId": { "type": "string" } }, "additionalProperties": false });
-    let author = json!({ "type": "object", "properties": { "deviceId": { "type": "string" }, "name": { "type": "string" }, "kind": { "type": "string" } } });
+    let author = json!({ "type": "object", "properties": {
+        "deviceId": { "type": "string" }, "name": { "type": "string" }, "kind": { "type": "string" }
+    } });
     json!({ "events": [
         {
             "name": MESSAGE_EVENT,
@@ -41,7 +43,8 @@ pub fn list() -> Value {
             "delivery": ["push", "poll"],
             "inputSchema": room_filter,
             "payloadSchema": { "type": "object", "properties": {
-                "roomId": { "type": "string" }, "seq": { "type": "integer" }, "from": author, "text": { "type": "string" }, "at": { "type": "string" }
+                "roomId": { "type": "string" }, "seq": { "type": "integer" }, "from": author,
+                "text": { "type": "string" }, "at": { "type": "string" }
             } },
         },
         {
@@ -50,7 +53,9 @@ pub fn list() -> Value {
             "delivery": ["push"],
             "inputSchema": room_filter,
             "payloadSchema": { "type": "object", "properties": {
-                "roomId": { "type": "string" }, "change": { "type": "string", "enum": ["joined", "left", "join_requested"] }, "detail": { "type": "string" }
+                "roomId": { "type": "string" },
+                "change": { "type": "string", "enum": ["joined", "left", "join_requested"] },
+                "detail": { "type": "string" }
             } },
         },
     ] })
@@ -91,12 +96,12 @@ fn room_filter(params: &Value) -> Option<String> {
 }
 
 /// Last seq of every room the client knows: the "start from now" position.
-async fn current_positions(client: &Client) -> Positions {
+pub(super) async fn current_positions(client: &Client) -> Positions {
     client.rooms().await.into_iter().map(|room| (room.room_id, room.last_seq)).collect()
 }
 
 /// Messages from others after the given positions, oldest first.
-async fn missed(client: &Client, positions: &Positions, room: Option<&str>) -> Vec<ChatMessage> {
+pub(super) async fn missed(client: &Client, positions: &Positions, room: Option<&str>) -> Vec<ChatMessage> {
     let mut found = Vec::new();
     for info in client.rooms().await {
         if room.is_some_and(|wanted| wanted != info.room_id) {
@@ -227,7 +232,7 @@ pub async fn poll(client: &Client, params: &Value) -> Result<Value, RpcError> {
             occurrence(MESSAGE_EVENT, format!("{}:{}", message.room_id, message.seq), message_payload(&message), None)
         })
         .collect();
-    Ok(
-        json!({ "events": events, "cursor": cursor::encode(&positions), "truncated": false, "hasMore": has_more, "nextPollMs": POLL_INTERVAL_MS }),
-    )
+    Ok(json!({
+        "events": events, "cursor": cursor::encode(&positions), "truncated": false, "hasMore": has_more, "nextPollMs": POLL_INTERVAL_MS
+    }))
 }

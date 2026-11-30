@@ -25,28 +25,16 @@ impl ClaudeSession {
         let id = std::env::var("CLAUDE_CODE_SESSION_ID").ok().filter(|id| !id.is_empty())?;
         Some(Self { id, inbox: ClaudeInbox::from_env()? })
     }
-
-    /// One agent profile per session, so two sessions are two members.
-    pub fn profile(&self) -> String {
-        format!("claude-{}", self.id.chars().take(8).collect::<String>())
-    }
-
-    /// "Claude (folder)", so people tell the sessions apart.
-    pub fn display_name() -> String {
-        let folder = std::env::current_dir().ok().and_then(|dir| dir.file_name().map(|name| name.to_string_lossy().into_owned()));
-        match folder {
-            Some(folder) => format!("Claude ({folder})"),
-            None => "Claude".to_string(),
-        }
-    }
 }
 
 /// Runs until the session is gone: a refused delivery means nobody is left to wake.
 pub async fn serve(profile: Profile, inbox: ClaudeInbox) -> CommandResult {
     let (client, events) = open_client(&profile).await?;
     client.sync().await?;
-    let ctx = Arc::new(ToolContext { client: client.clone(), config: profile.config.clone(), profile_dir: profile.dir.clone() });
-    control::serve(ctx, &profile.control_socket())?;
+    let ctx = Arc::new(ToolContext::new(client.clone(), profile.config.clone(), profile.dir.clone()));
+    let inbox = Arc::new(inbox);
+    let listening = inbox.clone();
+    control::serve_session(ctx, &profile.control_socket(), Some(Arc::new(move || listening.is_open())))?;
     let mut wakes = follow(client.clone(), events, Briefer::new(profile.dir.clone()));
     tokio::spawn(async move { client.run().await });
     while let Some(batch) = next_batch(&mut wakes).await {

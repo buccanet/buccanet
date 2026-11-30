@@ -50,6 +50,11 @@ impl ClaudeInbox {
         (socket.exists() && inside_session(&socket)).then_some(Self { socket, token })
     }
 
+    /// Whether the session still listens: a closed session leaves no one on its socket.
+    pub fn is_open(&self) -> bool {
+        std::os::unix::net::UnixStream::connect(&self.socket).is_ok()
+    }
+
     pub async fn deliver(&self, text: &str) -> std::io::Result<()> {
         let auth = json!({ "type": "auth", "token": self.token });
         let message = json!({ "type": "user", "message": { "role": "user", "content": text } });

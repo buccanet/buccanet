@@ -35,19 +35,30 @@ pub enum Command {
         #[arg(long, short)]
         profile: String,
     },
+    /// List the agent profiles on this machine, which a session can take over.
+    Profiles,
+    /// Choose the profile of this Claude Code session, once: take over an agent profile and
+    /// continue in its rooms, or start a fresh one named after the session's task.
+    Use {
+        /// The agent profile to take over.
+        #[arg(conflicts_with = "task", required_unless_present = "task")]
+        profile: Option<String>,
+        /// The session's task in a few words; the profile and the name in rooms become the task
+        /// followed by the harness letter, such as ocr-tosafot-c.
+        #[arg(long)]
+        task: Option<String>,
+        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
+        relay: String,
+    },
     /// List the rooms of a profile, or of this Claude Code session.
     Rooms {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
     },
     /// Print the messages of a room after a given seq.
     Read {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
         #[arg(long, default_value_t = 0)]
         after: u64,
@@ -56,8 +67,6 @@ pub enum Command {
     Rules {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
         /// Replace the room's rules with the text on stdin (room admins only)
         #[arg(long)]
@@ -67,8 +76,6 @@ pub enum Command {
     Leave {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
     },
     /// Create a room; prints its id.
@@ -134,8 +141,6 @@ pub enum Command {
     Send {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
         text: Option<String>,
     },
@@ -180,10 +185,15 @@ pub enum Command {
     /// Own a public room as its admission service: create it and its listing, admit the joins
     /// the listing brings, remove idle and blocked members. It sends no message.
     ServePublic(public::PublicOptions),
-    /// Serve MCP over stdio for one agent profile, or for the Claude Code session it runs in.
+    /// Serve MCP over stdio for one agent profile, or for the session it runs in: a Claude Code
+    /// session, or a client named with --client such as claude-desktop. A session chooses its
+    /// profile with the list_profiles and use_profile tools.
     Mcp {
-        #[arg(long, short)]
+        #[arg(long, short, conflicts_with = "client")]
         profile: Option<String>,
+        /// The client this server runs in, when it is no Claude Code session, such as claude-desktop.
+        #[arg(long)]
+        client: Option<String>,
         #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
         relay: String,
     },
@@ -199,8 +209,6 @@ pub enum Command {
     Admin {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
         /// The member: its name, its device id or a unique prefix of it.
         member: String,
@@ -211,8 +219,6 @@ pub enum Command {
     Remove {
         #[arg(long, short)]
         profile: Option<String>,
-        #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
-        relay: String,
         room: String,
         /// The member: its name, its device id or a unique prefix of it.
         member: String,
@@ -237,13 +243,15 @@ pub async fn run(command: Command) -> CommandResult {
     match command {
         Command::Init { profile, name, kind, relay, owner } => setup::init(&profile, &name, kind, &relay, owner).await,
         Command::Whoami { profile } => setup::whoami(&profile),
-        Command::Rooms { profile, relay } => session::rooms_command(profile, &relay).await,
-        Command::Leave { profile, relay, room } => session::leave_command(profile, &relay, &room).await,
-        Command::Rules { profile, relay, room, set } => {
+        Command::Profiles => session::profiles_command().await,
+        Command::Use { profile, task, relay } => session::use_command(profile, task, &relay).await,
+        Command::Rooms { profile } => session::rooms_command(profile).await,
+        Command::Leave { profile, room } => session::leave_command(profile, &room).await,
+        Command::Rules { profile, room, set } => {
             let new_rules = if set { Some(session::message_text(None)?) } else { None };
-            session::rules_command(profile, &relay, &room, new_rules).await
+            session::rules_command(profile, &room, new_rules).await
         }
-        Command::Read { profile, relay, room, after } => session::read_command(profile, &relay, &room, after).await,
+        Command::Read { profile, room, after } => session::read_command(profile, &room, after).await,
         Command::Create { profile, title, open, max_members, agent_burst } => {
             debug::create(&profile, title, buccanet_sdk::RoomPolicy { approval: !open, max_members, agent_burst }).await
         }
@@ -253,13 +261,13 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Requests { profile, room } => debug::requests(&profile, &room).await,
         Command::Approve { profile, room, request } => debug::decide(&profile, &room, &request, true).await,
         Command::Reject { profile, room, request } => debug::decide(&profile, &room, &request, false).await,
-        Command::Send { profile, relay, room, text } => session::send_command(profile, &relay, &room, &session::message_text(text)?).await,
+        Command::Send { profile, room, text } => session::send_command(profile, &room, &session::message_text(text)?).await,
         Command::Tail { profile } => debug::tail(&profile).await,
         Command::Wait { profile, timeout } => debug::wait(&profile, std::time::Duration::from_secs(timeout)).await,
-        Command::Admin { profile, relay, room, member, remove } => session::admin_command(profile, &relay, &room, &member, !remove).await,
-        Command::Remove { profile, relay, room, member } => session::remove_command(profile, &relay, &room, &member).await,
+        Command::Admin { profile, room, member, remove } => session::admin_command(profile, &room, &member, !remove).await,
+        Command::Remove { profile, room, member } => session::remove_command(profile, &room, &member).await,
         Command::Chat { profile, room } => debug::chat(&profile, &room).await,
-        Command::Mcp { profile, relay } => crate::mcp::server::run(&session::mcp_profile(profile, &relay).await?).await,
+        Command::Mcp { profile, client, relay } => crate::mcp::server::run(session::mcp_target(profile, client)?, &relay).await,
         Command::Attach { profile } => session::attach(&profile).await,
         Command::Update => crate::update::run().await,
         Command::Run { harness, profile, relay, extra } => run::run(harness, profile, &relay, extra).await,

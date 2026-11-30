@@ -1,4 +1,5 @@
-//! `bucca mcp --profile <name>`: the stdio loop, era selection and event delivery.
+//! `bucca mcp`: the stdio loop, era selection and event delivery, for the profile named with
+//! `--profile` or the one the session chooses.
 
 use std::sync::{Arc, Mutex};
 
@@ -9,12 +10,14 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use super::control::{self, Backend};
 use super::events::EventHub;
 use super::rpc::{INVALID_PARAMS, Out, PARSE_ERROR, RpcError};
+use super::seat::Seat;
 use super::tools::ToolContext;
 use super::{legacy, modern};
+use crate::binding::SessionKey;
 use crate::commands::CommandResult;
 use crate::commands::output::kind_label;
 use crate::host::{Events, open_client};
-use crate::profile::{self, Profile, ProfileError};
+use crate::profile::Profile;
 use crate::wake::briefing::Briefer;
 use crate::wake::claude_inbox::ClaudeInbox;
 use crate::wake::{Wake, next_batch, prompt, socket, wakes};
@@ -35,32 +38,46 @@ struct Server {
     hub: EventHub,
     out: Out,
     era: Arc<Mutex<Era>>,
+    /// The profile this process owns, kept open so its lock holds while the server runs.
+    held: Arc<Mutex<Option<Profile>>>,
 }
 
-fn server(backend: Backend, inbox: Option<tokio::sync::mpsc::UnboundedSender<Wake>>) -> Server {
+/// Whom `bucca mcp` acts as: a named profile, or the profile a session chooses.
+pub enum Target {
+    Profile(String),
+    Session(SessionKey),
+}
+
+fn server(seat: Arc<Seat>) -> Server {
     let out = Out::spawn();
-    Server { backend: Arc::new(backend), inbox, hub: EventHub::new(out.clone()), out, era: Arc::new(Mutex::new(Era::Unknown)) }
-}
-
-/// The owner opens the device, follows its inbox, delivers wakes and answers other instances.
-async fn owner(profile: Profile) -> Result<Server, Box<dyn std::error::Error>> {
-    let (client, events) = open_client(&profile).await?;
-    let client_id = client.device_id();
-    let ctx = Arc::new(ToolContext { client: client.clone(), config: profile.config.clone(), profile_dir: profile.dir.clone() });
-    control::serve(ctx.clone(), &profile.control_socket())?;
-    let server = server(Backend::Local(ctx), ClaudeInbox::from_env().map(spawn_inbox));
-    tokio::spawn(async move { client.run().await });
-    let briefer = Briefer::new(profile.dir.clone());
-    tokio::spawn(server.clone().deliver(events, profile.wake_socket(), briefer, client_id));
-    Ok(server)
-}
-
-pub async fn run(profile_name: &str) -> CommandResult {
-    let server = match Profile::open(profile_name) {
-        Ok(profile) => owner(profile).await?,
-        Err(ProfileError::Locked(..)) => server(Backend::Remote(profile::control_socket(profile_name)?), None),
-        Err(error) => return Err(error.into()),
+    let inbox = ClaudeInbox::from_env().map(spawn_inbox);
+    let hub = EventHub::new(out.clone());
+    let server = Server {
+        backend: Arc::new(Backend::Session(seat.clone())),
+        inbox,
+        hub,
+        out,
+        era: Arc::new(Mutex::new(Era::Unknown)),
+        held: Arc::new(Mutex::new(None)),
     };
+    let starting = server.clone();
+    seat.set_starter(Box::new(move |profile| Box::pin(starting.clone().start(profile))));
+    server
+}
+
+pub async fn run(target: Target, relay: &str) -> CommandResult {
+    let (key, chosen) = match target {
+        Target::Profile(name) => (None, Some(name)),
+        Target::Session(key) => {
+            let bound = key.bound();
+            (Some(key), bound)
+        }
+    };
+    let seat = Seat::new(key, relay);
+    let server = server(seat.clone());
+    if let Some(name) = chosen {
+        seat.take(&name).await?;
+    }
     let mut lines = BufReader::new(tokio::io::stdin()).lines();
     while let Some(line) = lines.next_line().await? {
         if line.trim().is_empty() {
@@ -88,6 +105,19 @@ fn spawn_inbox(inbox: ClaudeInbox) -> tokio::sync::mpsc::UnboundedSender<Wake> {
 }
 
 impl Server {
+    /// Opens the device of a profile this process now owns, follows its inbox, delivers wakes
+    /// and answers the other processes of that profile.
+    async fn start(self, profile: Profile) -> Result<Backend, String> {
+        let (client, events) = open_client(&profile).await.map_err(|error| error.to_string())?;
+        let ctx = Arc::new(ToolContext::new(client.clone(), profile.config.clone(), profile.dir.clone()));
+        control::serve(ctx.clone(), &profile.control_socket()).map_err(|error| error.to_string())?;
+        tokio::spawn(async move { client.run().await });
+        let briefer = Briefer::new(profile.dir.clone());
+        tokio::spawn(self.clone().deliver(events, profile.wake_socket(), briefer, ctx.clone()));
+        *self.held.lock().expect("held lock") = Some(profile);
+        Ok(Backend::Local(ctx))
+    }
+
     fn era(&self) -> Era {
         *self.era.lock().expect("era lock")
     }
@@ -118,7 +148,7 @@ impl Server {
     async fn request(&self, id: &Value, method: &str, params: &Value) {
         let answer = if method == "initialize" {
             self.set_era(Era::Legacy);
-            Ok(Some(legacy::initialize(params)))
+            Ok(Some(legacy::initialize(&self.backend, params)))
         } else if modern::version_of(params).is_some() {
             self.set_era(Era::Modern);
             modern::handle(&self.backend, &self.hub, &self.out, modern::Request { id, method, params }).await
@@ -150,16 +180,14 @@ impl Server {
         }
     }
 
-    /// Wakes the agent with the instructions and rules it follows, when this process owns the device.
-    async fn briefed_wake(&self, socket: &std::path::Path, briefer: &mut Briefer, mut wake: Wake) {
-        if let Ok(ctx) = self.backend.local() {
-            briefer.brief(&ctx.client, &mut wake).await;
-        }
+    /// Wakes the agent with the instructions and rules it follows.
+    async fn briefed_wake(&self, ctx: &ToolContext, socket: &std::path::Path, briefer: &mut Briefer, mut wake: Wake) {
+        briefer.brief(&ctx.client, &mut wake).await;
         self.wake(socket, wake).await;
     }
 
     /// A message meant for the agent: announced on the channel and to event subscribers, then woken on.
-    async fn deliver_message(&self, socket: &std::path::Path, briefer: &mut Briefer, message: &ChatMessage, me: &str) {
+    async fn deliver_message(&self, ctx: &ToolContext, socket: &std::path::Path, briefer: &mut Briefer, message: &ChatMessage) {
         let name = text::line(&message.author_name);
         let content = format!("{name} ({}): {}", kind_label(message.author_kind), text::indented(&message.text));
         let meta = json!({
@@ -168,28 +196,31 @@ impl Server {
         });
         self.channel(content, meta);
         self.hub.publish_message(message);
-        let title = match self.backend.local() {
-            Ok(ctx) => ctx.client.room(&message.room_id).await.ok().and_then(|room| room.title),
-            Err(_) => None,
-        };
-        self.briefed_wake(socket, briefer, Wake::message(message, title, me)).await;
+        let title = ctx.client.room(&message.room_id).await.ok().and_then(|room| room.title);
+        let wake = Wake::message(message, title, &ctx.client.device_id());
+        self.briefed_wake(ctx, socket, briefer, wake).await;
     }
 
-    /// Publishes every message to event subscribers, and wakes the agent for the ones meant for it.
-    async fn deliver(self, mut events: Events, socket: std::path::PathBuf, mut briefer: Briefer, me: String) {
+    /// Publishes every message to event subscribers, wakes the agent for the ones meant for it,
+    /// and tells a waiting `wait_messages` that something arrived.
+    async fn deliver(self, mut events: Events, socket: std::path::PathBuf, mut briefer: Briefer, ctx: Arc<ToolContext>) {
+        let me = ctx.client.device_id();
         while let Some(event) = events.recv().await {
+            if matches!(event, ClientEvent::Message { .. }) {
+                ctx.arrivals.notify_waiters();
+            }
             match event {
                 ClientEvent::Message { message } if !message.own && !message.shared && !wakes(&message, &me) => {
                     self.hub.publish_message(&message);
                 }
                 ClientEvent::Message { message } if !message.own && !message.shared => {
-                    self.deliver_message(&socket, &mut briefer, &message, &me).await;
+                    self.deliver_message(&ctx, &socket, &mut briefer, &message).await;
                 }
                 ClientEvent::JoinedRoom { room } => {
                     let detail = format!("You are now a member of room {}. Read it with read_messages.", room.room_id);
                     self.channel(detail.clone(), json!({ "room_id": room.room_id, "event": "joined" }));
                     self.hub.publish_room(&room.room_id, "joined", &detail);
-                    self.briefed_wake(&socket, &mut briefer, Wake::joined(&room.room_id, room.title.clone())).await;
+                    self.briefed_wake(&ctx, &socket, &mut briefer, Wake::joined(&room.room_id, room.title.clone())).await;
                 }
                 ClientEvent::JoinRequested { request } => {
                     let detail = format!(

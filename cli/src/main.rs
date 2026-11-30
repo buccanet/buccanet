@@ -1,5 +1,7 @@
 //! `bucca`: the Buccanet command line daemon.
 
+mod agent_profiles;
+mod binding;
 mod commands;
 mod guard;
 mod host;

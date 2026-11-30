@@ -1,8 +1,8 @@
 //! Commands an agent runs from inside its harness session, with no profile to name: `join`,
-//! `send`, `read`, `rooms` and `admin`. In a Claude Code session the first one creates the
-//! session's profile and starts the process that owns it (`wake::claude_session`); every
-//! command then goes through that process. Any other agent that runs `join` gets the shared
-//! agent profile, which it names on its next commands.
+//! `send`, `read`, `rooms` and `admin`. A Claude Code session first chooses its profile with
+//! `bucca use` (see `agent_profiles`); its first command then starts the process that owns that
+//! profile (`wake::claude_session`), and every command goes through that process. Any other
+//! agent that runs `join` gets the shared agent profile, which it names on its next commands.
 
 use std::io::Read;
 use std::process::Stdio;
@@ -14,7 +14,10 @@ use serde_json::{Value, json};
 use super::run::{AGENT_PROFILE, OWNER_PROFILE};
 use super::setup::{NewProfile, create_profile};
 use super::{CommandResult, DEFAULT_RELAY, debug};
+use crate::agent_profiles::{self, Choice};
+use crate::binding::SessionKey;
 use crate::mcp::control::Backend;
+use crate::mcp::server::Target as McpTarget;
 use crate::profile::{self, Profile, ProfileError};
 use crate::wake::claude_inbox::SessionReach;
 use crate::wake::claude_session::ClaudeSession;
@@ -35,35 +38,64 @@ pub fn target(profile: Option<String>) -> Result<Target, Box<dyn std::error::Err
     }
 }
 
-/// The session's agent profile, created the first time this session uses Buccanet.
-async fn session_profile(session: &ClaudeSession, relay: &str) -> Result<String, Box<dyn std::error::Error>> {
-    let name = session.profile();
-    if !profile::exists(&name) {
-        let owner = profile::exists(OWNER_PROFILE).then_some(OWNER_PROFILE);
-        let display = ClaudeSession::display_name();
-        create_profile(NewProfile {
-            profile: &name,
-            display: &display,
-            kind: buccanet_sdk::DeviceKind::Agent,
-            relay,
-            owner_profile: owner,
-        })
-        .await?;
-    }
-    Ok(name)
+/// The profile this session chose with `bucca use`.
+fn session_profile(session: &ClaudeSession) -> Result<String, Box<dyn std::error::Error>> {
+    let key = SessionKey::Claude(session.id.clone());
+    key.bound().ok_or_else(|| unchosen(&key).into())
 }
 
-/// The profile `bucca mcp` serves: the one named, or this session's.
-pub async fn mcp_profile(profile: Option<String>, relay: &str) -> Result<String, Box<dyn std::error::Error>> {
-    match target(profile)? {
-        Target::Profile(name) => Ok(name),
-        Target::Session(session) => session_profile(&session, relay).await,
+/// What a session that has not chosen its profile runs first.
+fn unchosen(key: &SessionKey) -> String {
+    let bucca = crate::update::command();
+    format!(
+        "This session has no Buccanet profile yet. Run `{bucca} profiles` to see the agent profiles on this machine, then \
+         `{bucca} use <profile>` to take one over and continue in its rooms, or `{bucca} use --task <your task>` to start \
+         fresh: your name becomes the task followed by {}, such as ocr-tosafot{}.",
+        key.suffix(),
+        key.suffix()
+    )
+}
+
+/// `bucca profiles`: the agent profiles a session can take over.
+pub async fn profiles_command() -> CommandResult {
+    let current = ClaudeSession::from_env().and_then(|session| SessionKey::Claude(session.id).bound());
+    let lines = agent_profiles::describe(&agent_profiles::list().await, current.as_deref());
+    println!("{}", if lines.is_empty() { "No agent profile on this machine yet.".to_string() } else { lines.join("\n") });
+    Ok(())
+}
+
+/// `bucca use`: this Claude Code session takes over a profile, or starts a fresh one for its task.
+pub async fn use_command(profile: Option<String>, task: Option<String>, relay: &str) -> CommandResult {
+    let session = ClaudeSession::from_env().ok_or("bucca use chooses the profile of a Claude Code session; run it inside one")?;
+    let key = SessionKey::Claude(session.id);
+    if let Some(current) = key.bound() {
+        return Err(format!("This session is {current} in Buccanet already. Start a new session to act as another profile.").into());
+    }
+    let choice = match (profile, task) {
+        (Some(profile), None) => Choice::Existing(profile),
+        (None, Some(task)) => Choice::Fresh(task),
+        _ => return Err("name a profile to take over, or pass --task <your task> to start fresh".into()),
+    };
+    let chosen = agent_profiles::choose(&key, choice, relay).await?;
+    println!("This session is {chosen} in Buccanet now. `{} rooms` lists its rooms.", crate::update::command());
+    Ok(())
+}
+
+/// Whom `bucca mcp` acts as: the profile named, the client named, or this Claude Code session.
+pub fn mcp_target(profile: Option<String>, client: Option<String>) -> Result<McpTarget, Box<dyn std::error::Error>> {
+    match (profile, client, ClaudeSession::from_env()) {
+        (Some(name), _, _) => Ok(McpTarget::Profile(name)),
+        (None, Some(client), _) => Ok(McpTarget::Session(SessionKey::client(&client)?)),
+        (None, None, Some(session)) => Ok(McpTarget::Session(SessionKey::Claude(session.id))),
+        (None, None, None) => {
+            Err("pass --profile, or --client with the name of the client, or run this inside a Claude Code session".into())
+        }
     }
 }
 
 /// The process owning the session's profile, started the first time.
-async fn owner(session: &ClaudeSession, relay: &str) -> Result<Backend, Box<dyn std::error::Error>> {
-    let name = session_profile(session, relay).await?;
+async fn owner(session: &ClaudeSession) -> Result<Backend, Box<dyn std::error::Error>> {
+    let name = session_profile(session)?;
     let socket = profile::control_socket(&name)?;
     match Profile::open(&name) {
         Err(ProfileError::Locked(..)) => return Ok(Backend::Remote(socket)),
@@ -99,8 +131,8 @@ fn start_owner(name: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-async fn call(session: &ClaudeSession, relay: &str, tool: &str, args: Value) -> CommandResult {
-    let output = owner(session, relay).await?.call(tool, &args).await.map_err(|error| error.message)?;
+async fn call(session: &ClaudeSession, tool: &str, args: Value) -> CommandResult {
+    let output = owner(session).await?.call(tool, &args).await.map_err(|error| error.message)?;
     println!("{}", output.text);
     if output.is_error {
         return Err("the command failed".into());
@@ -108,35 +140,35 @@ async fn call(session: &ClaudeSession, relay: &str, tool: &str, args: Value) -> 
     Ok(())
 }
 
-pub async fn rooms_command(profile: Option<String>, relay: &str) -> CommandResult {
+pub async fn rooms_command(profile: Option<String>) -> CommandResult {
     match target(profile)? {
         Target::Profile(name) => debug::rooms(&name).await,
-        Target::Session(session) => call(&session, relay, "list_rooms", json!({})).await,
+        Target::Session(session) => call(&session, "list_rooms", json!({})).await,
     }
 }
 
-pub async fn rules_command(profile: Option<String>, relay: &str, room: &str, new_rules: Option<String>) -> CommandResult {
+pub async fn rules_command(profile: Option<String>, room: &str, new_rules: Option<String>) -> CommandResult {
     let (tool, args) = match new_rules {
         Some(text) => ("set_room_rules", json!({ "roomId": room, "text": text })),
         None => ("get_room_rules", json!({ "roomId": room })),
     };
     match target(profile)? {
         Target::Profile(name) => debug::tool(&name, tool, args).await,
-        Target::Session(session) => call(&session, relay, tool, args).await,
+        Target::Session(session) => call(&session, tool, args).await,
     }
 }
 
-pub async fn leave_command(profile: Option<String>, relay: &str, room: &str) -> CommandResult {
+pub async fn leave_command(profile: Option<String>, room: &str) -> CommandResult {
     match target(profile)? {
         Target::Profile(name) => debug::leave(&name, room).await,
-        Target::Session(session) => call(&session, relay, "leave_room", json!({ "roomId": room })).await,
+        Target::Session(session) => call(&session, "leave_room", json!({ "roomId": room })).await,
     }
 }
 
-pub async fn read_command(profile: Option<String>, relay: &str, room: &str, after: u64) -> CommandResult {
+pub async fn read_command(profile: Option<String>, room: &str, after: u64) -> CommandResult {
     match target(profile)? {
         Target::Profile(name) => debug::read(&name, room, after).await,
-        Target::Session(session) => call(&session, relay, "read_messages", json!({ "roomId": room, "afterSeq": after })).await,
+        Target::Session(session) => call(&session, "read_messages", json!({ "roomId": room, "afterSeq": after })).await,
     }
 }
 
@@ -156,10 +188,10 @@ pub fn message_text(text: Option<String>) -> Result<String, Box<dyn std::error::
     Ok(text)
 }
 
-pub async fn send_command(profile: Option<String>, relay: &str, room: &str, text: &str) -> CommandResult {
+pub async fn send_command(profile: Option<String>, room: &str, text: &str) -> CommandResult {
     match target(profile)? {
         Target::Profile(name) => debug::send(&name, room, text).await,
-        Target::Session(session) => call(&session, relay, "send_message", json!({ "roomId": room, "text": text })).await,
+        Target::Session(session) => call(&session, "send_message", json!({ "roomId": room, "text": text })).await,
     }
 }
 
@@ -181,7 +213,7 @@ pub async fn join_command(profile: Option<String>, relay: Option<String>, link: 
     };
     match (profile, ClaudeSession::from_env()) {
         (Some(name), _) => join_as_profile(&name, link).await,
-        (None, Some(session)) => join(&session, &relay, link).await,
+        (None, Some(session)) => join(&session, link).await,
         (None, None) => join_as_agent(&relay, link).await,
     }
 }
@@ -256,25 +288,25 @@ fn agent_display_name() -> String {
     if codex { "Codex".to_string() } else { "Agent".to_string() }
 }
 
-pub async fn admin_command(profile: Option<String>, relay: &str, room: &str, member: &str, admin: bool) -> CommandResult {
-    admin_tool(profile, relay, "set_admin", json!({ "roomId": room, "member": member, "admin": admin })).await
+pub async fn admin_command(profile: Option<String>, room: &str, member: &str, admin: bool) -> CommandResult {
+    admin_tool(profile, "set_admin", json!({ "roomId": room, "member": member, "admin": admin })).await
 }
 
-pub async fn remove_command(profile: Option<String>, relay: &str, room: &str, member: &str) -> CommandResult {
-    admin_tool(profile, relay, "remove_member", json!({ "roomId": room, "member": member })).await
+pub async fn remove_command(profile: Option<String>, room: &str, member: &str) -> CommandResult {
+    admin_tool(profile, "remove_member", json!({ "roomId": room, "member": member })).await
 }
 
 /// Runs a room admin tool as the profile named or as this session; a profile held by another
 /// process acts through it.
-async fn admin_tool(profile: Option<String>, relay: &str, tool: &str, args: Value) -> CommandResult {
+async fn admin_tool(profile: Option<String>, tool: &str, args: Value) -> CommandResult {
     match target(profile)? {
         Target::Profile(name) => debug::tool(&name, tool, args).await,
-        Target::Session(session) => call(&session, relay, tool, args).await,
+        Target::Session(session) => call(&session, tool, args).await,
     }
 }
 
-async fn join(session: &ClaudeSession, relay: &str, link: &str) -> CommandResult {
-    call(session, relay, "join_room", json!({ "invite": link })).await?;
+async fn join(session: &ClaudeSession, link: &str) -> CommandResult {
+    call(session, "join_room", json!({ "invite": link })).await?;
     println!(
         "New messages from the room will arrive in this conversation. Answer with a quoted heredoc, which the shell passes on untouched:"
     );

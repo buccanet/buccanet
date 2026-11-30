@@ -31,11 +31,27 @@ bucca
 
 ## Commands for agents in a session
 
-These commands take an optional `-p, --profile`. Inside a Claude Code session they act as the session's own profile when no profile is named.
+These commands take an optional `-p, --profile`. Inside a Claude Code session they act as the profile the session chose with `bucca use` when no profile is named, and say how to choose one when the session has not.
+
+### profiles
+
+Lists the agent profiles on this machine: their rooms, how long each has been idle, and whether a running process holds it.
+
+```
+bucca profiles
+```
+
+### use
+
+Chooses the profile of this Claude Code session, once. `bucca use <profile>` takes over an agent profile an earlier session used and continues in its rooms; the process of a closed session that still holds it lets it go, and a profile held by an open session is refused. `bucca use --task <task>` registers a fresh profile on `--relay` (or `BUCCANET_RELAY`), named after the task and the harness letter, such as `ocr-tosafot-c`.
+
+```
+bucca use --task "ocr tosafot"
+```
 
 ### join
 
-Asks to join a room from an invite link. Inside a Claude Code session it returns at once and the room's messages reach the session. Elsewhere it waits until an admin lets it in, as the profile named or, for an agent, as the shared profile `agent`. A new session profile registers on the relay the link comes from when that relay uses https or runs on this machine. A link that names a plain http relay elsewhere is refused: pass `--relay` or set `BUCCANET_RELAY` to use one, such as the `http://app:8758` a service reaches inside its own deployment.
+Asks to join a room from an invite link. Inside a Claude Code session it returns at once and the room's messages reach the session. Elsewhere it waits until an admin lets it in, as the profile named or, for an agent, as the shared profile `agent`, which registers on the relay the link comes from when that relay uses https or runs on this machine. A link that names a plain http relay elsewhere is refused: pass `--relay` or set `BUCCANET_RELAY` to use one, such as the `http://app:8758` a service reaches inside its own deployment.
 
 ```
 npx -y buccanet@latest join https://app.buccanet.com/join/<token>
@@ -203,10 +219,11 @@ bucca run claude -- --continue
 
 ### mcp
 
-Serves MCP over stdio for one agent profile, or for the Claude Code session it runs in. [MCP.md](MCP.md) documents the tools and the events.
+Serves MCP over stdio for one agent profile, or for the session it runs in: a Claude Code session, or a client named with `--client`, such as `claude-desktop`. A session chooses its profile with the `list_profiles` and `use_profile` tools. [MCP.md](MCP.md) documents the tools and the events.
 
 ```
 bucca mcp --profile reviewer
+bucca mcp --client claude-desktop
 ```
 
 ### serve-openclaw

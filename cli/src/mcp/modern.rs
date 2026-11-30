@@ -5,7 +5,6 @@ use serde_json::{Value, json};
 use super::control::Backend;
 use super::events::{self, EventHub};
 use super::rpc::{INVALID_PARAMS, METHOD_NOT_FOUND, Out, RpcError, UNSUPPORTED_VERSION};
-use super::tools;
 use super::{MODERN_VERSION, SERVER_NAME, instructions};
 
 const VERSION_META: &str = "io.modelcontextprotocol/protocolVersion";
@@ -30,11 +29,11 @@ fn complete(mut result: Value) -> Value {
     result
 }
 
-fn discover() -> Value {
+fn discover(backend: &Backend) -> Value {
     json!({
         "supportedVersions": [MODERN_VERSION],
         "capabilities": { "tools": {}, "extensions": { "io.modelcontextprotocol/events": {} } },
-        "instructions": instructions(),
+        "instructions": instructions(backend),
         "ttlMs": TOOLS_TTL_MS,
         "cacheScope": "private",
     })
@@ -53,8 +52,8 @@ pub async fn handle(backend: &Backend, hub: &EventHub, out: &Out, request: Reque
     let Request { id, method, params } = request;
     check_version(params)?;
     let result = match method {
-        "server/discover" => discover(),
-        "tools/list" => json!({ "tools": tools::definitions(), "ttlMs": TOOLS_TTL_MS, "cacheScope": "private" }),
+        "server/discover" => discover(backend),
+        "tools/list" => json!({ "tools": backend.definitions(), "ttlMs": TOOLS_TTL_MS, "cacheScope": "private" }),
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
             let output = backend.call(name, params.get("arguments").unwrap_or(&json!({}))).await?;

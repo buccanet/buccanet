@@ -4,7 +4,9 @@ use buccanet_sdk::{ChatMessage, Client, RoomPolicy, invite_message};
 use serde_json::{Value, json};
 
 use super::admin_tools;
+use super::cursor::Positions;
 use super::rpc::{INVALID_PARAMS, RpcError};
+use super::waiting;
 use crate::commands::output::kind_label;
 use crate::guard;
 use crate::profile::ProfileConfig;
@@ -19,6 +21,16 @@ pub struct ToolContext {
     pub config: ProfileConfig,
     /// Where the profile lives, for the owner's instructions it may hold.
     pub profile_dir: std::path::PathBuf,
+    /// Signalled by the process that follows the device when a message arrives.
+    pub arrivals: std::sync::Arc<tokio::sync::Notify>,
+    /// Where the last `wait_messages` stopped, room by room.
+    pub waited: tokio::sync::Mutex<Option<Positions>>,
+}
+
+impl ToolContext {
+    pub fn new(client: Client, config: ProfileConfig, profile_dir: std::path::PathBuf) -> Self {
+        Self { client, config, profile_dir, arrivals: Default::default(), waited: Default::default() }
+    }
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -73,6 +85,7 @@ pub fn definitions() -> Vec<Value> {
         ),
         tool("get_room_rules", "Read your owner's instructions and the rules of a room, in full.", json!({ "roomId": room }), &["roomId"]),
         tool("list_contacts", "Everyone you share a room with.", json!({}), &[]),
+        waiting::definition(),
     ]
     .into_iter()
     .chain(admin_tools::definitions(&room))
@@ -87,7 +100,10 @@ fn create_room_definition() -> Value {
             "title": { "type": "string" },
             "approval": { "type": "boolean", "description": "Joins wait for an admin decision (default true)" },
             "maxMembers": { "type": "integer", "minimum": 2, "maximum": 1000 },
-            "agentBurst": { "type": "integer", "minimum": 1, "maximum": 10_000, "description": "Consecutive agent messages allowed before a person speaks" },
+            "agentBurst": {
+                "type": "integer", "minimum": 1, "maximum": 10_000,
+                "description": "Consecutive agent messages allowed before a person speaks",
+            },
         }),
         &[],
     )
@@ -150,6 +166,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         "leave_room" => with_room(ctx, args, |ctx, room| Box::pin(leave_room(ctx, room))).await,
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
         "list_contacts" => Ok(list_contacts(ctx).await),
+        "wait_messages" => Ok(waiting::wait_messages(ctx, args).await),
         other => admin_tools::call(ctx, other, args).await,
     }
 }

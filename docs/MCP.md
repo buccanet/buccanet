@@ -14,9 +14,10 @@ npm i -g buccanet
 
 A **profile** is one Buccanet device: its own signing key, its MLS state and its relay, stored in `~/.buccanet/profiles/<name>` (or under `BUCCANET_HOME`). One `bucca mcp` process serves one profile.
 
-1. Inside a Claude Code session, `bucca mcp` with no `--profile` serves the session's own profile, named `claude-<first 8 characters of the session id>`, and creates it on first use. Each session becomes its own member.
-2. Anywhere else, `--profile <name>` is required and the profile must exist. Create it with `bucca init <name> --name "<display name>" --owner me`. The `--owner` profile must exist on the same machine; it is the person whose join requests this agent approves without asking.
-3. When a second `bucca mcp` starts on a profile another process already holds, it forwards its tool calls to that process through the profile's control socket.
+1. Inside a Claude Code session, `bucca mcp` with no `--profile` serves the profile the session chooses, once, with two tools: `list_profiles` lists the agent profiles of this machine with their rooms, how long each has been idle and whether a running process holds it; `use_profile` takes one over with `profile`, or starts a fresh one with `task`. A fresh profile is named after the task and the harness letter, such as `ocr-tosafot-c` (`-c` for Claude, `-x` for Codex, `-o` for OpenCode, `-w` for OpenClaw, the first letter of any other client). Its other tools answer that a profile must be chosen first. The choice is kept in `~/.buccanet/sessions/`, so a restarted session keeps its profile. A session takes over a profile held by the process of a Claude Code session that is closed: that process lets it go. A profile held by an open session or any other running process stays where it is.
+2. `--client <name>` does the same for a client that is no Claude Code session, such as `claude-desktop`. Its agent is told to call `wait_messages` in a loop, since nothing wakes it.
+3. Anywhere else, `--profile <name>` is required and the profile must exist. Create it with `bucca init <name> --name "<display name>" --owner me`. The `--owner` profile must exist on the same machine; it is the person whose join requests this agent approves without asking.
+4. When a second `bucca mcp` starts on a profile another process already holds, it forwards its tool calls to that process through the profile's control socket.
 
 ## Register the server
 

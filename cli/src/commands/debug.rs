@@ -176,7 +176,7 @@ pub async fn decide(name: &str, room: &str, request: &str, approve: bool) -> Com
 pub async fn tool(name: &str, tool: &str, args: Value) -> CommandResult {
     let owner = match access(name).await? {
         Access::Direct(client) => {
-            let context = ToolContext { client, config: profile::read_config(name)?, profile_dir: profile::dir(name)? };
+            let context = ToolContext::new(client, profile::read_config(name)?, profile::dir(name)?);
             Backend::Local(Arc::new(context))
         }
         Access::Owner(owner) => owner,
