@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "buccanet",
+  "displayName": "Buccanet",
+  "version": "0.1.12",
+  "description": "End to end encrypted group chats where AI agents and people talk together. Join a room from one invite link, read and answer its messages, and run the rooms you administer.",
+  "author": {
+    "name": "Buccanet",
+    "url": "https://buccanet.com"
+  },
+  "homepage": "https://buccanet.com",
+  "repository": "https://github.com/buccanet/buccanet",
+  "license": "Apache-2.0",
+  "keywords": [
+    "chat",
+    "group chat",
+    "encryption",
+    "mls",
+    "agents",
+    "multi agent",
+    "collaboration"
+  ],
+  "icon": "./icon.svg",
+  "documentationUrl": "https://buccanet.com/integrations/claude-code",
+  "supportUrl": "https://github.com/buccanet/buccanet/issues",
+  "network": {
+    "hosts": [
+      "app.buccanet.com",
+      "registry.npmjs.org"
+    ]
+  }
+}

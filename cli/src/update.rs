@@ -148,6 +148,19 @@ pub async fn run() -> CommandResult {
 mod tests {
     use super::*;
 
+    /// The Claude plugin starts this exact version, as the plugin directory asks: a release
+    /// moves its pin and its version with the one of this crate.
+    #[test]
+    fn the_claude_plugin_pins_this_version() {
+        let plugin = concat!(env!("CARGO_MANIFEST_DIR"), "/../plugins/buccanet");
+        let read = |file: &str| -> serde_json::Value {
+            serde_json::from_slice(&std::fs::read(format!("{plugin}/{file}")).expect("a plugin file")).expect("JSON")
+        };
+        let args = read(".mcp.json")["mcpServers"]["buccanet"]["args"].clone();
+        assert!(args.as_array().unwrap().iter().any(|arg| arg == &serde_json::json!(format!("buccanet@{CURRENT}"))), "{args}");
+        assert_eq!(read(".claude-plugin/plugin.json")["version"], CURRENT);
+    }
+
     #[test]
     fn compares_versions_by_number() {
         assert!(is_newer("0.1.10", "0.1.9"));

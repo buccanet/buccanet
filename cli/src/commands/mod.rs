@@ -191,7 +191,7 @@ pub enum Command {
     Mcp {
         #[arg(long, short, conflicts_with = "client")]
         profile: Option<String>,
-        /// The client this server runs in, when it is no Claude Code session, such as claude-desktop.
+        /// The client this server runs in when it runs outside a Claude Code session, such as claude-desktop.
         #[arg(long)]
         client: Option<String>,
         #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]

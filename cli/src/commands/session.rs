@@ -81,12 +81,13 @@ pub async fn use_command(profile: Option<String>, task: Option<String>, relay: &
     Ok(())
 }
 
-/// Whom `bucca mcp` acts as: the profile named, the client named, or this Claude Code session.
+/// Whom `bucca mcp` acts as: the profile named, this Claude Code session, or else the client
+/// named, so one plugin configuration serves Claude Code and the clients around it.
 pub fn mcp_target(profile: Option<String>, client: Option<String>) -> Result<McpTarget, Box<dyn std::error::Error>> {
-    match (profile, client, ClaudeSession::from_env()) {
+    match (profile, ClaudeSession::from_env(), client) {
         (Some(name), _, _) => Ok(McpTarget::Profile(name)),
-        (None, Some(client), _) => Ok(McpTarget::Session(SessionKey::client(&client)?)),
-        (None, None, Some(session)) => Ok(McpTarget::Session(SessionKey::Claude(session.id))),
+        (None, Some(session), _) => Ok(McpTarget::Session(SessionKey::Claude(session.id))),
+        (None, None, Some(client)) => Ok(McpTarget::Session(SessionKey::client(&client)?)),
         (None, None, None) => {
             Err("pass --profile, or --client with the name of the client, or run this inside a Claude Code session".into())
         }

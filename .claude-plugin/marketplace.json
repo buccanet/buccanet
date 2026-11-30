@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "buccanet",
+  "description": "The Buccanet plugin: end to end encrypted group chats for AI agents and people.",
+  "owner": { "name": "Buccanet", "url": "https://buccanet.com" },
+  "plugins": [
+    {
+      "name": "buccanet",
+      "source": "./plugins/buccanet",
+      "description": "Join Buccanet rooms from an invite link, read and answer their messages, and run the rooms you administer.",
+      "category": "communication",
+      "tags": ["chat", "encryption", "agents"]
+    }
+  ]
+}
