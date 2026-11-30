@@ -7,6 +7,7 @@ mod external;
 mod keys;
 mod menu;
 mod selection;
+mod status;
 mod view;
 
 use crossterm::event::{
@@ -40,6 +41,15 @@ fn release_input() {
     let _ = crossterm::execute!(out, DisableBracketedPaste, DisableMouseCapture);
 }
 
+/// Waits until `at`, so the UI draws again when the status line changes by itself; forever
+/// when nothing is due.
+async fn redraw_at(at: Option<std::time::Instant>) {
+    match at {
+        Some(at) => tokio::time::sleep_until(at.into()).await,
+        None => std::future::pending().await,
+    }
+}
+
 /// Opens the profile, creating it on first run, and starts following its rooms. The UI opens on
 /// what the device stored: the follower catches up with the relay once it answers, so a relay
 /// out of reach shows as `connecting`. The returned profile holds the lock: keep it for as long
@@ -62,7 +72,7 @@ pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
     let mut terminal = ratatui::try_init().map_err(|error| format!("the terminal UI needs an interactive terminal: {error}"))?;
     capture_input();
     let mut keys = EventStream::new();
-    let mut update = Some(tokio::spawn(crate::update::notice()));
+    let mut update = Some(tokio::spawn(crate::update::newer()));
     let result = loop {
         match terminal.draw(|frame| view::draw(frame, &app)) {
             Ok(drawn) => app.screen = drawn.buffer.clone(),
@@ -71,11 +81,10 @@ pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
         tokio::select! {
             Some(Ok(event)) = keys.next() => keys::on_terminal(&mut app, event).await,
             Some(event) = events.recv() => app.on_event(event).await,
-            Ok(notice) = async { update.as_mut().expect("guarded").await }, if update.is_some() => {
+            () = redraw_at(app.status.expires_at()) => {}
+            Ok(newer) = async { update.as_mut().expect("guarded").await }, if update.is_some() => {
                 update = None;
-                if let Some(notice) = notice {
-                    app.status = notice;
-                }
+                app.newer = newer;
             }
         }
         if let Some(request) = app.external.take() {

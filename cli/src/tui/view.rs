@@ -10,6 +10,8 @@ use ratatui::widgets::{Block, BorderType, Borders, List, ListItem, ListState, Pa
 use super::app::{App, Focus};
 use super::menu::{self, MenuItem};
 use super::selection::Panes;
+use super::status;
+use crate::update;
 use buccanet_agent::text;
 
 const GREEN: Color = Color::Rgb(0, 255, 102);
@@ -110,7 +112,10 @@ pub fn draw(frame: &mut Frame, app: &App) {
 }
 
 fn status_paragraph(app: &App) -> Paragraph<'static> {
-    let line = Line::from(Span::styled(format!(" {}", text::line(&app.status)), Style::default().fg(AMBER)));
+    let line = match app.status.shown() {
+        "" => Line::from(Span::styled(format!(" {}", status::HINT), Style::default().fg(DIM))),
+        shown => Line::from(Span::styled(format!(" {}", text::line(shown)), Style::default().fg(AMBER))),
+    };
     Paragraph::new(line).style(Style::default().bg(BG)).wrap(Wrap { trim: false })
 }
 
@@ -133,12 +138,14 @@ fn draw_input(frame: &mut Frame, app: &App, area: Rect) {
     }
 }
 
-/// Width of the command column, so the descriptions line up.
+/// Least width of the command column, so the descriptions line up.
 const COMMAND_WIDTH: usize = 26;
 
 /// The rows matching the input, the picked one highlighted, as Claude Code shows its own.
 fn draw_menu(frame: &mut Frame, menu: &[MenuItem], picked: usize, area: Rect) {
     let first = menu::first_visible(picked);
+    // A label longer than the column, such as `/approve` and a long name, widens it for every row.
+    let width = menu.iter().map(|item| item.label.chars().count() + 1).max().unwrap_or(0).max(COMMAND_WIDTH);
     let lines: Vec<Line> = menu
         .iter()
         .enumerate()
@@ -151,7 +158,7 @@ fn draw_menu(frame: &mut Frame, menu: &[MenuItem], picked: usize, area: Rect) {
                 ("  ", Style::default().fg(DIM))
             };
             Line::from(vec![
-                Span::styled(format!(" {marker}{:<COMMAND_WIDTH$}", item.label), style),
+                Span::styled(format!(" {marker}{:<width$}", item.label), style),
                 Span::styled(item.about.clone(), Style::default().fg(if index == picked { CYAN } else { DIM })),
             ])
         })
@@ -164,13 +171,22 @@ fn room_name(room: &RoomInfo) -> String {
     room.title.as_deref().map_or_else(|| text::short(&room.room_id, 8), text::line)
 }
 
+/// The name and version first, then the connection, so a narrow window keeps what matters.
 fn draw_top(frame: &mut Frame, app: &App, area: Rect) {
     let (dot, color) = if app.live { ("● live", GREEN) } else { ("○ connecting", AMBER) };
-    let line = Line::from(vec![
+    let mut spans = vec![
         Span::styled(" BUCCANET ", Style::default().fg(BG).bg(GREEN).add_modifier(Modifier::BOLD)),
-        Span::styled(format!("  end to end encrypted · profile {} · ", app.profile), Style::default().fg(DIM)),
+        Span::styled(format!(" {} ", update::CURRENT), Style::default().fg(DIM)),
+    ];
+    if let Some(newer) = &app.newer {
+        spans.push(Span::styled(format!("→ {newer}: run bucca update "), Style::default().fg(AMBER)));
+    }
+    spans.extend([
+        Span::styled("· ", Style::default().fg(DIM)),
         Span::styled(dot, Style::default().fg(color)),
+        Span::styled(format!(" · profile {} · end to end encrypted", app.profile), Style::default().fg(DIM)),
     ]);
+    let line = Line::from(spans);
     frame.render_widget(Paragraph::new(line).style(Style::default().bg(BG)), area);
 }
 

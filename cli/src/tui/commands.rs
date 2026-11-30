@@ -51,17 +51,17 @@ pub async fn submit(app: &mut App) {
         "leave" => leave(app).await,
         other => Err(format!("Unknown command /{other}. Type / to see the commands.")),
     };
-    app.status = outcome.unwrap_or_else(|error| error);
+    app.status.notice(outcome.unwrap_or_else(|error| error));
 }
 
 async fn send(app: &mut App, text: &str) {
     let Some(room) = app.room_id() else {
-        app.status = "No room yet: /new <title> or /join <link>.".into();
+        app.status.notice("No room yet: /new <title> or /join <link>.");
         return;
     };
     match app.client.send_text(&room, text).await {
         Ok(_) => app.load_messages().await,
-        Err(error) => app.status = format!("not sent: {error}"),
+        Err(error) => app.status.error(format!("not sent: {error}")),
     }
 }
 

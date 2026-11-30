@@ -140,8 +140,8 @@ fn copy_selection(app: &mut App) {
         return;
     };
     let text = selection.text(&app.screen);
-    app.status = match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(text.clone())) {
+    app.status.notice(match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(text.clone())) {
         Ok(()) => format!("Copied {} characters.", text.chars().count()),
         Err(error) => format!("Could not copy: {error}"),
-    };
+    });
 }

@@ -11,6 +11,7 @@ use super::editor::Editor;
 use super::external::External;
 use super::menu::{self, MenuItem, RoomContext};
 use super::selection::{Panes, Selection};
+use super::status::Status;
 use crate::profile;
 use buccanet_agent::text;
 
@@ -31,10 +32,10 @@ pub struct App {
     pub pending: Vec<PendingJoin>,
     pub input: Editor,
     pub focus: Focus,
-    pub status: String,
+    pub status: Status,
     pub live: bool,
-    /// The last error the status line showed, so a connection that comes back can take it down.
-    shown_error: Option<String>,
+    /// The newer `bucca` npm has, shown in the header until this copy is updated.
+    pub newer: Option<String>,
     /// Device id of each local agent profile, so the UI can say which agents are yours.
     pub local_agents: HashMap<String, String>,
     pub quit: bool,
@@ -86,9 +87,9 @@ impl App {
             pending: Vec::new(),
             input: Editor::default(),
             focus: Focus::Input,
-            status: "Type a message, or / for commands.".into(),
+            status: Status::default(),
             live: false,
-            shown_error: None,
+            newer: None,
             local_agents: local_agents(),
             quit: false,
             scroll_back: 0,
@@ -123,7 +124,7 @@ impl App {
             match self.client.pending_requests(&room.room_id).await {
                 Ok(requests) => pending.extend(requests),
                 Err(error) => {
-                    self.status = format!("Could not read who waits to join: {}", text::line(&error.to_string()));
+                    self.status.notice(format!("Could not read who waits to join: {}", text::line(&error.to_string())));
                     return;
                 }
             }
@@ -182,7 +183,7 @@ impl App {
             return;
         }
         self.quit_armed = Some(Instant::now());
-        self.status = "Press Ctrl+C again to quit.".into();
+        self.status.notice("Press Ctrl+C again to quit.");
     }
 
     /// True when `action` was asked within the confirmation window; otherwise remembers it.
@@ -245,7 +246,7 @@ impl App {
                 self.refresh_pending().await;
                 if self.pending.iter().any(|pending| pending.request_id == request.request_id) {
                     let room = self.room_title(&request.room_id);
-                    self.status = format!("{} asks to join {room}. /approve or /reject to decide.", text::line(&request.name));
+                    self.status.notice(format!("{} asks to join {room}. /approve or /reject to decide.", text::line(&request.name)));
                 }
             }
             ClientEvent::JoinedRoom { .. } | ClientEvent::RoomUpdated { .. } | ClientEvent::LeftRoom { .. } => {
@@ -254,25 +255,21 @@ impl App {
                 self.refresh_pending().await;
             }
             ClientEvent::HistoryImported { count, shared_by, .. } => {
-                self.status = format!("{} shared {count} earlier messages.", text::line(&shared_by));
+                self.status.notice(format!("{} shared {count} earlier messages.", text::line(&shared_by)));
                 self.reload().await;
             }
-            ClientEvent::JoinRejected { .. } => self.status = "Your join request was rejected.".into(),
+            ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
             ClientEvent::Connection { live } => self.connection_changed(live),
-            ClientEvent::Error { message } => {
-                self.status = format!("error: {}", text::line(&message));
-                self.shown_error = Some(self.status.clone());
-            }
+            ClientEvent::Error { message } => self.status.error(text::line(&message)),
         }
     }
 
     /// A connection that comes back takes down the error line of its outage, unless something
     /// newer already replaced that line.
     fn connection_changed(&mut self, live: bool) {
-        let recovered = live && !self.live;
-        self.live = live;
-        if recovered && self.shown_error.take().is_some_and(|error| error == self.status) {
-            self.status = "Connected to the relay again.".into();
+        if live && !self.live {
+            self.status.recovered();
         }
+        self.live = live;
     }
 }

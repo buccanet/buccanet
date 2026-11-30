@@ -42,10 +42,10 @@ pub async fn run(terminal: &mut DefaultTerminal, app: &mut App, external: Extern
     super::release_input();
     let _ = crossterm::execute!(std::io::stdout(), LeaveAlternateScreen);
     let _ = disable_raw_mode();
-    app.status = match handle(app, external).await {
-        Ok(status) => status,
-        Err(error) => format!("error: {error}"),
-    };
+    match handle(app, external).await {
+        Ok(status) => app.status.notice(status),
+        Err(error) => app.status.error(error.to_string()),
+    }
     let _ = enable_raw_mode();
     let _ = crossterm::execute!(std::io::stdout(), EnterAlternateScreen);
     super::capture_input();

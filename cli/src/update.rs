@@ -13,7 +13,7 @@ use crate::profile;
 const LATEST_URL: &str = "https://registry.npmjs.org/buccanet/latest";
 const CHECK_EVERY: Duration = Duration::from_secs(24 * 3600);
 const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
-const CURRENT: &str = env!("CARGO_PKG_VERSION");
+pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -113,10 +113,10 @@ async fn latest_cached() -> Option<String> {
     Some(latest)
 }
 
-/// A line for the terminal UI when npm has a newer `bucca`.
-pub async fn notice() -> Option<String> {
+/// The newer `bucca` npm has, for the header of the terminal UI.
+pub async fn newer() -> Option<String> {
     let latest = latest_cached().await?;
-    is_newer(&latest, CURRENT).then(|| format!("bucca {latest} is out (this is {CURRENT}): run bucca update"))
+    is_newer(&latest, CURRENT).then_some(latest)
 }
 
 /// `bucca update`: installs the newest version the way this copy was installed.
