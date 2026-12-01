@@ -429,5 +429,7 @@ pub mod codes {
     pub const PRESENTATION_REFUSED: &str = "presentation_refused";
     pub const INVITE_EXPIRED: &str = "invite_expired";
     pub const STALE_STATE: &str = "stale_state";
+    /// The relay runs a newer protocol than the client: the client updates Buccanet.
+    pub const UPGRADE_REQUIRED: &str = "upgrade_required";
     pub const INTERNAL: &str = "internal";
 }
