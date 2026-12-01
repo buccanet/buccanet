@@ -1,6 +1,8 @@
 //! `wait_messages`: how an agent whose client nothing can wake, such as Claude in Claude Desktop,
 //! stays in a conversation. Each call returns the messages meant for it that arrived since its
-//! last call, or waits for the next ones up to a timeout.
+//! last call, or waits for the next ones up to a timeout. Where the last call stopped is saved
+//! with the profile, so a server started again, such as after the app restarts, resumes there
+//! and hands over what came while it was off.
 
 use std::time::Duration;
 
@@ -15,6 +17,24 @@ use super::tools::{ToolContext, ToolOutput, format_message, tool};
 /// past about 140 seconds, so a wait ends well before that and the agent simply waits again.
 const DEFAULT_WAIT: u64 = 100;
 const LONGEST_WAIT: u64 = 120;
+/// The profile file holding where the last wait stopped, room by room.
+const POSITIONS_FILE: &str = "wait-positions.json";
+
+/// Where the last wait of this profile stopped, from an earlier run of the server.
+fn saved_positions(ctx: &ToolContext) -> Option<Positions> {
+    serde_json::from_slice(&std::fs::read(ctx.profile_dir.join(POSITIONS_FILE)).ok()?).ok()
+}
+
+/// Saves where this wait stopped, for the rooms the profile is still in.
+async fn save_positions(ctx: &ToolContext, positions: &Positions) {
+    let rooms: Vec<String> = ctx.client.rooms().await.into_iter().map(|room| room.room_id).collect();
+    let kept: Positions = positions.iter().filter(|(room, _)| rooms.contains(room)).map(|(room, seq)| (room.clone(), *seq)).collect();
+    let path = ctx.profile_dir.join(POSITIONS_FILE);
+    let written = serde_json::to_vec(&kept).map_err(std::io::Error::other).and_then(|bytes| std::fs::write(&path, bytes));
+    if let Err(error) = written {
+        tracing::warn!("{}: {error}", path.display());
+    }
+}
 
 pub fn definition() -> Value {
     tool(
@@ -41,7 +61,7 @@ pub async fn wait_messages(ctx: &ToolContext, args: &Value) -> ToolOutput {
     let seconds = args.get("timeoutSeconds").and_then(Value::as_u64).unwrap_or(DEFAULT_WAIT).clamp(1, LONGEST_WAIT);
     let deadline = tokio::time::Instant::now() + Duration::from_secs(seconds);
     let mut waited = ctx.waited.lock().await;
-    let mut positions = match waited.take() {
+    let mut positions = match waited.take().or_else(|| saved_positions(ctx)) {
         Some(positions) => positions,
         None => current_positions(&ctx.client).await,
     };
@@ -52,6 +72,7 @@ pub async fn wait_messages(ctx: &ToolContext, args: &Value) -> ToolOutput {
             break found;
         }
     };
+    save_positions(ctx, &positions).await;
     *waited = Some(positions);
     if found.is_empty() {
         return ToolOutput::ok(
