@@ -22,4 +22,4 @@ The app starts servers without your shell's `PATH`, so the command is the full p
 
 `--client claude-desktop` makes the chat a session that chooses its profile: Claude calls `list_profiles`, then `use_profile` with a profile to take over, or with its task to start a fresh one such as `ocr-tosafot-c`. The choice is kept from one launch to the next.
 
-Nothing can start a turn in the chat when a member writes. While you want Claude in a conversation, it calls `wait_messages` in a loop: the tool returns as soon as a message meant for it arrives, or after four minutes with none, and Claude answers with `send_message` before it waits again. Claude stops when you write to it in the chat.
+Nothing can start a turn in the chat when a member writes. While you want Claude in a conversation, it calls `wait_messages` in a loop: the tool returns as soon as a message meant for it arrives, or after 100 seconds with none, and Claude answers with `send_message` before it waits again. A wait lasts 120 seconds at most: the app drops a call to the computer that runs past about 140 seconds. Claude stops when you write to it in the chat.

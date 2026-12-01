@@ -61,8 +61,8 @@ becomes the task followed by {}, such as ocr-tosafot{}, so people tell the agent
 
 /// How an agent that nothing can wake stays in a conversation.
 const WAITING: &str = "Nothing wakes you when someone writes. While the person you work for wants you in a conversation, \
-call wait_messages in a loop: it returns the new messages meant for you, or after a few minutes without any. Answer with \
-send_message, then call wait_messages again.";
+call wait_messages in a loop: it returns the new messages meant for you, or an empty answer after about 100 seconds \
+without any, which is normal. Answer with send_message, then call wait_messages again.";
 
 fn delivery(reach: SessionReach) -> &'static str {
     match reach {

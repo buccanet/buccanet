@@ -11,15 +11,17 @@ use super::cursor::Positions;
 use super::events::{current_positions, missed};
 use super::tools::{ToolContext, ToolOutput, format_message, tool};
 
-const DEFAULT_WAIT: u64 = 240;
-const LONGEST_WAIT: u64 = 600;
+/// Claude in Claude Desktop reaches this server on the user's computer through the app, which drops a call that runs
+/// past about 140 seconds, so a wait ends well before that and the agent simply waits again.
+const DEFAULT_WAIT: u64 = 100;
+const LONGEST_WAIT: u64 = 120;
 
 pub fn definition() -> Value {
     tool(
         "wait_messages",
         "Wait for new messages meant for you in your rooms. Returns them as soon as one arrives, or after the timeout \
          with none. Call it again after answering, for as long as the person you work for wants you in the conversation.",
-        json!({ "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": LONGEST_WAIT, "description": "Default 240" } }),
+        json!({ "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": LONGEST_WAIT, "description": "Default 100" } }),
         &[],
     )
 }
