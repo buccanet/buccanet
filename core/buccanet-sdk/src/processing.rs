@@ -175,6 +175,11 @@ pub fn next_epoch(inner: &mut Inner, room_id: &str, announced: Option<Vec<u8>>) 
         .and_then(|epoch| Ok((epoch, inner.mls.access(&group_id)?)))
         .map_err(|error| format!("room {room_id}: {error}"))?;
     let room = inner.room_mut(room_id).map_err(|error| error.to_string())?;
+    if room.epoch != epoch {
+        // MLS starts each sender's message keys over in a new epoch, so the stale tags count from zero too: a copy
+        // restored from an earlier epoch repeats the live device's counts here and the relay refuses it.
+        room.sealed = 0;
+    }
     room.epoch = epoch;
     room.access = access;
     match announced {

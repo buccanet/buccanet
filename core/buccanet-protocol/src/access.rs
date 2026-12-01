@@ -17,8 +17,9 @@ pub fn access_hash(token: &[u8]) -> Vec<u8> {
 }
 
 /// The tag that refuses a post sealed from a stale copy of a member's state: the member's
-/// secret for the room keyed over the epoch and its count of sealed messages. A restored copy
-/// repeats a count, and with it the tag, which the relay already holds.
+/// secret for the room keyed over the epoch and its count of messages sealed in that epoch,
+/// which starts over with each epoch as MLS's message keys do. A restored copy repeats a count,
+/// and with it the tag, which the relay already holds.
 pub fn stale_tag(member_secret: &[u8], epoch: u64, sealed: u64) -> Vec<u8> {
     let input = [b"buccanet stale tag v1\0".as_slice(), member_secret, &epoch.to_be_bytes(), &sealed.to_be_bytes()].concat();
     sha256(&input)

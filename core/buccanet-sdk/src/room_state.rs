@@ -79,7 +79,7 @@ pub struct RoomState {
     pub admin_id: String,
     /// The room admins as the MLS group shows them. Only their commits, titles and rules count.
     pub admins: Vec<String>,
-    /// Messages this device sealed in the room, the count its stale tags cover.
+    /// Messages this device sealed in the room's current epoch, the count its stale tags cover.
     pub sealed: u64,
     /// The version of this device's profile last announced in the room; 0 before any.
     pub announced: u64,

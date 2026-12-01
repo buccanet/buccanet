@@ -19,7 +19,11 @@ use crate::error::SdkError;
 pub struct RelayClient {
     base: String,
     token: Option<String>,
+    /// Requests that carry no device token: room traffic, previews and join requests.
     http: reqwest::Client,
+    /// Requests that carry the device token, on connections of their own, so the relay cannot tie a device to the
+    /// anonymous requests sent over the same connection. Browsers pool connections per origin whatever the client.
+    device_http: reqwest::Client,
 }
 
 fn http_client() -> reqwest::Client {
@@ -91,7 +95,7 @@ pub fn check_invite_relay(base: &str) -> Result<(), SdkError> {
 
 impl RelayClient {
     pub fn new(base: &str, token: Option<String>) -> Self {
-        Self { base: base.trim_end_matches('/').to_string(), token, http: http_client() }
+        Self { base: base.trim_end_matches('/').to_string(), token, http: http_client(), device_http: http_client() }
     }
 
     fn url(&self, path: &str) -> String {
@@ -124,7 +128,7 @@ impl RelayClient {
 
     /// Posts with the device token.
     async fn post_as_device<B: Serialize, R: DeserializeOwned>(&self, path: &str, body: &B) -> Result<R, SdkError> {
-        Ok(self.checked(self.http.post(self.url(path)).json(body), true).await?.json().await?)
+        Ok(self.checked(self.device_http.post(self.url(path)).json(body), true).await?.json().await?)
     }
 
     pub async fn info(&self) -> Result<RelayInfo, SdkError> {
@@ -136,7 +140,7 @@ impl RelayClient {
     }
 
     pub async fn certificate(&self) -> Result<buccanet_protocol::certificate::DeviceCertificate, SdkError> {
-        Ok(self.checked(self.http.get(self.url("/devices/me/certificate")), true).await?.json().await?)
+        Ok(self.checked(self.device_http.get(self.url("/devices/me/certificate")), true).await?.json().await?)
     }
 
     pub async fn credential(&self, body: &IssueCredential) -> Result<CredentialIssued, SdkError> {
@@ -190,13 +194,14 @@ impl RelayClient {
 
     /// Opens a live stream following `subscribe`.
     pub async fn stream(&self, subscribe: &Subscribe) -> Result<Response, SdkError> {
-        let request = self.http.post(self.url("/stream")).header("accept", "text/event-stream").json(subscribe);
+        let request = self.device_http.post(self.url("/stream")).header("accept", "text/event-stream").json(subscribe);
         self.checked(request, true).await
     }
 
     /// Adds rooms or requests to an open stream.
     pub async fn subscribe(&self, stream_id: &str, subscribe: &Subscribe) -> Result<(), SdkError> {
-        self.checked(self.http.post(self.url(&format!("/stream/{stream_id}/subscribe"))).json(subscribe), true).await.map(|_| ())
+        let request = self.device_http.post(self.url(&format!("/stream/{stream_id}/subscribe"))).json(subscribe);
+        self.checked(request, true).await.map(|_| ())
     }
 }
 

@@ -107,9 +107,13 @@ pub struct Persisted {
     /// Signed profiles of this device and of the members it shares a room with.
     #[serde(default)]
     pub profiles: Profiles,
-    /// The key that owns the slugs this device lists, so it can move them to another room.
-    #[serde(default)]
+    /// The key that owned this device's slug before each slug had its own; the first slug it lists again takes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub listing_key: Option<KeyPair>,
+    /// The key that owns each slug this device lists, so it can move the slug to another room. One key per slug keeps
+    /// the relay from telling that one device listed several rooms.
+    #[serde(default)]
+    pub listing_keys: BTreeMap<String, KeyPair>,
     pub mls: Vec<(String, String)>,
 }
 
@@ -141,6 +145,7 @@ impl Persisted {
             pins: Pins::new(),
             profiles: Profiles::new(),
             listing_key: None,
+            listing_keys: BTreeMap::new(),
             mls: Vec::new(),
         }
     }

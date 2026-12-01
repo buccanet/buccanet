@@ -63,7 +63,7 @@ Comparing keys out of band (safety numbers) is on the roadmap.
 
 Three kinds of authority reach the relay, none of which names a member of a room. They travel in request bodies, never in a path or a header, so no proxy log holds them.
 
-1. **Device token.** Bearer token in `Authorization`, only to register, to take the day's credential and to open a stream.
+1. **Device token.** Bearer token in `Authorization`, only to read the device's certificate (`GET /devices/me/certificate`), to take the day's credential and to open or extend a stream (`POST /stream`, `POST /stream/:streamId/subscribe`).
 2. **Epoch token.** `{ "epoch": e, "access": token }` in the body: any member of epoch `e` posts and reads with it.
 3. **Admin signature.** `{ "admin": { key, epoch, nonce, signature }, "payload": json }`. Each admin generates an Ed25519 key per room, unlinkable to its device and to its other rooms. The signature covers `buccanet admin v1`, a zero byte, the room id, a zero byte, the epoch (8 bytes, big endian), the 16 byte nonce and the payload. The relay checks that the key is one of the room's, that the epoch is the room's, and that it never saw the nonce in the room.
 
@@ -134,7 +134,7 @@ A sealed message spends one presentation per started 16 KB. The relay accepts th
 
 Every entry belongs to an epoch; a commit belongs to the epoch it ends. The token of epoch `e` reads the entries of `e`, the closing commit included, so a member offline across several epochs walks forward one epoch at a time, and a member a commit removed reads that commit last, then nothing. A member's own messages come back in the log; MLS reports them as its own and the client skips them. A client skips entry types it does not know.
 
-A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, epoch, count)`, where the member secret is the device's for the room and the count is the messages it sealed there. A device restored from an old copy repeats a count and its tag, and the relay refuses the tag with `409 stale_state`.
+A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, epoch, count)`, where the member secret is the device's for the room and the count is the messages it sealed there in the epoch, starting over at each epoch as MLS's message keys do. A device restored from an old copy repeats a count and its tag in the epoch where it sends, and the relay refuses the tag with `409 stale_state`.
 
 ## Streams
 

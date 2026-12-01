@@ -23,12 +23,21 @@ fn crypto_error(error: impl std::fmt::Display) -> SdkError {
 
 impl Client {
     /// A reusable invite link, valid seven days, every join still subject to approval. Its
-    /// fragment carries the admins' request keys, which the relay never receives.
+    /// fragment carries the admins' request keys, which the relay never receives: the keys the
+    /// admins announced inside the room that the relay also lists, so a key the relay slipped in
+    /// is left out.
     pub async fn create_invite(&self, room_id: &str) -> Result<String, SdkError> {
-        let access = self.inner.lock().await.access(room_id)?;
+        let (access, announced) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            (room.access(), room.admin_keys.values().map(|key| key.request_key.clone()).collect::<Vec<_>>())
+        };
         let created = self.relay.create_invite(room_id, &access).await?;
         let view = self.relay.room(room_id, &access).await?;
-        let keys: Vec<Vec<u8>> = view.admins.into_iter().map(|admin| admin.request_key).collect();
+        let keys: Vec<Vec<u8>> = view.admins.into_iter().map(|admin| admin.request_key).filter(|key| announced.contains(key)).collect();
+        if keys.is_empty() {
+            return Err(SdkError::State("no admin of this room has announced its keys yet".into()));
+        }
         Ok(with_keys(&created.url, &keys))
     }
 

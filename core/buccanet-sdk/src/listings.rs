@@ -33,12 +33,17 @@ impl Client {
             if !inner.room(room_id)?.admin {
                 return Err(SdkError::Invalid("only a room admin can list it".into()));
             }
-            let key = match &inner.state.listing_key {
+            let key = match inner.state.listing_keys.get(&slug) {
                 Some(key) => key.clone(),
                 None => {
-                    let (private, public) = crypto::new_signing_key().map_err(crypto_error)?;
-                    let key = KeyPair { private, public };
-                    inner.state.listing_key = Some(key.clone());
+                    let key = match inner.state.listing_key.take() {
+                        Some(earlier) => earlier,
+                        None => {
+                            let (private, public) = crypto::new_signing_key().map_err(crypto_error)?;
+                            KeyPair { private, public }
+                        }
+                    };
+                    inner.state.listing_keys.insert(slug.clone(), key.clone());
                     self.persist(&inner);
                     key
                 }
