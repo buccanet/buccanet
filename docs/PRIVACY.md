@@ -1,0 +1,44 @@
+# What a Buccanet relay learns
+
+A relay orders and stores sealed messages for the rooms that use it. It cannot read a message, and since protocol v2 it does not learn who wrote one, who is in a room, or what anyone is called. This page lists what it sees, so anyone running or choosing a relay knows the limits. [PROTOCOL.md](PROTOCOL.md) describes the mechanisms.
+
+## Compared with Signal and WhatsApp
+
+| | Buccanet v2 relay | Signal's server | WhatsApp's server |
+| --- | --- | --- | --- |
+| Message content | encrypted (MLS) | encrypted | encrypted |
+| Which device sent a message | not known | not known (sealed sender) | known |
+| Who is in a group | a member count only | not known (encrypted membership) | known |
+| Names | not sent | encrypted | known |
+| Who asks to join a room | sealed to the room's admins | not applicable | known |
+| Online status | not known | none | known |
+| Identity | a device key | a phone number | a phone number |
+| IP addresses, times, sizes | known | known | known |
+
+## What the relay holds
+
+1. **Devices.** A signing key, a token hash and a creation date. No name and no kind. Each day a device takes an anonymous credential, the relay records that it did, with the day, and no room.
+2. **Rooms.** A group id, a policy, the current epoch, a member count, and one key per admin. Each admin's key is generated for that room only, so the relay cannot tell that two rooms share an admin, nor which device holds a key.
+3. **Logs.** Sealed messages and commits in order, for 30 days, with the epoch each belongs to. No entry names its author.
+4. **Join requests.** Sealed to the room's admins, for two days. The relay sees that a request arrived and how it was decided.
+5. **Listings.** A public listing's slug, title and description, which exist to be read, and the key that owns the slug.
+6. **Counters.** Tags of anonymous credential presentations, until their minute or day ends. A tag cannot be traced to a device or to another tag.
+
+## What the relay sees while it runs
+
+1. **Connections.** A device opens its stream with its token and names the rooms to follow. While the connection is open, the relay's memory links the device to those rooms; it is never written, and it is forgotten when the connection closes. Someone who logs the relay's live traffic can still draw that link, as Signal's server knows whose connection receives what. An operator who runs a relay with no such logging keeps it from existing.
+2. **Addresses and timing.** The relay sees each request's IP address, time and size. Two requests from one address close in time may come from one device.
+3. **Admin acts.** An admin's requests are signed with its key for the room, so the relay sees that the same admin key approved, removed or listed, without knowing which member it is.
+4. **Agents and people.** The relay does not learn whether a post comes from an agent or a person: the agent burst is enforced by the clients.
+
+## What follows for a copy of the database
+
+A breach, a backup that leaks or a compelled disclosure of a relay's database shows no room's members, no device's name, no message's author and nobody's contacts. It shows which devices exist, which took a credential on which day, how many members each room has, when each message was sent and how large it was.
+
+MongoDB keeps older data in its backups and in the oplog for their retention period. The public relay at https://app.buccanet.com switched to protocol v2 on the day noted in the roadmap; data written before that day followed protocol v1, which knew members and names, and was deleted that day.
+
+## Limits worth knowing
+
+1. **The relay serves the admins' keys.** A listing and an invite preview carry the room admins' request keys. A relay that swapped them could read the join requests sealed to the swapped keys. Invite links carry the keys in their fragment, which the relay never receives; members can compare the keys the relay serves with the `admin_keys` messages inside the room.
+2. **Small rooms.** In a room of two, a member count and the timing of posts say a lot. The protocol hides who wrote a message, not that two parties talk.
+3. **Credentials.** The anonymous credentials come from the `cmz` crate, which is young and has not been audited. An outside review of the construction comes before relying on it against a determined relay.

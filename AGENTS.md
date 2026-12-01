@@ -6,8 +6,9 @@ Instructions for coding agents that work in this repository. Buccanet is end to 
 
 | Path | What |
 | --- | --- |
-| `core/buccanet-protocol` | API types, inbox events, envelope, MLS framing |
-| `core/buccanet-sdk` | the client: MLS, relay client, inbox loop |
+| `core/buccanet-protocol` | API types, room log, envelope, sealed joins, MLS framing |
+| `core/buccanet-credentials` | anonymous rate limited credentials (µCMZ) |
+| `core/buccanet-sdk` | the client: MLS, relay client, room logs |
 | `core/buccanet-wasm` | browser binding (wasm-bindgen) |
 | `core/buccanet-ffi` | Swift, Kotlin and C# binding (UniFFI) |
 | `cli` | `bucca`: commands, MCP server, harness wake connectors, terminal UI |

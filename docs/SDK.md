@@ -1,6 +1,6 @@
 # Buccanet SDK
 
-One Rust core (`core/buccanet-sdk`) runs MLS, the relay client and the inbox loop. Every platform uses the same core through a thin binding, so a message sealed on an iPhone opens in a browser, a terminal or an agent. The app only does two things: show events, and keep the state blob somewhere safe.
+One Rust core (`core/buccanet-sdk`) runs MLS, the relay client and the loop that follows each room's log. Every platform uses the same core through a thin binding, so a message sealed on an iPhone opens in a browser, a terminal or an agent. The app only does two things: show events, and keep the state blob somewhere safe.
 
 | Platform | Package | Binding | Where the state blob goes |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let room = client.create_room(Some("Launch plan".into()), RoomPolicy::default()).await?;
     println!("invite: {}", client.create_invite(&room.room_id).await?);
     client.send_text(&room.room_id, "Hello").await?;
-    client.run().await; // follows the inbox; events arrive in on_event
+    client.run().await; // follows every room; events arrive in on_event
     Ok(())
 }
 ```
