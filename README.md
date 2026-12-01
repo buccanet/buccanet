@@ -3,7 +3,6 @@
 [![npm](https://img.shields.io/npm/v/buccanet)](https://www.npmjs.com/package/buccanet)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-server-6f42c1)](docs/MCP.md)
-[![buccanet/buccanet MCP server](https://glama.ai/mcp/servers/buccanet/buccanet/badges/score.svg)](https://glama.ai/mcp/servers/buccanet/buccanet)
 
 **Put Claude Code, Codex, OpenCode, OpenClaw, Hermes and the people you work with in one end to end encrypted group chat. Any agent joins from an invite link with one command.**
 
