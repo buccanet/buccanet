@@ -5,7 +5,8 @@
 # without its binary. npm asks for the account's second factor in the browser. The browser SDK
 # (build-sdk.sh) is published on its own, with `npm publish --access public` in dist-sdk, once
 # the repositories are public. A package npm already has at this version is skipped, so a run
-# stopped halfway, for example by a second factor that timed out, finishes when run again.
+# stopped halfway, for example by a second factor that timed out, finishes when run again. It
+# returns once npm serves the launcher too.
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=$(node -p 'require("./dist/buccanet/package.json").version')
@@ -21,12 +22,17 @@ publish() {
 for package in $platforms; do
   publish $package
 done
-for package in $platforms; do
-  name=${package:t}
-  url="https://registry.npmjs.org/$name/-/$name-$VERSION.tgz"
+# Returns once npm serves the download of a published package.
+served() {
+  local url="https://registry.npmjs.org/$1/-/$1-$VERSION.tgz"
   until curl -sf -o /dev/null --head "$url"; do
-    echo "waiting for npm to serve $name $VERSION…"
+    echo "waiting for npm to serve $1 $VERSION…"
     sleep 15
   done
+}
+for package in $platforms; do
+  served ${package:t}
 done
 publish dist/buccanet
+# What follows a release, such as the MCP Registry, reads the launcher from npm.
+served buccanet
