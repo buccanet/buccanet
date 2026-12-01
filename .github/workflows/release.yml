@@ -1,9 +1,10 @@
-# Releases bucca to npm when a v* tag is pushed: the tests, the four binaries (macOS natively,
-# Linux cross built with cargo-zigbuild against glibc 2.28), then the platform packages and the
-# buccanet launcher, published in that order by packaging/npm/publish.sh. npm trusted publishing
-# authenticates the job with its GitHub OIDC token, so no npm token is stored and no second factor
-# is asked; each package trusts this workflow once, in its settings on npmjs.com. The packages
-# carry provenance, since the repository is public.
+# Releases bucca to npm when a v* tag is pushed. The tests and the Linux binaries (cross built with
+# cargo-zigbuild against glibc 2.28) run on Ubuntu, the macOS binaries on an Intel macOS runner,
+# which builds both Mac architectures; the publish job assembles the packages from those binaries
+# and publishes the platform packages, then the buccanet launcher, with packaging/npm/publish.sh.
+# npm trusted publishing authenticates the publish job with its GitHub OIDC token, so no npm
+# token is stored and no second factor is asked; each package trusts this workflow once, in its
+# settings on npmjs.com. The packages carry provenance, since the repository is public.
 name: Release
 
 on:
@@ -13,31 +14,83 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: macos-15
-    timeout-minutes: 90
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
       - name: The tag names the version of cli/Cargo.toml
         run: |
           version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "buccanet-cli") | .version')
           test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, bucca $version"; exit 1; }
-      - name: Rust targets and the Linux cross linker
-        run: |
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
-          brew install zig
-          cargo install cargo-zigbuild --locked --version 0.24.1
       - name: Tests
         run: cargo test --workspace --locked
-      - name: Build the npm packages
-        run: packaging/npm/build.sh aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: mlugg/setup-zig@v2.2.1
+      - name: Targets and cargo-zigbuild
+        run: |
+          rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+          cargo install cargo-zigbuild --locked --version 0.24.1
+      - name: Build
+        run: |
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            cargo zigbuild -p buccanet-cli --release --locked --target "$target.2.28"
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: bucca-linux
+          path: |
+            target/x86_64-unknown-linux-gnu/release/bucca
+            target/aarch64-unknown-linux-gnu/release/bucca
+
+  macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build both Mac architectures
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build -p buccanet-cli --release --locked --target "$target"
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: bucca-macos
+          path: |
+            target/aarch64-apple-darwin/release/bucca
+            target/x86_64-apple-darwin/release/bucca
+
+  publish:
+    needs: [test, linux, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: bucca-*
+          path: target
+          merge-multiple: true
+      - name: Assemble the packages from the built binaries
+        run: |
+          sudo apt-get install -y zsh
+          chmod +x target/*/release/bucca
+          PREBUILT=1 packaging/npm/build.sh aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24

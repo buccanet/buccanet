@@ -7,8 +7,9 @@
 #   packaging/npm/build.sh aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
 #
 # Linux binaries are cross built with cargo-zigbuild against glibc 2.28, so they run on any
-# distribution from 2018 on. Publish afterwards with `npm publish` in each dist folder,
-# platforms first.
+# distribution from 2018 on. With PREBUILT=1 the binaries are taken as they are from the build
+# folder, where the release workflow puts the ones its build jobs made. Publish afterwards with
+# publish.sh.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 METADATA=$(cargo metadata --no-deps --format-version 1)
@@ -29,10 +30,12 @@ for target in "$@"; do
   name=buccanet-$os-$cpu
   binary=bucca
   [[ $os == win32 ]] && binary=bucca.exe
-  case $os in
-    linux) cargo zigbuild -p buccanet-cli --release --target $target.2.28 ;;
-    *) cargo build -p buccanet-cli --release --target $target ;;
-  esac
+  if [[ -z ${PREBUILT:-} ]]; then
+    case $os in
+      linux) cargo zigbuild -p buccanet-cli --release --target $target.2.28 ;;
+      *) cargo build -p buccanet-cli --release --target $target ;;
+    esac
+  fi
   mkdir -p $DIST/$name/bin
   cp $TARGET_DIR/$target/release/$binary $DIST/$name/bin/
   cp LICENSE $DIST/$name/
