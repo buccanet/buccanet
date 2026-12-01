@@ -2,18 +2,19 @@
 
 use std::collections::BTreeMap;
 
-use buccanet_protocol::api::{DeviceKind, RoomPolicy};
-use buccanet_protocol::envelope::RoomRules;
+use buccanet_protocol::api::{DeviceKind, Limits};
+use buccanet_protocol::certificate::DeviceCertificate;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::error::SdkError;
-use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
-use crate::mls::{Leaf, StorageSnapshot};
+use crate::mls::StorageSnapshot;
+use crate::profiles::Profiles;
+use crate::room_state::RoomState;
 use crate::trust::Pins;
 
-const STATE_VERSION: u32 = 1;
-/// Messages kept per room on the device for display and history sharing.
-const MESSAGES_KEPT: usize = 1000;
+/// Version 2 follows rooms through their log and epoch tokens; version 1 had a device inbox.
+const STATE_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -44,94 +45,47 @@ pub struct AutoApprove {
     pub owners: Vec<Owner>,
 }
 
+/// The relay's keys as this device first saw them, and the limits it counts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RoomState {
-    pub room_id: String,
+pub struct RelayKeys {
     #[serde(with = "buccanet_protocol::b64")]
-    pub group_id: Vec<u8>,
-    pub title: Option<String>,
-    pub policy: RoomPolicy,
-    pub admin: bool,
-    pub start_seq: u64,
-    pub last_seq: u64,
-    pub members: Vec<MemberInfo>,
-    pub messages: Vec<ChatMessage>,
-    pub pending: Vec<PendingJoin>,
-    pub history_imported: bool,
-    /// The room has a public listing, as the relay last said.
-    #[serde(default)]
-    pub listed: bool,
-    /// The room rules this device holds, from a room admin.
-    #[serde(default)]
-    pub rules: Option<RoomRules>,
-    /// This device for a room it created, else the member whose Welcome let it in: the only
-    /// admin of a group without an admin list, and the only one whose history share counts.
-    #[serde(default)]
-    pub admin_id: String,
-    /// The room admins as the MLS group shows them. Only their commits, titles and rules count.
-    #[serde(default)]
-    pub admins: Vec<String>,
-    /// Messages this device has sealed in the room; the relay refuses a number it already saw.
-    #[serde(default)]
-    pub sealed: u64,
+    pub certificate_key: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub credential_key: Vec<u8>,
+    pub limits: Limits,
 }
 
-impl RoomState {
-    pub fn info(&self) -> RoomInfo {
-        RoomInfo {
-            room_id: self.room_id.clone(),
-            title: self.title.clone(),
-            policy: self.policy,
-            members: self.members.clone(),
-            admin: self.admin,
-            last_seq: self.last_seq,
-            rules: self.rules.clone(),
-            listed: self.listed,
-        }
-    }
+/// Today's anonymous credential and the counters it presented, per context.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wallet {
+    pub day: u64,
+    #[serde(default, with = "buccanet_protocol::b64")]
+    pub credential: Vec<u8>,
+    /// Context to the next counter to present in it.
+    #[serde(default)]
+    pub counters: BTreeMap<String, u32>,
+}
 
-    pub fn member(&self, device_id: &str) -> Option<&MemberInfo> {
-        self.members.iter().find(|member| member.device_id == device_id)
-    }
+/// An Ed25519 key pair this device holds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KeyPair {
+    #[serde(with = "buccanet_protocol::b64")]
+    pub private: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub public: Vec<u8>,
+}
 
-    pub fn is_admin(&self, device_id: &str) -> bool {
-        self.admins.iter().any(|admin| admin == device_id)
-    }
-
-    /// Takes the admin list the MLS group carries; a group without one has one admin.
-    pub fn adopt_admins(&mut self, listed: Option<Vec<String>>, me: &str) {
-        self.admins = listed.unwrap_or_else(|| vec![self.admin_id.clone()]);
-        self.admin = self.is_admin(me);
-    }
-
-    /// Rebuilds the member list from the MLS tree. Names and kinds come from `directory` (what
-    /// the relay reports) or the previous list; a leaf nobody reported shows as unverified.
-    pub fn reconcile_members(&mut self, leaves: &[Leaf], directory: &[MemberInfo]) {
-        let members: Vec<MemberInfo> = leaves
-            .iter()
-            .map(|leaf| {
-                let known = directory.iter().chain(&self.members).find(|member| member.device_id == leaf.device_id);
-                let mut member = known.cloned().unwrap_or_else(|| MemberInfo::unverified(&leaf.device_id));
-                member.admin = self.is_admin(&leaf.device_id);
-                member
-            })
-            .collect();
-        self.members = members;
-    }
-
-    /// Inserts in seq order, ignoring a seq already present.
-    pub fn store_message(&mut self, message: ChatMessage) {
-        if self.messages.iter().any(|existing| existing.seq == message.seq) {
-            return;
-        }
-        let at = self.messages.partition_point(|existing| existing.seq < message.seq);
-        self.messages.insert(at, message);
-        if self.messages.len() > MESSAGES_KEPT {
-            self.messages.remove(0);
-        }
-        self.last_seq = self.last_seq.max(self.messages.last().map_or(0, |last| last.seq));
-    }
+/// A join request this device sent and follows with its secret.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnRequest {
+    pub room_id: String,
+    pub request_id: String,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub secret: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,15 +93,38 @@ impl RoomState {
 pub struct Persisted {
     pub version: u32,
     pub identity: Identity,
-    pub cursor: u64,
+    pub relay: Option<RelayKeys>,
+    pub certificate: Option<DeviceCertificate>,
+    #[serde(default)]
+    pub wallet: Wallet,
     pub rooms: BTreeMap<String, RoomState>,
     pub auto_approve: AutoApprove,
-    /// Rooms this device asked to join: a Welcome for any other room is refused.
+    /// Join requests this device waits on: a Welcome for any other room is refused.
     #[serde(default)]
-    pub pending_joins: Vec<String>,
+    pub requests: Vec<OwnRequest>,
     #[serde(default)]
     pub pins: Pins,
+    /// Signed profiles of this device and of the members it shares a room with.
+    #[serde(default)]
+    pub profiles: Profiles,
+    /// The key that owns the slugs this device lists, so it can move them to another room.
+    #[serde(default)]
+    pub listing_key: Option<KeyPair>,
     pub mls: Vec<(String, String)>,
+}
+
+/// A state saved by Buccanet 1: the device's identity and keys carry over; its rooms lived on a
+/// relay protocol that no longer runs, so the device leaves them.
+pub struct Upgraded {
+    pub identity: Identity,
+    pub snapshot: StorageSnapshot,
+    pub old_groups: Vec<Vec<u8>>,
+    pub owners: AutoApprove,
+}
+
+pub enum Decoded {
+    Current(Box<Persisted>, StorageSnapshot),
+    Upgraded(Upgraded),
 }
 
 impl Persisted {
@@ -155,11 +132,15 @@ impl Persisted {
         Self {
             version: STATE_VERSION,
             identity,
-            cursor: 0,
+            relay: None,
+            certificate: None,
+            wallet: Wallet::default(),
             rooms: BTreeMap::new(),
             auto_approve: AutoApprove::default(),
-            pending_joins: Vec::new(),
+            requests: Vec::new(),
             pins: Pins::new(),
+            profiles: Profiles::new(),
+            listing_key: None,
             mls: Vec::new(),
         }
     }
@@ -171,17 +152,38 @@ impl Persisted {
         serde_json::to_vec(&copy).map_err(|error| SdkError::State(error.to_string()))
     }
 
-    pub fn decode(bytes: &[u8]) -> Result<(Persisted, StorageSnapshot), SdkError> {
-        let mut persisted: Persisted = serde_json::from_slice(bytes).map_err(|error| SdkError::State(error.to_string()))?;
-        if persisted.version != STATE_VERSION {
-            return Err(SdkError::State(format!("state version {} is not supported", persisted.version)));
+    pub fn decode(bytes: &[u8]) -> Result<Decoded, SdkError> {
+        let value: Value = serde_json::from_slice(bytes).map_err(|error| SdkError::State(error.to_string()))?;
+        match value.get("version").and_then(Value::as_u64) {
+            Some(1) => upgrade(value).map(Decoded::Upgraded),
+            Some(2) => {
+                let mut persisted: Persisted = serde_json::from_value(value).map_err(|error| SdkError::State(error.to_string()))?;
+                let snapshot = snapshot_of(std::mem::take(&mut persisted.mls))?;
+                Ok(Decoded::Current(Box::new(persisted), snapshot))
+            }
+            other => Err(SdkError::State(format!("state version {other:?} is not supported"))),
         }
-        let snapshot = std::mem::take(&mut persisted.mls)
-            .into_iter()
-            .map(|(key, value)| Ok((decode_b64(&key)?, decode_b64(&value)?)))
-            .collect::<Result<StorageSnapshot, SdkError>>()?;
-        Ok((persisted, snapshot))
     }
+}
+
+fn snapshot_of(mls: Vec<(String, String)>) -> Result<StorageSnapshot, SdkError> {
+    mls.into_iter().map(|(key, value)| Ok((decode_b64(&key)?, decode_b64(&value)?))).collect()
+}
+
+fn state_error(error: impl std::fmt::Display) -> SdkError {
+    SdkError::State(error.to_string())
+}
+
+fn upgrade(value: Value) -> Result<Upgraded, SdkError> {
+    let field = |name: &str| value.get(name).cloned().unwrap_or(Value::Null);
+    let identity: Identity = serde_json::from_value(field("identity")).map_err(state_error)?;
+    let owners: AutoApprove = serde_json::from_value(field("autoApprove")).unwrap_or_default();
+    let mls: Vec<(String, String)> = serde_json::from_value(field("mls")).map_err(state_error)?;
+    let old_groups = field("rooms")
+        .as_object()
+        .map(|rooms| rooms.values().filter_map(|room| room.get("groupId")?.as_str().and_then(|id| decode_b64(id).ok())).collect())
+        .unwrap_or_default();
+    Ok(Upgraded { identity, snapshot: snapshot_of(mls)?, old_groups, owners })
 }
 
 fn decode_b64(text: &str) -> Result<Vec<u8>, SdkError> {
@@ -192,46 +194,22 @@ fn decode_b64(text: &str) -> Result<Vec<u8>, SdkError> {
 mod tests {
     use super::*;
 
-    fn message(seq: u64) -> ChatMessage {
-        ChatMessage {
-            room_id: "r".into(),
-            seq,
-            sender_device_id: "d".into(),
-            author_name: "Ada".into(),
-            author_kind: DeviceKind::Agent,
-            text: format!("m{seq}"),
-            at: "2026-11-23T00:00:00Z".into(),
-            own: false,
-            shared: false,
-            mentions: vec![],
-            unreadable: false,
-        }
-    }
-
     #[test]
-    fn messages_stay_ordered_and_unique() {
-        let mut room = RoomState {
-            room_id: "r".into(),
-            group_id: vec![1],
-            title: None,
-            policy: RoomPolicy::default(),
-            admin: false,
-            start_seq: 1,
-            last_seq: 0,
-            members: vec![],
-            messages: vec![],
-            pending: vec![],
-            history_imported: false,
-            listed: false,
-            rules: None,
-            admin_id: String::new(),
-            admins: Vec::new(),
-            sealed: 0,
+    fn a_first_version_state_keeps_its_identity_and_leaves_its_rooms() {
+        let old = serde_json::json!({
+            "version": 1,
+            "identity": { "deviceId": "d", "token": "t", "name": "Ada", "kind": "agent", "relayUrl": "https://r", "publicKey": "AAAA" },
+            "cursor": 9,
+            "rooms": { "r1": { "groupId": "AQI" } },
+            "autoApprove": { "owners": [ { "deviceId": "o", "publicKey": "BBBB" } ] },
+            "mls": [ ["AQ", "Ag"] ]
+        });
+        let Decoded::Upgraded(upgraded) = Persisted::decode(&serde_json::to_vec(&old).unwrap()).unwrap() else {
+            panic!("expected an upgrade")
         };
-        for seq in [3, 1, 2, 3] {
-            room.store_message(message(seq));
-        }
-        assert_eq!(room.messages.iter().map(|m| m.seq).collect::<Vec<_>>(), vec![1, 2, 3]);
-        assert_eq!(room.last_seq, 3);
+        assert_eq!(upgraded.identity.name, "Ada");
+        assert_eq!(upgraded.old_groups, vec![vec![1, 2]]);
+        assert_eq!(upgraded.owners.owners[0].device_id, "o");
+        assert_eq!(upgraded.snapshot, vec![(vec![1], vec![2])]);
     }
 }

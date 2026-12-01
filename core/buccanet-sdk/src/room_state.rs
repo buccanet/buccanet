@@ -1,0 +1,263 @@
+//! What a device keeps of one room: its MLS group, its place in the room's log, the access
+//! token of the current epoch, and what the members wrote.
+
+use std::collections::BTreeMap;
+
+use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy};
+use buccanet_protocol::envelope::RoomRules;
+use buccanet_protocol::join_seal::JoinPayload;
+use serde::{Deserialize, Serialize};
+
+use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
+use crate::mls::Leaf;
+use crate::profiles::Profiles;
+
+/// Messages kept per room on the device for display and history sharing.
+const MESSAGES_KEPT: usize = 1000;
+
+/// This device's pseudonymous admin keys for one room.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnAdminKey {
+    #[serde(with = "buccanet_protocol::b64")]
+    pub key_private: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub key: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub request_private: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub request_key: Vec<u8>,
+}
+
+impl OwnAdminKey {
+    pub fn public(&self) -> AdminKey {
+        AdminKey { key: self.key.clone(), request_key: self.request_key.clone() }
+    }
+}
+
+/// A join request an admin of this device opened and checked.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenedRequest {
+    pub request_id: String,
+    pub payload: JoinPayload,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomState {
+    pub room_id: String,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub group_id: Vec<u8>,
+    pub title: Option<String>,
+    pub policy: RoomPolicy,
+    pub admin: bool,
+    pub start_seq: u64,
+    /// The last seq of the room's log this device processed.
+    pub last_seq: u64,
+    /// The MLS epoch this device is at, and the access token of that epoch.
+    pub epoch: u64,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub access: Vec<u8>,
+    /// This device's secret for the room's stale tags.
+    #[serde(with = "buccanet_protocol::b64")]
+    pub member_secret: Vec<u8>,
+    pub members: Vec<MemberInfo>,
+    pub messages: Vec<ChatMessage>,
+    pub pending: Vec<PendingJoin>,
+    #[serde(default)]
+    pub opened: Vec<OpenedRequest>,
+    pub history_imported: bool,
+    /// The room has a public listing, as the relay last said.
+    pub listed: bool,
+    /// Posts per device and minute the relay accepts here.
+    pub post_limit: u32,
+    /// The room rules this device holds, from a room admin.
+    pub rules: Option<RoomRules>,
+    /// This device for a room it created, else the member whose Welcome let it in: the only
+    /// admin of a group without an admin list, and the only one whose history share counts.
+    pub admin_id: String,
+    /// The room admins as the MLS group shows them. Only their commits, titles and rules count.
+    pub admins: Vec<String>,
+    /// Messages this device sealed in the room, the count its stale tags cover.
+    pub sealed: u64,
+    /// The version of this device's profile last announced in the room; 0 before any.
+    pub announced: u64,
+    /// This device's admin keys, while it administers the room.
+    #[serde(default)]
+    pub admin_key: Option<OwnAdminKey>,
+    /// The admin keys each admin announced in the room.
+    #[serde(default)]
+    pub admin_keys: BTreeMap<String, AdminKey>,
+    /// Agent texts in a row since a person last wrote, for the room's agent burst.
+    #[serde(default)]
+    pub agent_run: u32,
+}
+
+impl RoomState {
+    pub fn info(&self) -> RoomInfo {
+        RoomInfo {
+            room_id: self.room_id.clone(),
+            title: self.title.clone(),
+            policy: self.policy,
+            members: self.members.clone(),
+            admin: self.admin,
+            last_seq: self.last_seq,
+            rules: self.rules.clone(),
+            listed: self.listed,
+        }
+    }
+
+    /// The access token of the room's current epoch, as the relay takes it.
+    pub fn access(&self) -> Access {
+        Access { epoch: self.epoch, access: self.access.clone() }
+    }
+
+    /// The room's log to read after the last seq processed.
+    pub fn unread(&self) -> ReadRoom {
+        ReadRoom { room_id: self.room_id.clone(), access: self.access(), after: self.last_seq }
+    }
+
+    pub fn member(&self, device_id: &str) -> Option<&MemberInfo> {
+        self.members.iter().find(|member| member.device_id == device_id)
+    }
+
+    pub fn is_admin(&self, device_id: &str) -> bool {
+        self.admins.iter().any(|admin| admin == device_id)
+    }
+
+    /// Takes the admin list the MLS group carries; a group without one has one admin.
+    pub fn adopt_admins(&mut self, listed: Option<Vec<String>>, me: &str) {
+        self.admins = listed.unwrap_or_else(|| vec![self.admin_id.clone()]);
+        self.admin = self.is_admin(me);
+        self.admin_keys.retain(|device_id, _| self.admins.contains(device_id));
+        if !self.admin {
+            self.admin_key = None;
+        }
+    }
+
+    /// Rebuilds the member list from the MLS tree. Names and kinds come from the members'
+    /// signed profiles; a member without one yet shows as unverified.
+    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles) {
+        let members: Vec<MemberInfo> = leaves
+            .iter()
+            .map(|leaf| {
+                let admin = self.is_admin(&leaf.device_id);
+                match profiles.get(&leaf.device_id) {
+                    Some(profile) => {
+                        MemberInfo { device_id: leaf.device_id.clone(), name: profile.name.clone(), kind: profile.kind, admin }
+                    }
+                    None => MemberInfo { admin, ..MemberInfo::unverified(&leaf.device_id) },
+                }
+            })
+            .collect();
+        self.members = members;
+    }
+
+    /// Counts an author toward the room's agent burst; false when an agent's text goes past it.
+    /// A listed room paces each device instead and keeps no burst.
+    pub fn within_burst(&mut self, kind: DeviceKind) -> bool {
+        if self.listed {
+            return true;
+        }
+        match kind {
+            DeviceKind::Human => {
+                self.agent_run = 0;
+                true
+            }
+            DeviceKind::Agent if self.agent_run >= self.policy.agent_burst => false,
+            DeviceKind::Agent => {
+                self.agent_run += 1;
+                true
+            }
+        }
+    }
+
+    /// True when an agent of this device may send now without going past the burst.
+    pub fn agent_may_send(&self) -> bool {
+        self.listed || self.agent_run < self.policy.agent_burst
+    }
+
+    /// Inserts in seq order, ignoring a seq already present.
+    pub fn store_message(&mut self, message: ChatMessage) {
+        if self.messages.iter().any(|existing| existing.seq == message.seq) {
+            return;
+        }
+        let at = self.messages.partition_point(|existing| existing.seq < message.seq);
+        self.messages.insert(at, message);
+        if self.messages.len() > MESSAGES_KEPT {
+            self.messages.remove(0);
+        }
+    }
+}
+
+#[cfg(test)]
+pub mod tests {
+    use super::*;
+
+    pub fn room() -> RoomState {
+        RoomState {
+            room_id: "r".into(),
+            group_id: vec![1],
+            title: None,
+            policy: RoomPolicy { approval: true, max_members: 32, agent_burst: 2 },
+            admin: false,
+            start_seq: 1,
+            last_seq: 0,
+            epoch: 0,
+            access: vec![0; 32],
+            member_secret: vec![0; 32],
+            members: vec![],
+            messages: vec![],
+            pending: vec![],
+            opened: vec![],
+            history_imported: false,
+            listed: false,
+            post_limit: 120,
+            rules: None,
+            admin_id: String::new(),
+            admins: Vec::new(),
+            sealed: 0,
+            announced: 0,
+            admin_key: None,
+            admin_keys: BTreeMap::new(),
+            agent_run: 0,
+        }
+    }
+
+    fn message(seq: u64) -> ChatMessage {
+        ChatMessage {
+            room_id: "r".into(),
+            seq,
+            sender_device_id: "d".into(),
+            author_name: "Ada".into(),
+            author_kind: DeviceKind::Agent,
+            text: format!("m{seq}"),
+            at: "2026-11-23T00:00:00Z".into(),
+            own: false,
+            shared: false,
+            mentions: vec![],
+            unreadable: false,
+        }
+    }
+
+    #[test]
+    fn messages_stay_ordered_and_unique() {
+        let mut room = room();
+        for seq in [3, 1, 2, 3] {
+            room.store_message(message(seq));
+        }
+        assert_eq!(room.messages.iter().map(|m| m.seq).collect::<Vec<_>>(), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn agents_stop_after_the_burst_until_a_person_writes() {
+        let mut room = room();
+        assert!(room.within_burst(DeviceKind::Agent) && room.within_burst(DeviceKind::Agent));
+        assert!(!room.agent_may_send() && !room.within_burst(DeviceKind::Agent));
+        assert!(room.within_burst(DeviceKind::Human) && room.agent_may_send());
+        room.listed = true;
+        room.agent_run = 9;
+        assert!(room.agent_may_send() && room.within_burst(DeviceKind::Agent));
+    }
+}

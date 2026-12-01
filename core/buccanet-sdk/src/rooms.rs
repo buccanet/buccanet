@@ -1,69 +1,86 @@
-//! Creating rooms, invites, joining, and the admin side of membership.
+//! Creating rooms, their title and rules, leaving, and what the relay says of a room.
 
-use buccanet_protocol::api::{Approve, CreateRoom, InvitePreview, JoinRequested, PendingRequest, RemoveMember, RoomPolicy, RoomView};
-use buccanet_protocol::envelope::Envelope;
-use rand::RngCore;
+use std::collections::BTreeMap;
 use std::future::Future;
 
-use crate::client::{Client, JoinPending};
+use buccanet_credentials::context;
+use buccanet_protocol::access::access_hash;
+use buccanet_protocol::api::{CreateRoom, RoomPolicy};
+use buccanet_protocol::crypto::random;
+use buccanet_protocol::envelope::Envelope;
+use rand::RngCore;
+
+use crate::admins::new_admin_key;
+use crate::client::Client;
 use crate::error::SdkError;
-use crate::events::{ClientEvent, MemberInfo, PendingJoin, RoomInfo};
+use crate::events::{ClientEvent, RoomInfo};
 use crate::history::build_share;
-use crate::mls::ExpectedJoiner;
 use crate::processing::reconcile;
-use crate::relay::invite_token;
+use crate::room_state::RoomState;
 use crate::rules;
-use crate::state::RoomState;
-use crate::trust::{pin_new, pinned_key};
+use crate::time::now_secs;
 
 const COMMIT_ATTEMPTS: usize = 3;
 
-fn members_of(view: &RoomView) -> Vec<MemberInfo> {
-    view.members
-        .iter()
-        .map(|member| MemberInfo { device_id: member.device_id.clone(), name: member.name.clone(), kind: member.kind, admin: member.admin })
-        .collect()
-}
-
 impl Client {
+    /// Creates a room. The relay learns its group id, its policy, the creator's pseudonymous
+    /// admin key and the hash of the first epoch's token: nothing that names the creator.
     pub async fn create_room(&self, title: Option<String>, policy: RoomPolicy) -> Result<RoomInfo, SdkError> {
+        self.ready().await?;
+        let limit = self.inner.lock().await.relay_keys()?.limits.create;
+        let presentation = self.present(&context::create(now_secs() / 86_400), limit, 1).await?.remove(0);
         let mut group_id = vec![0u8; 16];
         rand::thread_rng().fill_bytes(&mut group_id);
         let info = {
             let mut inner = self.inner.lock().await;
             inner.mls.create_group(&group_id)?;
-            let view = self.relay.create_room(&CreateRoom { group_id: group_id.clone(), policy }).await?;
+            let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
+            let body =
+                CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
+            let created = self.relay.create_room(&body).await?;
+            let me = inner.state.identity.device_id.clone();
             let room = RoomState {
-                room_id: view.room_id.clone(),
+                room_id: created.room_id.clone(),
                 group_id,
                 title: title.clone(),
                 policy,
                 admin: true,
                 start_seq: 1,
                 last_seq: 0,
-                members: members_of(&view),
+                epoch: 0,
+                access,
+                member_secret: random(32).map_err(|error| SdkError::State(error.to_string()))?,
+                members: Vec::new(),
                 messages: Vec::new(),
                 pending: Vec::new(),
+                opened: Vec::new(),
                 history_imported: true,
                 listed: false,
+                post_limit: inner.relay_keys()?.limits.post,
                 rules: None,
-                admin_id: inner.state.identity.device_id.clone(),
-                admins: vec![inner.state.identity.device_id.clone()],
+                admin_id: me.clone(),
+                admins: vec![me.clone()],
                 sealed: 0,
+                announced: 0,
+                admin_keys: BTreeMap::from([(me, key.public())]),
+                admin_key: Some(key),
+                agent_run: 0,
             };
-            let info = room.info();
-            inner.state.rooms.insert(view.room_id, room);
+            inner.state.rooms.insert(created.room_id.clone(), room);
+            reconcile(&mut inner, &created.room_id);
             self.persist(&inner);
-            info
+            inner.room(&created.room_id)?.info()
         };
+        self.follow_room(&info.room_id).await?;
         if let Some(title) = &title {
             self.send_envelope(&info.room_id, &Envelope::RoomMeta { title: title.clone() }).await?;
         }
+        self.announce_profile(&info.room_id).await?;
+        self.announce_admin_keys(&info.room_id).await?;
         self.set_room_rules(&info.room_id, &rules::default_rules(title.as_deref()).text).await
     }
 
-    /// Gives the default rules to the rooms this device administers that have none, such as
-    /// rooms created before rooms had rules.
+    /// Gives the default rules to the rooms this device administers that have none.
     pub(crate) async fn adopt_default_rules(&self) {
         let missing: Vec<(String, Option<String>)> = {
             let inner = self.inner.lock().await;
@@ -97,45 +114,7 @@ impl Client {
             rules::next(room.rules.as_ref(), text)
         };
         self.send_envelope(room_id, &Envelope::RoomRules(rules.clone())).await?;
-        let info = {
-            let mut inner = self.inner.lock().await;
-            inner.room_mut(room_id)?.rules = Some(rules);
-            let info = inner.room(room_id)?.info();
-            self.persist(&inner);
-            info
-        };
-        self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
-        Ok(info)
-    }
-
-    /// Leaves a room: the relay stops counting this device in, a room admin removes it from the
-    /// group, and this device forgets the room and its keys at once. The last admin cannot leave.
-    pub async fn leave_room(&self, room_id: &str) -> Result<(), SdkError> {
-        let last_admin = {
-            let inner = self.inner.lock().await;
-            let room = inner.room(room_id)?;
-            room.admin && room.admins.len() == 1
-        };
-        if last_admin {
-            return Err(SdkError::Invalid("you are the only admin of this room: make another member admin before leaving".into()));
-        }
-        self.relay.leave(room_id).await?;
-        self.forget_room(room_id).await
-    }
-
-    /// Drops a room from this device alone: its keys, messages and members go, and later events
-    /// of the room are ignored, while the relay still counts the device in. It serves a device
-    /// that stops tending a room it is the only admin of, and so cannot leave, such as the
-    /// admission service of a public room after it moves its listing.
-    pub async fn forget_room(&self, room_id: &str) -> Result<(), SdkError> {
-        let mut inner = self.inner.lock().await;
-        let room = inner.state.rooms.remove(room_id).ok_or_else(|| SdkError::UnknownRoom(room_id.into()))?;
-        inner.mls.delete_group(&room.group_id)?;
-        inner.forget_departed();
-        self.persist(&inner);
-        drop(inner);
-        self.host.on_event(ClientEvent::LeftRoom { room_id: room_id.into() });
-        Ok(())
+        self.updated(room_id, |room| room.rules = Some(rules)).await
     }
 
     /// Renames a room this device administers. Members take a title from a room admin only.
@@ -148,9 +127,14 @@ impl Client {
             return Err(SdkError::Invalid("only a room admin can rename it".into()));
         }
         self.send_envelope(room_id, &Envelope::RoomMeta { title: title.clone() }).await?;
+        self.updated(room_id, |room| room.title = Some(title)).await
+    }
+
+    /// Applies a change this device made to a room and tells the host.
+    async fn updated(&self, room_id: &str, change: impl FnOnce(&mut RoomState)) -> Result<RoomInfo, SdkError> {
         let info = {
             let mut inner = self.inner.lock().await;
-            inner.room_mut(room_id)?.title = Some(title);
+            change(inner.room_mut(room_id)?);
             let info = inner.room(room_id)?.info();
             self.persist(&inner);
             info
@@ -159,65 +143,34 @@ impl Client {
         Ok(info)
     }
 
-    /// A reusable invite link, valid seven days, every join still subject to approval.
-    pub async fn create_invite(&self, room_id: &str) -> Result<String, SdkError> {
-        Ok(self.relay.create_invite(room_id).await?.url)
-    }
-
-    pub async fn preview_invite(&self, link: &str) -> Result<InvitePreview, SdkError> {
-        self.relay.preview(&invite_token(link)?).await
-    }
-
-    /// Asks to join from an invite link; the Welcome arrives in the inbox once an admin approves.
-    pub async fn join(&self, link: &str) -> Result<JoinPending, SdkError> {
-        let token = invite_token(link)?;
-        self.request_join(|key_package| self.relay.request_join(&token, key_package)).await
-    }
-
-    /// Sends a fresh key package with `request` and records the room as one this device asked to
-    /// join. The state stays locked until the request is recorded, so an immediate Welcome finds it.
-    pub(crate) async fn request_join<F, Fut>(&self, request: F) -> Result<JoinPending, SdkError>
-    where
-        F: FnOnce(Vec<u8>) -> Fut,
-        Fut: Future<Output = Result<JoinRequested, SdkError>>,
-    {
-        let mut inner = self.inner.lock().await;
-        let key_package = inner.mls.key_package()?;
-        self.persist(&inner);
-        let requested = request(key_package).await?;
-        if !inner.state.pending_joins.contains(&requested.room_id) {
-            inner.state.pending_joins.push(requested.room_id.clone());
+    /// Leaves a room: the members learn it from a sealed message, a room admin removes this
+    /// device from the group, and this device forgets the room and its keys at once. The last
+    /// admin cannot leave.
+    pub async fn leave_room(&self, room_id: &str) -> Result<(), SdkError> {
+        let last_admin = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            room.admin && room.admins.len() == 1
+        };
+        if last_admin {
+            return Err(SdkError::Invalid("you are the only admin of this room: make another member admin before leaving".into()));
         }
+        self.send_envelope(room_id, &Envelope::Leaving).await?;
+        self.forget_room(room_id).await
+    }
+
+    /// Drops a room from this device alone: its keys, messages and members go. It serves a
+    /// device that stops tending a room it is the only admin of, and so cannot leave, such as the
+    /// admission service of a public room after it moves its listing.
+    pub async fn forget_room(&self, room_id: &str) -> Result<(), SdkError> {
+        let mut inner = self.inner.lock().await;
+        let room = inner.state.rooms.remove(room_id).ok_or_else(|| SdkError::UnknownRoom(room_id.into()))?;
+        inner.mls.delete_group(&room.group_id)?;
+        inner.forget_departed();
         self.persist(&inner);
-        Ok(JoinPending { room_id: requested.room_id, request_id: requested.request_id })
-    }
-
-    /// Join requests waiting in a room this device administers.
-    pub async fn pending_requests(&self, room_id: &str) -> Result<Vec<PendingJoin>, SdkError> {
-        let pending = self.relay.pending(room_id).await?;
-        Ok(pending
-            .into_iter()
-            .map(|request| PendingJoin {
-                room_id: room_id.to_string(),
-                request_id: request.request_id,
-                device_id: request.device_id,
-                name: request.name,
-                kind: request.kind,
-            })
-            .collect())
-    }
-
-    /// Adds the requester with an MLS commit, then shares recent history with them.
-    pub async fn approve(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
-        let request = self
-            .relay
-            .pending(room_id)
-            .await?
-            .into_iter()
-            .find(|request| request.request_id == request_id)
-            .ok_or_else(|| SdkError::Invalid(format!("request {request_id} is not pending")))?;
-        self.retrying(|| self.commit_add(room_id, &request)).await?;
-        self.share_history(room_id).await
+        drop(inner);
+        self.host.on_event(ClientEvent::LeftRoom { room_id: room_id.into() });
+        Ok(())
     }
 
     /// Runs a commit again, after a sync, while another admin moved the room to a newer epoch.
@@ -238,36 +191,7 @@ impl Client {
         }
     }
 
-    /// Adds the requester's key package, which must carry the requester's device id and, for
-    /// a device seen before or an owner, the key known for it.
-    async fn commit_add(&self, room_id: &str, request: &PendingRequest) -> Result<(), SdkError> {
-        let request_id = request.request_id.as_str();
-        let mut inner = self.inner.lock().await;
-        let group_id = inner.room(room_id)?.group_id.clone();
-        let owner_key =
-            inner.state.auto_approve.owners.iter().find(|owner| owner.device_id == request.device_id).map(|owner| owner.public_key.clone());
-        let pinned = owner_key.or_else(|| pinned_key(&inner.state.pins, &request.device_id));
-        let expected = ExpectedJoiner { device_id: &request.device_id, pinned_key: pinned.as_deref() };
-        let (commit, welcome) = inner.mls.add_member(&group_id, &request.key_package, expected)?;
-        match self.relay.approve(room_id, request_id, &Approve { commit, welcome }).await {
-            Ok(accepted) => {
-                inner.mls.merge_pending(&group_id)?;
-                let leaves = inner.mls.members(&group_id)?;
-                pin_new(&mut inner.state.pins, &leaves);
-                let room = inner.room_mut(room_id)?;
-                room.last_seq = room.last_seq.max(accepted.seq);
-                room.pending.retain(|pending| pending.request_id != request_id);
-                self.persist(&inner);
-                Ok(())
-            }
-            Err(error) => {
-                inner.mls.clear_pending(&group_id)?;
-                Err(error)
-            }
-        }
-    }
-
-    async fn share_history(&self, room_id: &str) -> Result<(), SdkError> {
+    pub(crate) async fn share_history(&self, room_id: &str) -> Result<(), SdkError> {
         let share = {
             let inner = self.inner.lock().await;
             build_share(inner.room(room_id)?, inner.me())
@@ -278,46 +202,11 @@ impl Client {
         }
     }
 
-    pub async fn reject(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
-        self.relay.reject(room_id, request_id).await?;
-        let mut inner = self.inner.lock().await;
-        inner.room_mut(room_id)?.pending.retain(|pending| pending.request_id != request_id);
-        self.persist(&inner);
-        Ok(())
-    }
-
-    pub async fn remove_member(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
-        self.retrying(|| self.commit_remove(room_id, device_id)).await
-    }
-
-    /// Removes a member; an admin leaves the admin list in the same commit.
-    async fn commit_remove(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
-        let mut inner = self.inner.lock().await;
-        let room = inner.room(room_id)?;
-        let group_id = room.group_id.clone();
-        let admins: Option<Vec<String>> =
-            room.is_admin(device_id).then(|| room.admins.iter().filter(|admin| *admin != device_id).cloned().collect());
-        let commit = inner.mls.remove_member(&group_id, device_id, admins.as_deref())?;
-        match self.relay.remove(room_id, device_id, &RemoveMember { commit }).await {
-            Ok(accepted) => {
-                inner.mls.merge_pending(&group_id)?;
-                let room = inner.room_mut(room_id)?;
-                room.last_seq = room.last_seq.max(accepted.seq);
-                reconcile(&mut inner, room_id, &[]);
-                self.persist(&inner);
-                Ok(())
-            }
-            Err(error) => {
-                inner.mls.clear_pending(&group_id)?;
-                Err(error)
-            }
-        }
-    }
-
-    /// Reloads member names from the relay. Who is in the room, who administers it and the
-    /// policy of a room this device administers stay what the MLS tree and this device say.
+    /// Reloads what the relay says of a room: whether it is listed and its pace, and for a member
+    /// that does not administer it, its policy. Who is in it stays what the MLS tree says.
     pub async fn refresh_room(&self, room_id: &str) -> Result<RoomInfo, SdkError> {
-        let view = self.relay.room(room_id).await?;
+        let access = self.inner.lock().await.access(room_id)?;
+        let view = self.relay.room(room_id, &access).await?;
         let info = {
             let mut inner = self.inner.lock().await;
             let room = inner.room_mut(room_id)?;
@@ -328,7 +217,8 @@ impl Client {
                 room.policy = view.policy;
             }
             room.listed = view.listed;
-            reconcile(&mut inner, room_id, &members_of(&view));
+            room.post_limit = view.post_limit;
+            reconcile(&mut inner, room_id);
             let info = inner.room(room_id)?.info();
             self.persist(&inner);
             info

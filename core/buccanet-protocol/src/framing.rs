@@ -3,7 +3,7 @@
 use openmls::prelude::{ContentType, MlsMessageBodyIn, MlsMessageIn, ProtocolMessage};
 use tls_codec::Deserialize;
 
-use crate::events::MessageKind;
+use crate::log::MessageKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Framing {

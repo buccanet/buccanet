@@ -1,19 +1,97 @@
-//! Room admins: an admin names another member admin, or takes the role back, through an MLS
-//! commit that replaces the group's admin list.
+//! Room admins: the MLS admin list, the pseudonymous keys each admin signs its requests to the
+//! relay with, and the commits only an admin makes (naming admins, removing members).
 
-use buccanet_protocol::api::SetAdmins;
+use buccanet_protocol::access::access_hash;
+use buccanet_protocol::admin_auth::Signed;
+use buccanet_protocol::api::{Accepted, AdminAction, AdminKey};
+use buccanet_protocol::crypto;
+use buccanet_protocol::envelope::Envelope;
+use serde::de::DeserializeOwned;
 
-use crate::client::Client;
+use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
-use crate::processing::reconcile;
-use crate::state::RoomState;
+use crate::processing::{next_epoch, reconcile};
+use crate::room_state::{OwnAdminKey, RoomState};
+
+fn crypto_error(error: impl std::fmt::Display) -> SdkError {
+    SdkError::State(format!("crypto: {error}"))
+}
+
+/// A fresh pair of admin keys for one room.
+pub fn new_admin_key() -> Result<OwnAdminKey, SdkError> {
+    let (key_private, key) = crypto::new_signing_key().map_err(crypto_error)?;
+    let (request_private, request_key) = crypto::new_hpke_key().map_err(crypto_error)?;
+    Ok(OwnAdminKey { key_private, key, request_private, request_key })
+}
 
 impl Client {
+    /// Signs an admin request for a room with this device's admin key, while the state is held.
+    pub(crate) async fn signed_request<R: DeserializeOwned>(
+        &self,
+        inner: &Inner,
+        room_id: &str,
+        action: AdminAction,
+    ) -> Result<R, SdkError> {
+        let room = inner.room(room_id)?;
+        let key = room.admin_key.as_ref().ok_or_else(|| SdkError::Invalid("only a room admin can do this".into()))?;
+        let payload = serde_json::to_string(&action).map_err(|error| SdkError::State(error.to_string()))?;
+        let signed = Signed::new(&key.key_private, &key.key, room_id, room.epoch, payload).map_err(crypto_error)?;
+        self.relay.admin(room_id, &signed).await
+    }
+
+    /// Signs and sends an admin request that changes nothing this device holds.
+    pub(crate) async fn admin_request<R: DeserializeOwned>(&self, room_id: &str, action: AdminAction) -> Result<R, SdkError> {
+        let inner = self.inner.lock().await;
+        self.signed_request(&inner, room_id, action).await
+    }
+
+    /// Gives this device admin keys for a room it now administers and announces them, so the
+    /// other admins register them with the relay.
+    pub(crate) async fn announce_admin_keys(&self, room_id: &str) -> Result<(), SdkError> {
+        let public = {
+            let mut inner = self.inner.lock().await;
+            let me = inner.state.identity.device_id.clone();
+            let room = inner.room_mut(room_id)?;
+            if !room.admin {
+                return Ok(());
+            }
+            let key = match &room.admin_key {
+                Some(key) => key.clone(),
+                None => new_admin_key()?,
+            };
+            room.admin_key = Some(key.clone());
+            room.admin_keys.insert(me, key.public());
+            self.persist(&inner);
+            key.public()
+        };
+        self.send_envelope(room_id, &Envelope::AdminKeys(public)).await.map(|_| ())
+    }
+
+    /// Registers another admin's keys with the relay.
+    pub(crate) async fn register_admin_key(&self, room_id: &str, key: AdminKey) -> Result<(), SdkError> {
+        let _: serde_json::Value = self.admin_request(room_id, AdminAction::AddAdminKey { admin: key }).await?;
+        Ok(())
+    }
+
+    /// Announces admin keys in the rooms where this device became admin while away.
+    pub(crate) async fn catch_up_admin_duties(&self) {
+        let owed: Vec<String> = {
+            let inner = self.inner.lock().await;
+            inner.state.rooms.values().filter(|room| room.admin && room.admin_key.is_none()).map(|room| room.room_id.clone()).collect()
+        };
+        for room_id in owed {
+            if let Err(error) = self.announce_admin_keys(&room_id).await {
+                self.host.on_event(ClientEvent::Error { message: format!("admin keys for room {room_id}: {error}") });
+            }
+        }
+    }
+
     /// Makes a member an admin of a room this device administers, or takes the role back. A
-    /// room keeps at least one admin, and each member must run a Buccanet that knows admin lists.
+    /// room keeps at least one admin.
     pub async fn set_admin(&self, room_id: &str, device_id: &str, admin: bool) -> Result<RoomInfo, SdkError> {
         self.retrying(|| self.commit_admins(room_id, device_id, admin)).await?;
+        self.follow_room(room_id).await?;
         let info = self.room(room_id).await?;
         self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
         Ok(info)
@@ -24,18 +102,48 @@ impl Client {
         let room = inner.room(room_id)?;
         let group_id = room.group_id.clone();
         let admins = next_admins(room, device_id, admin)?;
-        let outdated = inner.mls.without_admin_support(&group_id)?;
-        if !outdated.is_empty() {
-            return Err(outdated_error(room, &outdated, inner.state.identity.device_id.as_str()));
-        }
+        let drop_keys =
+            if admin { Vec::new() } else { room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default() };
         let commit = inner.mls.set_admins(&group_id, &admins)?;
-        match self.relay.set_admins(room_id, &SetAdmins { commit, admins }).await {
+        let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
+        let action = AdminAction::SetAdmins { commit, next_access_hash, drop_keys };
+        self.commit_change(&mut inner, room_id, action).await
+    }
+
+    pub async fn remove_member(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
+        self.retrying(|| self.commit_remove(room_id, device_id)).await?;
+        self.follow_room(room_id).await
+    }
+
+    /// Removes a member; an admin leaves the admin list in the same commit and its keys the relay.
+    async fn commit_remove(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
+        let mut inner = self.inner.lock().await;
+        let room = inner.room(room_id)?;
+        if !room.admin {
+            return Err(SdkError::Invalid("only a room admin can remove a member".into()));
+        }
+        let group_id = room.group_id.clone();
+        let admins: Option<Vec<String>> =
+            room.is_admin(device_id).then(|| room.admins.iter().filter(|admin| *admin != device_id).cloned().collect());
+        let drop_keys = room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default();
+        let commit = inner.mls.remove_member(&group_id, device_id, admins.as_deref())?;
+        let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
+        let action = AdminAction::Remove { commit, next_access_hash, removed: 1, drop_keys };
+        self.commit_change(&mut inner, room_id, action).await
+    }
+
+    /// Sends a staged commit as an admin request; merges it once the relay ordered it, or drops
+    /// it when the relay refused.
+    async fn commit_change(&self, inner: &mut Inner, room_id: &str, action: AdminAction) -> Result<(), SdkError> {
+        let group_id = inner.room(room_id)?.group_id.clone();
+        match self.signed_request::<Accepted>(inner, room_id, action).await {
             Ok(accepted) => {
                 inner.mls.merge_pending(&group_id)?;
+                next_epoch(inner, room_id, None).map_err(SdkError::State)?;
                 let room = inner.room_mut(room_id)?;
                 room.last_seq = room.last_seq.max(accepted.seq);
-                reconcile(&mut inner, room_id, &[]);
-                self.persist(&inner);
+                reconcile(inner, room_id);
+                self.persist(inner);
                 Ok(())
             }
             Err(error) => {
@@ -70,21 +178,9 @@ fn next_admins(room: &RoomState, device_id: &str, admin: bool) -> Result<Vec<Str
     Ok(admins)
 }
 
-/// Why a room whose members include devices older than admin lists cannot get a second admin.
-fn outdated_error(room: &RoomState, outdated: &[String], me: &str) -> SdkError {
-    if outdated.iter().any(|device_id| device_id == me) {
-        return SdkError::Invalid(
-            "this room was created before Buccanet had several admins per room: create a new room to name other admins".into(),
-        );
-    }
-    let names: Vec<String> =
-        outdated.iter().map(|device_id| room.member(device_id).map_or_else(|| device_id.clone(), |member| member.name.clone())).collect();
-    SdkError::Invalid(format!("{} must update Buccanet and join again before this room can have several admins", names.join(", ")))
-}
-
 #[cfg(test)]
 mod tests {
-    use buccanet_protocol::api::{DeviceKind, RoomPolicy};
+    use buccanet_protocol::api::DeviceKind;
 
     use super::*;
     use crate::events::MemberInfo;
@@ -92,22 +188,11 @@ mod tests {
     fn room(admins: &[&str]) -> RoomState {
         let member = |id: &str| MemberInfo { device_id: id.into(), name: id.to_uppercase(), kind: DeviceKind::Human, admin: false };
         RoomState {
-            room_id: "r".into(),
-            group_id: vec![1],
-            title: None,
-            policy: RoomPolicy::default(),
             admin: admins.contains(&"ada"),
-            start_seq: 1,
-            last_seq: 0,
             members: vec![member("ada"), member("bob")],
-            messages: vec![],
-            pending: vec![],
-            history_imported: true,
-            listed: false,
-            rules: None,
             admin_id: "ada".into(),
             admins: admins.iter().map(|id| id.to_string()).collect(),
-            sealed: 0,
+            ..crate::room_state::tests::room()
         }
     }
 

@@ -1,6 +1,6 @@
 [package]
 name = "buccanet-protocol"
-description = "Buccanet protocol v1: relay API types, stream events, message envelope and MLS framing."
+description = "Buccanet protocol v2: relay API types, room log, message envelope, sealed joins and MLS framing."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,7 +15,7 @@ thiserror.workspace = true
 openmls.workspace = true
 tls_codec.workspace = true
 openmls_rust_crypto.workspace = true
-openmls_basic_credential.workspace = true
+openmls_traits.workspace = true
 
 [dev-dependencies]
-openmls_traits.workspace = true
+openmls_basic_credential.workspace = true

@@ -1,0 +1,30 @@
+[package]
+name = "buccanet-credentials"
+description = "Buccanet anonymous rate limited credentials: a device proves it stayed under a limit without the relay learning which device it is."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Keyed verification anonymous credentials (µCMZ), MIT. Pinned: the crate is young and unaudited.
+cmz = "=0.4.2"
+# What the cmz macros expand to, at the versions cmz 0.4.2 uses.
+curve25519-dalek = { version = "5", features = ["group", "rand_core"] }
+ff = "0.14"
+group = "0.14"
+hash2group = { version = "0.1.2", features = ["rfc9380", "curve25519-dalek"] }
+sigma-compiler = "0.3.0"
+generic_static = "0.2"
+lazy_static = "1"
+postcard = { version = "1", features = ["alloc"] }
+serde = { version = "1", features = ["derive"] }
+serde_with = "3"
+serde_bytes = "0.11"
+rand = "0.10"
+sha2_11 = { package = "sha2", version = "0.11" }
+thiserror.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }

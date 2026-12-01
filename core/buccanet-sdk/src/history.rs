@@ -2,7 +2,7 @@
 
 use buccanet_protocol::envelope::{Author, Envelope, HISTORY_SHARE_MAX_BYTES, HISTORY_SHARE_MAX_MESSAGES, SharedMessage};
 
-use crate::state::RoomState;
+use crate::room_state::RoomState;
 
 /// The latest messages that fit the size cap, oldest first. Shared messages are not re-shared.
 pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {

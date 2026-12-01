@@ -2,12 +2,14 @@
 
 use std::collections::HashMap;
 
-use buccanet_protocol::{ADMINS_EXTENSION, CIPHERSUITE};
+use buccanet_protocol::CIPHERSUITE;
 use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::OpenMlsProvider;
+use openmls_traits::crypto::OpenMlsCrypto;
+use openmls_traits::signatures::Signer;
 
 use crate::error::SdkError;
 
@@ -38,8 +40,13 @@ pub struct ReviewedCommit {
 }
 
 pub enum Incoming {
-    Application { sender: String, plaintext: Vec<u8> },
+    Application {
+        sender: String,
+        plaintext: Vec<u8>,
+    },
     Commit(ReviewedCommit),
+    /// A message this device sent, back from the room's log: already applied when it was sent.
+    Own,
     Ignored,
 }
 
@@ -72,27 +79,10 @@ fn leaf_of(node: &LeafNode) -> Leaf {
     Leaf { device_id: identity_of(node.credential()), signature_key: node.signature_key().as_slice().to_vec() }
 }
 
-/// What every leaf this device creates supports beyond the defaults: the admin list.
-fn capabilities() -> Capabilities {
-    Capabilities::builder().extensions(vec![ExtensionType::Unknown(ADMINS_EXTENSION)]).build()
-}
+mod access;
+mod admins;
 
-fn admins_in(extensions: &Extensions<GroupContext>) -> Result<Option<Vec<String>>, SdkError> {
-    extensions
-        .unknown(ADMINS_EXTENSION)
-        .map(|extension| serde_json::from_slice(&extension.0).map_err(|error| SdkError::Mls(format!("admin list: {error}"))))
-        .transpose()
-}
-
-/// The group's extensions with `admins` as its admin list, required of every member.
-fn with_admins(group: &MlsGroup, admins: &[String]) -> Result<Extensions<GroupContext>, SdkError> {
-    let mut extensions = group.extensions().clone();
-    let required = RequiredCapabilitiesExtension::new(&[ExtensionType::Unknown(ADMINS_EXTENSION)], &[], &[]);
-    let list = serde_json::to_vec(admins).map_err(|error| SdkError::Mls(error.to_string()))?;
-    extensions.add_or_replace(Extension::RequiredCapabilities(required)).map_err(SdkError::mls)?;
-    extensions.add_or_replace(Extension::Unknown(ADMINS_EXTENSION, UnknownExtension(list))).map_err(SdkError::mls)?;
-    Ok(extensions)
-}
+use admins::{admins_in, capabilities, with_admins};
 
 fn decode_message(bytes: &[u8]) -> Result<MlsMessageIn, SdkError> {
     MlsMessageIn::tls_deserialize_exact(bytes).map_err(SdkError::mls)
@@ -132,6 +122,16 @@ impl MlsEngine {
 
     pub fn public_key(&self) -> Vec<u8> {
         self.signer.public().to_vec()
+    }
+
+    /// Signs `bytes` with this device's MLS signing key, the key every leaf of it carries.
+    pub fn sign(&self, bytes: &[u8]) -> Result<Vec<u8>, SdkError> {
+        self.signer.sign(bytes).map_err(SdkError::mls)
+    }
+
+    /// True when `signature` over `bytes` was made with the signing key `public_key`.
+    pub fn verify(&self, bytes: &[u8], public_key: &[u8], signature: &[u8]) -> bool {
+        self.provider.crypto().verify_signature(CIPHERSUITE.signature_algorithm(), bytes, public_key, signature).is_ok()
     }
 
     fn load(&self, group_id: &[u8]) -> Result<MlsGroup, SdkError> {
@@ -209,33 +209,6 @@ impl MlsEngine {
         serialize(bundle.commit())
     }
 
-    /// The group's admin list, or None while its creator is its only admin.
-    pub fn admins(&self, group_id: &[u8]) -> Result<Option<Vec<String>>, SdkError> {
-        admins_in(self.load(group_id)?.extensions())
-    }
-
-    /// Members whose leaf cannot hold an admin list: devices on a Buccanet older than admin lists.
-    pub fn without_admin_support(&self, group_id: &[u8]) -> Result<Vec<String>, SdkError> {
-        let group = self.load(group_id)?;
-        let extension = ExtensionType::Unknown(ADMINS_EXTENSION);
-        Ok(group
-            .public_group()
-            .members()
-            .filter(|member| {
-                !group.public_group().leaf(member.index).is_some_and(|leaf| leaf.capabilities().extensions().contains(&extension))
-            })
-            .map(|member| identity_of(&member.credential))
-            .collect())
-    }
-
-    /// Stages a commit that replaces the admin list; returns it to send.
-    pub fn set_admins(&self, group_id: &[u8], admins: &[String]) -> Result<Vec<u8>, SdkError> {
-        let mut group = self.load(group_id)?;
-        let extensions = with_admins(&group, admins)?;
-        let (commit, _, _) = group.update_group_context_extensions(&self.provider, extensions, &self.signer).map_err(SdkError::mls)?;
-        serialize(&commit)
-    }
-
     pub fn merge_pending(&self, group_id: &[u8]) -> Result<(), SdkError> {
         self.load(group_id)?.merge_pending_commit(&self.provider).map_err(SdkError::mls)
     }
@@ -277,6 +250,7 @@ impl MlsEngine {
         match processed.into_content() {
             ProcessedMessageContent::ApplicationMessage(app) => Ok(Incoming::Application { sender, plaintext: app.into_bytes() }),
             ProcessedMessageContent::StagedCommitMessage(staged) => Ok(Incoming::Commit(review(&group, sender, staged)?)),
+            ProcessedMessageContent::OwnPrivateMessage => Ok(Incoming::Own),
             _ => Ok(Incoming::Ignored),
         }
     }
@@ -349,7 +323,6 @@ mod tests {
         eve.join(&welcome).unwrap();
 
         let admins = vec!["ada".to_string(), "bob".to_string()];
-        assert!(ada.without_admin_support(b"room").unwrap().is_empty());
         let promote = ada.set_admins(b"room", &admins).unwrap();
         ada.merge_pending(b"room").unwrap();
         for member in [&bob, &eve] {

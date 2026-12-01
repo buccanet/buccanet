@@ -26,6 +26,13 @@ pub fn check_text(title: &str, description: &str) -> Result<(), String> {
     Ok(())
 }
 
+const OWNER_LABEL: &[u8] = b"buccanet listing owner v1\0";
+
+/// What a slug's owner key signs to list a room under the slug or move the slug to it.
+pub fn owner_bytes(slug: &str, room_id: &str) -> Vec<u8> {
+    [OWNER_LABEL, slug.as_bytes(), b"\0", room_id.as_bytes()].concat()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

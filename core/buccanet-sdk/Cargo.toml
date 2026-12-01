@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 buccanet-protocol.workspace = true
+buccanet-credentials.workspace = true
 openmls.workspace = true
 openmls_rust_crypto.workspace = true
 openmls_basic_credential.workspace = true

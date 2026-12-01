@@ -1,0 +1,126 @@
+//! What a decrypted envelope changes in a room: texts, the admins' title and rules, the history
+//! a new member receives, profiles, admin keys and members leaving.
+
+use buccanet_protocol::api::AdminKey;
+use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
+use buccanet_protocol::profile::Profile;
+
+use crate::client::Inner;
+use crate::events::{ChatMessage, ClientEvent};
+use crate::processing::{Action, Outcome, author, on_leaving, reconcile};
+use crate::profiles;
+use crate::room_state::RoomState;
+use crate::rules;
+
+pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, plaintext: &[u8]) -> Outcome {
+    let Ok(envelope) = Envelope::decode(plaintext) else { return Outcome::default() };
+    match envelope {
+        Envelope::Profiles(profiles) => return on_profiles(inner, room_id, profiles),
+        Envelope::AdminKeys(key) => return on_admin_keys(inner, room_id, &sender, key),
+        Envelope::Leaving => return on_leaving(inner, room_id, &sender),
+        _ => {}
+    }
+    let me = inner.state.identity.device_id.clone();
+    let author = author(inner, room_id, &sender);
+    let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
+    match envelope {
+        Envelope::Text { text, at, mentions, .. } => {
+            if !room.within_burst(author.kind) {
+                return Outcome::default();
+            }
+            let mentions = mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
+            let message = ChatMessage {
+                room_id: room_id.into(),
+                seq,
+                sender_device_id: sender,
+                author_name: author.name,
+                author_kind: author.kind,
+                text,
+                at,
+                own: false,
+                shared: false,
+                mentions,
+                unreadable: false,
+            };
+            room.store_message(message.clone());
+            Outcome::event(ClientEvent::Message { message })
+        }
+        Envelope::RoomMeta { title } if room.is_admin(&sender) => {
+            room.title = Some(title);
+            Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
+        }
+        Envelope::RoomRules(rules) if room.is_admin(&sender) && rules::replaces(room.rules.as_ref(), &rules) => {
+            room.rules = Some(rules);
+            Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
+        }
+        Envelope::HistoryShare { title, rules, messages, .. } if sender != me && sender == room.admin_id && !room.history_imported => {
+            import_history(room, &author.name, SharedHistory { title, rules, messages })
+        }
+        _ => Outcome::default(),
+    }
+}
+
+/// Keeps the profiles that the room's tree vouches for, then names the members from them.
+fn on_profiles(inner: &mut Inner, room_id: &str, incoming: Vec<Profile>) -> Outcome {
+    let Some(group_id) = inner.state.rooms.get(room_id).map(|room| room.group_id.clone()) else { return Outcome::default() };
+    let leaves = match inner.mls.members(&group_id) {
+        Ok(leaves) => leaves,
+        Err(error) => return Outcome::error(format!("room {room_id}: {error}")),
+    };
+    if !profiles::adopt(&inner.mls, &mut inner.state.profiles, &leaves, incoming) {
+        return Outcome::default();
+    }
+    reconcile(inner, room_id)
+}
+
+/// An admin's keys for the room: kept to retire them when the admin leaves, and registered with
+/// the relay by the other admins, since the relay takes a new key only from a known one.
+fn on_admin_keys(inner: &mut Inner, room_id: &str, sender: &str, key: AdminKey) -> Outcome {
+    let me = inner.state.identity.device_id.clone();
+    let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
+    if !room.is_admin(sender) {
+        return Outcome::default();
+    }
+    room.admin_keys.insert(sender.to_string(), key.clone());
+    let actions = if room.admin && sender != me { vec![Action::RegisterAdminKey { room_id: room_id.into(), key }] } else { Vec::new() };
+    Outcome { events: Vec::new(), actions }
+}
+
+/// What the admin who let this device in shares with it.
+struct SharedHistory {
+    title: Option<String>,
+    rules: Option<RoomRules>,
+    messages: Vec<SharedMessage>,
+}
+
+fn import_history(room: &mut RoomState, shared_by: &str, share: SharedHistory) -> Outcome {
+    if let Some(rules) = share.rules.filter(|rules| rules::replaces(room.rules.as_ref(), rules)) {
+        room.rules = Some(rules);
+    }
+    let before_join: Vec<_> = share.messages.into_iter().filter(|message| message.seq < room.start_seq).collect();
+    let count = before_join.len() as u32;
+    for shared in before_join {
+        room.store_message(ChatMessage {
+            room_id: room.room_id.clone(),
+            seq: shared.seq,
+            sender_device_id: shared.sender_device_id,
+            author_name: shared.author.name,
+            author_kind: shared.author.kind,
+            text: shared.text,
+            at: shared.at,
+            own: false,
+            shared: true,
+            mentions: Vec::new(),
+            unreadable: false,
+        });
+    }
+    room.history_imported = true;
+    if room.title.is_none() {
+        room.title = share.title;
+    }
+    let events = vec![
+        ClientEvent::HistoryImported { room_id: room.room_id.clone(), count, shared_by: shared_by.to_string() },
+        ClientEvent::RoomUpdated { room: room.info() },
+    ];
+    Outcome { events, actions: Vec::new() }
+}

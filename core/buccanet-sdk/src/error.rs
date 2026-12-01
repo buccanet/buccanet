@@ -18,6 +18,12 @@ pub enum SdkError {
     Invalid(String),
     #[error("stored state is unreadable: {0}")]
     State(String),
+    /// The relay's pace for this device was reached here; the next minute or day opens again.
+    #[error("{0}")]
+    Paced(String),
+    /// The agents of a room sent as many messages in a row as the room allows.
+    #[error("the agents reached this room's limit of messages in a row: a person has to write first")]
+    AgentBurst,
     /// An agent's message holds something shaped like a key, by the gitleaks rule named.
     #[error("an agent cannot send what looks like a secret ({0}); secrets never go into a room")]
     SecretShaped(String),
@@ -35,7 +41,12 @@ impl SdkError {
         self.relay_code() == Some(codes::STALE_EPOCH)
     }
 
-    /// The stable code of a relay refusal, such as `room_full` or `agent_burst`.
+    /// The relay refused a credential from another day: take today's and send again.
+    pub fn is_credential_expired(&self) -> bool {
+        self.relay_code() == Some(codes::CREDENTIAL_EXPIRED)
+    }
+
+    /// The stable code of a relay refusal, such as `room_full` or `rate_limited`.
     pub fn relay_code(&self) -> Option<&str> {
         match self {
             SdkError::Relay { code, .. } => Some(code),

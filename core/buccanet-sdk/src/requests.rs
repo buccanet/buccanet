@@ -1,0 +1,155 @@
+//! The admin side of joining: an admin opens the sealed requests of its rooms, checks who asks,
+//! and approves with an MLS commit whose next epoch's token hash goes to the relay, or rejects.
+
+use buccanet_protocol::access::access_hash;
+use buccanet_protocol::api::{Accepted, AdminAction, PendingRequest};
+use buccanet_protocol::framing::key_package_owner;
+use buccanet_protocol::join_seal::{self, JoinPayload};
+
+use crate::client::{Client, Inner};
+use crate::error::SdkError;
+use crate::events::{ClientEvent, PendingJoin};
+use crate::mls::ExpectedJoiner;
+use crate::processing::{Action, Outcome, next_epoch, reconcile};
+use crate::profiles;
+use crate::room_state::OpenedRequest;
+use crate::trust::{pin_new, pinned_key};
+
+/// Why an opened request cannot be let in: its certificate, key package and profile must name
+/// the same device and key, and the certificate must be the relay's.
+fn check_payload(inner: &Inner, payload: &JoinPayload) -> Result<(), String> {
+    let relay = inner.relay_keys().map_err(|error| error.to_string())?;
+    let certificate = &payload.certificate;
+    certificate.check(&relay.certificate_key).map_err(|_| "its relay certificate does not check out".to_string())?;
+    let owner = key_package_owner(&payload.key_package).map_err(|error| error.to_string())?;
+    if owner.identity != certificate.device_id || owner.signature_key != certificate.public_key {
+        return Err("its key package belongs to another device".into());
+    }
+    let profile = &payload.profile;
+    let signed = inner.mls.verify(&profile.content(), &certificate.public_key, &profile.signature);
+    if profile.device_id != certificate.device_id || !signed {
+        return Err("its profile is not signed by the device".into());
+    }
+    Ok(())
+}
+
+impl Client {
+    /// Fetches the requests waiting in a room this device administers and opens the new ones.
+    pub(crate) async fn open_requests(&self, room_id: &str) -> Result<(), SdkError> {
+        let waiting: Vec<PendingRequest> = self.admin_request(room_id, AdminAction::Requests).await?;
+        let (outcome, invalid) = {
+            let mut inner = self.inner.lock().await;
+            let (outcome, invalid) = open_new(&mut inner, room_id, waiting)?;
+            self.persist(&inner);
+            (outcome, invalid)
+        };
+        for request_id in invalid {
+            self.reject(room_id, &request_id).await?;
+        }
+        self.deliver(outcome).await;
+        Ok(())
+    }
+
+    /// Join requests waiting in a room this device administers, opened.
+    pub async fn pending_requests(&self, room_id: &str) -> Result<Vec<PendingJoin>, SdkError> {
+        self.open_requests(room_id).await?;
+        Ok(self.inner.lock().await.room(room_id)?.pending.clone())
+    }
+
+    /// Adds the requester with an MLS commit, then shares recent history and every member's profile.
+    pub async fn approve(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
+        let opened = self.inner.lock().await.room(room_id)?.opened.iter().any(|opened| opened.request_id == request_id);
+        if !opened {
+            self.open_requests(room_id).await?;
+        }
+        self.retrying(|| self.commit_add(room_id, request_id)).await?;
+        self.follow_room(room_id).await?;
+        self.share_history(room_id).await?;
+        self.share_profiles(room_id).await
+    }
+
+    async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
+        let mut inner = self.inner.lock().await;
+        let room = inner.room(room_id)?;
+        let opened = room.opened.iter().find(|opened| opened.request_id == request_id).cloned();
+        let payload = opened.ok_or_else(|| SdkError::Invalid(format!("request {request_id} is not pending")))?.payload;
+        let group_id = room.group_id.clone();
+        let device_id = payload.certificate.device_id.clone();
+        let owner_key =
+            inner.state.auto_approve.owners.iter().find(|owner| owner.device_id == device_id).map(|owner| owner.public_key.clone());
+        let pinned = owner_key.or_else(|| pinned_key(&inner.state.pins, &device_id));
+        let expected = ExpectedJoiner { device_id: &device_id, pinned_key: pinned.as_deref() };
+        let (commit, welcome) = inner.mls.add_member(&group_id, &payload.key_package, expected)?;
+        let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
+        let action = AdminAction::Approve { request_id: request_id.into(), commit, welcome, next_access_hash };
+        match self.signed_request::<Accepted>(&inner, room_id, action).await {
+            Ok(accepted) => {
+                inner.mls.merge_pending(&group_id)?;
+                next_epoch(&mut inner, room_id, None).map_err(SdkError::State)?;
+                let leaves = inner.mls.members(&group_id)?;
+                let held = &mut *inner;
+                pin_new(&mut held.state.pins, &leaves);
+                profiles::adopt(&held.mls, &mut held.state.profiles, &leaves, vec![payload.profile]);
+                let room = inner.room_mut(room_id)?;
+                room.last_seq = room.last_seq.max(accepted.seq);
+                room.pending.retain(|pending| pending.request_id != request_id);
+                room.opened.retain(|opened| opened.request_id != request_id);
+                reconcile(&mut inner, room_id);
+                self.persist(&inner);
+                Ok(())
+            }
+            Err(error) => {
+                inner.mls.clear_pending(&group_id)?;
+                Err(error)
+            }
+        }
+    }
+
+    pub async fn reject(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
+        let _: serde_json::Value = self.admin_request(room_id, AdminAction::Reject { request_id: request_id.into() }).await?;
+        let mut inner = self.inner.lock().await;
+        let room = inner.room_mut(room_id)?;
+        room.pending.retain(|pending| pending.request_id != request_id);
+        room.opened.retain(|opened| opened.request_id != request_id);
+        self.persist(&inner);
+        Ok(())
+    }
+}
+
+/// Opens the requests not opened yet. Returns the events and approvals they bring, and the
+/// requests that do not check out, to reject.
+fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> Result<(Outcome, Vec<String>), SdkError> {
+    let room = inner.room(room_id)?;
+    let Some(key) = room.admin_key.clone() else { return Ok((Outcome::default(), Vec::new())) };
+    let known: Vec<String> = room.opened.iter().map(|opened| opened.request_id.clone()).collect();
+    let owners: Vec<(String, Vec<u8>)> =
+        inner.state.auto_approve.owners.iter().map(|owner| (owner.device_id.clone(), owner.public_key.clone())).collect();
+    let automatic = !room.policy.approval;
+    let (mut outcome, mut invalid) = (Outcome::default(), Vec::new());
+    for request in waiting.into_iter().filter(|request| !known.contains(&request.request_id)) {
+        let opened = join_seal::open(&request.sealed, room_id, &key.request_private, &key.request_key);
+        let Ok(payload) = opened else { continue };
+        if let Err(reason) = check_payload(inner, &payload) {
+            outcome.events.push(ClientEvent::Error { message: format!("room {room_id}: a join request was turned down, {reason}") });
+            invalid.push(request.request_id);
+            continue;
+        }
+        let certificate = &payload.certificate;
+        let owner = owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
+        let pending = PendingJoin {
+            room_id: room_id.into(),
+            request_id: request.request_id.clone(),
+            device_id: certificate.device_id.clone(),
+            name: payload.profile.name.clone(),
+            kind: payload.profile.kind,
+        };
+        let room = inner.room_mut(room_id)?;
+        room.opened.push(OpenedRequest { request_id: request.request_id.clone(), payload });
+        room.pending.push(pending.clone());
+        if automatic || owner {
+            outcome.actions.push(Action::Approve { room_id: room_id.into(), request_id: request.request_id });
+        }
+        outcome.events.push(ClientEvent::JoinRequested { request: pending });
+    }
+    Ok((outcome, invalid))
+}

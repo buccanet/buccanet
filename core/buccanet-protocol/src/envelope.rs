@@ -4,7 +4,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::api::DeviceKind;
+use crate::api::{AdminKey, DeviceKind};
+use crate::profile::{PROFILES_MAX, Profile};
 
 pub const ENVELOPE_VERSION: u32 = 1;
 /// Upper bound of a serialized history share, so it always fits a relay request.
@@ -72,6 +73,14 @@ pub enum Envelope {
         rules: Option<RoomRules>,
         messages: Vec<SharedMessage>,
     },
+    /// Signed member profiles: a member's own on joining and on each rename, and every
+    /// member's from the admin who lets someone in.
+    Profiles(Vec<Profile>),
+    /// An admin's pseudonymous keys for the room, announced to the other admins, who register
+    /// them with the relay. Counts only from a member the MLS admin list names.
+    AdminKeys(AdminKey),
+    /// The sender left the room; an admin removes its leaf with a commit.
+    Leaving,
     Unknown {
         kind: String,
     },
@@ -111,6 +120,8 @@ pub enum EnvelopeError {
     UnknownType,
     #[error("{0} is too long")]
     TooLong(&'static str),
+    #[error("{0} is not valid")]
+    Invalid(&'static str),
 }
 
 fn within(text: &str, max_chars: usize, what: &'static str) -> Result<(), EnvelopeError> {
@@ -136,7 +147,12 @@ impl Envelope {
                 }
                 messages.iter().try_for_each(|message| within(&message.text, TEXT_MAX_CHARS, "text"))
             }
-            Envelope::Unknown { .. } => Ok(()),
+            Envelope::Profiles(profiles) if profiles.len() > PROFILES_MAX => Err(EnvelopeError::TooLong("profiles")),
+            Envelope::Profiles(profiles) => match profiles.iter().find(|profile| !Profile::name_fits(&profile.name)) {
+                Some(_) => Err(EnvelopeError::Invalid("profile name")),
+                None => Ok(()),
+            },
+            Envelope::AdminKeys(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
     }
 
@@ -158,6 +174,9 @@ impl Envelope {
                     messages: messages.clone(),
                 })?,
             ),
+            Envelope::Profiles(profiles) => ("profiles", serde_json::to_value(profiles)?),
+            Envelope::AdminKeys(keys) => ("admin_keys", serde_json::to_value(keys)?),
+            Envelope::Leaving => ("leaving", serde_json::json!({})),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
         let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
@@ -186,6 +205,9 @@ impl Envelope {
                 let body: HistoryBody = serde_json::from_value(raw.body)?;
                 Envelope::HistoryShare { shared_by: body.shared_by, title: body.title, rules: body.rules, messages: body.messages }
             }
+            "profiles" => Envelope::Profiles(serde_json::from_value(raw.body)?),
+            "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),
+            "leaving" => Envelope::Leaving,
             _ => Envelope::Unknown { kind: raw.kind },
         })
     }
@@ -217,6 +239,18 @@ mod tests {
         assert_eq!(Envelope::decode(&share.encode().unwrap()).unwrap(), share);
         let older = br#"{"v":1,"type":"history_share","body":{"sharedBy":{"name":"A","kind":"human"},"title":null,"messages":[]}}"#;
         assert!(matches!(Envelope::decode(older).unwrap(), Envelope::HistoryShare { rules: None, .. }));
+    }
+
+    #[test]
+    fn profiles_round_trip_and_bound_their_names() {
+        let profile = Profile { device_id: "d".into(), name: "Ada".into(), kind: DeviceKind::Agent, version: 1, signature: vec![1; 64] };
+        let profiles = Envelope::Profiles(vec![profile.clone()]);
+        assert_eq!(Envelope::decode(&profiles.encode().unwrap()).unwrap(), profiles);
+        let unnamed = Envelope::Profiles(vec![Profile { name: " ".into(), ..profile }]);
+        assert!(unnamed.encode().is_err());
+        let keys = Envelope::AdminKeys(AdminKey { key: vec![1; 32], request_key: vec![2; 32] });
+        assert_eq!(Envelope::decode(&keys.encode().unwrap()).unwrap(), keys);
+        assert_eq!(Envelope::decode(&Envelope::Leaving.encode().unwrap()).unwrap(), Envelope::Leaving);
     }
 
     #[test]

@@ -1,0 +1,193 @@
+//! Joining a room: invite links that carry the admins' request keys, join requests sealed to
+//! those keys, and the Welcome that arrives once an admin approves.
+
+use buccanet_credentials::context;
+use buccanet_protocol::api::{InvitePreview, JoinRequested, RequestJoin, RequestState, RequestStatus, WatchRequest};
+use buccanet_protocol::crypto::{random, sha256};
+use buccanet_protocol::join_seal::{self, JoinPayload};
+use std::future::Future;
+
+use crate::client::{Client, Inner, JoinPending};
+use crate::error::SdkError;
+use crate::events::ClientEvent;
+use crate::invites::{InviteLink, with_keys};
+use crate::processing::{Action, Outcome, reconcile};
+use crate::room_state::RoomState;
+use crate::state::OwnRequest;
+use crate::time::now_secs;
+use crate::trust::{key_change, pin_new};
+
+fn crypto_error(error: impl std::fmt::Display) -> SdkError {
+    SdkError::State(format!("crypto: {error}"))
+}
+
+impl Client {
+    /// A reusable invite link, valid seven days, every join still subject to approval. Its
+    /// fragment carries the admins' request keys, which the relay never receives.
+    pub async fn create_invite(&self, room_id: &str) -> Result<String, SdkError> {
+        let access = self.inner.lock().await.access(room_id)?;
+        let created = self.relay.create_invite(room_id, &access).await?;
+        let view = self.relay.room(room_id, &access).await?;
+        let keys: Vec<Vec<u8>> = view.admins.into_iter().map(|admin| admin.request_key).collect();
+        Ok(with_keys(&created.url, &keys))
+    }
+
+    pub async fn preview_invite(&self, link: &str) -> Result<InvitePreview, SdkError> {
+        self.relay.preview(&InviteLink::parse(link)?.token).await
+    }
+
+    /// Asks to join from an invite link; the Welcome arrives once an admin approves.
+    pub async fn join(&self, link: &str) -> Result<JoinPending, SdkError> {
+        let link = InviteLink::parse(link)?;
+        let preview = self.relay.preview(&link.token).await?;
+        let keys = if link.request_keys.is_empty() { preview.request_keys } else { link.request_keys };
+        let token = link.token.clone();
+        self.request_join(&preview.room_id, &keys, |body| async move { self.relay.request_join(&token, &body).await }).await
+    }
+
+    /// Seals a fresh key package, this device's certificate and its profile to the admins'
+    /// request keys, sends them with `send`, and follows the request with a secret.
+    pub(crate) async fn request_join<F, Fut>(&self, room_id: &str, request_keys: &[Vec<u8>], send: F) -> Result<JoinPending, SdkError>
+    where
+        F: FnOnce(RequestJoin) -> Fut,
+        Fut: Future<Output = Result<JoinRequested, SdkError>>,
+    {
+        if request_keys.is_empty() {
+            return Err(SdkError::Invalid("this room names no admin to ask".into()));
+        }
+        self.ready().await?;
+        let limit = self.inner.lock().await.relay_keys()?.limits.join;
+        let presentation = self.present(&context::join(room_id, now_secs() / 86_400), limit, 1).await?.remove(0);
+        let (sealed, secret) = {
+            let mut inner = self.inner.lock().await;
+            let payload = join_payload(&mut inner)?;
+            self.persist(&inner);
+            (join_seal::seal(&payload, room_id, request_keys).map_err(crypto_error)?, random(32).map_err(crypto_error)?)
+        };
+        let requested = send(RequestJoin { sealed, secret_hash: sha256(&secret), presentation }).await?;
+        let own = OwnRequest { room_id: requested.room_id.clone(), request_id: requested.request_id.clone(), secret };
+        {
+            let mut inner = self.inner.lock().await;
+            inner.state.requests.retain(|request| request.room_id != own.room_id);
+            inner.state.requests.push(own.clone());
+            self.persist(&inner);
+        }
+        self.follow_request(WatchRequest { request_id: own.request_id, secret: own.secret }).await?;
+        Ok(JoinPending { room_id: requested.room_id, request_id: requested.request_id })
+    }
+
+    /// Asks the relay where this device's join requests stand.
+    pub(crate) async fn check_requests(&self) -> Result<(), SdkError> {
+        let requests = self.inner.lock().await.state.requests.clone();
+        for own in requests {
+            let status = self.relay.request_status(&own.request_id, &own.secret).await?;
+            self.on_request_status(&own.request_id, status).await;
+        }
+        Ok(())
+    }
+
+    /// Joins the room of an approved request, or drops a rejected one.
+    pub(crate) async fn on_request_status(&self, request_id: &str, status: RequestStatus) {
+        let outcome = {
+            let mut inner = self.inner.lock().await;
+            let Some(own) = inner.state.requests.iter().find(|own| own.request_id == request_id).cloned() else { return };
+            let outcome = match status.state {
+                RequestState::Pending => return,
+                RequestState::Rejected => {
+                    Outcome::event(ClientEvent::JoinRejected { room_id: own.room_id.clone(), request_id: request_id.into() })
+                }
+                RequestState::Approved => welcomed(&mut inner, &own, status),
+            };
+            inner.state.requests.retain(|request| request.request_id != request_id);
+            self.persist(&inner);
+            outcome
+        };
+        self.deliver(outcome).await;
+    }
+}
+
+/// What this device seals in a join request: a fresh key package, its certificate and profile.
+fn join_payload(inner: &mut Inner) -> Result<JoinPayload, SdkError> {
+    let certificate = inner.state.certificate.clone().ok_or_else(|| SdkError::State("this device has no relay certificate".into()))?;
+    let profile = inner
+        .state
+        .profiles
+        .get(&inner.state.identity.device_id)
+        .cloned()
+        .ok_or_else(|| SdkError::State("this device has no signed profile".into()))?;
+    Ok(JoinPayload { key_package: inner.mls.key_package()?, certificate, profile })
+}
+
+/// Joins from the Welcome of an approved request.
+fn welcomed(inner: &mut Inner, own: &OwnRequest, status: RequestStatus) -> Outcome {
+    let room_id = own.room_id.clone();
+    let (Some(welcome), Some(policy), Some(start_seq)) = (status.welcome, status.policy, status.start_seq) else {
+        return Outcome::error(format!("room {room_id}: the approval holds no Welcome"));
+    };
+    if inner.state.rooms.contains_key(&room_id) {
+        return Outcome::default();
+    }
+    let joined = match inner.mls.join(&welcome) {
+        Ok(joined) => joined,
+        Err(error) => return Outcome::error(format!("joining room {room_id}: {error}")),
+    };
+    if let Some(changed) = key_change(&inner.state.pins, &joined.members) {
+        let message = format!("refused room {room_id}: {} presents a signing key that differs from the one first seen", changed.device_id);
+        let _ = inner.mls.delete_group(&joined.group_id);
+        return Outcome::error(message);
+    }
+    pin_new(&mut inner.state.pins, &joined.members);
+    let post_limit = status.post_limit;
+    let room = match joined_room(inner, &room_id, Arrival { policy, start_seq, post_limit }, joined) {
+        Ok(room) => room,
+        Err(error) => return Outcome::error(format!("joining room {room_id}: {error}")),
+    };
+    let info = room.info();
+    inner.state.rooms.insert(room_id.clone(), room);
+    reconcile(inner, &room_id);
+    let actions = vec![
+        Action::Follow { room_id: room_id.clone() },
+        Action::AnnounceProfile { room_id: room_id.clone() },
+        Action::RefreshRoom { room_id },
+    ];
+    Outcome { events: vec![ClientEvent::JoinedRoom { room: info }], actions }
+}
+
+/// What an approval says of the room a device enters.
+struct Arrival {
+    policy: buccanet_protocol::api::RoomPolicy,
+    start_seq: u64,
+    post_limit: Option<u32>,
+}
+
+fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::mls::Joined) -> Result<RoomState, SdkError> {
+    let Arrival { policy, start_seq, post_limit } = arrival;
+    let limits = inner.relay_keys()?.limits;
+    Ok(RoomState {
+        room_id: room_id.to_string(),
+        epoch: inner.mls.epoch(&joined.group_id)?,
+        access: inner.mls.access(&joined.group_id)?,
+        member_secret: random(32).map_err(crypto_error)?,
+        group_id: joined.group_id,
+        title: None,
+        policy,
+        admin: false,
+        start_seq,
+        last_seq: start_seq.saturating_sub(1),
+        members: Vec::new(),
+        messages: Vec::new(),
+        pending: Vec::new(),
+        opened: Vec::new(),
+        history_imported: false,
+        listed: false,
+        post_limit: post_limit.unwrap_or(limits.post),
+        rules: None,
+        admin_id: joined.welcomer,
+        admins: Vec::new(),
+        sealed: 0,
+        announced: 0,
+        admin_key: None,
+        admin_keys: Default::default(),
+        agent_run: 0,
+    })
+}

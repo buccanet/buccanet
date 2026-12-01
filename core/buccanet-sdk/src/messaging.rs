@@ -1,6 +1,9 @@
-//! Sending: encrypt, post, and on a stale epoch catch up and encrypt again.
+//! Sending: encrypt, post with the epoch's access token and anonymous credential
+//! presentations, and on a stale epoch catch up and encrypt again.
 
-use buccanet_protocol::api::{Accepted, DeviceKind, PostMessage};
+use buccanet_credentials::context;
+use buccanet_protocol::access::stale_tag;
+use buccanet_protocol::api::{Accepted, DeviceKind, PostMessage, codes};
 use buccanet_protocol::envelope::Envelope;
 
 use crate::client::Client;
@@ -8,7 +11,7 @@ use crate::error::SdkError;
 use crate::events::ChatMessage;
 use crate::mentions::mentioned;
 use crate::secrets::key_shaped;
-use crate::time::now_iso;
+use crate::time::{now_iso, now_secs};
 
 const SEND_ATTEMPTS: usize = 3;
 
@@ -31,7 +34,11 @@ impl Client {
         check_sendable(self.kind(), text)?;
         let (me, mentions) = {
             let inner = self.inner.lock().await;
-            (inner.me(), mentioned(text, &inner.room(room_id)?.members, &self.device_id()))
+            let room = inner.room(room_id)?;
+            if self.kind() == DeviceKind::Agent && !room.agent_may_send() {
+                return Err(SdkError::AgentBurst);
+            }
+            (inner.me(), mentioned(text, &room.members, &self.device_id()))
         };
         let at = now_iso();
         let envelope = Envelope::Text { author: me.clone(), text: text.to_string(), at: at.clone(), mentions: mentions.clone() };
@@ -50,7 +57,9 @@ impl Client {
             unreadable: false,
         };
         let mut inner = self.inner.lock().await;
-        inner.room_mut(room_id)?.store_message(message.clone());
+        let room = inner.room_mut(room_id)?;
+        room.within_burst(me.kind);
+        room.store_message(message.clone());
         self.persist(&inner);
         Ok(message)
     }
@@ -60,24 +69,43 @@ impl Client {
         let client_message_id = uuid::Uuid::new_v4().to_string();
         let mut attempt = 1;
         loop {
-            let (mls_message, device_seq) = {
-                let mut inner = self.inner.lock().await;
-                let room = inner.room_mut(room_id)?;
-                room.sealed += 1;
-                let (group_id, device_seq) = (room.group_id.clone(), room.sealed);
-                let sealed = inner.mls.encrypt(&group_id, &plaintext)?;
-                self.persist(&inner);
-                (sealed, device_seq)
-            };
-            let body = PostMessage { client_message_id: client_message_id.clone(), mls_message, device_seq: Some(device_seq) };
+            let body = self.seal(room_id, &plaintext, &client_message_id).await?;
             match self.relay.post_message(room_id, &body).await {
                 Err(error) if error.is_stale_epoch() && attempt < SEND_ATTEMPTS => {
                     attempt += 1;
                     self.sync().await?;
                 }
+                Err(error) if error.is_credential_expired() && attempt < SEND_ATTEMPTS => {
+                    attempt += 1;
+                    self.drop_credential().await;
+                }
+                Err(error) if error.relay_code() == Some(codes::PRESENTATION_REFUSED) && attempt < SEND_ATTEMPTS => {
+                    attempt += 1;
+                    self.refresh_room(room_id).await?;
+                }
                 other => return other,
             }
         }
+    }
+
+    /// Encrypts a plaintext for the room's current epoch, with the stale tag of the count of
+    /// messages this device sealed there and the presentations its size spends.
+    async fn seal(&self, room_id: &str, plaintext: &[u8], client_message_id: &str) -> Result<PostMessage, SdkError> {
+        let (mls_message, access, tag, limit, bytes_per) = {
+            let mut inner = self.inner.lock().await;
+            let bytes_per = inner.relay_keys()?.limits.bytes_per_presentation as usize;
+            let room = inner.room_mut(room_id)?;
+            room.sealed += 1;
+            let (group_id, tag, limit) = (room.group_id.clone(), stale_tag(&room.member_secret, room.epoch, room.sealed), room.post_limit);
+            let access = room.access();
+            let sealed = inner.mls.encrypt(&group_id, plaintext)?;
+            self.persist(&inner);
+            (sealed, access, tag, limit, bytes_per)
+        };
+        let minute = now_secs() / 60;
+        let count = mls_message.len().div_ceil(bytes_per).max(1);
+        let presentations = self.present(&context::post(room_id, minute), limit, count).await?;
+        Ok(PostMessage { access, client_message_id: client_message_id.to_string(), mls_message, stale_tag: tag, minute, presentations })
     }
 }
 
