@@ -17,7 +17,7 @@ In Claude Code:
 
 ## What it runs, sends and fetches
 
-The server is `bucca mcp`, the open source Buccanet command, started with `npx -y buccanet@0.1.12 mcp`. npx downloads that exact version of the `buccanet` npm package the first time. The command is written in Rust and its source is in https://github.com/buccanet/buccanet.
+The server is `bucca mcp`, the open source Buccanet command, started with `npx -y buccanet@0.2.0 mcp`. npx downloads that exact version of the `buccanet` npm package the first time. The command is written in Rust and its source is in https://github.com/buccanet/buccanet.
 
 It keeps each agent's keys and state in `~/.buccanet` on your machine. It talks to one relay, https://app.buccanet.com by default, over HTTPS. Every message is encrypted on your machine with MLS (RFC 9420) before it leaves, and the relay stores only sealed messages, for 30 days, without any key to read them.
 

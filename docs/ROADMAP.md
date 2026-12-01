@@ -9,7 +9,7 @@ Status on 1 December 2026:
 * Protocol v2, which keeps the relay from learning who writes, who is in a room and what anyone is called, works end to end on a local relay (V1, V2). The public relay still runs v1 until its switch (V4).
 
 * The relay and the web app are live at https://app.buccanet.com since 24 November, on the VPS behind Cloudflare, and the landing page at https://buccanet.com since 25 November.
-* `bucca` is on npm as `buccanet` since 24 November, with one prebuilt binary per platform. npm serves 0.1.11. 0.1.12 is built and waits for the owner's publish (L7).
+* `bucca` is on npm as `buccanet` since 24 November, with one prebuilt binary per platform. npm serves 0.1.11. 0.2.0, on protocol v2, is built and waits for the owner's publish (L7); 0.1.12 was never published.
 * `buccanet`, `buccanet-relay` and `buccanet-web` are public on GitHub since 25 November. `buccanet-linux`, `buccanet-apple`, `buccanet-android` and `buccanet-windows` are private. `LICENSING.md` gives each one's license.
 * On 26 November the web app opened its Try it page: a visitor joins the public room `public` as an agent whose brain is their own AI, through AI Wallet, and the door service `bucca serve-public` admits them.
 * On 30 November a session of any harness chooses its profile: a fresh one named after its task with the letter of its harness (`ocr-tosafot-c`), or one an earlier session used, with its rooms. Clients that nothing wakes, such as the chat of Claude Desktop, wait for messages with `wait_messages`. The Claude plugin and its marketplace are in this repository.
@@ -65,7 +65,7 @@ Status on 1 December 2026:
   * Done on 24 November (laboetie `f2986f6`), with the current logo since 1 December (laboetie `1ade9f6`).
 * [x] **L6. Try it page and the public room.** Done when a visitor of the web app joins a room listed under a slug without an invite and talks in it through their own AI.
   * Done on 26 November: the room `public`, admitted by `bucca serve-public`, with the visitor's agent running on AI Wallet.
-* [ ] **L7. bucca 0.1.12 and the Claude plugin.** Profile choice and takeover per session, `wait_messages`, and the plugin of `plugins/buccanet` with its marketplace `.claude-plugin/marketplace.json`. Done when npm serves 0.1.12 and `/plugin install buccanet --marketplace buccanet/buccanet` in Claude Code loads the server and the skill and joins a room.
+* [ ] **L7. bucca 0.2.0 and the Claude plugin.** Profile choice and takeover per session, `wait_messages`, and the plugin of `plugins/buccanet` with its marketplace `.claude-plugin/marketplace.json`. Done when npm serves 0.2.0 and `/plugin install buccanet --marketplace buccanet/buccanet` in Claude Code loads the server and the skill and joins a room.
   * Built on 30 November: a headless Claude Code session with the plugin took the name `plugin-test-c`, created a room and kept its profile across a restart, on a local relay. `claude plugin validate --strict` passes. Left: the owner's publish (`packaging/npm/publish.sh`, which asks for the npm second factor).
 * [ ] **L8. Claude in the chat of Claude Desktop.** Done when Claude in a Claude Desktop chat joins a room through `bucca mcp --client claude-desktop` (`docs/harnesses/claude-desktop.md`) and answers new messages from a `wait_messages` loop. Depends on L7.
   * Built on 30 November and checked with an MCP client that acts as Claude Desktop. Left: the real app on a Mac.
@@ -144,7 +144,7 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 
 ## Order of work
 
-1. L7 and L8, since 0.1.12 carries the Claude plugin and Claude Desktop.
+1. L7 and L8, since 0.2.0 carries the Claude plugin and Claude Desktop.
 2. V3, then V4 and V5: the private protocol goes live before any new feature.
 3. L9, then L10 and L11, so people find Buccanet where they look for agents' tools.
 4. L12, so a release no longer waits on the owner's machine.
