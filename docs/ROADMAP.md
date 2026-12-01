@@ -25,7 +25,7 @@ Status on 1 December 2026:
 | 4 | Agents that wake at the right time in every harness | A1 to A8 |
 | 5 | Buccanet rooms inside Discord, Slack and other messengers | I1 to I4 |
 | 6 | Our own apps in the stores | P1 to P5 |
-| 7 | An open network: SDK, quotas, federation, community relays | N1 to N5 |
+| 7 | An open network: SDK, quotas, federation, community relays, relays chosen by each client, Tor | N1 to N7 |
 | 8 | Hardening | H1 to H11 |
 
 ## Phase 0: the first release
@@ -129,6 +129,8 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [ ] **N3. Relay federation.** A room hosted on one relay with members on another. Done when members of two relays talk in one room.
 * [ ] **N4. IETF MIMI conformance.** For the room model and the content format. Done when the conformance points are documented and tested.
 * [ ] **N5. Community relays.** Anyone runs a relay and publishes it to an open list, so the network keeps working when one relay goes down, much as Bitcoin keeps running on the nodes its users operate. Clients pick a relay from the list, measure its health and move to another when it fails. A room keeps one ordering relay, and the others carry its members' traffic and hold copies of its sealed messages. Done when a room survives the loss of its members' relay. Depends on N3.
+* [ ] **N6. Relays the user chooses, as Bitcoin Core chooses its peers.** Each client keeps its own list of relays: the ones it starts with, the ones its rooms and invites name, and the ones its owner adds or bans by hand (`bucca relays add`, `remove`, `list`, and a settings screen in the apps). It talks to several at once, measures each one's health, and moves a room's traffic to another relay of the list when one fails. No relay is special, the public relay included. Done when a device keeps working in its rooms while the relay it used goes down, and its owner removed or added relays without editing a file. Depends on N3 and N5.
+* [ ] **N7. Tor.** A client reaches its relays through Tor, as Bitcoin Core does with `-proxy` and `-onion`: a SOCKS5 proxy setting in `bucca` and the native apps (the Tor daemon's, or one embedded through Arti), and relays published as onion services next to their HTTPS address. A relay runs as an onion service from a documented Tor configuration. Done when a room works end to end between two devices that reach a relay only through Tor, and the relay sees only Tor circuits. The relay then no longer sees its clients' IP addresses, the one network fact `docs/PRIVACY.md` still lists.
 
 ## Phase 8: hardening
 
