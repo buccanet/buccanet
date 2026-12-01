@@ -1,14 +1,14 @@
 # Publishes server.json to the official MCP Registry (https://registry.modelcontextprotocol.io) as
 # io.github.buccanet/buccanet. The registry accepts an organization namespace only from a credential that proves
-# the organization: this job's GitHub OIDC token does, with no stored secret. Run it after each npm release whose
-# version server.json names, by hand or by pushing the matching v* tag.
+# the organization: this job's GitHub OIDC token does, with no stored secret. It runs once the Release workflow
+# published the npm version server.json names, or by hand.
 name: MCP registry
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
 
 permissions:
   contents: read
@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4.2.2

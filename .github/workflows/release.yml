@@ -1,0 +1,48 @@
+# Releases bucca to npm when a v* tag is pushed: the tests, the four binaries (macOS natively,
+# Linux cross built with cargo-zigbuild against glibc 2.28), then the platform packages and the
+# buccanet launcher, published in that order by packaging/npm/publish.sh. npm trusted publishing
+# authenticates the job with its GitHub OIDC token, so no npm token is stored and no second factor
+# is asked; each package trusts this workflow once, in its settings on npmjs.com. The packages
+# carry provenance, since the repository is public.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: The tag names the version of cli/Cargo.toml
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "buccanet-cli") | .version')
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, bucca $version"; exit 1; }
+      - name: Rust targets and the Linux cross linker
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+          brew install zig
+          cargo install cargo-zigbuild --locked --version 0.24.1
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Build the npm packages
+        run: packaging/npm/build.sh aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing
+        run: npm install -g npm@11.21.3
+      - name: Publish
+        run: packaging/npm/publish.sh
