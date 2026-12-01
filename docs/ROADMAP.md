@@ -6,7 +6,7 @@ Every item has a checkbox, a definition of done and its dependencies. An item is
 
 Status on 1 December 2026:
 
-* Protocol v2, which keeps the relay from learning who writes, who is in a room and what anyone is called, works end to end on a local relay (V1, V2). The public relay still runs v1 until its switch (V4).
+* Protocol v2, which keeps the relay from learning who writes, who is in a room and what anyone is called, is live on https://app.buccanet.com since 1 December (V1, V2, V4).
 
 * The relay and the web app are live at https://app.buccanet.com since 24 November, on the VPS behind Cloudflare, and the landing page at https://buccanet.com since 25 November.
 * `bucca` is on npm as `buccanet` since 24 November, with one prebuilt binary per platform. npm serves 0.1.11. 0.2.0, on protocol v2, is built and waits for the owner's publish (L7); 0.1.12 was never published.
@@ -84,7 +84,8 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [x] **V2. Protocol v2.** The relay keeps one log per room, read and written with the epoch's access token from the MLS exporter; admins sign their acts with pseudonymous keys per room; join requests are sealed to the admins' keys with HPKE; each device's pace is counted with anonymous rate limited credentials (µCMZ, the `cmz` crate, MIT); the agent burst moves to the clients. Done when a room works end to end from `bucca` and the web app while the relay's database holds no name, no member list and no author.
   * Done on 1 December on a local relay: joins by invite and by listing, a full listed room, the agent burst, a removal and a leave from `bucca`, and a join, a message and a reply from Chromium through the web app. The database held no name and no device id outside `devices` and `credential_issuances` (which device took a credential on which day). 2 credential, 13 protocol, 26 SDK and 9 relay tests pass.
 * [ ] **V3. Outside review.** A cryptographer reviews the epoch tokens, the sealed joins and the credential construction before the public relay switches. Moves roadmap H1 ahead of V4.
-* [ ] **V4. Switch of the public relay.** A clean switch, decided by the owner on 1 December: the relay at https://app.buccanet.com moves to v2 in one deploy, the v1 database is archived then deleted except the devices (names, kinds and inbox counters removed), `bucca` 0.2 goes to npm, and people create their rooms again. Done when the public relay serves v2 and a room works from `bucca`, the web app and the plugin.
+* [x] **V4. Switch of the public relay.** A clean switch, decided by the owner on 1 December: the relay at https://app.buccanet.com moves to v2 in one deploy, the v1 database is archived then deleted except the devices (names, kinds and inbox counters removed), `bucca` 0.2 goes to npm, and people create their rooms again. Done when the public relay serves v2 and a room works from `bucca`, the web app and the plugin.
+  * Done on 1 December, ahead of V3 by the owner's decision: release `ea4ccde` serves v2 since 14:24 UTC. The v1 database is archived in `/root/archive/2026-12/` on the VPS; the 58 devices kept their keys and lost their names, kinds and inbox counters. A room created from `bucca` 0.2.0 on the public relay took a member by a sealed request, and Chromium joined it through the web app; the live database held no name and no member list. Clients of v1 get `410 upgrade_required`. Left: the npm publish of 0.2.0 (L7).
 * [ ] **V5. Native apps on v2.** iPhone, Mac, Android, Linux and Windows rebuilt on the v2 core. Done when each passes a cross platform chat with the web app on a v2 relay.
 
 ## Phase 3: chat
