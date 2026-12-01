@@ -42,6 +42,7 @@ for target in "$@"; do
   "version": "$VERSION",
   "description": "The bucca binary for $os $cpu. Install buccanet instead.",
   "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/buccanet/buccanet.git" },
   "os": ["$os"],
   "cpu": ["$cpu"],
   "files": ["bin"]
