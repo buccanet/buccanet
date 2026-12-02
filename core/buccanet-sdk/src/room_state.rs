@@ -109,6 +109,9 @@ pub struct RoomState {
     /// The admin keys each admin announced in the room.
     #[serde(default)]
     pub admin_keys: BTreeMap<String, AdminKey>,
+    /// This device's admin key waits for another admin to register it with the relay.
+    #[serde(default)]
+    pub admin_key_unregistered: bool,
     /// Agent texts in a row since a person last wrote, for the room's agent burst.
     #[serde(default)]
     pub agent_run: u32,
@@ -180,6 +183,7 @@ impl RoomState {
         self.admin_keys.retain(|device_id, _| self.admins.contains(device_id));
         if !self.admin {
             self.admin_key = None;
+            self.admin_key_unregistered = false;
         }
     }
 
@@ -275,6 +279,7 @@ pub mod tests {
             peer: None,
             admin_key: None,
             admin_keys: BTreeMap::new(),
+            admin_key_unregistered: false,
             agent_run: 0,
         }
     }

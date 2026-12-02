@@ -8,7 +8,7 @@ use futures::StreamExt;
 use futures::channel::mpsc;
 use futures::future::{Either, select};
 
-use crate::client::Client;
+use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::ClientEvent;
 use crate::sse::SseBuffer;
@@ -47,11 +47,12 @@ impl Client {
         self.announce_cards().await;
         self.catch_up_admin_duties().await;
         self.catch_up_settings().await;
-        let response = self.relay.stream(&self.everything().await).await?;
+        let opened_with = self.inner.lock().await.everything();
+        let response = self.relay.stream(&opened_with).await?;
         self.host.on_event(ClientEvent::Connection { live: true });
         let (wake, woken) = mpsc::unbounded();
         self.live.lock().expect("the live state lock").wake = Some(wake);
-        let records = Box::pin(self.read_stream(response));
+        let records = Box::pin(self.read_stream(response, &opened_with));
         let outcome = match select(records, Box::pin(self.keep_presence(woken))).await {
             Either::Left((outcome, _)) => outcome,
             Either::Right(((), records)) => records.await,
@@ -60,35 +61,22 @@ impl Client {
         outcome
     }
 
-    async fn read_stream(&self, response: reqwest::Response) -> Result<(), SdkError> {
+    async fn read_stream(&self, response: reqwest::Response, opened_with: &Subscribe) -> Result<(), SdkError> {
         let mut body = response.bytes_stream();
         let mut buffer = SseBuffer::default();
         while let Some(chunk) = body.next().await {
             let records = buffer.push(&chunk?).map_err(|_| SdkError::State("the relay sent an oversized stream record".into()))?;
             for record in records {
                 let record: StreamRecord = serde_json::from_str(&record.data).map_err(|error| SdkError::State(error.to_string()))?;
-                self.on_record(record).await?;
+                self.on_record(record, opened_with).await?;
             }
         }
         Ok(())
     }
 
-    /// Every room in its current epoch, every join request this device waits on, and its mailbox.
-    async fn everything(&self) -> Subscribe {
-        let inner = self.inner.lock().await;
-        let rooms = inner.state.rooms.values().map(|room| room.unread()).collect();
-        let requests = inner
-            .state
-            .requests
-            .iter()
-            .map(|own| WatchRequest { request_id: own.request_id.clone(), secret: own.secret.clone() })
-            .collect();
-        Subscribe { rooms, requests, mailboxes: inner.mailbox_watch().into_iter().collect() }
-    }
-
-    async fn on_record(&self, record: StreamRecord) -> Result<(), SdkError> {
+    async fn on_record(&self, record: StreamRecord, opened_with: &Subscribe) -> Result<(), SdkError> {
         match record {
-            StreamRecord::Opened { stream_id } => self.inner.lock().await.stream_id = Some(stream_id),
+            StreamRecord::Opened { stream_id } => self.on_opened(stream_id, opened_with).await?,
             StreamRecord::Entry { room_id, entry } => self.on_live_entry(&room_id, entry).await?,
             StreamRecord::Request { request_id, status } => self.on_request_status(&request_id, status).await,
             StreamRecord::Signal { room_id, epoch, sealed } => self.on_signal(&room_id, epoch, &sealed).await,
@@ -96,6 +84,21 @@ impl Client {
             StreamRecord::Unknown => {}
         }
         Ok(())
+    }
+
+    /// Keeps the stream's id, then follows what this device added while the stream was opening:
+    /// a room, an epoch, a join request or a mailbox added before the id arrived had no stream to
+    /// join. Later additions find the id and join the stream themselves.
+    async fn on_opened(&self, stream_id: String, opened_with: &Subscribe) -> Result<(), SdkError> {
+        let missed = {
+            let mut inner = self.inner.lock().await;
+            inner.stream_id = Some(stream_id.clone());
+            missed_since(opened_with, inner.everything())
+        };
+        if missed.rooms.is_empty() && missed.requests.is_empty() && missed.mailboxes.is_empty() {
+            return Ok(());
+        }
+        self.relay.subscribe(&stream_id, &missed).await
     }
 
     /// Applies a live entry; an entry past a gap means this device missed some, so it syncs.
@@ -131,5 +134,60 @@ impl Client {
     pub(crate) async fn follow_request(&self, watch: WatchRequest) -> Result<(), SdkError> {
         let Some(stream_id) = self.inner.lock().await.stream_id.clone() else { return Ok(()) };
         self.relay.subscribe(&stream_id, &Subscribe { requests: vec![watch], ..Subscribe::default() }).await
+    }
+}
+
+impl Inner {
+    /// Every room in its current epoch, every join request this device waits on, and its mailbox.
+    fn everything(&self) -> Subscribe {
+        let rooms = self.state.rooms.values().map(|room| room.unread()).collect();
+        let requests =
+            self.state.requests.iter().map(|own| WatchRequest { request_id: own.request_id.clone(), secret: own.secret.clone() }).collect();
+        Subscribe { rooms, requests, mailboxes: self.mailbox_watch().into_iter().collect() }
+    }
+}
+
+/// What `now` holds beyond what the stream opened with: new rooms, rooms in a later epoch, new
+/// join requests and a new mailbox.
+fn missed_since(opened_with: &Subscribe, now: Subscribe) -> Subscribe {
+    let rooms = now
+        .rooms
+        .into_iter()
+        .filter(|room| !opened_with.rooms.iter().any(|old| old.room_id == room.room_id && old.access.epoch == room.access.epoch))
+        .collect();
+    let requests =
+        now.requests.into_iter().filter(|request| !opened_with.requests.iter().any(|old| old.request_id == request.request_id)).collect();
+    let mailboxes =
+        now.mailboxes.into_iter().filter(|mailbox| !opened_with.mailboxes.iter().any(|old| old.mailbox_id == mailbox.mailbox_id)).collect();
+    Subscribe { rooms, requests, mailboxes }
+}
+
+#[cfg(test)]
+mod tests {
+    use buccanet_protocol::api::{Access, ReadRoom};
+
+    use super::*;
+
+    fn room(room_id: &str, epoch: u64) -> ReadRoom {
+        ReadRoom { room_id: room_id.into(), access: Access { epoch, access: vec![1] }, after: 3 }
+    }
+
+    fn request(request_id: &str) -> WatchRequest {
+        WatchRequest { request_id: request_id.into(), secret: vec![2] }
+    }
+
+    #[test]
+    fn what_was_added_while_the_stream_opened_is_followed_once() {
+        let opened_with = Subscribe { rooms: vec![room("a", 1), room("b", 4)], requests: vec![request("r1")], mailboxes: Vec::new() };
+        let now = Subscribe {
+            rooms: vec![room("a", 1), room("b", 5), room("c", 0)],
+            requests: vec![request("r1"), request("r2")],
+            mailboxes: vec![WatchMailbox { mailbox_id: vec![9], secret: vec![8] }],
+        };
+        let missed = missed_since(&opened_with, now);
+        let rooms: Vec<_> = missed.rooms.iter().map(|room| (room.room_id.as_str(), room.access.epoch)).collect();
+        assert_eq!(rooms, [("b", 5), ("c", 0)]);
+        assert_eq!(missed.requests.iter().map(|request| request.request_id.as_str()).collect::<Vec<_>>(), ["r2"]);
+        assert_eq!(missed.mailboxes.len(), 1);
     }
 }

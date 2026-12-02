@@ -38,7 +38,11 @@ fn check_payload(inner: &Inner, payload: &JoinPayload) -> Result<(), String> {
 
 impl Client {
     /// Fetches the requests waiting in a room this device administers and opens the new ones.
+    /// A new admin opens none until the relay knows its admin key; the other admins open them.
     pub(crate) async fn open_requests(&self, room_id: &str) -> Result<(), SdkError> {
+        if !self.admin_key_registered(room_id).await? {
+            return Ok(());
+        }
         let waiting: Vec<PendingRequest> = self.admin_request(room_id, AdminAction::Requests).await?;
         let (outcome, invalid) = {
             let mut inner = self.inner.lock().await;

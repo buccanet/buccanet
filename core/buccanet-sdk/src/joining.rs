@@ -203,6 +203,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         peer: None,
         admin_key: None,
         admin_keys: Default::default(),
+        admin_key_unregistered: false,
         agent_run: 0,
     })
 }

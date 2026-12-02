@@ -59,7 +59,10 @@ impl Client {
             }
             let key = match &room.admin_key {
                 Some(key) => key.clone(),
-                None => new_admin_key()?,
+                None => {
+                    room.admin_key_unregistered = true;
+                    new_admin_key()?
+                }
             };
             room.admin_key = Some(key.clone());
             room.admin_keys.insert(me, key.public());
@@ -67,6 +70,27 @@ impl Client {
             key.public()
         };
         self.send_envelope(room_id, &Envelope::AdminKeys(public)).await.map(|_| ())
+    }
+
+    /// True once the relay knows this device's admin key. A new admin's key counts once another
+    /// admin registered it, which the room's view shows.
+    pub(crate) async fn admin_key_registered(&self, room_id: &str) -> Result<bool, SdkError> {
+        let (access, key) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            if !room.admin_key_unregistered {
+                return Ok(true);
+            }
+            (room.access(), room.admin_key.as_ref().map(|key| key.key.clone()))
+        };
+        let view = self.relay.room(room_id, &access).await?;
+        let registered = key.is_some_and(|key| view.admins.iter().any(|admin| admin.key == key));
+        if registered {
+            let mut inner = self.inner.lock().await;
+            inner.room_mut(room_id)?.admin_key_unregistered = false;
+            self.persist(&inner);
+        }
+        Ok(registered)
     }
 
     /// Registers another admin's keys with the relay.
