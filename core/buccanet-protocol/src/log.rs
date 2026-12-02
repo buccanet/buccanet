@@ -71,6 +71,15 @@ pub enum StreamRecord {
         #[serde(with = "crate::b64")]
         sealed: Vec<u8>,
     },
+    /// A letter in a watched mailbox, sealed to its owner.
+    #[serde(rename = "letter", rename_all = "camelCase")]
+    Letter {
+        #[serde(with = "crate::b64")]
+        mailbox_id: Vec<u8>,
+        letter_id: String,
+        #[serde(with = "crate::b64")]
+        sealed: Vec<u8>,
+    },
     #[serde(other)]
     Unknown,
 }

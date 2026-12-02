@@ -51,6 +51,21 @@ pub struct Limits {
     pub create: u32,
     /// A sealed message spends one presentation per this many bytes, rounded up.
     pub bytes_per_presentation: u32,
+    /// Mailboxes a device opens per day.
+    #[serde(default = "default_mailboxes")]
+    pub mailbox: u32,
+    /// Letters a device posts to one mailbox per day.
+    #[serde(default = "default_letters")]
+    pub letter: u32,
+}
+
+/// The limits of a relay that listed none, before mailboxes.
+fn default_mailboxes() -> u32 {
+    3
+}
+
+fn default_letters() -> u32 {
+    10
 }
 
 /// What a relay publishes about itself: the keys clients check its signatures with.
@@ -73,6 +88,8 @@ pub struct RelayInfo {
 pub mod features {
     /// `POST /signals` and `StreamRecord::Signal`.
     pub const SIGNALS: &str = "signals";
+    /// `POST /mailboxes`, `POST /letters` and `StreamRecord::Letter`.
+    pub const MAILBOXES: &str = "mailboxes";
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -419,6 +436,8 @@ pub struct Subscribe {
     pub rooms: Vec<ReadRoom>,
     #[serde(default)]
     pub requests: Vec<WatchRequest>,
+    #[serde(default)]
+    pub mailboxes: Vec<crate::mailbox::WatchMailbox>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

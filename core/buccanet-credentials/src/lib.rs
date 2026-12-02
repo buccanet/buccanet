@@ -231,6 +231,16 @@ pub mod context {
     pub fn create(day: u64) -> Vec<u8> {
         format!("create\0{day}").into_bytes()
     }
+
+    /// Opening mailboxes during one day.
+    pub fn mailbox(day: u64) -> Vec<u8> {
+        format!("mailbox\0{day}").into_bytes()
+    }
+
+    /// Posting letters to one mailbox, named by its id in base64, during one day.
+    pub fn letter(mailbox_id: &str, day: u64) -> Vec<u8> {
+        format!("letter\0{mailbox_id}\0{day}").into_bytes()
+    }
 }
 
 #[cfg(test)]

@@ -18,6 +18,7 @@ pub mod join_seal;
 pub mod kind;
 pub mod listing;
 pub mod log;
+pub mod mailbox;
 pub mod person;
 pub mod profile;
 pub mod signal;

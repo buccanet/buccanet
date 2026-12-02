@@ -79,7 +79,7 @@ impl Client {
             .iter()
             .map(|own| WatchRequest { request_id: own.request_id.clone(), secret: own.secret.clone() })
             .collect();
-        Subscribe { rooms, requests }
+        Subscribe { rooms, requests, ..Subscribe::default() }
     }
 
     async fn on_record(&self, record: StreamRecord) -> Result<(), SdkError> {
@@ -88,7 +88,8 @@ impl Client {
             StreamRecord::Entry { room_id, entry } => self.on_live_entry(&room_id, entry).await?,
             StreamRecord::Request { request_id, status } => self.on_request_status(&request_id, status).await,
             StreamRecord::Signal { room_id, epoch, sealed } => self.on_signal(&room_id, epoch, &sealed).await,
-            StreamRecord::Unknown => {}
+            // Letters arrive once this device follows a mailbox (direct chats).
+            StreamRecord::Letter { .. } | StreamRecord::Unknown => {}
         }
         Ok(())
     }
@@ -113,12 +114,12 @@ impl Client {
             let Some(stream_id) = inner.stream_id.clone() else { return Ok(()) };
             (stream_id, inner.room(room_id)?.unread())
         };
-        self.relay.subscribe(&stream_id, &Subscribe { rooms: vec![read], requests: Vec::new() }).await
+        self.relay.subscribe(&stream_id, &Subscribe { rooms: vec![read], ..Subscribe::default() }).await
     }
 
     /// Adds a join request to the open stream.
     pub(crate) async fn follow_request(&self, watch: WatchRequest) -> Result<(), SdkError> {
         let Some(stream_id) = self.inner.lock().await.stream_id.clone() else { return Ok(()) };
-        self.relay.subscribe(&stream_id, &Subscribe { rooms: Vec::new(), requests: vec![watch] }).await
+        self.relay.subscribe(&stream_id, &Subscribe { requests: vec![watch], ..Subscribe::default() }).await
     }
 }
