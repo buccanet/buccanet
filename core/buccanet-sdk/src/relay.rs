@@ -2,13 +2,13 @@
 //! registration, credentials and streams. Room routes carry an epoch's access token or an admin
 //! signature in their body, so nothing in a request names the device.
 
-use buccanet_protocol::API_PREFIX;
 use buccanet_protocol::admin_auth::Signed;
 use buccanet_protocol::api::{
     Accepted, Access, CreateRoom, CredentialIssued, DeviceRegistered, ErrorBody, InviteCreated, InvitePreview, IssueCredential,
     JoinRequested, ListingView, PostMessage, RegisterDevice, RelayInfo, RequestJoin, RequestSecret, RequestStatus, RoomCreated, RoomView,
     Subscribe, Sync, SyncPage,
 };
+use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -26,15 +26,14 @@ pub struct RelayClient {
     device_http: reqwest::Client,
 }
 
+/// A client that names the protocol revision it speaks on every request.
 fn http_client() -> reqwest::Client {
+    let revision = reqwest::header::HeaderValue::from(buccanet_protocol::REVISION);
+    let headers = reqwest::header::HeaderMap::from_iter([(reqwest::header::HeaderName::from_static(REVISION_HEADER), revision)]);
+    let builder = reqwest::Client::builder().default_headers(headers);
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        reqwest::Client::builder().connect_timeout(std::time::Duration::from_secs(10)).build().expect("the HTTP client always builds")
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        reqwest::Client::new()
-    }
+    let builder = builder.connect_timeout(std::time::Duration::from_secs(10));
+    builder.build().expect("the HTTP client always builds")
 }
 
 /// How far a relay's host is from this device.

@@ -1,5 +1,7 @@
-//! Keeping `bucca` current: the terminal UI says when npm has a newer version, at most once a
-//! day, and `bucca update` installs it the way this copy was installed.
+//! Keeping `bucca` current, the way Claude Code keeps itself current: each start asks npm for a
+//! newer version at most once a day and, for a copy installed with `npm i -g`, installs it in the
+//! background, so the next start runs it. `BUCCANET_AUTO_UPDATE=0` turns that off; the terminal UI
+//! still says when a newer version is out, and `bucca update` installs it by hand.
 
 use std::path::Path;
 use std::sync::OnceLock;
@@ -13,6 +15,7 @@ use crate::profile;
 const LATEST_URL: &str = "https://registry.npmjs.org/buccanet/latest";
 const CHECK_EVERY: Duration = Duration::from_secs(24 * 3600);
 const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+const AUTO_UPDATE_ENV: &str = "BUCCANET_AUTO_UPDATE";
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Serialize, Deserialize)]
@@ -113,6 +116,62 @@ async fn latest_cached() -> Option<String> {
     Some(latest)
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InstallTried {
+    version: String,
+    tried_at: u64,
+}
+
+fn tried_path() -> std::path::PathBuf {
+    profile::home().join("auto-update.json")
+}
+
+/// A version installed in the background less than a day ago is not tried again, so starts that
+/// follow each other do not run npm twice, and a failed install waits a day.
+fn tried_recently(version: &str) -> bool {
+    let tried: Option<InstallTried> = std::fs::read(tried_path()).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok());
+    tried.is_some_and(|tried| tried.version == version && now().saturating_sub(tried.tried_at) < CHECK_EVERY.as_secs())
+}
+
+fn record_try(version: &str) {
+    let record = InstallTried { version: version.to_string(), tried_at: now() };
+    if let Ok(bytes) = serde_json::to_vec(&record) {
+        let _ = profile::write_private(&tried_path(), &bytes);
+    }
+}
+
+/// Starts the background update of a copy installed with `npm i -g`. npx fetches
+/// `buccanet@latest` on its own, and a copy built from source is left as it is.
+pub fn start_in_background() {
+    if std::env::var(AUTO_UPDATE_ENV).is_ok_and(|value| value == "0") {
+        return;
+    }
+    if std::env::current_exe().map(|binary| install_of(&binary)).ok() != Some(Install::NpmGlobal) {
+        return;
+    }
+    tokio::spawn(install_newer());
+}
+
+/// npm replaces the files of the package while this process keeps running its own copy. The
+/// install outlives a short command that exits first.
+async fn install_newer() {
+    let Some(latest) = newer().await else { return };
+    if tried_recently(&latest) || !binary_available(&latest).await {
+        return;
+    }
+    record_try(&latest);
+    let install = tokio::process::Command::new("npm")
+        .args(["install", "--global", "--prefer-online", &format!("buccanet@{latest}")])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+    if let Ok(mut child) = install {
+        let _ = child.wait().await;
+    }
+}
+
 /// The newer `bucca` npm has, for the header of the terminal UI.
 pub async fn newer() -> Option<String> {
     let latest = latest_cached().await?;
@@ -148,16 +207,16 @@ pub async fn run() -> CommandResult {
 mod tests {
     use super::*;
 
-    /// The Claude plugin starts this exact version, as the plugin directory asks: a release
-    /// moves its pin and its version with the one of this crate.
+    /// The Claude plugin starts the latest release, so it updates when Claude starts it again, and
+    /// carries the version of this crate.
     #[test]
-    fn the_claude_plugin_pins_this_version() {
+    fn the_claude_plugin_follows_the_latest_release() {
         let plugin = concat!(env!("CARGO_MANIFEST_DIR"), "/../plugins/buccanet");
         let read = |file: &str| -> serde_json::Value {
             serde_json::from_slice(&std::fs::read(format!("{plugin}/{file}")).expect("a plugin file")).expect("JSON")
         };
         let args = read(".mcp.json")["mcpServers"]["buccanet"]["args"].clone();
-        assert!(args.as_array().unwrap().iter().any(|arg| arg == &serde_json::json!(format!("buccanet@{CURRENT}"))), "{args}");
+        assert!(args.as_array().unwrap().iter().any(|arg| arg == "buccanet@latest"), "{args}");
         assert_eq!(read(".claude-plugin/plugin.json")["version"], CURRENT);
     }
 

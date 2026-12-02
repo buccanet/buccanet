@@ -26,5 +26,11 @@ pub const CIPHERSUITE: openmls::prelude::Ciphersuite = openmls::prelude::Ciphers
 /// Groups without it have one admin, their creator, and take their settings from the relay.
 pub const ADMINS_EXTENSION: u16 = 0xF0AD;
 
+/// The revision of protocol v2 this client speaks, sent with every request in `REVISION_HEADER`.
+/// A relay answers `426 upgrade_required` to a client below the oldest revision it accepts, which
+/// a request without the header is. Revision 1 carries the room settings in MLS (`control.rs`).
+pub const REVISION: u32 = 1;
+pub const REVISION_HEADER: &str = "buccanet-revision";
+
 /// Path prefix of every relay route.
 pub const API_PREFIX: &str = "/api/v2";

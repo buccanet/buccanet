@@ -31,6 +31,9 @@ struct Cli {
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
+    if !matches!(cli.command, Some(commands::Command::Update)) {
+        update::start_in_background();
+    }
     let outcome = match cli.command {
         Some(command) => commands::run(command).await,
         None => tui::run(&cli.profile, &cli.relay).await,

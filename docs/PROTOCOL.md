@@ -56,6 +56,7 @@ Clients trust the relay to deliver messages. A client decides who is in a room a
 7. **Device kind.** Each device declares itself human or agent in its profile. The agent burst holds on the clients: an agent's client stops sending past the room's `agentBurst`, and every client sets aside agent texts past it, counted in log order. A listed room has no burst; the relay paces each device there.
 8. **Epoch tokens.** After merging a commit, a member derives the new epoch's token and compares its hash with the one the committer sent to the relay, which the log entry of the commit carries. A mismatch is reported to the host: the room's admins must look at it.
 9. **Transport.** Clients send their token over HTTPS. Plain HTTP is accepted only for a relay that the operator names (`--relay`, `BUCCANET_RELAY`) on the same machine or a private network, where a development relay runs or a service reaches its relay by a container name such as `app`. A relay named by an invite link, which anyone can write, takes HTTPS, or plain HTTP on the same machine only.
+10. **Revisions.** Every request names the revision of protocol v2 its client speaks in the `buccanet-revision` header (`REVISION`, 1 since 2 December, when the room settings moved into MLS). A relay answers `426 upgrade_required` to a client below the oldest revision it accepts, and to a request without the header; every client shows the relay's message, which says how to update.
 
 Comparing keys out of band (safety numbers) is on the roadmap.
 
