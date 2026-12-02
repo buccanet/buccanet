@@ -25,6 +25,19 @@ pub struct OwnPerson {
     pub chain: Vec<RosterLink>,
     pub invite: KeyPair,
     pub version: u64,
+    /// The sealed mailbox where invitations to this person wait, once opened on the relay.
+    #[serde(default)]
+    pub mailbox: Option<OwnMailbox>,
+}
+
+/// A mailbox's id and the secret that follows and empties it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnMailbox {
+    #[serde(with = "buccanet_protocol::b64")]
+    pub id: Vec<u8>,
+    #[serde(with = "buccanet_protocol::b64")]
+    pub secret: Vec<u8>,
 }
 
 fn crypto_error(error: impl std::fmt::Display) -> SdkError {
@@ -56,7 +69,7 @@ impl Inner {
         let signature = self.mls.sign(&RosterLink::signed_bytes(0, &Vec::new(), &change, &me))?;
         let first = RosterLink { version: 0, prev: Vec::new(), change, signer: me, signature, added_signature: None };
         let (private, public) = crypto::new_hpke_key().map_err(crypto_error)?;
-        self.state.person = Some(OwnPerson { chain: vec![first], invite: KeyPair { private, public }, version: 1 });
+        self.state.person = Some(OwnPerson { chain: vec![first], invite: KeyPair { private, public }, version: 1, mailbox: None });
         Ok(())
     }
 
@@ -71,7 +84,7 @@ impl Inner {
             name: identity.name.clone(),
             kind: identity.kind,
             invite_key: person.invite.public.clone(),
-            mailbox_id: None,
+            mailbox_id: person.mailbox.as_ref().map(|mailbox| mailbox.id.clone()),
             version: person.version,
             signer: identity.device_id.clone(),
             signature: Vec::new(),

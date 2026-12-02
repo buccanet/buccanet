@@ -52,6 +52,10 @@ pub async fn submit(app: &mut App) {
         "privacy" => privacy(app, rest).await,
         "contacts" => Ok(super::contacts::list(app).await),
         "contact" => super::contacts::run(app, rest).await,
+        "dm" => super::contacts::dm(app, rest).await,
+        "add" => super::contacts::add(app, rest).await,
+        "accept" => super::contacts::answer(app, rest, true).await,
+        "decline" => super::contacts::answer(app, rest, false).await,
         other => Err(format!("Unknown command /{other}. Type / to see the commands.")),
     };
     app.status.notice(outcome.unwrap_or_else(|error| error));

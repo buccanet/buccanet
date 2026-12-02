@@ -168,7 +168,7 @@ fn draw_menu(frame: &mut Frame, menu: &[MenuItem], picked: usize, area: Rect) {
 
 /// A room's title, or its short id while it has none.
 fn room_name(room: &RoomInfo) -> String {
-    room.title.as_deref().map_or_else(|| text::short(&room.room_id, 8), text::line)
+    room.name().map_or_else(|| text::short(&room.room_id, 8), |name| text::line(&name))
 }
 
 /// The name and version first, then the connection, so a narrow window keeps what matters.

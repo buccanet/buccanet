@@ -16,7 +16,7 @@ pub struct SlashCommand {
     pub about: &'static str,
 }
 
-pub const COMMANDS: [SlashCommand; 18] = [
+pub const COMMANDS: [SlashCommand; 22] = [
     SlashCommand { name: "new", args: "<title>", about: "Create a room and copy its invite" },
     SlashCommand { name: "invite", args: "", about: "Copy an invite to the open room" },
     SlashCommand { name: "rename", args: "<title>", about: "Rename the open room" },
@@ -31,6 +31,10 @@ pub const COMMANDS: [SlashCommand; 18] = [
     SlashCommand { name: "unadmin", args: "<name>", about: "Take the admin role back from a member" },
     SlashCommand { name: "leave", args: "", about: "Leave the open room" },
     SlashCommand { name: "contacts", args: "", about: "List your contacts" },
+    SlashCommand { name: "dm", args: "<name>", about: "Open a direct chat with a contact or a member" },
+    SlashCommand { name: "add", args: "<contact>", about: "Invite a contact into the open room" },
+    SlashCommand { name: "accept", args: "[name]", about: "Accept an invitation" },
+    SlashCommand { name: "decline", args: "[name]", about: "Decline an invitation" },
     SlashCommand {
         name: "contact",
         args: "add <name or link>|remove <name>|link",

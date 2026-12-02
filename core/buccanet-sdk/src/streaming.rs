@@ -40,6 +40,9 @@ impl Client {
         self.sync().await?;
         self.adopt_default_rules().await;
         self.announce_profiles().await;
+        if let Err(error) = self.ensure_mailbox().await {
+            tracing::warn!("mailbox: {error}");
+        }
         self.announce_cards().await;
         self.catch_up_admin_duties().await;
         self.catch_up_settings().await;
@@ -69,7 +72,7 @@ impl Client {
         Ok(())
     }
 
-    /// Every room in its current epoch and every join request this device waits on.
+    /// Every room in its current epoch, every join request this device waits on, and its mailbox.
     async fn everything(&self) -> Subscribe {
         let inner = self.inner.lock().await;
         let rooms = inner.state.rooms.values().map(|room| room.unread()).collect();
@@ -79,7 +82,7 @@ impl Client {
             .iter()
             .map(|own| WatchRequest { request_id: own.request_id.clone(), secret: own.secret.clone() })
             .collect();
-        Subscribe { rooms, requests, ..Subscribe::default() }
+        Subscribe { rooms, requests, mailboxes: inner.mailbox_watch().into_iter().collect() }
     }
 
     async fn on_record(&self, record: StreamRecord) -> Result<(), SdkError> {
@@ -88,8 +91,8 @@ impl Client {
             StreamRecord::Entry { room_id, entry } => self.on_live_entry(&room_id, entry).await?,
             StreamRecord::Request { request_id, status } => self.on_request_status(&request_id, status).await,
             StreamRecord::Signal { room_id, epoch, sealed } => self.on_signal(&room_id, epoch, &sealed).await,
-            // Letters arrive once this device follows a mailbox (direct chats).
-            StreamRecord::Letter { .. } | StreamRecord::Unknown => {}
+            StreamRecord::Letter { mailbox_id, letter_id, sealed } => self.on_letter(&mailbox_id, &letter_id, &sealed).await,
+            StreamRecord::Unknown => {}
         }
         Ok(())
     }

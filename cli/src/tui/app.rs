@@ -146,7 +146,7 @@ impl App {
 
     /// A room's title, or the start of its id when it has none.
     pub fn room_title(&self, room_id: &str) -> String {
-        let title = self.rooms.iter().find(|room| room.room_id == room_id).and_then(|room| room.title.clone());
+        let title = self.rooms.iter().find(|room| room.room_id == room_id).and_then(|room| room.name());
         title.map_or_else(|| text::short(room_id, 8), |title| text::line(&title))
     }
 
@@ -243,6 +243,10 @@ impl App {
             ClientEvent::Message { .. } => self.reload().await,
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
+            ClientEvent::Invited { invitation } => {
+                let what = if invitation.direct { "a direct chat" } else { "a room" };
+                self.status.notice(format!("{} invites you to {what}. /accept or /decline to answer.", text::line(&invitation.name)));
+            }
             ClientEvent::JoinRequested { request } => {
                 self.refresh_pending().await;
                 if self.pending.iter().any(|pending| pending.request_id == request.request_id) {

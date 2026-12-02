@@ -60,7 +60,7 @@ pub async fn change(profile: &str, action: ContactAction) -> CommandResult {
 }
 
 /// The person a name or person id names, among contacts and the people met in rooms.
-async fn person_of(client: &Client, wanted: &str) -> Result<String, Box<dyn std::error::Error>> {
+pub async fn person_of(client: &Client, wanted: &str) -> Result<String, Box<dyn std::error::Error>> {
     let mut found: Vec<(String, String)> = client.contacts().await.into_iter().map(|contact| (contact.person_id, contact.name)).collect();
     for room in client.rooms().await {
         found.extend(room.members.into_iter().filter_map(|member| member.person_id.map(|person| (person, member.name))));

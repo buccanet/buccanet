@@ -7,6 +7,8 @@ use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy}
 use buccanet_protocol::control::{RoomControl, RoomSettings};
 use buccanet_protocol::envelope::RoomRules;
 use buccanet_protocol::join_seal::JoinPayload;
+use buccanet_protocol::kind::RoomKind;
+use buccanet_protocol::person::PersonDevice;
 use serde::{Deserialize, Serialize};
 
 use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
@@ -92,6 +94,15 @@ pub struct RoomState {
     /// The version of this device's person card last announced in the room; 0 before any.
     #[serde(default)]
     pub carded: u64,
+    /// The kind the MLS group carries: a direct chat, or a person's devices.
+    #[serde(default)]
+    pub kind: Option<RoomKind>,
+    /// Devices this device invited, whose join requests it approves on its own.
+    #[serde(default)]
+    pub expected: Vec<PersonDevice>,
+    /// The other person of a direct chat.
+    #[serde(default)]
+    pub peer: Option<String>,
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
@@ -115,6 +126,7 @@ impl RoomState {
             rules: self.rules.clone(),
             listed: self.listed,
             read_seq: self.read_seq,
+            peer: self.peer.clone(),
             unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
         }
     }
@@ -135,6 +147,15 @@ impl RoomState {
 
     pub fn is_admin(&self, device_id: &str) -> bool {
         self.admins.iter().any(|admin| admin == device_id)
+    }
+
+    /// Takes the kind the MLS group carries, and the other person of a direct chat.
+    pub fn adopt_kind(&mut self, kind: Option<RoomKind>, own_person: Option<&str>) {
+        self.peer = match &kind {
+            Some(RoomKind::Direct { persons }) => persons.iter().find(|person| Some(person.as_str()) != own_person).cloned(),
+            _ => None,
+        };
+        self.kind = kind;
     }
 
     pub fn settings(&self) -> RoomSettings {
@@ -248,6 +269,9 @@ pub mod tests {
             sealed: 0,
             announced: 0,
             carded: 0,
+            kind: None,
+            expected: Vec::new(),
+            peer: None,
             admin_key: None,
             admin_keys: BTreeMap::new(),
             agent_run: 0,

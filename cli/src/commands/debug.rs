@@ -83,7 +83,7 @@ pub async fn rooms(name: &str) -> CommandResult {
     for room in rooms {
         let members: Vec<String> =
             room.members.iter().map(|member| format!("{} ({})", text::line(&member.name), kind_label(member.kind))).collect();
-        let title = room.title.as_deref().map_or_else(|| "untitled".into(), text::line);
+        let title = room.name().map_or_else(|| "untitled".into(), |name| text::line(&name));
         println!("{} {title}: {}", text::line(&room.room_id), members.join(", "));
     }
     Ok(())

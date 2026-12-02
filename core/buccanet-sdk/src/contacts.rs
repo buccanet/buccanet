@@ -99,7 +99,7 @@ impl Inner {
         contacts
     }
 
-    fn card_for(&self, person_id: &str) -> Result<PersonCard, SdkError> {
+    pub(crate) fn card_for(&self, person_id: &str) -> Result<PersonCard, SdkError> {
         let held = self.state.cards.get(person_id).or_else(|| self.state.contacts.entries.get(person_id).map(|entry| &entry.card));
         held.cloned().ok_or_else(|| SdkError::Invalid("this device has not met that person".into()))
     }

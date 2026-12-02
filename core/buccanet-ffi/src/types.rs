@@ -69,6 +69,8 @@ pub struct RoomInfo {
     /// The last seq the person read, and the texts of others after it.
     pub read_seq: u64,
     pub unread: u32,
+    /// The other person, when the room is a direct chat.
+    pub peer: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -115,6 +117,7 @@ pub enum ClientEvent {
     Connection { live: bool },
     Activity { room_id: String, activity: Activity },
     ContactsUpdated { contacts: Vec<Contact> },
+    Invited { invitation: Invitation },
     Error { message: String },
 }
 
@@ -148,6 +151,32 @@ pub struct Contact {
 impl From<sdk::Contact> for Contact {
     fn from(c: sdk::Contact) -> Self {
         Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked }
+    }
+}
+
+/// An invitation from a person who is not a contact, waiting for an answer.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Invitation {
+    pub letter_id: String,
+    pub person_id: String,
+    pub name: String,
+    pub kind: DeviceKind,
+    pub room_id: String,
+    pub direct: bool,
+    pub title: Option<String>,
+}
+
+impl From<sdk::Invitation> for Invitation {
+    fn from(i: sdk::Invitation) -> Self {
+        Self {
+            letter_id: i.letter_id,
+            person_id: i.person_id,
+            name: i.name,
+            kind: i.kind.into(),
+            room_id: i.room_id,
+            direct: i.direct,
+            title: i.title,
+        }
     }
 }
 
@@ -202,6 +231,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             rules: r.rules.map(|rules| rules.text),
             read_seq: r.read_seq,
             unread: r.unread,
+            peer: r.peer,
         }
     }
 }
@@ -242,6 +272,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
+            sdk::ClientEvent::Invited { invitation } => ClientEvent::Invited { invitation: invitation.into() },
             sdk::ClientEvent::ContactsUpdated { contacts } => {
                 ClientEvent::ContactsUpdated { contacts: contacts.into_iter().map(Into::into).collect() }
             }

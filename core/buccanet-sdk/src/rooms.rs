@@ -9,6 +9,7 @@ use buccanet_protocol::api::{CreateRoom, RoomPolicy};
 use buccanet_protocol::control::RoomSettings;
 use buccanet_protocol::crypto::random;
 use buccanet_protocol::envelope::Envelope;
+use buccanet_protocol::kind::RoomKind;
 use rand::RngCore;
 
 use crate::admins::new_admin_key;
@@ -28,40 +29,63 @@ impl Client {
     /// admin key and the hash of the first epoch's token: nothing that names the creator. The
     /// policy also goes into the MLS group, where members read it.
     pub async fn create_room(&self, title: Option<String>, policy: RoomPolicy) -> Result<RoomInfo, SdkError> {
+        self.create_room_as(title, policy, None).await
+    }
+
+    /// Creates a room, of `kind` when it is a direct chat or a person's devices: those get no
+    /// default rules, so they open as quietly as a group does.
+    pub(crate) async fn create_room_as(
+        &self,
+        title: Option<String>,
+        policy: RoomPolicy,
+        kind: Option<RoomKind>,
+    ) -> Result<RoomInfo, SdkError> {
         self.ready().await?;
         let limit = self.inner.lock().await.relay_keys()?.limits.create;
         let presentation = self.present(&context::create(now_secs() / 86_400), limit, 1).await?.remove(0);
-        let mut group_id = vec![0u8; 16];
-        rand::thread_rng().fill_bytes(&mut group_id);
-        let info = {
-            let mut inner = self.inner.lock().await;
-            inner.mls.create_group(&group_id, RoomSettings { policy, listed: false }, None)?;
-            let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
-            let body =
-                CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
-            let created = self.relay.create_room(&body).await?;
-            let room = created_room(NewRoom {
-                room_id: created.room_id.clone(),
-                group_id,
-                title: title.clone(),
-                policy,
-                access,
-                key,
-                me: inner.state.identity.device_id.clone(),
-                post_limit: inner.relay_keys()?.limits.post,
-            })?;
-            inner.state.rooms.insert(created.room_id.clone(), room);
-            reconcile(&mut inner, &created.room_id);
-            self.persist(&inner);
-            inner.room(&created.room_id)?.info()
-        };
+        let info = self.register_room(title.clone(), policy, kind.as_ref(), presentation).await?;
         self.follow_room(&info.room_id).await?;
         if let Some(title) = &title {
             self.send_envelope(&info.room_id, &Envelope::RoomMeta { title: title.clone() }).await?;
         }
         self.announce_profile(&info.room_id).await?;
+        self.announce_card(&info.room_id).await?;
         self.announce_admin_keys(&info.room_id).await?;
+        if kind.is_some() {
+            return self.room(&info.room_id).await;
+        }
         self.set_room_rules(&info.room_id, &rules::default_rules(title.as_deref()).text).await
+    }
+
+    /// Makes the MLS group and registers the room with the relay.
+    async fn register_room(
+        &self,
+        title: Option<String>,
+        policy: RoomPolicy,
+        kind: Option<&RoomKind>,
+        presentation: Vec<u8>,
+    ) -> Result<RoomInfo, SdkError> {
+        let mut group_id = vec![0u8; 16];
+        rand::thread_rng().fill_bytes(&mut group_id);
+        let mut inner = self.inner.lock().await;
+        inner.mls.create_group(&group_id, RoomSettings { policy, listed: false }, kind)?;
+        let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
+        let body = CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
+        let created = self.relay.create_room(&body).await?;
+        let room = created_room(NewRoom {
+            room_id: created.room_id.clone(),
+            group_id,
+            title,
+            policy,
+            access,
+            key,
+            me: inner.state.identity.device_id.clone(),
+            post_limit: inner.relay_keys()?.limits.post,
+        })?;
+        inner.state.rooms.insert(created.room_id.clone(), room);
+        reconcile(&mut inner, &created.room_id);
+        self.persist(&inner);
+        inner.room(&created.room_id).map(|room| room.info())
     }
 
     /// Gives the default rules to the rooms this device administers that have none.
@@ -72,7 +96,7 @@ impl Client {
                 .state
                 .rooms
                 .values()
-                .filter(|room| room.admin && room.rules.is_none())
+                .filter(|room| room.admin && room.rules.is_none() && room.kind.is_none())
                 .map(|room| (room.room_id.clone(), room.title.clone()))
                 .collect()
         };
@@ -260,6 +284,9 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         sealed: 0,
         announced: 0,
         carded: 0,
+        kind: None,
+        expected: Vec::new(),
+        peer: None,
         admin_keys: BTreeMap::from([(new.me, new.key.public())]),
         admin_key: Some(new.key),
         agent_run: 0,

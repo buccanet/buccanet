@@ -58,6 +58,12 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         }
         ClientEvent::Activity { room_id, activity } => format!("[{}] {}", short(room_id), activity_line(activity)),
         ClientEvent::ContactsUpdated { contacts } => format!("contacts: {}", contacts.len()),
+        ClientEvent::Invited { invitation } => format!(
+            "invitation {} from {} to {}",
+            invitation.letter_id,
+            text::line(&invitation.name),
+            if invitation.direct { "a direct chat".to_string() } else { short(&invitation.room_id) }
+        ),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
         ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } => return None,
     })

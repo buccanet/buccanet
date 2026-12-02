@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
+pub use crate::direct::Invitation;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -54,6 +55,20 @@ pub struct RoomInfo {
     pub read_seq: u64,
     #[serde(default)]
     pub unread: u32,
+    /// The other person, when the room is a direct chat.
+    #[serde(default)]
+    pub peer: Option<String>,
+}
+
+impl RoomInfo {
+    /// The name apps show: the title, or for a direct chat the other person's name.
+    pub fn name(&self) -> Option<String> {
+        if self.title.is_some() {
+            return self.title.clone();
+        }
+        let peer = self.peer.as_ref()?;
+        self.members.iter().find(|member| member.person_id.as_ref() == Some(peer)).map(|member| member.name.clone())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -108,6 +123,9 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]
     Connection { live: bool },
+    /// A person invited this device to a room; it waits for an answer.
+    #[serde(rename_all = "camelCase")]
+    Invited { invitation: Invitation },
     /// The contact list changed, here or on another device of the person.
     #[serde(rename_all = "camelCase")]
     ContactsUpdated { contacts: Vec<Contact> },

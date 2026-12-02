@@ -6,6 +6,7 @@ use buccanet_protocol::ROOM_KIND_EXTENSION;
 use buccanet_protocol::kind::RoomKind;
 use openmls::prelude::*;
 
+use super::MlsEngine;
 use super::admins::required_with;
 use crate::error::SdkError;
 
@@ -22,4 +23,11 @@ pub fn with_kind(mut extensions: Extensions<GroupContext>, kind: &RoomKind) -> R
     extensions.add_or_replace(Extension::RequiredCapabilities(required)).map_err(SdkError::mls)?;
     extensions.add_or_replace(Extension::Unknown(ROOM_KIND_EXTENSION, UnknownExtension(kind.encode()))).map_err(SdkError::mls)?;
     Ok(extensions)
+}
+
+impl MlsEngine {
+    /// The group's kind, or None for an ordinary group.
+    pub fn kind(&self, group_id: &[u8]) -> Result<Option<RoomKind>, SdkError> {
+        kind_in(self.load(group_id)?.extensions())
+    }
 }

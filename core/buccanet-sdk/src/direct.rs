@@ -1,0 +1,182 @@
+//! Direct chats and invitations between persons. Opening a direct chat makes a room of the
+//! `direct` kind and leaves its invitation in the other person's sealed mailbox; inviting contacts
+//! into a room does the same for a group. An invitation from a contact is taken at once; one from
+//! anyone else waits until the person accepts or declines it.
+
+use buccanet_protocol::api::{DeviceKind, RoomPolicy};
+use buccanet_protocol::kind::RoomKind;
+use buccanet_protocol::letter::{Letter, LetterBody};
+use buccanet_protocol::person::{PersonCard, verify_chain};
+use serde::{Deserialize, Serialize};
+
+use crate::client::{Client, Inner};
+use crate::error::SdkError;
+use crate::events::{ClientEvent, RoomInfo};
+
+/// An invitation waiting for the person's answer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Invitation {
+    pub letter_id: String,
+    pub person_id: String,
+    pub name: String,
+    pub kind: DeviceKind,
+    pub room_id: String,
+    pub direct: bool,
+    pub title: Option<String>,
+}
+
+/// An invitation as the device keeps it, with the invite it joins by.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HeldInvitation {
+    #[serde(flatten)]
+    pub invitation: Invitation,
+    pub invite: String,
+}
+
+/// What becomes of an invitation that arrived.
+enum Fate {
+    Drop,
+    Take(String),
+    Hold(Box<HeldInvitation>),
+}
+
+impl Inner {
+    /// The direct chat this device has with a person.
+    pub(crate) fn direct_room_with(&self, person_id: &str) -> Option<String> {
+        self.state.rooms.values().find(|room| room.peer.as_deref() == Some(person_id)).map(|room| room.room_id.clone())
+    }
+
+    fn fate(&mut self, letter_id: &str, letter: &Letter) -> Fate {
+        let LetterBody::Invitation { room_id, invite, direct, title } = &letter.body else { return Fate::Drop };
+        let person_id = letter.from.about.person_id.clone();
+        self.adopt_card(letter.from.clone());
+        let blocked = self.state.contacts.entries.get(&person_id).is_some_and(|entry| entry.blocked);
+        let known = self.state.rooms.contains_key(room_id) || self.state.requests.iter().any(|request| &request.room_id == room_id);
+        // Two persons who opened a chat to each other at once keep the room with the smaller id.
+        let superseded = *direct && self.direct_room_with(&person_id).is_some_and(|existing| room_id.as_str() >= existing.as_str());
+        if blocked || known || superseded {
+            return Fate::Drop;
+        }
+        if self.state.contacts.holds(&person_id) {
+            return Fate::Take(invite.clone());
+        }
+        if self.state.invitations.iter().any(|held| held.invitation.letter_id == letter_id) {
+            return Fate::Drop;
+        }
+        let about = &letter.from.about;
+        let invitation = Invitation {
+            letter_id: letter_id.to_string(),
+            person_id,
+            name: about.name.clone(),
+            kind: about.kind,
+            room_id: room_id.clone(),
+            direct: *direct,
+            title: title.clone(),
+        };
+        Fate::Hold(Box::new(HeldInvitation { invitation, invite: invite.clone() }))
+    }
+
+    /// Lets a person's devices in on their own once they ask.
+    fn expect_person(&mut self, room_id: &str, card: &PersonCard) -> Result<(), SdkError> {
+        let roster = verify_chain(&card.chain).map_err(|error| SdkError::Invalid(error.to_string()))?;
+        let room = self.room_mut(room_id)?;
+        for device in roster.devices {
+            if !room.expected.iter().any(|known| known.device_id == device.device_id) {
+                room.expected.push(device);
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Client {
+    /// Takes an invitation: a contact's is joined at once, anyone else's waits for an answer.
+    pub(crate) async fn on_invitation(&self, letter_id: &str, letter: Letter) {
+        let fate = {
+            let mut inner = self.inner.lock().await;
+            let fate = inner.fate(letter_id, &letter);
+            if let Fate::Hold(held) = &fate {
+                inner.state.invitations.push((**held).clone());
+            }
+            self.persist(&inner);
+            fate
+        };
+        match fate {
+            Fate::Drop => self.delete_letter(letter_id).await,
+            Fate::Take(invite) => {
+                if let Err(error) = self.join(&invite).await {
+                    self.host.on_event(ClientEvent::Error { message: format!("invitation: {error}") });
+                }
+                self.delete_letter(letter_id).await;
+            }
+            Fate::Hold(held) => self.host.on_event(ClientEvent::Invited { invitation: held.invitation }),
+        }
+    }
+
+    /// The direct chat with a person: the one this device has, or a new one whose invitation
+    /// waits in the person's mailbox.
+    pub async fn open_direct(&self, person_id: &str) -> Result<RoomInfo, SdkError> {
+        let (existing, card, own) = {
+            let inner = self.inner.lock().await;
+            let own = inner.own_person_id().ok_or_else(|| SdkError::State("this device has no person yet".into()))?;
+            (inner.direct_room_with(person_id), inner.card_for(person_id)?, own)
+        };
+        if let Some(room_id) = existing {
+            return self.room(&room_id).await;
+        }
+        let kind = RoomKind::Direct { persons: [own, person_id.to_string()] };
+        let room = self.create_room_as(None, RoomPolicy::default(), Some(kind)).await?;
+        self.inner.lock().await.expect_person(&room.room_id, &card)?;
+        let invite = self.create_invite(&room.room_id).await?;
+        self.send_letter(&card, LetterBody::Invitation { room_id: room.room_id.clone(), invite, direct: true, title: None }).await?;
+        self.room(&room.room_id).await
+    }
+
+    /// Invites contacts into a room: each gets the room's invitation in its mailbox.
+    pub async fn invite_contacts(&self, room_id: &str, persons: &[String]) -> Result<(), SdkError> {
+        let (cards, title) = {
+            let mut inner = self.inner.lock().await;
+            let cards = persons.iter().map(|person| inner.card_for(person)).collect::<Result<Vec<_>, _>>()?;
+            for card in &cards {
+                inner.expect_person(room_id, card)?;
+            }
+            self.persist(&inner);
+            (cards, inner.room(room_id)?.title.clone())
+        };
+        let invite = self.create_invite(room_id).await?;
+        for card in &cards {
+            let body = LetterBody::Invitation { room_id: room_id.to_string(), invite: invite.clone(), direct: false, title: title.clone() };
+            self.send_letter(card, body).await?;
+        }
+        Ok(())
+    }
+
+    pub async fn invitations(&self) -> Vec<Invitation> {
+        self.inner.lock().await.state.invitations.iter().map(|held| held.invitation.clone()).collect()
+    }
+
+    /// Accepts an invitation: asks to join its room, which the inviter's device lets in.
+    pub async fn accept_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
+        let held = self.take_invitation(letter_id).await?;
+        self.join(&held.invite).await?;
+        self.delete_letter(letter_id).await;
+        Ok(())
+    }
+
+    pub async fn decline_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
+        self.take_invitation(letter_id).await?;
+        self.delete_letter(letter_id).await;
+        Ok(())
+    }
+
+    async fn take_invitation(&self, letter_id: &str) -> Result<HeldInvitation, SdkError> {
+        let mut inner = self.inner.lock().await;
+        let index = inner.state.invitations.iter().position(|held| held.invitation.letter_id == letter_id);
+        let held =
+            index.map(|index| inner.state.invitations.remove(index)).ok_or_else(|| SdkError::Invalid("no such invitation".into()))?;
+        self.persist(&inner);
+        Ok(held)
+    }
+}

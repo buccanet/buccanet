@@ -208,15 +208,17 @@ pub fn admin_duties(inner: &Inner, room_id: &str) -> Vec<Action> {
 /// Rebuilds a room's members and admins from its MLS group and the members' profiles.
 pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let Some(group_id) = inner.state.rooms.get(room_id).map(|room| room.group_id.clone()) else { return Outcome::default() };
-    let read = inner.mls.members(&group_id).and_then(|leaves| Ok((leaves, inner.mls.control(&group_id)?)));
-    let (leaves, control) = match read {
+    let read = inner.mls.members(&group_id).and_then(|leaves| Ok((leaves, inner.mls.control(&group_id)?, inner.mls.kind(&group_id)?)));
+    let (leaves, control, kind) = match read {
         Ok(read) => read,
         Err(error) => return Outcome::error(format!("room {room_id}: {error}")),
     };
     let me = inner.state.identity.device_id.clone();
+    let own_person = inner.own_person_id();
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
     room.adopt_control(control, &me);
+    room.adopt_kind(kind, own_person.as_deref());
     room.reconcile_members(&leaves, &state.profiles, &persons_of_devices(&state.cards));
     let info = room.info();
     inner.forget_departed();

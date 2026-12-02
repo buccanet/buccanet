@@ -285,6 +285,32 @@ impl BuccanetClient {
         self.client.contact_link().await.map_err(sdk_error)
     }
 
+    /// The direct chat with a person, opened now when there is none.
+    #[wasm_bindgen(js_name = openDirect)]
+    pub async fn open_direct(&self, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.open_direct(&person_id).await.map_err(sdk_error)?)
+    }
+
+    /// Invites contacts into a room through their mailboxes.
+    #[wasm_bindgen(js_name = inviteContacts)]
+    pub async fn invite_contacts(&self, room_id: String, persons: Vec<String>) -> JsResult<()> {
+        self.client.invite_contacts(&room_id, &persons).await.map_err(sdk_error)
+    }
+
+    pub async fn invitations(&self) -> JsResult<JsValue> {
+        to_js(&self.client.invitations().await)
+    }
+
+    #[wasm_bindgen(js_name = acceptInvitation)]
+    pub async fn accept_invitation(&self, letter_id: String) -> JsResult<()> {
+        self.client.accept_invitation(&letter_id).await.map_err(sdk_error)
+    }
+
+    #[wasm_bindgen(js_name = declineInvitation)]
+    pub async fn decline_invitation(&self, letter_id: String) -> JsResult<()> {
+        self.client.decline_invitation(&letter_id).await.map_err(sdk_error)
+    }
+
     pub async fn privacy(&self) -> JsResult<JsValue> {
         to_js(&self.client.privacy().await)
     }

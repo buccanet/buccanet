@@ -62,11 +62,22 @@ impl Client {
         if !opened {
             self.open_requests(room_id).await?;
         }
+        let direct_joiner = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            let opened = room.opened.iter().find(|opened| opened.request_id == request_id);
+            opened.map(|opened| opened.payload.certificate.device_id.clone()).filter(|_| room.peer.is_some())
+        };
         self.retrying(|| self.commit_add(room_id, request_id)).await?;
         self.follow_room(room_id).await?;
         self.share_history(room_id).await?;
         self.share_profiles(room_id).await?;
-        self.share_cards(room_id).await
+        self.share_cards(room_id).await?;
+        // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
+        match direct_joiner {
+            Some(device_id) => self.set_admin(room_id, &device_id, true).await.map(|_| ()),
+            None => Ok(()),
+        }
     }
 
     async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
@@ -126,6 +137,8 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
     let owners: Vec<(String, Vec<u8>)> =
         inner.state.auto_approve.owners.iter().map(|owner| (owner.device_id.clone(), owner.public_key.clone())).collect();
     let automatic = !room.policy.approval;
+    let expected = room.expected.clone();
+    let direct = room.peer.is_some();
     let (mut outcome, mut invalid) = (Outcome::default(), Vec::new());
     for request in waiting.into_iter().filter(|request| !known.contains(&request.request_id)) {
         let opened = join_seal::open(&request.sealed, room_id, &key.request_private, &key.request_key);
@@ -141,6 +154,13 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         }
         let certificate = &payload.certificate;
         let owner = owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
+        let invited =
+            expected.iter().any(|device| device.device_id == certificate.device_id && device.public_key == certificate.public_key);
+        // A direct chat takes the devices of its two persons only; its invite link names no one else.
+        if direct && !invited && !owner {
+            invalid.push(request.request_id);
+            continue;
+        }
         let pending = PendingJoin {
             room_id: room_id.into(),
             request_id: request.request_id.clone(),
@@ -151,7 +171,7 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         let room = inner.room_mut(room_id)?;
         room.opened.push(OpenedRequest { request_id: request.request_id.clone(), payload });
         room.pending.push(pending.clone());
-        if automatic || owner {
+        if automatic || owner || invited {
             outcome.actions.push(Action::Approve { room_id: room_id.into(), request_id: request.request_id });
         }
         outcome.events.push(ClientEvent::JoinRequested { request: pending });

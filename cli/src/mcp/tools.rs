@@ -88,7 +88,7 @@ pub fn definitions() -> Vec<Value> {
         waiting::definition(),
     ]
     .into_iter()
-    .chain(contact_tools::definitions())
+    .chain(contact_tools::definitions(&room))
     .chain(admin_tools::definitions(&room))
     .collect()
 }
@@ -166,7 +166,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         }
         "leave_room" => with_room(ctx, args, |ctx, room| Box::pin(leave_room(ctx, room))).await,
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
-        name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name).await),
+        name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name, args).await),
         "wait_messages" => Ok(waiting::wait_messages(ctx, args).await),
         other => admin_tools::call(ctx, other, args).await,
     }
@@ -194,7 +194,7 @@ async fn list_rooms(ctx: &ToolContext) -> ToolOutput {
         .map(|room| {
             let members: Vec<String> =
                 room.members.iter().map(|member| format!("{} ({})", text::line(&member.name), kind_label(member.kind))).collect();
-            let title = room.title.as_deref().map_or_else(|| "untitled".to_string(), text::line);
+            let title = room.name().map_or_else(|| "untitled".to_string(), |name| text::line(&name));
             format!("{} {} admin={} members: {}", room.room_id, Value::from(title), room.admin, members.join(", "))
         })
         .collect();

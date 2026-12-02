@@ -16,6 +16,7 @@ pub mod envelope;
 pub mod framing;
 pub mod join_seal;
 pub mod kind;
+pub mod letter;
 pub mod listing;
 pub mod log;
 pub mod mailbox;

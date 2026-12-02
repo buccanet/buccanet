@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::contacts::Contacts;
+use crate::direct::HeldInvitation;
 use crate::error::SdkError;
 use crate::mls::StorageSnapshot;
 use crate::persons::{Cards, OwnPerson};
@@ -125,6 +126,9 @@ pub struct Persisted {
     pub cards: Cards,
     #[serde(default)]
     pub contacts: Contacts,
+    /// Invitations from persons that are not contacts, waiting for an answer.
+    #[serde(default)]
+    pub invitations: Vec<HeldInvitation>,
     pub mls: Vec<(String, String)>,
 }
 
@@ -188,6 +192,7 @@ impl Persisted {
             person: None,
             cards: Cards::new(),
             contacts: Contacts::default(),
+            invitations: Vec::new(),
             mls: Vec::new(),
         }
     }

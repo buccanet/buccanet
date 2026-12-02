@@ -64,3 +64,48 @@ async fn person_known(app: &App, name: &str) -> Result<String, String> {
         _ => Err(format!("Several contacts are named {}.", text::line(name))),
     }
 }
+
+/// The person a name names: a contact, or a member of the open room.
+async fn person_named(app: &App, name: &str) -> Result<String, String> {
+    match person_known(app, name).await {
+        Ok(person) => Ok(person),
+        Err(_) => person_here(app, name).await,
+    }
+}
+
+/// `/dm <name>`: opens the direct chat with a contact or a member of the open room.
+pub async fn dm(app: &mut App, name: &str) -> Result<String, String> {
+    let person = person_named(app, name).await?;
+    let room = app.client.open_direct(&person).await.map_err(|error| error.to_string())?;
+    app.reload().await;
+    if let Some(index) = app.rooms.iter().position(|known| known.room_id == room.room_id) {
+        app.selected = index;
+        app.load_messages().await;
+    }
+    Ok(format!("Direct chat with {} open; they join once they accept.", text::line(name)))
+}
+
+/// `/add <name>`: invites a contact into the open room.
+pub async fn add(app: &mut App, name: &str) -> Result<String, String> {
+    let room = app.room_id().ok_or("Pick a room first.")?;
+    let person = person_known(app, name).await?;
+    app.client.invite_contacts(&room, &[person]).await.map_err(|error| error.to_string())?;
+    Ok(format!("{} is invited; they join once they accept, at once if you are their contact.", text::line(name)))
+}
+
+/// `/accept [name]` and `/decline [name]`: answers an invitation, the only one or the one from `name`.
+pub async fn answer(app: &mut App, name: &str, accept: bool) -> Result<String, String> {
+    let invitations = app.client.invitations().await;
+    let lowered = name.to_lowercase();
+    let matches: Vec<_> = invitations.iter().filter(|invitation| name.is_empty() || invitation.name.to_lowercase() == lowered).collect();
+    let [invitation] = matches.as_slice() else {
+        return Err(if invitations.is_empty() { "No invitation waits.".into() } else { "Name who invited you: /accept <name>.".into() });
+    };
+    let result = if accept {
+        app.client.accept_invitation(&invitation.letter_id).await
+    } else {
+        app.client.decline_invitation(&invitation.letter_id).await
+    };
+    result.map_err(|error| error.to_string())?;
+    Ok(if accept { format!("Asked to join {}'s room.", text::line(&invitation.name)) } else { "Declined.".into() })
+}

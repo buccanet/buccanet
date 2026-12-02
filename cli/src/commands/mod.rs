@@ -2,6 +2,7 @@
 
 pub mod contacts;
 mod debug;
+mod direct;
 pub mod output;
 pub mod public;
 pub mod run;
@@ -210,6 +211,37 @@ pub enum Command {
         #[command(subcommand)]
         action: contacts::ContactAction,
     },
+    /// Open the direct chat with a contact, or with someone you share a room with.
+    Dm {
+        #[arg(long, short)]
+        profile: String,
+        person: String,
+    },
+    /// Invite contacts into a room; each gets the invitation in its sealed mailbox.
+    Add {
+        #[arg(long, short)]
+        profile: String,
+        room: String,
+        #[arg(required = true)]
+        persons: Vec<String>,
+    },
+    /// List the invitations from persons who are not contacts.
+    Invitations {
+        #[arg(long, short)]
+        profile: String,
+    },
+    /// Accept an invitation, by its id or by who sent it.
+    Accept {
+        #[arg(long, short)]
+        profile: String,
+        invitation: String,
+    },
+    /// Decline an invitation, by its id or by who sent it.
+    Decline {
+        #[arg(long, short)]
+        profile: String,
+        invitation: String,
+    },
     /// Install the newest bucca the way this copy was installed.
     Update,
     /// Internal: the process that owns a Claude Code session's profile.
@@ -284,6 +316,11 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Attach { profile } => session::attach(&profile).await,
         Command::Contacts { profile } => contacts::list(&profile).await,
         Command::Contact { profile, action } => contacts::change(&profile, action).await,
+        Command::Dm { profile, person } => direct::dm(&profile, &person).await,
+        Command::Add { profile, room, persons } => direct::add(&profile, &room, &persons).await,
+        Command::Invitations { profile } => direct::invitations(&profile).await,
+        Command::Accept { profile, invitation } => direct::answer(&profile, &invitation, true).await,
+        Command::Decline { profile, invitation } => direct::answer(&profile, &invitation, false).await,
         Command::Update => crate::update::run().await,
         Command::Run { harness, profile, relay, extra } => run::run(harness, profile, &relay, extra).await,
         Command::ServeOpenclaw { profile, hooks_url, hooks_token_file } => {

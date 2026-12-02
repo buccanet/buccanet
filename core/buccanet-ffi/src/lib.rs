@@ -187,6 +187,28 @@ impl BuccanetClient {
         Ok(self.client.contact_link().await?)
     }
 
+    /// The direct chat with a person, opened now when there is none.
+    pub async fn open_direct(&self, person_id: String) -> Result<RoomInfo, BuccanetError> {
+        Ok(self.client.open_direct(&person_id).await?.into())
+    }
+
+    /// Invites contacts into a room through their mailboxes.
+    pub async fn invite_contacts(&self, room_id: String, persons: Vec<String>) -> Result<(), BuccanetError> {
+        Ok(self.client.invite_contacts(&room_id, &persons).await?)
+    }
+
+    pub async fn invitations(&self) -> Vec<Invitation> {
+        self.client.invitations().await.into_iter().map(Into::into).collect()
+    }
+
+    pub async fn accept_invitation(&self, letter_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.accept_invitation(&letter_id).await?)
+    }
+
+    pub async fn decline_invitation(&self, letter_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.decline_invitation(&letter_id).await?)
+    }
+
     pub async fn privacy(&self) -> Privacy {
         self.client.privacy().await.into()
     }

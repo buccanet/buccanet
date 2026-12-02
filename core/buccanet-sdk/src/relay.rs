@@ -8,6 +8,7 @@ use buccanet_protocol::api::{
     JoinRequested, ListingView, PostMessage, PostSignal, RegisterDevice, RelayInfo, RequestJoin, RequestSecret, RequestStatus, RoomCreated,
     RoomView, Subscribe, Sync, SyncPage,
 };
+use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter};
 use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
 use serde::Serialize;
@@ -156,7 +157,24 @@ impl RelayClient {
 
     /// Posts a sealed signal; the relay answers with no body.
     pub async fn post_signal(&self, body: &PostSignal) -> Result<(), SdkError> {
-        self.checked(self.http.post(self.url("/signals")).json(body), false).await.map(|_| ())
+        self.post_empty("/signals", body).await
+    }
+
+    /// Posts a body that the relay answers with no body, without the device token.
+    async fn post_empty<B: Serialize>(&self, path: &str, body: &B) -> Result<(), SdkError> {
+        self.checked(self.http.post(self.url(path)).json(body), false).await.map(|_| ())
+    }
+
+    pub async fn create_mailbox(&self, body: &CreateMailbox) -> Result<(), SdkError> {
+        self.post_empty("/mailboxes", body).await
+    }
+
+    pub async fn post_letter(&self, body: &PostLetter) -> Result<(), SdkError> {
+        self.post_empty("/letters", body).await
+    }
+
+    pub async fn delete_letters(&self, body: &DeleteLetters) -> Result<(), SdkError> {
+        self.post_empty("/letters/delete", body).await
     }
 
     pub async fn post_message(&self, room_id: &str, body: &PostMessage) -> Result<Accepted, SdkError> {
