@@ -139,6 +139,34 @@ impl BuccanetClient {
     pub async fn send_text(&self, room_id: String, text: String) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.send_text(&room_id, &text).await?.into())
     }
+
+    /// Records that the person read a room up to `seq`.
+    pub async fn mark_read(&self, room_id: String, seq: u64) -> Result<RoomInfo, BuccanetError> {
+        Ok(self.client.mark_read(&room_id, seq).await?.into())
+    }
+
+    /// Call on each change of the draft: true while the person types, false once sent or cleared.
+    pub async fn set_typing(&self, room_id: String, active: bool) -> Result<(), BuccanetError> {
+        Ok(self.client.set_typing(&room_id, active).await?)
+    }
+
+    /// Away while the app is in the background.
+    pub fn set_away(&self, away: bool) {
+        self.client.set_away(away);
+    }
+
+    /// What the members of a room do now.
+    pub fn activity(&self, room_id: String) -> Vec<Activity> {
+        self.client.activity(&room_id).into_iter().map(Into::into).collect()
+    }
+
+    pub async fn privacy(&self) -> Privacy {
+        self.client.privacy().await.into()
+    }
+
+    pub async fn set_privacy(&self, privacy: Privacy) {
+        self.client.set_privacy(privacy.into()).await;
+    }
 }
 
 /// The default policy for new rooms.

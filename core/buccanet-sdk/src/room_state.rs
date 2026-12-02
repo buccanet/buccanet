@@ -56,6 +56,8 @@ pub struct RoomState {
     pub start_seq: u64,
     /// The last seq of the room's log this device processed.
     pub last_seq: u64,
+    /// The last seq the person read here: it drives unread counts and the read position shared.
+    pub read_seq: u64,
     /// The MLS epoch this device is at, and the access token of that epoch.
     pub epoch: u64,
     #[serde(with = "buccanet_protocol::b64")]
@@ -109,6 +111,8 @@ impl RoomState {
             last_seq: self.last_seq,
             rules: self.rules.clone(),
             listed: self.listed,
+            read_seq: self.read_seq,
+            unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
         }
     }
 
@@ -222,6 +226,7 @@ pub mod tests {
             admin: false,
             start_seq: 1,
             last_seq: 0,
+            read_seq: 0,
             epoch: 0,
             access: vec![0; 32],
             member_secret: vec![0; 32],

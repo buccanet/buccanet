@@ -35,7 +35,7 @@ impl Client {
         rand::thread_rng().fill_bytes(&mut group_id);
         let info = {
             let mut inner = self.inner.lock().await;
-            inner.mls.create_group(&group_id, RoomSettings { policy, listed: false })?;
+            inner.mls.create_group(&group_id, RoomSettings { policy, listed: false }, None)?;
             let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
             let body =
                 CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
@@ -242,6 +242,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         admin: true,
         start_seq: 1,
         last_seq: 0,
+        read_seq: 0,
         epoch: 0,
         access: new.access,
         member_secret: random(32).map_err(|error| SdkError::State(error.to_string()))?,

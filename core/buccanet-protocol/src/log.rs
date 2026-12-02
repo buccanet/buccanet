@@ -63,6 +63,14 @@ pub enum StreamRecord {
     /// A watched join request was decided.
     #[serde(rename = "request", rename_all = "camelCase")]
     Request { request_id: String, status: RequestStatus },
+    /// A sealed signal for the members of a room at an epoch (`signal.rs`), never stored.
+    #[serde(rename = "signal", rename_all = "camelCase")]
+    Signal {
+        room_id: String,
+        epoch: u64,
+        #[serde(with = "crate::b64")]
+        sealed: Vec<u8>,
+    },
     #[serde(other)]
     Unknown,
 }

@@ -10,6 +10,7 @@ use futures::lock::Mutex;
 
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent, RoomInfo};
+use crate::live::Live;
 use crate::mls::{Leaf, MlsEngine};
 use crate::relay::{RelayClient, check_relay_url};
 use crate::room_state::RoomState;
@@ -73,6 +74,8 @@ impl Inner {
 #[derive(Clone)]
 pub struct Client {
     pub(crate) inner: Arc<Mutex<Inner>>,
+    /// What the device holds while online: signal keys and counters, presence, activity.
+    pub(crate) live: Arc<std::sync::Mutex<Live>>,
     pub(crate) relay: RelayClient,
     pub(crate) host: Arc<dyn ClientHost>,
     identity: Arc<Identity>,
@@ -138,7 +141,7 @@ impl Client {
     fn assemble(inner: Inner, host: Arc<dyn ClientHost>) -> Self {
         let identity = Arc::new(inner.state.identity.clone());
         let relay = RelayClient::new(&identity.relay_url, Some(identity.token.clone()));
-        Self { inner: Arc::new(Mutex::new(inner)), relay, host, identity }
+        Self { inner: Arc::new(Mutex::new(inner)), live: Arc::default(), relay, host, identity }
     }
 
     /// Pins the relay's keys and takes the device's certificate, for a device that has neither,

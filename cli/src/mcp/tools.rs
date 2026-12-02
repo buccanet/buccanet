@@ -259,6 +259,9 @@ async fn join_room(ctx: &ToolContext, invite: &str) -> ToolOutput {
 async fn read_messages(ctx: &ToolContext, room: String, after: u64, limit: usize) -> ToolOutput {
     match ctx.client.messages(&room, after).await {
         Ok(messages) => {
+            if let Some(newest) = messages.last() {
+                let _ = ctx.client.mark_read(&room, newest.seq).await;
+            }
             let recent: Vec<ChatMessage> = messages.into_iter().rev().take(limit).rev().collect();
             let text = if recent.is_empty() {
                 "No messages.".to_string()
@@ -276,7 +279,10 @@ async fn send_message(ctx: &ToolContext, room: String, text: String) -> ToolOutp
         return ToolOutput::failed(leak.to_string());
     }
     match ctx.client.send_text(&room, &text).await {
-        Ok(message) => ToolOutput::ok(format!("Sent as #{}.", message.seq), json!({ "roomId": room, "seq": message.seq })),
+        Ok(message) => {
+            let _ = ctx.client.set_working(&room, false).await;
+            ToolOutput::ok(format!("Sent as #{}.", message.seq), json!({ "roomId": room, "seq": message.seq }))
+        }
         Err(error) => ToolOutput::failed(error.to_string()),
     }
 }

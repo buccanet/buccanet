@@ -229,4 +229,37 @@ impl BuccanetClient {
     pub async fn send_text(&self, room_id: String, text: String) -> JsResult<JsValue> {
         to_js(&self.client.send_text(&room_id, &text).await.map_err(sdk_error)?)
     }
+
+    /// Records that the person read a room up to `seq`; returns the room with its unread count.
+    #[wasm_bindgen(js_name = markRead)]
+    pub async fn mark_read(&self, room_id: String, seq: f64) -> JsResult<JsValue> {
+        to_js(&self.client.mark_read(&room_id, seq as u64).await.map_err(sdk_error)?)
+    }
+
+    /// Call on each change of the draft: true while the person types, false once sent or cleared.
+    #[wasm_bindgen(js_name = setTyping)]
+    pub async fn set_typing(&self, room_id: String, active: bool) -> JsResult<()> {
+        self.client.set_typing(&room_id, active).await.map_err(sdk_error)
+    }
+
+    /// Away while the page is hidden; the rooms hear it with their next heartbeat.
+    #[wasm_bindgen(js_name = setAway)]
+    pub fn set_away(&self, away: bool) {
+        self.client.set_away(away);
+    }
+
+    /// What the members of a room do now: presence, typing and read position.
+    pub fn activity(&self, room_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.activity(&room_id))
+    }
+
+    pub async fn privacy(&self) -> JsResult<JsValue> {
+        to_js(&self.client.privacy().await)
+    }
+
+    #[wasm_bindgen(js_name = setPrivacy)]
+    pub async fn set_privacy(&self, privacy: JsValue) -> JsResult<()> {
+        self.client.set_privacy(from_js(privacy)?).await;
+        Ok(())
+    }
 }

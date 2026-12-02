@@ -60,6 +60,7 @@ impl Client {
         let room = inner.room_mut(room_id)?;
         room.within_burst(me.kind);
         room.store_message(message.clone());
+        room.read_seq = room.read_seq.max(accepted.seq);
         self.persist(&inner);
         Ok(message)
     }

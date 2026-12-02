@@ -49,6 +49,7 @@ pub async fn submit(app: &mut App) {
         "admin" => set_admin(app, rest, true).await,
         "unadmin" => set_admin(app, rest, false).await,
         "leave" => leave(app).await,
+        "privacy" => privacy(app, rest).await,
         other => Err(format!("Unknown command /{other}. Type / to see the commands.")),
     };
     app.status.notice(outcome.unwrap_or_else(|error| error));
@@ -59,6 +60,7 @@ async fn send(app: &mut App, text: &str) {
         app.status.notice("No room yet: /new <title> or /join <link>.");
         return;
     };
+    let _ = app.client.set_typing(&room, false).await;
     match app.client.send_text(&room, text).await {
         Ok(_) => app.load_messages().await,
         Err(error) => app.status.error(format!("not sent: {error}")),
@@ -217,4 +219,34 @@ async fn decide(app: &mut App, wanted: &str, approve: bool) -> Result<String, St
     result.map_err(|error| error.to_string())?;
     app.reload().await;
     Ok(format!("{} {}.", text::line(&request.name), if approve { "joined" } else { "was refused" }))
+}
+
+const PRIVACY_USAGE: &str = "Use /privacy typing|read|presence on|off.";
+
+/// `/privacy` says what this device shares; `/privacy <what> on|off` changes it. As in Signal,
+/// a device that does not share something sees nobody else's either.
+async fn privacy(app: &mut App, rest: &str) -> Result<String, String> {
+    let mut privacy = app.client.privacy().await;
+    if !rest.is_empty() {
+        let (what, value) = rest.split_once(' ').ok_or(PRIVACY_USAGE)?;
+        let on = match value.trim() {
+            "on" => true,
+            "off" => false,
+            _ => return Err(PRIVACY_USAGE.into()),
+        };
+        match what {
+            "typing" => privacy.share_typing = on,
+            "read" => privacy.share_read = on,
+            "presence" => privacy.share_presence = on,
+            _ => return Err(PRIVACY_USAGE.into()),
+        }
+        app.client.set_privacy(privacy).await;
+    }
+    let state = |on: bool| if on { "on" } else { "off" };
+    Ok(format!(
+        "Typing {}, read positions {}, presence {}. What you do not share, you do not see.",
+        state(privacy.share_typing),
+        state(privacy.share_read),
+        state(privacy.share_presence)
+    ))
 }

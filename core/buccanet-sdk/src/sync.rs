@@ -54,10 +54,24 @@ impl Client {
     /// Hands events to the host, then runs the actions they call for.
     pub(crate) async fn deliver(&self, outcome: Outcome) {
         for event in outcome.events {
+            self.forget_departed_activity(&event);
             self.host.on_event(event);
         }
         for action in outcome.actions {
             Box::pin(self.run_action(action)).await;
+        }
+    }
+
+    /// Drops the activity of members that left a room, and of rooms this device left.
+    fn forget_departed_activity(&self, event: &ClientEvent) {
+        let mut live = self.live.lock().expect("the live state lock");
+        match event {
+            ClientEvent::RoomUpdated { room } => {
+                let members: Vec<&str> = room.members.iter().map(|member| member.device_id.as_str()).collect();
+                live.activities.keep_members(&room.room_id, &members);
+            }
+            ClientEvent::LeftRoom { room_id } => live.activities.keep_members(room_id, &[]),
+            _ => {}
         }
     }
 

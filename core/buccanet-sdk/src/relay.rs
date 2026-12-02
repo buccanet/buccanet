@@ -5,8 +5,8 @@
 use buccanet_protocol::admin_auth::Signed;
 use buccanet_protocol::api::{
     Accepted, Access, CreateRoom, CredentialIssued, DeviceRegistered, ErrorBody, InviteCreated, InvitePreview, IssueCredential,
-    JoinRequested, ListingView, PostMessage, RegisterDevice, RelayInfo, RequestJoin, RequestSecret, RequestStatus, RoomCreated, RoomView,
-    Subscribe, Sync, SyncPage,
+    JoinRequested, ListingView, PostMessage, PostSignal, RegisterDevice, RelayInfo, RequestJoin, RequestSecret, RequestStatus, RoomCreated,
+    RoomView, Subscribe, Sync, SyncPage,
 };
 use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
@@ -152,6 +152,11 @@ impl RelayClient {
 
     pub async fn room(&self, room_id: &str, access: &Access) -> Result<RoomView, SdkError> {
         self.post(&format!("/rooms/{room_id}/view"), access).await
+    }
+
+    /// Posts a sealed signal; the relay answers with no body.
+    pub async fn post_signal(&self, body: &PostSignal) -> Result<(), SdkError> {
+        self.checked(self.http.post(self.url("/signals")).json(body), false).await.map(|_| ())
     }
 
     pub async fn post_message(&self, room_id: &str, body: &PostMessage) -> Result<Accepted, SdkError> {

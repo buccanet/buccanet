@@ -6,6 +6,7 @@ mod editor;
 mod external;
 mod keys;
 mod menu;
+mod presence;
 mod selection;
 mod status;
 mod view;
@@ -82,6 +83,7 @@ pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
             Some(Ok(event)) = keys.next() => keys::on_terminal(&mut app, event).await,
             Some(event) = events.recv() => app.on_event(event).await,
             () = redraw_at(app.status.expires_at()) => {}
+            () = redraw_at(app.away_at()) => app.went_idle(),
             Ok(newer) = async { update.as_mut().expect("guarded").await }, if update.is_some() => {
                 update = None;
                 app.newer = newer;

@@ -16,7 +16,7 @@ pub struct SlashCommand {
     pub about: &'static str,
 }
 
-pub const COMMANDS: [SlashCommand; 15] = [
+pub const COMMANDS: [SlashCommand; 16] = [
     SlashCommand { name: "new", args: "<title>", about: "Create a room and copy its invite" },
     SlashCommand { name: "invite", args: "", about: "Copy an invite to the open room" },
     SlashCommand { name: "rename", args: "<title>", about: "Rename the open room" },
@@ -30,6 +30,7 @@ pub const COMMANDS: [SlashCommand; 15] = [
     SlashCommand { name: "admin", args: "<name>", about: "Make a member admin of the open room" },
     SlashCommand { name: "unadmin", args: "<name>", about: "Take the admin role back from a member" },
     SlashCommand { name: "leave", args: "", about: "Leave the open room" },
+    SlashCommand { name: "privacy", args: "[typing|read|presence on|off]", about: "What you share; each is shared both ways" },
     SlashCommand { name: "help", args: "", about: "Show the keys" },
     SlashCommand { name: "quit", args: "", about: "Leave bucca" },
 ];

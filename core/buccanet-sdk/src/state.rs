@@ -114,7 +114,25 @@ pub struct Persisted {
     /// the relay from telling that one device listed several rooms.
     #[serde(default)]
     pub listing_keys: BTreeMap<String, KeyPair>,
+    #[serde(default)]
+    pub privacy: Privacy,
     pub mls: Vec<(String, String)>,
+}
+
+/// What this device shares with the members of its rooms. Each is reciprocal, as in Signal: a
+/// device that does not share its typing, read position or presence sees nobody else's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Privacy {
+    pub share_typing: bool,
+    pub share_read: bool,
+    pub share_presence: bool,
+}
+
+impl Default for Privacy {
+    fn default() -> Self {
+        Self { share_typing: true, share_read: true, share_presence: true }
+    }
 }
 
 /// A state saved by Buccanet 1: the device's identity and keys carry over; its rooms lived on a
@@ -129,6 +147,17 @@ pub struct Upgraded {
 pub enum Decoded {
     Current(Box<Persisted>, StorageSnapshot),
     Upgraded(Upgraded),
+}
+
+/// A room saved before read positions counts everything it had processed as read.
+fn carry_read_positions(value: &mut Value) {
+    let Some(rooms) = value.get_mut("rooms").and_then(Value::as_object_mut) else { return };
+    for room in rooms.values_mut().filter_map(Value::as_object_mut) {
+        if !room.contains_key("readSeq") {
+            let last = room.get("lastSeq").cloned().unwrap_or(Value::from(0));
+            room.insert("readSeq".into(), last);
+        }
+    }
 }
 
 impl Persisted {
@@ -146,6 +175,7 @@ impl Persisted {
             profiles: Profiles::new(),
             listing_key: None,
             listing_keys: BTreeMap::new(),
+            privacy: Privacy::default(),
             mls: Vec::new(),
         }
     }
@@ -162,6 +192,8 @@ impl Persisted {
         match value.get("version").and_then(Value::as_u64) {
             Some(1) => upgrade(value).map(Decoded::Upgraded),
             Some(2) => {
+                let mut value = value;
+                carry_read_positions(&mut value);
                 let mut persisted: Persisted = serde_json::from_value(value).map_err(|error| SdkError::State(error.to_string()))?;
                 let snapshot = snapshot_of(std::mem::take(&mut persisted.mls))?;
                 Ok(Decoded::Current(Box::new(persisted), snapshot))

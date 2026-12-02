@@ -28,12 +28,14 @@ pub async fn on_terminal(app: &mut App, event: Event) {
 
 async fn on_key(app: &mut App, key: KeyEvent) {
     app.selection = None;
+    app.key_pressed();
     if !app.menu().is_empty() && on_menu(app, key.code).await {
         return;
     }
     if edit(app, key) {
         app.focus = Focus::Input;
         app.picked = 0;
+        app.input_changed().await;
         return;
     }
     let width = app.input_width.get();

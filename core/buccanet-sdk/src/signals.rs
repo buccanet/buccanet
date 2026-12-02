@@ -1,0 +1,113 @@
+//! Sending and receiving signals (`buccanet_protocol::signal`): sealed under the epoch's signal
+//! key, signed with this device's leaf key, posted without the device token, and checked against
+//! the sender's pinned key on arrival. A signal is a courtesy: one that cannot go or does not
+//! check out is dropped, and nothing else depends on it.
+
+use buccanet_protocol::api::PostSignal;
+use buccanet_protocol::signal::{self, Signal, SignalBody, SignalContent};
+
+use crate::activity::SIGNAL_MAX_AGE_MS;
+use crate::client::{Client, Inner};
+use crate::error::SdkError;
+use crate::events::ClientEvent;
+use crate::state::Privacy;
+use crate::time::now_ms;
+use crate::trust::pinned_key;
+
+/// Rooms up to this size answer a member that came back online.
+const ANSWER_ROOM_MAX: usize = 32;
+
+/// The part of a signal this device takes, given what it shares itself.
+fn reciprocal(body: SignalBody, privacy: &Privacy) -> Option<SignalBody> {
+    match body {
+        SignalBody::Typing { .. } if !privacy.share_typing => None,
+        SignalBody::Read { .. } if !privacy.share_read => None,
+        SignalBody::Presence { .. } if !privacy.share_presence && !privacy.share_read => None,
+        SignalBody::Presence { read_seq, .. } if !privacy.share_presence => read_seq.map(|seq| SignalBody::Read { seq }),
+        SignalBody::Presence { state, .. } if !privacy.share_read => Some(SignalBody::Presence { state, read_seq: None }),
+        other => Some(other),
+    }
+}
+
+/// A signal that opened, from a member of the room, signed with its pinned key.
+fn checked(inner: &Inner, key: &[u8], room_id: &str, epoch: u64, sealed: &[u8]) -> Option<Signal> {
+    let room = inner.state.rooms.get(room_id).filter(|room| room.epoch == epoch)?;
+    let signal = signal::open(key, room_id, epoch, sealed).ok()?;
+    let sender = &signal.content.device_id;
+    if *sender == inner.state.identity.device_id || room.member(sender).is_none() {
+        return None;
+    }
+    let pinned = pinned_key(&inner.state.pins, sender)?;
+    signal.check(room_id, epoch, &pinned).ok()?;
+    (now_ms().saturating_sub(signal.content.at_ms) <= SIGNAL_MAX_AGE_MS).then_some(signal)
+}
+
+impl Client {
+    /// Seals `body` for the members of a room's current epoch and posts it.
+    pub(crate) async fn send_signal(&self, room_id: &str, body: SignalBody) -> Result<(), SdkError> {
+        let post = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            let (epoch, group_id) = (room.epoch, room.group_id.clone());
+            let (key, counter) = {
+                let mut live = self.live.lock().expect("the live state lock");
+                (live.key(room_id, epoch, || inner.mls.signals_key(&group_id))?, live.next_counter(room_id, epoch))
+            };
+            let content = SignalContent { device_id: inner.state.identity.device_id.clone(), counter, at_ms: now_ms(), body };
+            let signature = inner.mls.sign(&content.signed_bytes(room_id, epoch))?;
+            let sealed =
+                signal::seal(&key, room_id, epoch, &Signal { content, signature }).map_err(|error| SdkError::State(error.to_string()))?;
+            PostSignal { room_id: room_id.to_string(), access: room.access(), sealed }
+        };
+        self.relay.post_signal(&post).await
+    }
+
+    /// Takes a signal from the stream, and tells the host what changed.
+    pub(crate) async fn on_signal(&self, room_id: &str, epoch: u64, sealed: &[u8]) {
+        let (signal, privacy, small) = {
+            let inner = self.inner.lock().await;
+            let Some(room) = inner.state.rooms.get(room_id) else { return };
+            let group_id = room.group_id.clone();
+            let key = self.live.lock().expect("the live state lock").key(room_id, epoch, || inner.mls.signals_key(&group_id));
+            let Some(signal) = key.ok().and_then(|key| checked(&inner, &key, room_id, epoch, sealed)) else { return };
+            (signal, inner.state.privacy, room.members.len() <= ANSWER_ROOM_MAX)
+        };
+        let SignalContent { device_id, counter, body, .. } = signal.content;
+        let Some(body) = reciprocal(body, &privacy) else { return };
+        let now = now_ms();
+        let heeded = {
+            let mut live = self.live.lock().expect("the live state lock");
+            if !live.fresh(room_id, epoch, &device_id, counter) {
+                return;
+            }
+            let heeded = live.activities.heed(room_id, &device_id, body, now);
+            if heeded.as_ref().is_some_and(|heeded| heeded.returned) && small && privacy.share_presence {
+                live.answer_soon(room_id, now);
+            }
+            heeded
+        };
+        if let Some(heeded) = heeded {
+            self.host.on_event(ClientEvent::Activity { room_id: room_id.to_string(), activity: heeded.activity });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use buccanet_protocol::signal::PresenceState;
+
+    use super::*;
+
+    #[test]
+    fn a_device_sees_only_what_it_shares() {
+        let presence = SignalBody::Presence { state: PresenceState::Online, read_seq: Some(7) };
+        let all = Privacy::default();
+        assert_eq!(reciprocal(presence, &all), Some(presence));
+        let no_presence = Privacy { share_presence: false, ..all };
+        assert_eq!(reciprocal(presence, &no_presence), Some(SignalBody::Read { seq: 7 }));
+        let no_read = Privacy { share_read: false, ..all };
+        assert_eq!(reciprocal(presence, &no_read), Some(SignalBody::Presence { state: PresenceState::Online, read_seq: None }));
+        assert_eq!(reciprocal(SignalBody::Typing { active: true }, &Privacy { share_typing: false, ..all }), None);
+        assert_eq!(reciprocal(SignalBody::Read { seq: 3 }, &no_read), None);
+    }
+}

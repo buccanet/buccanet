@@ -4,6 +4,8 @@ use buccanet_protocol::api::{DeviceKind, RoomPolicy};
 use buccanet_protocol::envelope::RoomRules;
 use serde::{Deserialize, Serialize};
 
+pub use crate::activity::{Activity, Presence};
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MemberInfo {
@@ -37,6 +39,11 @@ pub struct RoomInfo {
     /// what is written there once in.
     #[serde(default)]
     pub listed: bool,
+    /// The last seq the person read here, and the texts of others after it.
+    #[serde(default)]
+    pub read_seq: u64,
+    #[serde(default)]
+    pub unread: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -91,6 +98,9 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]
     Connection { live: bool },
+    /// What a member of a room does now: online, away or working, typing, how far it read.
+    #[serde(rename_all = "camelCase")]
+    Activity { room_id: String, activity: Activity },
     #[serde(rename_all = "camelCase")]
     Error { message: String },
 }

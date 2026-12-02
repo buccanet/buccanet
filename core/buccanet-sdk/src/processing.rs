@@ -140,7 +140,13 @@ fn on_commit(inner: &mut Inner, room_id: &str, commit: ReviewedCommit, next_acce
     let Some(room) = inner.state.rooms.get(room_id) else { return Outcome::default() };
     let group_id = room.group_id.clone();
     let admins = commit.control.as_ref().map(|control| control.admins.as_slice());
-    let proposed = Proposed { committer: &commit.committer, added: &commit.added, removed: &commit.removed, admins };
+    let proposed = Proposed {
+        committer: &commit.committer,
+        added: &commit.added,
+        removed: &commit.removed,
+        admins,
+        changes_kind: commit.changes_kind,
+    };
     let checked = inner
         .mls
         .members(&group_id)

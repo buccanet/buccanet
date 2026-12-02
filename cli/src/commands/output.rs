@@ -1,6 +1,6 @@
 //! How events read in a terminal. Names, titles and message text pass through `text` first.
 
-use buccanet_sdk::{ClientEvent, DeviceKind};
+use buccanet_sdk::{Activity, ClientEvent, DeviceKind, Presence};
 
 use buccanet_agent::text;
 
@@ -13,6 +13,24 @@ pub fn kind_label(kind: DeviceKind) -> &'static str {
 
 pub fn short(id: &str) -> String {
     text::short(id, 8)
+}
+
+/// A member's activity: `activity 1a2b3c4d online, typing, read #12`.
+fn activity_line(activity: &Activity) -> String {
+    let presence = match activity.presence {
+        Presence::Online => "online",
+        Presence::Away => "away",
+        Presence::Working => "working",
+        Presence::Offline => "offline",
+    };
+    let mut line = format!("activity {} {presence}", short(&activity.device_id));
+    if activity.typing {
+        line.push_str(", typing");
+    }
+    if let Some(seq) = activity.read_seq {
+        line.push_str(&format!(", read #{seq}"));
+    }
+    line
 }
 
 pub fn describe(event: &ClientEvent) -> Option<String> {
@@ -38,6 +56,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         ClientEvent::HistoryImported { room_id, count, shared_by } => {
             format!("[{}] {count} earlier messages shared by {}", short(room_id), text::line(shared_by))
         }
+        ClientEvent::Activity { room_id, activity } => format!("[{}] {}", short(room_id), activity_line(activity)),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
         ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } => return None,
     })

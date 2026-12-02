@@ -15,9 +15,11 @@ pub mod crypto;
 pub mod envelope;
 pub mod framing;
 pub mod join_seal;
+pub mod kind;
 pub mod listing;
 pub mod log;
 pub mod profile;
+pub mod signal;
 
 /// The only MLS ciphersuite Buccanet accepts.
 pub const CIPHERSUITE: openmls::prelude::Ciphersuite = openmls::prelude::Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
@@ -26,10 +28,15 @@ pub const CIPHERSUITE: openmls::prelude::Ciphersuite = openmls::prelude::Ciphers
 /// Groups without it have one admin, their creator, and take their settings from the relay.
 pub const ADMINS_EXTENSION: u16 = 0xF0AD;
 
+/// MLS group context extension carrying the kind of a direct chat or of a person's devices
+/// (`kind.rs`). Ordinary groups do not have it.
+pub const ROOM_KIND_EXTENSION: u16 = 0xF0AE;
+
 /// The revision of protocol v2 this client speaks, sent with every request in `REVISION_HEADER`.
 /// A relay answers `426 upgrade_required` to a client below the oldest revision it accepts, which
-/// a request without the header is. Revision 1 carries the room settings in MLS (`control.rs`).
-pub const REVISION: u32 = 1;
+/// a request without the header is. Revision 1 carries the room settings in MLS (`control.rs`);
+/// revision 2 adds signals (`signal.rs`) and room kinds (`kind.rs`).
+pub const REVISION: u32 = 2;
 pub const REVISION_HEADER: &str = "buccanet-revision";
 
 /// Path prefix of every relay route.

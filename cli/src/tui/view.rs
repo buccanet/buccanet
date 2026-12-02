@@ -1,6 +1,6 @@
 //! Green on black, monospace, keyboard first.
 
-use buccanet_sdk::{ChatMessage, DeviceKind, RoomInfo};
+use buccanet_sdk::{ChatMessage, DeviceKind, Presence, RoomInfo};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -197,7 +197,7 @@ fn draw_rooms(frame: &mut Frame, app: &App, area: Rect) {
         .map(|room| {
             let mine =
                 room.members.iter().any(|member| app.local_agents.contains_key(&member.device_id) && member.kind == DeviceKind::Agent);
-            let unread = app.unread.get(&room.room_id).copied().unwrap_or(0);
+            let unread = room.unread;
             let mut spans = vec![Span::raw(room_name(room))];
             if mine {
                 spans.push(Span::styled(" ◆", Style::default().fg(CYAN)));
@@ -260,7 +260,9 @@ fn draw_messages(frame: &mut Frame, app: &App, area: Rect) {
     if app.scroll_back > 0 {
         title.push_str(" · scrolled back, PgDn for newer");
     }
-    let lines: Vec<Line> = app.messages.iter().flat_map(|message| message_lines(app, message)).collect();
+    let mut lines: Vec<Line> = app.messages.iter().flat_map(|message| message_lines(app, message)).collect();
+    lines.extend(read_line(app));
+    lines.extend(typing_line(app));
     let frame_block = block(&title, false);
     let inner = frame_block.inner(area);
     let body = Paragraph::new(lines).wrap(Wrap { trim: false });
@@ -270,6 +272,34 @@ fn draw_messages(frame: &mut Frame, app: &App, area: Rect) {
     app.scroll_limit.set(bottom);
     let scroll = bottom.saturating_sub(app.scroll_back);
     frame.render_widget(body.block(frame_block).scroll((u16::try_from(scroll).unwrap_or(u16::MAX), 0)), area);
+}
+
+/// Online, away, working or offline, as a mark beside a member's name.
+fn presence_mark(presence: Presence) -> (&'static str, Color) {
+    match presence {
+        Presence::Online => ("●", GREEN),
+        Presence::Away => ("◐", AMBER),
+        Presence::Working => ("⚙", CYAN),
+        Presence::Offline => ("○", DIM),
+    }
+}
+
+/// Who read the person's last message, under it.
+fn read_line(app: &App) -> Option<Line<'static>> {
+    let last_own = app.messages.iter().rev().find(|message| message.own)?;
+    let readers = app.readers_of(last_own.seq);
+    if readers.is_empty() || app.messages.last().map(|message| message.seq) != Some(last_own.seq) {
+        return None;
+    }
+    let names: Vec<String> = readers.iter().map(|name| text::line(name)).collect();
+    Some(Line::from(Span::styled(format!("      ✓ read by {}", names.join(", ")), Style::default().fg(DIM))))
+}
+
+/// Who types now, under the conversation.
+fn typing_line(app: &App) -> Option<Line<'static>> {
+    let names: Vec<String> = app.typing_names().iter().map(|name| text::line(name)).collect();
+    let verb = if names.len() == 1 { "is" } else { "are" };
+    (!names.is_empty()).then(|| Line::from(Span::styled(format!("      {} {verb} typing…", names.join(", ")), Style::default().fg(DIM))))
 }
 
 /// Who waits to join the open room, by name, and how many wait in the other rooms.
@@ -309,7 +339,10 @@ fn draw_members(frame: &mut Frame, app: &App, area: Rect) {
             } else {
                 app.local_agents.get(&member.device_id).map(|profile| format!(" ◆ {profile}")).unwrap_or_default()
             };
+            let presence = if member.device_id == me { Presence::Online } else { app.presence_of(&member.device_id) };
+            let (mark, mark_color) = presence_mark(presence);
             Line::from(vec![
+                Span::styled(format!("{mark} "), Style::default().fg(mark_color)),
                 Span::styled(format!("[{}] ", kind_tag(member.kind)), Style::default().fg(DIM)),
                 Span::styled(text::line(&member.name), Style::default().fg(color)),
                 Span::styled(note, Style::default().fg(DIM)),

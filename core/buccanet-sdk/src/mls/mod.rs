@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use buccanet_protocol::CIPHERSUITE;
 use buccanet_protocol::control::{RoomControl, RoomSettings};
+use buccanet_protocol::kind::RoomKind;
 use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
@@ -36,6 +37,8 @@ pub struct ReviewedCommit {
     pub removed: Vec<String>,
     /// The admins and settings the commit sets, when it changes the group's control extension.
     pub control: Option<RoomControl>,
+    /// The commit changes the room's kind, which no commit may do.
+    pub changes_kind: bool,
     pub self_removed: bool,
     staged: Box<StagedCommit>,
 }
@@ -82,8 +85,10 @@ fn leaf_of(node: &LeafNode) -> Leaf {
 
 mod access;
 mod admins;
+mod kind;
 
 use admins::{capabilities, control_in, with_control};
+use kind::{kind_in, with_kind};
 
 fn decode_message(bytes: &[u8]) -> Result<MlsMessageIn, SdkError> {
     MlsMessageIn::tls_deserialize_exact(bytes).map_err(SdkError::mls)
@@ -141,12 +146,18 @@ impl MlsEngine {
             .ok_or_else(|| SdkError::Mls("group missing from storage".into()))
     }
 
-    /// A new group with this device as its one admin and `settings` in its control extension.
-    pub fn create_group(&self, group_id: &[u8], settings: RoomSettings) -> Result<(), SdkError> {
+    /// A new group with this device as its one admin and `settings` in its control extension,
+    /// of `kind` when it is a direct chat or a person's devices.
+    pub fn create_group(&self, group_id: &[u8], settings: RoomSettings, kind: Option<&RoomKind>) -> Result<(), SdkError> {
+        let control = self.initial_control(settings)?;
+        let extensions = match kind {
+            Some(kind) => with_kind(control, kind)?,
+            None => control,
+        };
         let config = MlsGroupCreateConfig::builder()
             .ciphersuite(CIPHERSUITE)
             .capabilities(capabilities())
-            .with_group_context_extensions(self.initial_control(settings)?)
+            .with_group_context_extensions(extensions)
             .use_ratchet_tree_extension(true)
             .build();
         MlsGroup::new_with_group_id(&self.provider, &self.signer, &config, GroupId::from_slice(group_id), self.credential.clone())
@@ -273,8 +284,10 @@ fn review(group: &MlsGroup, committer: String, staged: Box<StagedCommit>) -> Res
     let removed =
         staged.remove_proposals().filter_map(|remove| group.member(remove.remove_proposal().removed())).map(identity_of).collect();
     let changes_control = staged.queued_proposals().any(|queued| matches!(queued.proposal(), Proposal::GroupContextExtensions(_)));
-    let control = if changes_control { control_in(staged.group_context().extensions())? } else { None };
-    Ok(ReviewedCommit { committer, added, removed, control, self_removed: staged.self_removed(), staged })
+    let next = staged.group_context().extensions();
+    let control = if changes_control { control_in(next)? } else { None };
+    let changes_kind = changes_control && kind_in(next)? != kind_in(group.extensions())?;
+    Ok(ReviewedCommit { committer, added, removed, control, changes_kind, self_removed: staged.self_removed(), staged })
 }
 
 #[cfg(test)]
@@ -290,7 +303,7 @@ mod tests {
     #[test]
     fn adds_only_the_expected_device_with_its_pinned_key() {
         let (admin, bob) = (engine("admin"), engine("bob"));
-        admin.create_group(b"room", settings(false)).unwrap();
+        admin.create_group(b"room", settings(false), None).unwrap();
         let package = bob.key_package().unwrap();
         let other_key = vec![7u8; 32];
         let refused = |device_id: &str, pinned_key: Option<&[u8]>| {
@@ -325,7 +338,7 @@ mod tests {
     #[test]
     fn members_read_admins_and_settings_from_the_group() {
         let (ada, bob, eve) = (engine("ada"), engine("bob"), engine("eve"));
-        ada.create_group(b"room", settings(false)).unwrap();
+        ada.create_group(b"room", settings(false), None).unwrap();
         let add = |engine: &MlsEngine, id: &str| {
             let (commit, welcome) =
                 ada.add_member(b"room", &engine.key_package().unwrap(), ExpectedJoiner { device_id: id, pinned_key: None }).unwrap();
@@ -356,5 +369,44 @@ mod tests {
         assert_eq!(commit.control, control(&["bob"], true));
         eve.merge_commit(b"room", commit).unwrap();
         assert_eq!(eve.control(b"room").unwrap(), control(&["bob"], true));
+    }
+
+    #[test]
+    fn a_kind_stays_and_admin_commits_keep_it_required() {
+        let (ada, bob) = (engine("ada"), engine("bob"));
+        let direct = RoomKind::Direct { persons: ["ada".into(), "bob".into()] };
+        ada.create_group(b"room", settings(false), Some(&direct)).unwrap();
+        let (_, welcome) =
+            ada.add_member(b"room", &bob.key_package().unwrap(), ExpectedJoiner { device_id: "bob", pinned_key: None }).unwrap();
+        ada.merge_pending(b"room").unwrap();
+        bob.join(&welcome).unwrap();
+        assert_eq!(kind_in(bob.load(b"room").unwrap().extensions()).unwrap(), Some(direct.clone()));
+
+        let promote = ada.set_control(b"room", &["ada".into(), "bob".into()], settings(false)).unwrap();
+        ada.merge_pending(b"room").unwrap();
+        let commit = committed(&bob, &promote);
+        assert!(!commit.changes_kind);
+        bob.merge_commit(b"room", commit).unwrap();
+        assert_eq!(kind_in(bob.load(b"room").unwrap().extensions()).unwrap(), Some(direct));
+
+        let mut group = ada.load(b"room").unwrap();
+        let devices = RoomKind::Devices { person: "ada".into() };
+        let extensions = with_kind(group.extensions().clone(), &devices).unwrap();
+        let (change, _, _) = group.update_group_context_extensions(&ada.provider, extensions, &ada.signer).unwrap();
+        assert!(committed(&bob, &serialize(&change).unwrap()).changes_kind);
+    }
+
+    #[test]
+    fn a_device_that_does_not_know_room_kinds_cannot_join_a_direct_chat() {
+        let (ada, old) = (engine("ada"), engine("old"));
+        let direct = RoomKind::Direct { persons: ["ada".into(), "old".into()] };
+        ada.create_group(b"room", settings(false), Some(&direct)).unwrap();
+        let admins_only = Capabilities::builder().extensions(vec![ExtensionType::Unknown(buccanet_protocol::ADMINS_EXTENSION)]).build();
+        let bundle = KeyPackage::builder()
+            .leaf_node_capabilities(admins_only)
+            .build(CIPHERSUITE, &old.provider, &old.signer, old.credential.clone())
+            .unwrap();
+        let package = bundle.key_package().tls_serialize_detached().unwrap();
+        assert!(ada.add_member(b"room", &package, ExpectedJoiner { device_id: "old", pinned_key: None }).is_err());
     }
 }

@@ -64,6 +64,15 @@ pub struct RelayInfo {
     #[serde(with = "crate::b64")]
     pub credential_key: Vec<u8>,
     pub limits: Limits,
+    /// What this relay serves beyond rooms, joins and listings (`features`).
+    #[serde(default)]
+    pub features: Vec<String>,
+}
+
+/// Names a relay lists in `RelayInfo::features`.
+pub mod features {
+    /// `POST /signals` and `StreamRecord::Signal`.
+    pub const SIGNALS: &str = "signals";
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -155,6 +164,18 @@ pub struct RoomView {
     /// Posts per device and minute the relay accepts in the room.
     pub post_limit: u32,
     pub admins: Vec<AdminKey>,
+}
+
+/// A sealed signal for the members of a room whose stream is open; the relay forwards it and
+/// keeps nothing. Every id travels in the body, so no access log names the room.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PostSignal {
+    pub room_id: String,
+    #[serde(flatten)]
+    pub access: Access,
+    #[serde(with = "crate::b64")]
+    pub sealed: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

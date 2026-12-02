@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use buccanet_sdk::{ChatMessage, Client, ClientEvent, PendingJoin, RoomInfo};
+use buccanet_sdk::{Activity, ChatMessage, Client, ClientEvent, PendingJoin, RoomInfo};
 use ratatui::buffer::Buffer;
 
 use super::editor::Editor;
@@ -27,7 +27,11 @@ pub struct App {
     pub rooms: Vec<RoomInfo>,
     pub selected: usize,
     pub messages: Vec<ChatMessage>,
-    pub unread: HashMap<String, u32>,
+    /// What the members of each room do now, by room then device.
+    pub activity: HashMap<String, HashMap<String, Activity>>,
+    /// The last key from the person, and whether it shows away for lack of one.
+    pub last_input: Instant,
+    pub away: bool,
     /// Who waits to join the rooms this device administers, as the relay last said.
     pub pending: Vec<PendingJoin>,
     pub input: Editor,
@@ -83,7 +87,9 @@ impl App {
             rooms: Vec::new(),
             selected: 0,
             messages: Vec::new(),
-            unread: HashMap::new(),
+            activity: HashMap::new(),
+            last_input: Instant::now(),
+            away: false,
             pending: Vec::new(),
             input: Editor::default(),
             focus: Focus::Input,
@@ -163,12 +169,10 @@ impl App {
 
     pub async fn load_messages(&mut self) {
         self.messages = match self.room_id() {
-            Some(room) => {
-                self.unread.remove(&room);
-                self.client.messages(&room, 0).await.unwrap_or_default()
-            }
+            Some(room) => self.client.messages(&room, 0).await.unwrap_or_default(),
             None => Vec::new(),
         };
+        self.mark_read_here().await;
     }
 
     /// Ctrl+C clears what is being typed; on an empty input it asks for a second press to quit.
@@ -236,12 +240,8 @@ impl App {
 
     pub async fn on_event(&mut self, event: ClientEvent) {
         match event {
-            ClientEvent::Message { message } => {
-                if Some(&message.room_id) != self.room_id().as_ref() {
-                    *self.unread.entry(message.room_id.clone()).or_insert(0) += 1;
-                }
-                self.reload().await;
-            }
+            ClientEvent::Message { .. } => self.reload().await,
+            ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
             ClientEvent::JoinRequested { request } => {
                 self.refresh_pending().await;
                 if self.pending.iter().any(|pending| pending.request_id == request.request_id) {

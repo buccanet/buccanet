@@ -1,16 +1,29 @@
 //! The room's control, carried in the MLS group context extension `0xF0AD`: its admins, its
 //! policy and its listing (`buccanet_protocol::control`).
 
-use buccanet_protocol::ADMINS_EXTENSION;
 use buccanet_protocol::control::{RoomControl, RoomSettings};
+use buccanet_protocol::{ADMINS_EXTENSION, ROOM_KIND_EXTENSION};
 use openmls::prelude::*;
 
 use super::{MlsEngine, identity_of, serialize};
 use crate::error::SdkError;
 
-/// What every leaf this device creates supports beyond the defaults: the control extension.
+/// What every leaf this device creates supports beyond the defaults: the control extension and
+/// the room kind.
 pub fn capabilities() -> Capabilities {
-    Capabilities::builder().extensions(vec![ExtensionType::Unknown(ADMINS_EXTENSION)]).build()
+    Capabilities::builder().extensions(vec![ExtensionType::Unknown(ADMINS_EXTENSION), ExtensionType::Unknown(ROOM_KIND_EXTENSION)]).build()
+}
+
+/// The extension types `extensions` already requires of every member, with `extra` added: a
+/// group requires each extension its context carries, so a commit that replaced the list with
+/// one type only would be refused.
+pub fn required_with(extensions: &Extensions<GroupContext>, extra: u16) -> RequiredCapabilitiesExtension {
+    let mut types: Vec<ExtensionType> =
+        extensions.required_capabilities().map(|required| required.extension_types().to_vec()).unwrap_or_default();
+    if !types.contains(&ExtensionType::Unknown(extra)) {
+        types.push(ExtensionType::Unknown(extra));
+    }
+    RequiredCapabilitiesExtension::new(&types, &[], &[])
 }
 
 pub fn control_in(extensions: &Extensions<GroupContext>) -> Result<Option<RoomControl>, SdkError> {
@@ -26,7 +39,7 @@ pub fn with_control(
     admins: &[String],
     settings: RoomSettings,
 ) -> Result<Extensions<GroupContext>, SdkError> {
-    let required = RequiredCapabilitiesExtension::new(&[ExtensionType::Unknown(ADMINS_EXTENSION)], &[], &[]);
+    let required = required_with(&extensions, ADMINS_EXTENSION);
     let content = RoomControl::encode(admins, settings).map_err(|error| SdkError::Mls(error.to_string()))?;
     extensions.add_or_replace(Extension::RequiredCapabilities(required)).map_err(SdkError::mls)?;
     extensions.add_or_replace(Extension::Unknown(ADMINS_EXTENSION, UnknownExtension(content))).map_err(SdkError::mls)?;

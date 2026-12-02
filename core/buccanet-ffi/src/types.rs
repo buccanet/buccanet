@@ -64,6 +64,9 @@ pub struct RoomInfo {
     /// What the room admin asks of every member, and its version (0 before any).
     pub rules: Option<String>,
     pub rules_version: u32,
+    /// The last seq the person read, and the texts of others after it.
+    pub read_seq: u64,
+    pub unread: u32,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -108,7 +111,57 @@ pub enum ClientEvent {
     LeftRoom { room_id: String },
     HistoryImported { room_id: String, count: u32, shared_by: String },
     Connection { live: bool },
+    Activity { room_id: String, activity: Activity },
     Error { message: String },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Presence {
+    Online,
+    Away,
+    Working,
+    Offline,
+}
+
+/// What a member of a room does now.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Activity {
+    pub device_id: String,
+    pub presence: Presence,
+    pub typing: bool,
+    pub read_seq: Option<u64>,
+}
+
+/// What this device shares; each is reciprocal.
+#[derive(Debug, Clone, Copy, uniffi::Record)]
+pub struct Privacy {
+    pub share_typing: bool,
+    pub share_read: bool,
+    pub share_presence: bool,
+}
+
+impl From<sdk::Activity> for Activity {
+    fn from(a: sdk::Activity) -> Self {
+        let presence = match a.presence {
+            sdk::Presence::Online => Presence::Online,
+            sdk::Presence::Away => Presence::Away,
+            sdk::Presence::Working => Presence::Working,
+            sdk::Presence::Offline => Presence::Offline,
+        };
+        Self { device_id: a.device_id, presence, typing: a.typing, read_seq: a.read_seq }
+    }
+}
+
+impl From<sdk::Privacy> for Privacy {
+    fn from(p: sdk::Privacy) -> Self {
+        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
+    }
+}
+
+impl From<Privacy> for sdk::Privacy {
+    fn from(p: Privacy) -> Self {
+        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
+    }
 }
 
 impl From<sdk::MemberInfo> for MemberInfo {
@@ -128,6 +181,8 @@ impl From<sdk::RoomInfo> for RoomInfo {
             last_seq: r.last_seq,
             rules_version: r.rules.as_ref().map_or(0, |rules| rules.version),
             rules: r.rules.map(|rules| rules.text),
+            read_seq: r.read_seq,
+            unread: r.unread,
         }
     }
 }
@@ -167,6 +222,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::LeftRoom { room_id } => ClientEvent::LeftRoom { room_id },
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
+            sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
             sdk::ClientEvent::Error { message } => ClientEvent::Error { message },
         }
     }

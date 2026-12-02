@@ -4,6 +4,8 @@
 use buccanet_protocol::api::{Subscribe, WatchRequest};
 use buccanet_protocol::log::{LogEntry, StreamRecord};
 use futures::StreamExt;
+use futures::channel::mpsc;
+use futures::future::{Either, select};
 
 use crate::client::Client;
 use crate::error::SdkError;
@@ -42,6 +44,18 @@ impl Client {
         self.catch_up_settings().await;
         let response = self.relay.stream(&self.everything().await).await?;
         self.host.on_event(ClientEvent::Connection { live: true });
+        let (wake, woken) = mpsc::unbounded();
+        self.live.lock().expect("the live state lock").wake = Some(wake);
+        let records = Box::pin(self.read_stream(response));
+        let outcome = match select(records, Box::pin(self.keep_presence(woken))).await {
+            Either::Left((outcome, _)) => outcome,
+            Either::Right(((), records)) => records.await,
+        };
+        self.live.lock().expect("the live state lock").stream_closed();
+        outcome
+    }
+
+    async fn read_stream(&self, response: reqwest::Response) -> Result<(), SdkError> {
         let mut body = response.bytes_stream();
         let mut buffer = SseBuffer::default();
         while let Some(chunk) = body.next().await {
@@ -72,6 +86,7 @@ impl Client {
             StreamRecord::Opened { stream_id } => self.inner.lock().await.stream_id = Some(stream_id),
             StreamRecord::Entry { room_id, entry } => self.on_live_entry(&room_id, entry).await?,
             StreamRecord::Request { request_id, status } => self.on_request_status(&request_id, status).await,
+            StreamRecord::Signal { room_id, epoch, sealed } => self.on_signal(&room_id, epoch, &sealed).await,
             StreamRecord::Unknown => {}
         }
         Ok(())

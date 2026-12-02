@@ -40,6 +40,7 @@ pub struct Proposed<'a> {
     pub added: &'a [Leaf],
     pub removed: &'a [String],
     pub admins: Option<&'a [String]>,
+    pub changes_kind: bool,
 }
 
 /// A commit counts only when a room admin made it, each device it adds is new to the group
@@ -47,6 +48,9 @@ pub struct Proposed<'a> {
 pub fn check_commit(commit: Proposed, admins: &[String], current: &[Leaf], pins: &Pins) -> Result<(), String> {
     if !admins.iter().any(|admin| admin == commit.committer) {
         return Err(format!("{} is not a room admin", commit.committer));
+    }
+    if commit.changes_kind {
+        return Err("a room's kind never changes".into());
     }
     if let Some(next) = commit.admins {
         check_admins(next, current, commit.removed)?;
@@ -104,7 +108,7 @@ mod tests {
         let current = [leaf("admin", 1)];
         let admins = ["admin".to_string()];
         let check = |committer: &str, added: &[Leaf], current: &[Leaf]| {
-            check_commit(Proposed { committer, added, removed: &[], admins: None }, &admins, current, &pins).is_ok()
+            check_commit(Proposed { committer, added, removed: &[], admins: None, changes_kind: false }, &admins, current, &pins).is_ok()
         };
         assert!(check("admin", &[leaf("bob", 2)], &current));
         assert!(!check("bob", &[leaf("carol", 3)], &current));
@@ -119,7 +123,7 @@ mod tests {
         let admins = ["ada".to_string(), "bob".to_string()];
         let check = |committer: &str, removed: &[String], next: &[&str]| {
             let next: Vec<String> = next.iter().map(|id| id.to_string()).collect();
-            let proposed = Proposed { committer, added: &[], removed, admins: Some(&next) };
+            let proposed = Proposed { committer, added: &[], removed, admins: Some(&next), changes_kind: false };
             check_commit(proposed, &admins, &current, &pins).is_ok()
         };
         assert!(check("bob", &[], &["ada", "bob", "eve"]));

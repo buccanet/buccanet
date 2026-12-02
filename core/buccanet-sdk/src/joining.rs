@@ -183,6 +183,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         admin: false,
         start_seq,
         last_seq: start_seq.saturating_sub(1),
+        read_seq: 0,
         members: Vec::new(),
         messages: Vec::new(),
         pending: Vec::new(),

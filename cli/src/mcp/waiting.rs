@@ -4,6 +4,7 @@
 //! with the profile, so a server started again, such as after the app restarts, resumes there
 //! and hands over what came while it was off.
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use buccanet_sdk::ChatMessage;
@@ -80,6 +81,20 @@ pub async fn wait_messages(ctx: &ToolContext, args: &Value) -> ToolOutput {
             json!({ "messages": [] }),
         );
     }
+    take_up(ctx, &found).await;
     let lines: Vec<String> = found.iter().map(|message| format!("room {} {}", message.room_id, format_message(message))).collect();
     ToolOutput::ok(lines.join("\n"), json!({ "messages": found }))
+}
+
+/// The agent has read what came and works on it: its rooms see it working until it answers.
+async fn take_up(ctx: &ToolContext, found: &[ChatMessage]) {
+    let mut newest: BTreeMap<&str, u64> = BTreeMap::new();
+    for message in found {
+        let seq = newest.entry(message.room_id.as_str()).or_insert(0);
+        *seq = (*seq).max(message.seq);
+    }
+    for (room, seq) in newest {
+        let _ = ctx.client.mark_read(room, seq).await;
+        let _ = ctx.client.set_working(room, true).await;
+    }
 }
