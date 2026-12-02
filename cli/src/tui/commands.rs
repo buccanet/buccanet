@@ -50,6 +50,8 @@ pub async fn submit(app: &mut App) {
         "unadmin" => set_admin(app, rest, false).await,
         "leave" => leave(app).await,
         "privacy" => privacy(app, rest).await,
+        "contacts" => Ok(super::contacts::list(app).await),
+        "contact" => super::contacts::run(app, rest).await,
         other => Err(format!("Unknown command /{other}. Type / to see the commands.")),
     };
     app.status.notice(outcome.unwrap_or_else(|error| error));

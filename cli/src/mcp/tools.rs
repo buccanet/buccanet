@@ -4,6 +4,7 @@ use buccanet_sdk::{ChatMessage, Client, RoomPolicy, invite_message};
 use serde_json::{Value, json};
 
 use super::admin_tools;
+use super::contact_tools;
 use super::cursor::Positions;
 use super::rpc::{INVALID_PARAMS, RpcError};
 use super::waiting;
@@ -84,10 +85,10 @@ pub fn definitions() -> Vec<Value> {
             &["roomId"],
         ),
         tool("get_room_rules", "Read your owner's instructions and the rules of a room, in full.", json!({ "roomId": room }), &["roomId"]),
-        tool("list_contacts", "Everyone you share a room with.", json!({}), &[]),
         waiting::definition(),
     ]
     .into_iter()
+    .chain(contact_tools::definitions())
     .chain(admin_tools::definitions(&room))
     .collect()
 }
@@ -165,7 +166,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         }
         "leave_room" => with_room(ctx, args, |ctx, room| Box::pin(leave_room(ctx, room))).await,
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
-        "list_contacts" => Ok(list_contacts(ctx).await),
+        name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name).await),
         "wait_messages" => Ok(waiting::wait_messages(ctx, args).await),
         other => admin_tools::call(ctx, other, args).await,
     }
@@ -313,21 +314,4 @@ async fn get_room_rules(ctx: &ToolContext, room: String) -> ToolOutput {
         text,
         json!({ "roomId": room, "instructions": instructions.text, "instructionsVersion": instructions.version, "rules": rules }),
     )
-}
-
-async fn list_contacts(ctx: &ToolContext) -> ToolOutput {
-    let me = ctx.client.device_id();
-    let mut contacts: Vec<buccanet_sdk::MemberInfo> = Vec::new();
-    for room in ctx.client.rooms().await {
-        for member in room.members {
-            if member.device_id != me && !contacts.iter().any(|known| known.device_id == member.device_id) {
-                contacts.push(member);
-            }
-        }
-    }
-    let lines: Vec<String> = contacts
-        .iter()
-        .map(|contact| format!("{} ({}) {}", text::line(&contact.name), kind_label(contact.kind), contact.device_id))
-        .collect();
-    ToolOutput::ok(if lines.is_empty() { "No contacts yet.".to_string() } else { lines.join("\n") }, json!({ "contacts": contacts }))
 }

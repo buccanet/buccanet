@@ -253,6 +253,38 @@ impl BuccanetClient {
         to_js(&self.client.activity(&room_id))
     }
 
+    /// The persons the person here chose as contacts.
+    pub async fn contacts(&self) -> JsResult<JsValue> {
+        to_js(&self.client.contacts().await)
+    }
+
+    /// Adds a person met in a room, by the person id its members show.
+    #[wasm_bindgen(js_name = addContact)]
+    pub async fn add_contact(&self, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.add_contact(&person_id).await.map_err(sdk_error)?)
+    }
+
+    /// Adds the person of a contact link, once its card checks out.
+    #[wasm_bindgen(js_name = addContactLink)]
+    pub async fn add_contact_link(&self, link: String) -> JsResult<JsValue> {
+        to_js(&self.client.add_contact_link(&link).await.map_err(sdk_error)?)
+    }
+
+    #[wasm_bindgen(js_name = removeContact)]
+    pub async fn remove_contact(&self, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.remove_contact(&person_id).await.map_err(sdk_error)?)
+    }
+
+    pub async fn block(&self, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.block(&person_id).await.map_err(sdk_error)?)
+    }
+
+    /// The link that adds this person as a contact.
+    #[wasm_bindgen(js_name = contactLink)]
+    pub async fn contact_link(&self) -> JsResult<String> {
+        self.client.contact_link().await.map_err(sdk_error)
+    }
+
     pub async fn privacy(&self) -> JsResult<JsValue> {
         to_js(&self.client.privacy().await)
     }

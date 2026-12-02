@@ -31,7 +31,7 @@ impl From<KindArg> for DeviceKind {
     }
 }
 
-async fn open(name: &str) -> Result<(Profile, Client, Events), Box<dyn std::error::Error>> {
+pub(crate) async fn open(name: &str) -> Result<(Profile, Client, Events), Box<dyn std::error::Error>> {
     connect(Profile::open(name)?).await
 }
 

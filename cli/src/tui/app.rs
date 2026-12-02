@@ -242,6 +242,7 @@ impl App {
         match event {
             ClientEvent::Message { .. } => self.reload().await,
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
+            ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
             ClientEvent::JoinRequested { request } => {
                 self.refresh_pending().await;
                 if self.pending.iter().any(|pending| pending.request_id == request.request_id) {

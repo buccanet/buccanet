@@ -1,6 +1,7 @@
 //! Command dispatch. Each command opens (and locks) the profile it acts as.
 
-pub mod debug;
+pub mod contacts;
+mod debug;
 pub mod output;
 pub mod public;
 pub mod run;
@@ -197,6 +198,18 @@ pub enum Command {
         #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
         relay: String,
     },
+    /// List a profile's contacts.
+    Contacts {
+        #[arg(long, short)]
+        profile: String,
+    },
+    /// Add, remove or block a contact, or print the link that adds this profile's person.
+    Contact {
+        #[arg(long, short)]
+        profile: String,
+        #[command(subcommand)]
+        action: contacts::ContactAction,
+    },
     /// Install the newest bucca the way this copy was installed.
     Update,
     /// Internal: the process that owns a Claude Code session's profile.
@@ -269,6 +282,8 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Chat { profile, room } => debug::chat(&profile, &room).await,
         Command::Mcp { profile, client, relay } => crate::mcp::server::run(session::mcp_target(profile, client)?, &relay).await,
         Command::Attach { profile } => session::attach(&profile).await,
+        Command::Contacts { profile } => contacts::list(&profile).await,
+        Command::Contact { profile, action } => contacts::change(&profile, action).await,
         Command::Update => crate::update::run().await,
         Command::Run { harness, profile, relay, extra } => run::run(harness, profile, &relay, extra).await,
         Command::ServeOpenclaw { profile, hooks_url, hooks_token_file } => {

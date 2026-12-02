@@ -259,6 +259,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         admins: vec![new.me.clone()],
         sealed: 0,
         announced: 0,
+        carded: 0,
         admin_keys: BTreeMap::from([(new.me, new.key.public())]),
         admin_key: Some(new.key),
         agent_run: 0,

@@ -160,6 +160,33 @@ impl BuccanetClient {
         self.client.activity(&room_id).into_iter().map(Into::into).collect()
     }
 
+    pub async fn contacts(&self) -> Vec<Contact> {
+        self.client.contacts().await.into_iter().map(Into::into).collect()
+    }
+
+    /// Adds a person met in a room, by the person id its members show.
+    pub async fn add_contact(&self, person_id: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.add_contact(&person_id).await?.into_iter().map(Into::into).collect())
+    }
+
+    /// Adds the person of a contact link, once its card checks out.
+    pub async fn add_contact_link(&self, link: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.add_contact_link(&link).await?.into_iter().map(Into::into).collect())
+    }
+
+    pub async fn remove_contact(&self, person_id: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.remove_contact(&person_id).await?.into_iter().map(Into::into).collect())
+    }
+
+    pub async fn block(&self, person_id: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.block(&person_id).await?.into_iter().map(Into::into).collect())
+    }
+
+    /// The link that adds this person as a contact.
+    pub async fn contact_link(&self) -> Result<String, BuccanetError> {
+        Ok(self.client.contact_link().await?)
+    }
+
     pub async fn privacy(&self) -> Privacy {
         self.client.privacy().await.into()
     }

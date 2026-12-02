@@ -65,7 +65,8 @@ impl Client {
         self.retrying(|| self.commit_add(room_id, request_id)).await?;
         self.follow_room(room_id).await?;
         self.share_history(room_id).await?;
-        self.share_profiles(room_id).await
+        self.share_profiles(room_id).await?;
+        self.share_cards(room_id).await
     }
 
     async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
@@ -134,6 +135,10 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
             invalid.push(request.request_id);
             continue;
         }
+        // The card shows the person behind the device, once it checks out and lists that device.
+        if let Some(card) = payload.card.clone().filter(|card| card_lists(card, &payload.certificate.device_id)) {
+            inner.adopt_card(card);
+        }
         let certificate = &payload.certificate;
         let owner = owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
         let pending = PendingJoin {
@@ -152,4 +157,9 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         outcome.events.push(ClientEvent::JoinRequested { request: pending });
     }
     Ok((outcome, invalid))
+}
+
+/// True when the card's roster lists the device.
+fn card_lists(card: &buccanet_protocol::person::PersonCard, device_id: &str) -> bool {
+    buccanet_protocol::person::verify_chain(&card.chain).is_ok_and(|roster| roster.device(device_id).is_some())
 }

@@ -7,8 +7,10 @@ use buccanet_protocol::certificate::DeviceCertificate;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::contacts::Contacts;
 use crate::error::SdkError;
 use crate::mls::StorageSnapshot;
+use crate::persons::{Cards, OwnPerson};
 use crate::profiles::Profiles;
 use crate::room_state::RoomState;
 use crate::trust::Pins;
@@ -116,6 +118,13 @@ pub struct Persisted {
     pub listing_keys: BTreeMap<String, KeyPair>,
     #[serde(default)]
     pub privacy: Privacy,
+    /// The person this device belongs to, the cards of the people it met, and its contacts.
+    #[serde(default)]
+    pub person: Option<OwnPerson>,
+    #[serde(default)]
+    pub cards: Cards,
+    #[serde(default)]
+    pub contacts: Contacts,
     pub mls: Vec<(String, String)>,
 }
 
@@ -176,6 +185,9 @@ impl Persisted {
             listing_key: None,
             listing_keys: BTreeMap::new(),
             privacy: Privacy::default(),
+            person: None,
+            cards: Cards::new(),
+            contacts: Contacts::default(),
             mls: Vec::new(),
         }
     }

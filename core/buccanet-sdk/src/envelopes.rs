@@ -3,6 +3,7 @@
 
 use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
+use buccanet_protocol::person::PersonCard;
 use buccanet_protocol::profile::Profile;
 
 use crate::client::Inner;
@@ -18,6 +19,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Profiles(profiles) => return on_profiles(inner, room_id, profiles),
         Envelope::AdminKeys(key) => return on_admin_keys(inner, room_id, &sender, key),
         Envelope::Leaving => return on_leaving(inner, room_id, &sender),
+        Envelope::Cards(cards) => return on_cards(inner, room_id, cards),
         _ => {}
     }
     let me = inner.state.identity.device_id.clone();
@@ -123,4 +125,16 @@ fn import_history(room: &mut RoomState, shared_by: &str, share: SharedHistory) -
         ClientEvent::RoomUpdated { room: room.info() },
     ];
     Outcome { events, actions: Vec::new() }
+}
+
+/// Keeps the cards that check out, and shows which person each member is.
+fn on_cards(inner: &mut Inner, room_id: &str, cards: Vec<PersonCard>) -> Outcome {
+    let mut kept = false;
+    for card in cards {
+        kept |= inner.adopt_card(card);
+    }
+    if !kept {
+        return Outcome::default();
+    }
+    reconcile(inner, room_id)
 }

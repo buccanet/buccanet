@@ -51,6 +51,8 @@ pub struct MemberInfo {
     pub name: String,
     pub kind: DeviceKind,
     pub admin: bool,
+    /// The person this device belongs to, once its card is known.
+    pub person_id: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -112,6 +114,7 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     Connection { live: bool },
     Activity { room_id: String, activity: Activity },
+    ContactsUpdated { contacts: Vec<Contact> },
     Error { message: String },
 }
 
@@ -130,6 +133,22 @@ pub struct Activity {
     pub presence: Presence,
     pub typing: bool,
     pub read_seq: Option<u64>,
+}
+
+/// A person chosen as a contact.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Contact {
+    pub person_id: String,
+    pub name: String,
+    pub kind: DeviceKind,
+    pub devices: Vec<String>,
+    pub blocked: bool,
+}
+
+impl From<sdk::Contact> for Contact {
+    fn from(c: sdk::Contact) -> Self {
+        Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked }
+    }
 }
 
 /// What this device shares; each is reciprocal.
@@ -166,7 +185,7 @@ impl From<Privacy> for sdk::Privacy {
 
 impl From<sdk::MemberInfo> for MemberInfo {
     fn from(m: sdk::MemberInfo) -> Self {
-        Self { device_id: m.device_id, name: m.name, kind: m.kind.into(), admin: m.admin }
+        Self { device_id: m.device_id, name: m.name, kind: m.kind.into(), admin: m.admin, person_id: m.person_id }
     }
 }
 
@@ -223,6 +242,9 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
+            sdk::ClientEvent::ContactsUpdated { contacts } => {
+                ClientEvent::ContactsUpdated { contacts: contacts.into_iter().map(Into::into).collect() }
+            }
             sdk::ClientEvent::Error { message } => ClientEvent::Error { message },
         }
     }

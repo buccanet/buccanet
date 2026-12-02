@@ -124,7 +124,7 @@ fn join_payload(inner: &mut Inner) -> Result<JoinPayload, SdkError> {
         .get(&inner.state.identity.device_id)
         .cloned()
         .ok_or_else(|| SdkError::State("this device has no signed profile".into()))?;
-    Ok(JoinPayload { key_package: inner.mls.key_package()?, certificate, profile })
+    Ok(JoinPayload { key_package: inner.mls.key_package()?, certificate, profile, card: inner.own_card().ok() })
 }
 
 /// Joins from the Welcome of an approved request.
@@ -197,6 +197,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         admins: Vec::new(),
         sealed: 0,
         announced: 0,
+        carded: 0,
         admin_key: None,
         admin_keys: Default::default(),
         agent_run: 0,

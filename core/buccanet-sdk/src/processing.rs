@@ -9,6 +9,7 @@ use crate::client::Inner;
 use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::mls::{Incoming, ReviewedCommit};
+use crate::persons::persons_of_devices;
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
@@ -216,7 +217,7 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
     room.adopt_control(control, &me);
-    room.reconcile_members(&leaves, &state.profiles);
+    room.reconcile_members(&leaves, &state.profiles, &persons_of_devices(&state.cards));
     let info = room.info();
     inner.forget_departed();
     Outcome::event(ClientEvent::RoomUpdated { room: info })

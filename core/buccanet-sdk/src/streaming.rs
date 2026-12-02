@@ -40,6 +40,7 @@ impl Client {
         self.sync().await?;
         self.adopt_default_rules().await;
         self.announce_profiles().await;
+        self.announce_cards().await;
         self.catch_up_admin_duties().await;
         self.catch_up_settings().await;
         let response = self.relay.stream(&self.everything().await).await?;

@@ -57,6 +57,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
             format!("[{}] {count} earlier messages shared by {}", short(room_id), text::line(shared_by))
         }
         ClientEvent::Activity { room_id, activity } => format!("[{}] {}", short(room_id), activity_line(activity)),
+        ClientEvent::ContactsUpdated { contacts } => format!("contacts: {}", contacts.len()),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
         ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } => return None,
     })

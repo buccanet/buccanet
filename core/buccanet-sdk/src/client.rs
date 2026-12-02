@@ -61,11 +61,22 @@ impl Inner {
         Ok(())
     }
 
-    /// Drops the pinned keys and profiles of devices that share no room with this device any more.
+    /// Drops the pinned keys and profiles of devices that share no room with this device any
+    /// more, and the cards of people met no more. The keys of contacts' devices stay pinned.
     pub fn forget_departed(&mut self) {
+        self.forget_strangers();
         let state = &mut self.state;
+        let contact_devices: Vec<String> = state
+            .contacts
+            .entries
+            .values()
+            .filter(|entry| !entry.removed)
+            .filter_map(|entry| buccanet_protocol::person::verify_chain(&entry.card.chain).ok())
+            .flat_map(|roster| roster.devices.into_iter().map(|device| device.device_id))
+            .collect();
         let members = state.rooms.values().flat_map(|room| room.members.iter().map(|member| member.device_id.as_str()));
-        let present: BTreeSet<&str> = members.chain([state.identity.device_id.as_str()]).collect();
+        let present: BTreeSet<&str> =
+            members.chain([state.identity.device_id.as_str()]).chain(contact_devices.iter().map(String::as_str)).collect();
         prune(&mut state.pins, &present);
         state.profiles.retain(|device_id, _| present.contains(device_id.as_str()));
     }
@@ -116,6 +127,7 @@ impl Client {
         pin_new(&mut state.pins, &[Leaf { device_id: state.identity.device_id.clone(), signature_key: mls.public_key() }]);
         let mut inner = Inner { state, mls, stream_id: None };
         inner.ensure_own_profile()?;
+        inner.ensure_person()?;
         let client = Self::assemble(inner, host);
         client.persist(&*client.inner.lock().await);
         Ok(client)
@@ -134,6 +146,7 @@ impl Client {
             Decoded::Upgraded(upgraded) => upgraded_inner(upgraded)?,
         };
         inner.ensure_own_profile()?;
+        inner.ensure_person()?;
         let client = Self::assemble(inner, host);
         Ok(client)
     }

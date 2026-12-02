@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::certificate::DeviceCertificate;
 use crate::crypto::{self, CryptoError, Sealed};
+use crate::person::PersonCard;
 use crate::profile::Profile;
 
 const INFO_LABEL: &[u8] = b"buccanet join v1\0";
@@ -18,6 +19,9 @@ pub struct JoinPayload {
     pub key_package: Vec<u8>,
     pub certificate: DeviceCertificate,
     pub profile: Profile,
+    /// The requester's person card, so an admin that holds an older one sees the person's devices now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub card: Option<PersonCard>,
 }
 
 /// The payload sealed for one admin request key.
@@ -63,7 +67,7 @@ mod tests {
         let (bob, bob_key) = crypto::new_hpke_key().unwrap();
         let profile = Profile { device_id: "d".into(), name: "Eve".into(), kind: DeviceKind::Agent, version: 1, signature: vec![1; 64] };
         let certificate = DeviceCertificate { device_id: "d".into(), public_key: vec![2; 32], signature: vec![3; 64] };
-        let payload = JoinPayload { key_package: vec![4; 10], certificate, profile };
+        let payload = JoinPayload { key_package: vec![4; 10], certificate, profile, card: None };
         let sealed = seal(&payload, "room", &[ada_key.clone(), bob_key.clone()]).unwrap();
         assert_eq!(open(&sealed, "room", &ada, &ada_key).unwrap(), payload);
         assert_eq!(open(&sealed, "room", &bob, &bob_key).unwrap(), payload);

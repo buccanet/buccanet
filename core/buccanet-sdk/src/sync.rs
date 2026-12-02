@@ -80,7 +80,10 @@ impl Client {
             Action::Approve { room_id, request_id } => self.approve(room_id, request_id).await,
             Action::Remove { room_id, device_id } => self.remove_member(room_id, device_id).await,
             Action::RefreshRoom { room_id } => self.refresh_room(room_id).await.map(|_| ()),
-            Action::AnnounceProfile { room_id } => self.announce_profile(room_id).await,
+            Action::AnnounceProfile { room_id } => match self.announce_profile(room_id).await {
+                Ok(()) => self.announce_card(room_id).await,
+                Err(error) => Err(error),
+            },
             Action::OpenRequests { room_id } => self.open_requests(room_id).await,
             Action::RegisterAdminKey { room_id, key } => self.register_admin_key(room_id, key.clone()).await,
             Action::AnnounceAdminKeys { room_id } => self.announce_admin_keys(room_id).await,

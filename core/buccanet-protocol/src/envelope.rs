@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::api::{AdminKey, DeviceKind};
+use crate::person::PersonCard;
 use crate::profile::{PROFILES_MAX, Profile};
 
 pub const ENVELOPE_VERSION: u32 = 1;
@@ -19,6 +20,8 @@ pub const TITLE_MAX_CHARS: usize = 100;
 pub const RULES_MAX_CHARS: usize = 8_000;
 /// Most members a text names, as many as a room holds.
 pub const MENTIONS_MAX: usize = 1000;
+/// Person cards per envelope: a card with a few devices is one or two kilobytes.
+pub const CARDS_MAX: usize = 20;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RawEnvelope {
@@ -79,6 +82,9 @@ pub enum Envelope {
     /// An admin's pseudonymous keys for the room, announced to the other admins, who register
     /// them with the relay. Counts only from a member the MLS admin list names.
     AdminKeys(AdminKey),
+    /// Person cards: a member's own, and every member's from the admin who lets someone in, so
+    /// members know which devices belong to one person and how to invite it.
+    Cards(Vec<PersonCard>),
     /// The sender left the room; an admin removes its leaf with a commit.
     Leaving,
     Unknown {
@@ -152,7 +158,8 @@ impl Envelope {
                 Some(_) => Err(EnvelopeError::Invalid("profile name")),
                 None => Ok(()),
             },
-            Envelope::AdminKeys(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
+            Envelope::Cards(cards) if cards.len() > CARDS_MAX => Err(EnvelopeError::TooLong("cards")),
+            Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
     }
 
@@ -176,6 +183,7 @@ impl Envelope {
             ),
             Envelope::Profiles(profiles) => ("profiles", serde_json::to_value(profiles)?),
             Envelope::AdminKeys(keys) => ("admin_keys", serde_json::to_value(keys)?),
+            Envelope::Cards(cards) => ("cards", serde_json::to_value(cards)?),
             Envelope::Leaving => ("leaving", serde_json::json!({})),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
@@ -207,6 +215,7 @@ impl Envelope {
             }
             "profiles" => Envelope::Profiles(serde_json::from_value(raw.body)?),
             "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),
+            "cards" => Envelope::Cards(serde_json::from_value(raw.body)?),
             "leaving" => Envelope::Leaving,
             _ => Envelope::Unknown { kind: raw.kind },
         })

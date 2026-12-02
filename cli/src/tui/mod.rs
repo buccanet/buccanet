@@ -2,6 +2,7 @@
 
 mod app;
 mod commands;
+mod contacts;
 mod editor;
 mod external;
 mod keys;

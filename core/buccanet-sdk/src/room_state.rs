@@ -89,6 +89,9 @@ pub struct RoomState {
     pub sealed: u64,
     /// The version of this device's profile last announced in the room; 0 before any.
     pub announced: u64,
+    /// The version of this device's person card last announced in the room; 0 before any.
+    #[serde(default)]
+    pub carded: u64,
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
@@ -160,16 +163,17 @@ impl RoomState {
 
     /// Rebuilds the member list from the MLS tree. Names and kinds come from the members'
     /// signed profiles; a member without one yet shows as unverified.
-    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles) {
+    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles, persons: &BTreeMap<String, String>) {
         let members: Vec<MemberInfo> = leaves
             .iter()
             .map(|leaf| {
                 let admin = self.is_admin(&leaf.device_id);
+                let person_id = persons.get(&leaf.device_id).cloned();
                 match profiles.get(&leaf.device_id) {
                     Some(profile) => {
-                        MemberInfo { device_id: leaf.device_id.clone(), name: profile.name.clone(), kind: profile.kind, admin }
+                        MemberInfo { device_id: leaf.device_id.clone(), name: profile.name.clone(), kind: profile.kind, admin, person_id }
                     }
-                    None => MemberInfo { admin, ..MemberInfo::unverified(&leaf.device_id) },
+                    None => MemberInfo { admin, person_id, ..MemberInfo::unverified(&leaf.device_id) },
                 }
             })
             .collect();
@@ -243,6 +247,7 @@ pub mod tests {
             admins: Vec::new(),
             sealed: 0,
             announced: 0,
+            carded: 0,
             admin_key: None,
             admin_keys: BTreeMap::new(),
             agent_run: 0,

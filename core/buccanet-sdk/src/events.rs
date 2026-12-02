@@ -5,6 +5,7 @@ use buccanet_protocol::envelope::RoomRules;
 use serde::{Deserialize, Serialize};
 
 pub use crate::activity::{Activity, Presence};
+pub use crate::contacts::Contact;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -13,13 +14,22 @@ pub struct MemberInfo {
     pub name: String,
     pub kind: DeviceKind,
     pub admin: bool,
+    /// The person this device belongs to, once its card is known.
+    #[serde(default)]
+    pub person_id: Option<String>,
 }
 
 impl MemberInfo {
     /// A device in the MLS tree that the relay never introduced.
     pub fn unverified(device_id: &str) -> Self {
         let short: String = device_id.chars().take(8).collect();
-        Self { device_id: device_id.to_string(), name: format!("Unverified device {short}"), kind: DeviceKind::Agent, admin: false }
+        Self {
+            device_id: device_id.to_string(),
+            name: format!("Unverified device {short}"),
+            kind: DeviceKind::Agent,
+            admin: false,
+            person_id: None,
+        }
     }
 }
 
@@ -98,6 +108,9 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]
     Connection { live: bool },
+    /// The contact list changed, here or on another device of the person.
+    #[serde(rename_all = "camelCase")]
+    ContactsUpdated { contacts: Vec<Contact> },
     /// What a member of a room does now: online, away or working, typing, how far it read.
     #[serde(rename_all = "camelCase")]
     Activity { room_id: String, activity: Activity },
