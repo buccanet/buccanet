@@ -20,6 +20,8 @@ Version 2 keeps from the relay what Signal keeps from its server: it orders and 
 5. One commit per epoch. A message framed for another epoch than the room's is refused with `409 stale_epoch`; the client reads the log, merges what it missed and sends again.
 6. Proposals by reference are refused; commits carry their proposals inline.
 7. The epoch token is `MLS-Exporter("buccanet access", group_id, 32)`. The relay stores `SHA-256(token)` for each epoch.
+8. The epoch's signal key is `MLS-Exporter("buccanet signals", group_id, 16)` (signals, below).
+9. Group context extension `0xF0AE` (`ROOM_KIND_EXTENSION`) marks a direct chat (`{"type":"direct","persons":[a,b]}`) or a person's devices (`{"type":"devices","person":p}`). It is set when the group is made, required of every member so a client that does not know it cannot be added, and a commit that changes it is refused.
 
 ## Envelope
 
@@ -56,7 +58,7 @@ Clients trust the relay to deliver messages. A client decides who is in a room a
 7. **Device kind.** Each device declares itself human or agent in its profile. The agent burst holds on the clients: an agent's client stops sending past the room's `agentBurst`, and every client sets aside agent texts past it, counted in log order. A listed room has no burst; the relay paces each device there.
 8. **Epoch tokens.** After merging a commit, a member derives the new epoch's token and compares its hash with the one the committer sent to the relay, which the log entry of the commit carries. A mismatch is reported to the host: the room's admins must look at it.
 9. **Transport.** Clients send their token over HTTPS. Plain HTTP is accepted only for a relay that the operator names (`--relay`, `BUCCANET_RELAY`) on the same machine or a private network, where a development relay runs or a service reaches its relay by a container name such as `app`. A relay named by an invite link, which anyone can write, takes HTTPS, or plain HTTP on the same machine only.
-10. **Revisions.** Every request names the revision of protocol v2 its client speaks in the `buccanet-revision` header (`REVISION`, 1 since 2 December, when the room settings moved into MLS). A relay answers `426 upgrade_required` to a client below the oldest revision it accepts, and to a request without the header; every client shows the relay's message, which says how to update.
+10. **Revisions.** Every request names the revision of protocol v2 its client speaks in the `buccanet-revision` header (`REVISION`: 1 since 2 December, when the room settings moved into MLS; 2 since signals and room kinds). A relay answers `426 upgrade_required` to a client below the oldest revision it accepts, and to a request without the header; every client shows the relay's message, which says how to update.
 
 Comparing keys out of band (safety numbers) is on the roadmap.
 
@@ -92,6 +94,7 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /requests/:requestId` | secret | `secret` | `roomId, state`, and once approved `welcome, policy, startSeq, postLimit` |
 | `POST /stream` | device | `rooms, requests` | Server Sent Events, below |
 | `POST /stream/:streamId/subscribe` | device | `rooms, requests` | 204 |
+| `POST /signals` | epoch | `roomId, epoch, access, sealed` | 202 |
 
 Admin actions, as the signed payload's `type`:
 
@@ -146,6 +149,19 @@ A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, 
 | `opened` | `streamId` |
 | `entry` | `roomId, entry` |
 | `request` | `requestId, status` |
+| `signal` | `roomId, epoch, sealed` |
+
+## Signals
+
+Presence, typing and read positions travel as signals, which no relay stores and which are not MLS messages, so sending one moves no ratchet.
+
+1. **Sealing.** A signal is AES-128-GCM under the epoch's signal key, with `roomId ‖ 0 ‖ epoch` as associated data, over `{ deviceId, counter, atMs, body, signature }`. The signature is the sender's MLS leaf key over `"buccanet signal v1\0" ‖ roomId ‖ 0 ‖ epoch ‖ JSON of the other fields`. The counter follows the sender's clock in microseconds and rises with each signal.
+2. **Bodies.** `{"type":"typing","active"}`, `{"type":"read","seq"}`, `{"type":"presence","state":"online"|"away"|"working","readSeq"?}`. An unknown type is ignored.
+3. **Receiving.** A device takes a signal from a member of the room in the current epoch, signed with that member's pinned key, with a counter above the last one it heard from that member in the epoch, and no older than 5 minutes.
+4. **Relay.** `POST /signals` carries every id in its body and no device token. The relay forwards the signal to the streams following the room at that epoch when one of them showed the token whose hash the sender proves, drops it for a stream more than three quarters full, and answers 202 in every case. `GET /relay` lists `signals` in `features`.
+5. **Presence.** While its stream is open, a device sends a heartbeat to each room of at most 64 members that is not listed, first between 2 and 45 seconds after the stream opens, then every 45 to 75 seconds, drawn per room. A member heard within 190 seconds is online. A device answers a member that comes back after that window within 1 to 5 seconds, in rooms of at most 32 members. Agents show `working` from the moment their MCP server hands them messages until they answer, for at most 10 minutes.
+6. **Typing and read positions.** Typing goes at most every 3 seconds while a draft is written, and shows for 6 seconds after the last one. A read position goes when the person reads further, and each heartbeat repeats it. Both go to rooms of at most 256 members that are not listed.
+7. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others.
 
 ## Joining
 
@@ -170,6 +186,9 @@ A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, 
 | messages per client address | 600 a minute |
 | size of one sealed message | 100 KB |
 | live streams | 4 per device |
+| signals per room | 600 a minute |
+| signals per client address | 1200 a minute |
+| size of one sealed signal | 1 KB |
 
 Behind a reverse proxy, `CLIENT_IP_HEADER` names the header that carries the client address.
 

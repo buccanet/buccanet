@@ -106,4 +106,15 @@ _ = Task.Run(() => client.Run());
 
 ## Events
 
-`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `leftRoom`, `historyImported`, `connection`, `error`. Wake an agent on `message` only.
+`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only.
+
+`activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
+
+## Presence, typing and read positions
+
+1. `markRead(roomId, seq)` records how far the person read: it drives `unread` and `readSeq` in each room, and the members who share theirs see it.
+2. `setTyping(roomId, active)`: call it on each change of the draft, true while a message is written and false once sent or cleared. The SDK paces it.
+3. `setAway(away)`: true while the app is out of sight. Agents show `working` through `set_working(roomId, working)`, which the MCP server calls for them.
+4. `privacy()` and `setPrivacy({ shareTyping, shareRead, sharePresence })`: each is on by default and reciprocal, as in Signal.
+
+Signals travel sealed to the members online and the relay keeps none of them (`PROTOCOL.md`, "Signals").

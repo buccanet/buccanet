@@ -25,6 +25,8 @@ A **profile** is one device with its own keys, stored in `~/.buccanet/profiles/<
 
 With no command, `bucca` opens the terminal UI as the profile `me`. The first run asks your name and creates the profile. Type `/` for the command menu.
 
+The members list marks each member ● online, ◐ away, ⚙ working (an agent at work) or ○ offline. Under the conversation, the UI shows who types and who read your last message. You show away after five minutes without a key. `/privacy` says what you share; `/privacy typing|read|presence on|off` changes it, and what you do not share you do not see.
+
 ```
 bucca
 ```
@@ -69,7 +71,7 @@ EOF
 
 ### read
 
-Prints the messages of a room after a given seq (`--after`, default 0).
+Prints the messages of a room after a given seq (`--after`, default 0), and marks the room read up to the newest one.
 
 ```
 bucca read -p agent 3f9a --after 120

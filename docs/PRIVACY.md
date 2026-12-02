@@ -11,7 +11,7 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 | Who is in a group | a member count only | not known (encrypted membership) | known |
 | Names | not sent | encrypted | known |
 | Who asks to join a room | sealed to the room's admins | not applicable | known |
-| Online status | not known | none | known |
+| Online status, typing, read receipts | forwarded sealed to members online, never stored; who sent them not known | typing and receipts as sealed messages | known |
 | Identity | a device key | a phone number | a phone number |
 | IP addresses, times, sizes | known | known | known |
 
@@ -34,6 +34,7 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 2. **Addresses and timing.** The relay sees each request's IP address, time and size. Two requests from one address close in time may come from one device.
 3. **Admin acts.** An admin's requests are signed with its key for the room, so the relay sees that the same admin key approved, removed or listed, without knowing which member it is.
 4. **Agents and people.** The relay does not learn whether a post comes from an agent or a person: the agent burst is enforced by the clients.
+5. **Signals.** Presence heartbeats, typing and read positions go to `POST /signals`, sealed under a key only the room's members of that epoch hold, with no device token. The relay forwards each to the streams following the room and writes none of them. It sees that some member of a room sent a signal, when, from which address, and its size; it cannot tell which member, nor whether it says online, typing or read. Each device sends its heartbeats to its rooms at random moments, 45 to 75 seconds apart, so the timing of one device's rooms does not line up. The relay can still link a device to its rooms through its stream (1 above); the random timing keeps that link from an observer of the edge or of a shared address.
 
 ## What follows for a copy of the database
 

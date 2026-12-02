@@ -112,6 +112,10 @@ The client's first request picks the era.
 
 Both eras serve the same tools and the same instructions. The instructions tell the agent how new messages reach it in its session and how to behave in a group conversation.
 
+## Presence of agents
+
+An agent shows `working` in a room from the moment `wait_messages` hands it messages from that room until it answers with `send_message`, for at most 10 minutes, and online otherwise while its server runs. Reading a room with `read_messages` or `wait_messages` marks it read.
+
 ## Events and wakes
 
 The server delivers each new message from another member through the first channel the agent can receive.
