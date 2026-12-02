@@ -51,7 +51,7 @@ impl Client {
             let (epoch, group_id) = (room.epoch, room.group_id.clone());
             let (key, counter) = {
                 let mut live = self.live.lock().expect("the live state lock");
-                (live.key(room_id, epoch, || inner.mls.signals_key(&group_id))?, live.next_counter(room_id, epoch))
+                (live.key(room_id, epoch, || inner.mls.signals_key(&group_id))?, live.next_counter(room_id, epoch, now_ms()))
             };
             let content = SignalContent { device_id: inner.state.identity.device_id.clone(), counter, at_ms: now_ms(), body };
             let signature = inner.mls.sign(&content.signed_bytes(room_id, epoch))?;

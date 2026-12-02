@@ -205,7 +205,14 @@ const READ_LIMIT: u64 = 1000;
 
 pub async fn read(name: &str, room: &str, after: u64) -> CommandResult {
     let messages: Vec<ChatMessage> = match access(name).await? {
-        Access::Direct(client) => client.messages(&resolve_room(&client, room).await?, after).await?,
+        Access::Direct(client) => {
+            let room = resolve_room(&client, room).await?;
+            let messages = client.messages(&room, after).await?;
+            if let Some(newest) = messages.last() {
+                client.mark_read(&room, newest.seq).await?;
+            }
+            messages
+        }
         Access::Owner(owner) => {
             let args = json!({ "roomId": room, "afterSeq": after, "limit": READ_LIMIT });
             serde_json::from_value(through_owner(&owner, "read_messages", args).await?["messages"].take())?

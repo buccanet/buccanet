@@ -54,10 +54,12 @@ impl Live {
         Ok(key)
     }
 
-    /// The counter of this device's next signal in a room's epoch.
-    pub fn next_counter(&mut self, room_id: &str, epoch: u64) -> u64 {
+    /// The counter of this device's next signal in a room's epoch. It follows the clock in
+    /// microseconds, so it keeps rising when the device starts again and the counters held in
+    /// memory are gone, and it rises by one at least between two signals of the same moment.
+    pub fn next_counter(&mut self, room_id: &str, epoch: u64, now: u64) -> u64 {
         let counter = self.sent.entry((room_id.to_string(), epoch)).or_insert(0);
-        *counter += 1;
+        *counter = (*counter + 1).max(now.saturating_mul(1_000));
         *counter
     }
 
@@ -166,9 +168,11 @@ mod tests {
     #[test]
     fn counters_order_signals_per_device_and_epoch() {
         let mut live = Live::default();
-        assert_eq!(live.next_counter("a", 1), 1);
-        assert_eq!(live.next_counter("a", 1), 2);
-        assert_eq!(live.next_counter("a", 2), 1);
+        assert_eq!(live.next_counter("a", 1, 5), 5_000);
+        assert_eq!(live.next_counter("a", 1, 5), 5_001);
+        assert_eq!(live.next_counter("a", 2, 5), 5_000);
+        let mut restarted = Live::default();
+        assert!(restarted.next_counter("a", 1, 6) > 5_001, "a device started again still counts up");
         assert!(live.fresh("a", 1, "bob", 1));
         assert!(!live.fresh("a", 1, "bob", 1));
         assert!(live.fresh("a", 1, "bob", 5));
