@@ -177,6 +177,17 @@ A person is the devices of one human or agent, as a chain of signed links (`bucc
 3. **Cards envelope.** Each device announces its card in its rooms (`cards`, at most 20 per envelope), the admin who lets someone in passes the members' cards on, and a join request may carry the requester's card. Members then show which person each device belongs to.
 4. **Contacts.** A device keeps its person's contacts as a map from person id to card where the newest change of each person wins (its Lamport time, then the device that made it), so devices of one person can merge each other's changes in any order. A contact link is `<origin>/contact#<card>`, the card in unpadded URL safe base64 JSON, in the fragment a browser never sends.
 
+## Several devices per person
+
+The devices of one person share a private room of the `devices` kind (`devices.rs`). A device links another as Signal and WhatsApp do:
+
+1. **Link.** A device of the person makes an invite to the devices room; its link has the path `/link/<token>` in place of `/join/<token>`.
+2. **Code.** The new device asks to join. Both screens show the code `SHA-256("buccanet device code v1\0" ‖ roomId ‖ 0 ‖ new device's key)` read as six digits, and the person lets the new device in on the first one when both codes match. A device that is not the one in the person's hand shows another code.
+3. **Roster.** The first device proposes the roster link that adds the new device (`rosterProposal` with the roster), the new device signs the same link (`rosterSigned`), and the first completes it.
+4. **Secrets.** The first device hands over `secrets`: the roster, the invite key pair, the mailbox id and secret, the version, and the relay's certificate of each device, so every card of the person certifies all its devices. It sends every contact (`contacts`), invites the new device into each direct chat it administers (`joinThese`), and makes it an admin of the devices room.
+5. **Afterwards.** Contact changes go to the other devices as `contacts`, and an invitation answered on one device goes to the others as `answered`. In a direct chat, an admin lets in a device on the roster of either person, read from the card its request carries.
+6. **Unlinking.** A device of the person adds a roster link that removes the other device, renews the invite key and the mailbox, hands the new secrets to the devices left, and removes the unlinked device from the devices room and from the rooms it administers. A device removed from its person's devices room starts a person of its own.
+
 ## Sealed mailboxes and direct chats
 
 An invitation from one person to another waits in the recipient's sealed mailbox (`mailbox.rs`, `letter.rs`).

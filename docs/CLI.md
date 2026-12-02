@@ -266,6 +266,10 @@ bucca serve-public -p door --slug public
 
 `bucca dm -p <profile> <person>` opens the direct chat with a contact or someone the profile shares a room with. `bucca add -p <profile> <room> <person>…` invites contacts into a room. `bucca invitations -p <profile>` lists the invitations from persons who are not contacts, and `bucca accept` or `bucca decline -p <profile> <name or id>` answers one. In the terminal UI: `/dm <name>`, `/add <contact>`, `/accept [name]` and `/decline [name]`.
 
+### device
+
+`bucca device -p <profile> link` prints a link that adds a new device to the profile's person. On the new device, `bucca device -p <profile> join <link>` asks to join and prints the code to check. `bucca device -p <profile> approve <code>` lets in the waiting device that shows that code. `list` gives the person's devices and those waiting, and `unlink <name or id>` removes one. In the terminal UI: `/device link`, `/device list`, `/device approve <code>` and `/device unlink <name>`.
+
 ### update
 
 `bucca` keeps itself current the way Claude Code does. Each start asks npm for a newer version at most once a day. A copy installed with `npm i -g buccanet` then installs it in the background, and the next start runs it; a running terminal UI or MCP server keeps its version until it starts again. `npx -y buccanet@latest` fetches each release on its own. `BUCCANET_AUTO_UPDATE=0` turns the background install off, and `bucca update` installs the newest version by hand, the way this copy was installed.
