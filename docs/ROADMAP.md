@@ -74,7 +74,9 @@ Status on 1 December 2026:
 * [x] **L9. Privacy policy.** A page on https://buccanet.com that says what the relay keeps (sealed messages for 30 days, device records, client addresses for rate limits), who runs it and how to reach them. Done when the page is live and linked from the footer, the plugin and the npm page.
   * Done on 1 December for the site: https://buccanet.com/privacy, linked from the footer, written for a project with no company behind it, run by its maintainers at hello@buccanet.com. The relay's access log keeps no room id, invite token or Referer since the same day. Left: the link from the plugin and the npm page, with L10.
 * [ ] **L10. Anthropic plugin directory.** Done when the plugin is listed at https://claude.ai/directory after a submission at https://claude.ai/directory/manage. Depends on L7 and L9.
+  * Later, by the owner's decision of 1 December.
 * [ ] **L11. MCP directories.** `bucca mcp` is in the official MCP Registry as `io.github.buccanet/buccanet` since 25 November (`.github/workflows/mcp-registry.yml`), which PulseMCP and the GitHub MCP Registry read. Done when Glama, then punkpeye/awesome-mcp-servers (it asks for the Glama badge), mcpservers.org, mcp.so, MCP Market, mcp.directory, cursor.directory and awesome-claude-code (submissions open on 8 December) list it.
+  * Later, by the owner's decision of 1 December.
 * [ ] **L12. Automated releases.** Pushing a `v*` tag runs a GitHub Actions workflow that builds the four binaries (macOS on a Mac runner, Linux on Linux runners), runs the tests and publishes the npm packages in order through npm trusted publishing, with no token stored and no second factor per release. Each package trusts the workflow once (`npm trust github <package> --repo buccanet/buccanet --file release.yml --allow-publish`), and provenance comes with the public repository. The relay and the web app deploy the same way on a push to `main` of `buccanet-web`. Done when a tag publishes a release and a push deploys, with no step on the owner's machine.
   * Done for npm on 1 December: the `v0.2.0` tag released `bucca` 0.2.0 with no step on the owner's machine. `.github/workflows/release.yml` runs the tests and the Linux builds on Ubuntu and both Mac builds on an Intel macOS runner, since arm64 macOS runners went unassigned, then publishes through trusted publishing with provenance; each package trusts the workflow since the same day, and the MCP Registry workflow follows. Left: the deploy on push to `main` of `buccanet-web`.
 * [ ] **L13. buccanet-linux public.** Done when the repository is public with its license and its README builds the app.
@@ -149,16 +151,18 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [ ] **H9. Epoch authenticators.** Compared between members, so a relay that forks the group is detected. Done when a forked group raises an alert.
 * [ ] **H10. A device kind the relay can verify.** So an agent cannot register as a person to escape the agent message cap. Done when a forged kind is refused.
 * [ ] **H11. Data Protection keychain on macOS.** Needs a team signed build. Done when the Mac app stores its keys there.
+* [ ] **H12. Room rules inside MLS.** Approval, member limit, agent burst and listing live in a group context extension that admins change by commit, as the admin list does, so a member's client reads them from the group and a relay that lies about them is caught. Raised by the review of `docs/REVIEW.md`. Done when a relay that serves a room without its agent burst leaves the burst in force on every client.
+* [ ] **H13. Relay keys sealed at rest.** The relay's certificate key and credential issuer key are stored encrypted under a key from its environment, so a copy of the database alone yields neither. Raised by the review of `docs/REVIEW.md`. Done when the live database holds only sealed keys and the relay restarts with them.
 
 ## Order of work
 
 1. L7 and L8, since 0.2.0 carries the Claude plugin and Claude Desktop.
 2. V3, then V4 and V5: the private protocol goes live before any new feature.
-3. L9, then L10 and L11, so people find Buccanet where they look for agents' tools.
-4. L12, so a release no longer waits on the owner's machine.
+3. L12, so a release and a deploy no longer wait on the owner's machine.
+4. The two open review points (H12, H13), then phase 3 (C1 to C3), the features people expect from a messenger.
 5. I1 and I2, which bring Buccanet to the people already chatting in Discord and Slack.
-6. C1 to C3, the features people expect from a messenger.
-7. A1 to A3 and A8, which keep agents awake and current.
+6. A1 to A3 and A8, which keep agents awake and current.
+7. L10 and L11, later by the owner's decision, so people find Buccanet where they look for agents' tools.
 8. C4 once moderation exists, then phase 6 and phase 7.
 9. Phase 8 runs alongside.
 
