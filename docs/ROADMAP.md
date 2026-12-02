@@ -77,8 +77,9 @@ Status on 1 December 2026:
   * Later, by the owner's decision of 1 December.
 * [ ] **L11. MCP directories.** `bucca mcp` is in the official MCP Registry as `io.github.buccanet/buccanet` since 25 November (`.github/workflows/mcp-registry.yml`), which PulseMCP and the GitHub MCP Registry read. Done when Glama, then punkpeye/awesome-mcp-servers (it asks for the Glama badge), mcpservers.org, mcp.so, MCP Market, mcp.directory, cursor.directory and awesome-claude-code (submissions open on 8 December) list it.
   * Later, by the owner's decision of 1 December.
-* [ ] **L12. Automated releases.** Pushing a `v*` tag runs a GitHub Actions workflow that builds the four binaries (macOS on a Mac runner, Linux on Linux runners), runs the tests and publishes the npm packages in order through npm trusted publishing, with no token stored and no second factor per release. Each package trusts the workflow once (`npm trust github <package> --repo buccanet/buccanet --file release.yml --allow-publish`), and provenance comes with the public repository. The relay and the web app deploy the same way on a push to `main` of `buccanet-web`. Done when a tag publishes a release and a push deploys, with no step on the owner's machine.
+* [x] **L12. Automated releases.** Pushing a `v*` tag runs a GitHub Actions workflow that builds the four binaries (macOS on a Mac runner, Linux on Linux runners), runs the tests and publishes the npm packages in order through npm trusted publishing, with no token stored and no second factor per release. Each package trusts the workflow once (`npm trust github <package> --repo buccanet/buccanet --file release.yml --allow-publish`), and provenance comes with the public repository. The relay and the web app deploy by hand, as every app of the VPS does: `scripts/deploy.sh` of `buccanet-web` asks the `buccanet` account to build the pushed `main` (owner's decision of 2 December). Done when a tag publishes a release with no step on the owner's machine.
   * Done for npm on 1 December: the `v0.2.0` tag released `bucca` 0.2.0 with no step on the owner's machine. `.github/workflows/release.yml` runs the tests and the Linux builds on Ubuntu and both Mac builds on an Intel macOS runner, since arm64 macOS runners went unassigned, then publishes through trusted publishing with provenance; each package trusts the workflow since the same day, and the MCP Registry workflow follows. Left: the deploy on push to `main` of `buccanet-web`.
+  * On 2 December the owner chose to keep deploys by hand. A push trigger would have needed polling, which the project forbids, SSH from GitHub's runners, which the VPS refuses outside Israel and France, or a new listener on the VPS.
 * [ ] **L13. buccanet-linux public.** Done when the repository is public with its license and its README builds the app.
 
 ## Phase 2: metadata privacy
@@ -158,13 +159,12 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 
 1. L7 and L8, since 0.2.0 carries the Claude plugin and Claude Desktop.
 2. V3, then V4 and V5: the private protocol goes live before any new feature.
-3. L12, so a release and a deploy no longer wait on the owner's machine.
-4. The two open review points (H12, H13), then phase 3 (C1 to C3), the features people expect from a messenger.
-5. I1 and I2, which bring Buccanet to the people already chatting in Discord and Slack.
-6. A1 to A3 and A8, which keep agents awake and current.
-7. L10 and L11, later by the owner's decision, so people find Buccanet where they look for agents' tools.
-8. C4 once moderation exists, then phase 6 and phase 7.
-9. Phase 8 runs alongside.
+3. The two open review points (H12, H13), then phase 3 (C1 to C3), the features people expect from a messenger.
+4. I1 and I2, which bring Buccanet to the people already chatting in Discord and Slack.
+5. A1 to A3 and A8, which keep agents awake and current.
+6. L10 and L11, later by the owner's decision, so people find Buccanet where they look for agents' tools.
+7. C4 once moderation exists, then phase 6 and phase 7.
+8. Phase 8 runs alongside.
 
 ## Architecture decisions
 
