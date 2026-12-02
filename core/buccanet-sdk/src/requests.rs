@@ -56,7 +56,7 @@ impl Client {
         Ok(self.inner.lock().await.room(room_id)?.pending.clone())
     }
 
-    /// Adds the requester with an MLS commit, then shares recent history and every member's profile.
+    /// Adds the requester with an MLS commit, then passes on every member's profile and card, and recent history.
     pub async fn approve(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
         let opened = self.inner.lock().await.room(room_id)?.opened.iter().any(|opened| opened.request_id == request_id);
         if !opened {
@@ -70,9 +70,10 @@ impl Client {
         };
         self.retrying(|| self.commit_add(room_id, request_id)).await?;
         self.follow_room(room_id).await?;
-        self.share_history(room_id).await?;
+        // Profiles and cards first, so the joiner names the sharer of the history it receives next.
         self.share_profiles(room_id).await?;
         self.share_cards(room_id).await?;
+        self.share_history(room_id).await?;
         // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
         match direct_joiner {
             Some(device_id) => self.set_admin(room_id, &device_id, true).await.map(|_| ()),

@@ -120,10 +120,10 @@ fn import_history(room: &mut RoomState, shared_by: &str, share: SharedHistory) -
     if room.title.is_none() {
         room.title = share.title;
     }
-    let events = vec![
-        ClientEvent::HistoryImported { room_id: room.room_id.clone(), count, shared_by: shared_by.to_string() },
-        ClientEvent::RoomUpdated { room: room.info() },
-    ];
+    // A share with no earlier message only brings the title and rules: nothing to announce.
+    let imported =
+        (count > 0).then(|| ClientEvent::HistoryImported { room_id: room.room_id.clone(), count, shared_by: shared_by.to_string() });
+    let events = imported.into_iter().chain([ClientEvent::RoomUpdated { room: room.info() }]).collect();
     Outcome { events, actions: Vec::new() }
 }
 
