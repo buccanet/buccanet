@@ -71,6 +71,8 @@ pub struct RoomInfo {
     pub unread: u32,
     /// The other person, when the room is a direct chat.
     pub peer: Option<String>,
+    /// The person's own devices room, kept out of room lists.
+    pub devices: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -97,6 +99,8 @@ pub struct PendingJoin {
     pub device_id: String,
     pub name: String,
     pub kind: DeviceKind,
+    /// For a device asking to join the person's devices: the code its screen shows.
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -136,6 +140,20 @@ pub struct Activity {
     pub presence: Presence,
     pub typing: bool,
     pub read_seq: Option<u64>,
+}
+
+/// A device of this person.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct DeviceInfo {
+    pub device_id: String,
+    pub name: String,
+    pub this_device: bool,
+}
+
+impl From<sdk::DeviceInfo> for DeviceInfo {
+    fn from(d: sdk::DeviceInfo) -> Self {
+        Self { device_id: d.device_id, name: d.name, this_device: d.this_device }
+    }
 }
 
 /// A person chosen as a contact.
@@ -232,6 +250,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             read_seq: r.read_seq,
             unread: r.unread,
             peer: r.peer,
+            devices: r.devices,
         }
     }
 }
@@ -256,7 +275,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
 
 impl From<sdk::PendingJoin> for PendingJoin {
     fn from(p: sdk::PendingJoin) -> Self {
-        Self { room_id: p.room_id, request_id: p.request_id, device_id: p.device_id, name: p.name, kind: p.kind.into() }
+        Self { room_id: p.room_id, request_id: p.request_id, device_id: p.device_id, name: p.name, kind: p.kind.into(), code: p.code }
     }
 }
 

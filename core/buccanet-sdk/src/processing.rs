@@ -47,6 +47,12 @@ pub enum Action {
     Follow {
         room_id: String,
     },
+    /// Acts on what another device of the person said in their devices room.
+    Devices {
+        room_id: String,
+        sender: String,
+        message: buccanet_protocol::devices::DevicesMessage,
+    },
 }
 
 #[derive(Default)]
@@ -244,6 +250,13 @@ pub fn on_leaving(inner: &Inner, room_id: &str, sender: &str) -> Outcome {
 
 pub fn left(inner: &mut Inner, room_id: &str) -> Outcome {
     let Some(room) = inner.state.rooms.remove(room_id) else { return Outcome::default() };
+    // A device removed from its person's devices room is no longer that person: it starts its own.
+    if matches!(room.kind, Some(buccanet_protocol::kind::RoomKind::Devices { .. })) {
+        inner.state.person = None;
+        if let Err(error) = inner.ensure_person() {
+            tracing::warn!("person: {error}");
+        }
+    }
     inner.forget_departed();
     let mut outcome = Outcome::event(ClientEvent::LeftRoom { room_id: room_id.into() });
     if let Err(error) = inner.mls.delete_group(&room.group_id) {

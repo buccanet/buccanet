@@ -58,6 +58,9 @@ pub struct RoomInfo {
     /// The other person, when the room is a direct chat.
     #[serde(default)]
     pub peer: Option<String>,
+    /// The person's own devices room, which apps keep out of the room list.
+    #[serde(default)]
+    pub devices: bool,
 }
 
 impl RoomInfo {
@@ -101,6 +104,9 @@ pub struct PendingJoin {
     pub device_id: String,
     pub name: String,
     pub kind: DeviceKind,
+    /// For a device asking to join the person's devices: the code its screen shows.
+    #[serde(default)]
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

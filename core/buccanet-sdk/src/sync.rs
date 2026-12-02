@@ -88,6 +88,7 @@ impl Client {
             Action::RegisterAdminKey { room_id, key } => self.register_admin_key(room_id, key.clone()).await,
             Action::AnnounceAdminKeys { room_id } => self.announce_admin_keys(room_id).await,
             Action::Follow { room_id } => self.follow_room(room_id).await,
+            Action::Devices { room_id, sender, message } => self.on_devices_message(room_id, sender, message.clone()).await,
         };
         if let Err(error) = result {
             self.host.on_event(ClientEvent::Error { message: format!("{action:?} failed: {error}") });

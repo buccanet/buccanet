@@ -20,6 +20,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::AdminKeys(key) => return on_admin_keys(inner, room_id, &sender, key),
         Envelope::Leaving => return on_leaving(inner, room_id, &sender),
         Envelope::Cards(cards) => return on_cards(inner, room_id, cards),
+        Envelope::Devices(message) => return on_devices(inner, room_id, sender, message),
         _ => {}
     }
     let me = inner.state.identity.device_id.clone();
@@ -137,4 +138,14 @@ fn on_cards(inner: &mut Inner, room_id: &str, cards: Vec<PersonCard>) -> Outcome
         return Outcome::default();
     }
     reconcile(inner, room_id)
+}
+
+/// A devices message counts only in the person's devices room, from another of its devices.
+fn on_devices(inner: &Inner, room_id: &str, sender: String, message: buccanet_protocol::devices::DevicesMessage) -> Outcome {
+    let devices =
+        inner.state.rooms.get(room_id).is_some_and(|room| matches!(room.kind, Some(buccanet_protocol::kind::RoomKind::Devices { .. })));
+    if !devices || sender == inner.state.identity.device_id {
+        return Outcome::default();
+    }
+    Outcome { events: Vec::new(), actions: vec![Action::Devices { room_id: room_id.to_string(), sender, message }] }
 }

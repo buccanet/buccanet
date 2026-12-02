@@ -53,6 +53,7 @@ pub async fn submit(app: &mut App) {
         "contacts" => Ok(super::contacts::list(app).await),
         "contact" => super::contacts::run(app, rest).await,
         "dm" => super::contacts::dm(app, rest).await,
+        "device" => super::devices::run(app, rest).await,
         "add" => super::contacts::add(app, rest).await,
         "accept" => super::contacts::answer(app, rest, true).await,
         "decline" => super::contacts::answer(app, rest, false).await,

@@ -157,7 +157,8 @@ impl App {
     /// Re-reads rooms and the selected conversation from the SDK.
     pub async fn reload(&mut self) {
         let current = self.room_id();
-        let mut rooms = self.client.rooms().await;
+        // The person's devices room is not a conversation: `/device` handles it.
+        let mut rooms: Vec<RoomInfo> = self.client.rooms().await.into_iter().filter(|room| !room.devices).collect();
         rooms.sort_by(|a, b| b.last_seq.cmp(&a.last_seq).then(a.room_id.cmp(&b.room_id)));
         self.rooms = rooms;
         if let Some(current) = current {
@@ -246,6 +247,13 @@ impl App {
             ClientEvent::Invited { invitation } => {
                 let what = if invitation.direct { "a direct chat" } else { "a room" };
                 self.status.notice(format!("{} invites you to {what}. /accept or /decline to answer.", text::line(&invitation.name)));
+            }
+            ClientEvent::JoinRequested { request } if request.code.is_some() => {
+                let code = request.code.unwrap_or_default();
+                self.status.notice(format!(
+                    "{} asks to be one of your devices, code {code}. /device approve {code} if it shows the same.",
+                    text::line(&request.name)
+                ));
             }
             ClientEvent::JoinRequested { request } => {
                 self.refresh_pending().await;

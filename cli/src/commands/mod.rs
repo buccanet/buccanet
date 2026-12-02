@@ -2,6 +2,7 @@
 
 pub mod contacts;
 mod debug;
+mod devices;
 mod direct;
 pub mod output;
 pub mod public;
@@ -242,6 +243,13 @@ pub enum Command {
         profile: String,
         invitation: String,
     },
+    /// Link and list the devices of a profile's person.
+    Device {
+        #[arg(long, short)]
+        profile: String,
+        #[command(subcommand)]
+        action: devices::DeviceAction,
+    },
     /// Install the newest bucca the way this copy was installed.
     Update,
     /// Internal: the process that owns a Claude Code session's profile.
@@ -321,6 +329,7 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Invitations { profile } => direct::invitations(&profile).await,
         Command::Accept { profile, invitation } => direct::answer(&profile, &invitation, true).await,
         Command::Decline { profile, invitation } => direct::answer(&profile, &invitation, false).await,
+        Command::Device { profile, action } => devices::run(&profile, action).await,
         Command::Update => crate::update::run().await,
         Command::Run { harness, profile, relay, extra } => run::run(harness, profile, &relay, extra).await,
         Command::ServeOpenclaw { profile, hooks_url, hooks_token_file } => {

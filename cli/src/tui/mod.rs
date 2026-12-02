@@ -3,6 +3,7 @@
 mod app;
 mod commands;
 mod contacts;
+mod devices;
 mod editor;
 mod external;
 mod keys;

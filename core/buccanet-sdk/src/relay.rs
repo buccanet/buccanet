@@ -8,7 +8,7 @@ use buccanet_protocol::api::{
     JoinRequested, ListingView, PostMessage, PostSignal, RegisterDevice, RelayInfo, RequestJoin, RequestSecret, RequestStatus, RoomCreated,
     RoomView, Subscribe, Sync, SyncPage,
 };
-use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter};
+use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter, WatchMailbox};
 use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
 use serde::Serialize;
@@ -175,6 +175,10 @@ impl RelayClient {
 
     pub async fn delete_letters(&self, body: &DeleteLetters) -> Result<(), SdkError> {
         self.post_empty("/letters/delete", body).await
+    }
+
+    pub async fn delete_mailbox(&self, body: &WatchMailbox) -> Result<(), SdkError> {
+        self.post_empty("/mailboxes/delete", body).await
     }
 
     pub async fn post_message(&self, room_id: &str, body: &PostMessage) -> Result<Accepted, SdkError> {

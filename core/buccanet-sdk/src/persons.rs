@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use buccanet_protocol::certificate::DeviceCertificate;
 use buccanet_protocol::crypto;
 use buccanet_protocol::envelope::{CARDS_MAX, Envelope};
 use buccanet_protocol::person::{PersonAbout, PersonCard, PersonDevice, RosterChange, RosterLink, extends, verify_chain};
@@ -28,6 +29,12 @@ pub struct OwnPerson {
     /// The sealed mailbox where invitations to this person wait, once opened on the relay.
     #[serde(default)]
     pub mailbox: Option<OwnMailbox>,
+    /// The link proposed for a device being linked, until that device signs it.
+    #[serde(default)]
+    pub proposal: Option<RosterLink>,
+    /// The relay's certificates of the person's other devices; a card carries one per device.
+    #[serde(default)]
+    pub certificates: Vec<DeviceCertificate>,
 }
 
 /// A mailbox's id and the secret that follows and empties it.
@@ -69,7 +76,14 @@ impl Inner {
         let signature = self.mls.sign(&RosterLink::signed_bytes(0, &Vec::new(), &change, &me))?;
         let first = RosterLink { version: 0, prev: Vec::new(), change, signer: me, signature, added_signature: None };
         let (private, public) = crypto::new_hpke_key().map_err(crypto_error)?;
-        self.state.person = Some(OwnPerson { chain: vec![first], invite: KeyPair { private, public }, version: 1, mailbox: None });
+        self.state.person = Some(OwnPerson {
+            chain: vec![first],
+            invite: KeyPair { private, public },
+            version: 1,
+            mailbox: None,
+            proposal: None,
+            certificates: Vec::new(),
+        });
         Ok(())
     }
 
@@ -80,7 +94,7 @@ impl Inner {
         let roster = verify_chain(&person.chain).map_err(|error| SdkError::State(error.to_string()))?;
         let identity = &self.state.identity;
         let mut about = PersonAbout {
-            person_id: roster.person_id,
+            person_id: roster.person_id.clone(),
             name: identity.name.clone(),
             kind: identity.kind,
             invite_key: person.invite.public.clone(),
@@ -90,7 +104,10 @@ impl Inner {
             signature: Vec::new(),
         };
         about.signature = self.mls.sign(&about.signed_bytes())?;
-        Ok(PersonCard { chain: person.chain.clone(), about, certificates: vec![certificate] })
+        let listed = |known: &&DeviceCertificate| roster.device(&known.device_id).is_some() && known.device_id != certificate.device_id;
+        let mut certificates: Vec<DeviceCertificate> = person.certificates.iter().filter(listed).cloned().collect();
+        certificates.push(certificate);
+        Ok(PersonCard { chain: person.chain.clone(), about, certificates })
     }
 
     pub(crate) fn own_person_id(&self) -> Option<String> {

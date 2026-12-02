@@ -6,6 +6,9 @@ use buccanet_protocol::api::{Accepted, AdminAction, PendingRequest};
 use buccanet_protocol::framing::key_package_owner;
 use buccanet_protocol::join_seal::{self, JoinPayload};
 
+use buccanet_protocol::kind::RoomKind;
+use buccanet_protocol::person::PersonDevice;
+
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::{ClientEvent, PendingJoin};
@@ -62,11 +65,12 @@ impl Client {
         if !opened {
             self.open_requests(room_id).await?;
         }
-        let direct_joiner = {
+        let (joiner, direct, devices) = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
             let opened = room.opened.iter().find(|opened| opened.request_id == request_id);
-            opened.map(|opened| opened.payload.certificate.device_id.clone()).filter(|_| room.peer.is_some())
+            let joiner = opened.map(|opened| opened.payload.certificate.clone());
+            (joiner, room.peer.is_some(), matches!(room.kind, Some(RoomKind::Devices { .. })))
         };
         self.retrying(|| self.commit_add(room_id, request_id)).await?;
         self.follow_room(room_id).await?;
@@ -74,10 +78,15 @@ impl Client {
         self.share_profiles(room_id).await?;
         self.share_cards(room_id).await?;
         self.share_history(room_id).await?;
-        // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
-        match direct_joiner {
-            Some(device_id) => self.set_admin(room_id, &device_id, true).await.map(|_| ()),
-            None => Ok(()),
+        match joiner {
+            // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
+            Some(certificate) if direct => self.set_admin(room_id, &certificate.device_id, true).await.map(|_| ()),
+            // A device let into the person's devices room is proposed for the person's roster.
+            Some(certificate) if devices => {
+                let device = PersonDevice { device_id: certificate.device_id.clone(), public_key: certificate.public_key.clone() };
+                self.propose_device(room_id, device, certificate).await
+            }
+            _ => Ok(()),
         }
     }
 
@@ -140,6 +149,7 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
     let automatic = !room.policy.approval;
     let expected = room.expected.clone();
     let direct = room.peer.is_some();
+    let devices = matches!(room.kind, Some(RoomKind::Devices { .. }));
     let (mut outcome, mut invalid) = (Outcome::default(), Vec::new());
     for request in waiting.into_iter().filter(|request| !known.contains(&request.request_id)) {
         let opened = join_seal::open(&request.sealed, room_id, &key.request_private, &key.request_key);
@@ -156,7 +166,8 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         let certificate = &payload.certificate;
         let owner = owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
         let invited =
-            expected.iter().any(|device| device.device_id == certificate.device_id && device.public_key == certificate.public_key);
+            expected.iter().any(|device| device.device_id == certificate.device_id && device.public_key == certificate.public_key)
+                || (direct && inner.on_direct_roster(room_id, &certificate.device_id, &certificate.public_key));
         // A direct chat takes the devices of its two persons only; its invite link names no one else.
         if direct && !invited && !owner {
             invalid.push(request.request_id);
@@ -168,6 +179,7 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
             device_id: certificate.device_id.clone(),
             name: payload.profile.name.clone(),
             kind: payload.profile.kind,
+            code: devices.then(|| crate::devices::device_code(&certificate.public_key, room_id)),
         };
         let room = inner.room_mut(room_id)?;
         room.opened.push(OpenedRequest { request_id: request.request_id.clone(), payload });

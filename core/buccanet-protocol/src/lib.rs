@@ -12,6 +12,7 @@ pub mod b64;
 pub mod certificate;
 pub mod control;
 pub mod crypto;
+pub mod devices;
 pub mod envelope;
 pub mod framing;
 pub mod join_seal;

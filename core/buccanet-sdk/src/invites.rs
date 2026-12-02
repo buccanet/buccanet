@@ -22,7 +22,9 @@ impl InviteLink {
     /// Reads a link (`<origin>/join/<token>#<keys>`), or a bare token.
     pub fn parse(link: &str) -> Result<Self, SdkError> {
         let (path, fragment) = link.trim().split_once('#').unwrap_or((link.trim(), ""));
-        let token = path.rsplit("/join/").next().unwrap_or_default().trim_end_matches('/');
+        // A device link (`/link/<token>`) is an invite to the person's devices room.
+        let token =
+            path.rsplit_once("/join/").or_else(|| path.rsplit_once("/link/")).map_or(path, |(_, token)| token).trim_end_matches('/');
         let valid = !token.is_empty() && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
         if !valid {
             return Err(SdkError::Invalid("not a Buccanet invite link".into()));

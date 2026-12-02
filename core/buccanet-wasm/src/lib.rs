@@ -311,6 +311,27 @@ impl BuccanetClient {
         self.client.decline_invitation(&letter_id).await.map_err(sdk_error)
     }
 
+    /// A link that adds a new device to this person.
+    #[wasm_bindgen(js_name = linkDevice)]
+    pub async fn link_device(&self) -> JsResult<String> {
+        self.client.link_device().await.map_err(sdk_error)
+    }
+
+    /// Asks to join a person's devices from a link; returns the code the other device shows.
+    #[wasm_bindgen(js_name = joinAsDevice)]
+    pub async fn join_as_device(&self, link: String) -> JsResult<String> {
+        self.client.join_as_device(&link).await.map_err(sdk_error)
+    }
+
+    pub async fn devices(&self) -> JsResult<JsValue> {
+        to_js(&self.client.devices().await)
+    }
+
+    #[wasm_bindgen(js_name = unlinkDevice)]
+    pub async fn unlink_device(&self, device_id: String) -> JsResult<()> {
+        self.client.unlink_device(&device_id).await.map_err(sdk_error)
+    }
+
     pub async fn privacy(&self) -> JsResult<JsValue> {
         to_js(&self.client.privacy().await)
     }

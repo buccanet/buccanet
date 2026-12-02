@@ -3,6 +3,7 @@
 //! hearing it see it offline once the heartbeat window passes. Nothing here asks the relay for
 //! anything: heartbeats go out, and the members' heartbeats come in on the stream.
 
+use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::signal::SignalBody;
 use futures::StreamExt;
 use futures::channel::mpsc::UnboundedReceiver;
@@ -39,7 +40,9 @@ impl Client {
     async fn beat_due_rooms(&self, now: u64) {
         let (rooms, privacy) = {
             let inner = self.inner.lock().await;
-            let eligible = inner.state.rooms.values().filter(|room| !room.listed && room.members.len() <= PRESENCE_ROOM_MAX);
+            let eligible = inner.state.rooms.values().filter(|room| {
+                !room.listed && room.members.len() <= PRESENCE_ROOM_MAX && !matches!(room.kind, Some(RoomKind::Devices { .. }))
+            });
             (eligible.map(|room| room.room_id.clone()).collect::<Vec<_>>(), inner.state.privacy)
         };
         let rooms = if privacy.share_presence { rooms } else { Vec::new() };

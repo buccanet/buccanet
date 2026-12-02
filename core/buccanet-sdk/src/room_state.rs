@@ -127,6 +127,7 @@ impl RoomState {
             listed: self.listed,
             read_seq: self.read_seq,
             peer: self.peer.clone(),
+            devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
             unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
         }
     }

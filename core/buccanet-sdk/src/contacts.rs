@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use buccanet_protocol::api::DeviceKind;
+use buccanet_protocol::devices::DevicesMessage;
 use buccanet_protocol::person::{PersonCard, verify_chain};
 use serde::{Deserialize, Serialize};
 
@@ -16,15 +17,7 @@ use crate::events::ClientEvent;
 
 const LINK_PATH: &str = "/contact#";
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ContactEntry {
-    pub card: PersonCard,
-    pub lamport: u64,
-    pub changed_by: String,
-    pub removed: bool,
-    pub blocked: bool,
-}
+pub use buccanet_protocol::devices::ContactEntry;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -138,16 +131,36 @@ impl Client {
     }
 
     async fn change_contact(&self, person_id: &str, removed: bool, blocked: bool) -> Result<Vec<Contact>, SdkError> {
-        let contacts = {
+        let (contacts, entry) = {
             let mut inner = self.inner.lock().await;
             let card = inner.card_for(person_id)?;
             let me = inner.state.identity.device_id.clone();
             inner.state.contacts.change(person_id, card, &me, removed, blocked);
             self.persist(&inner);
-            inner.contact_list()
+            (inner.contact_list(), inner.state.contacts.entries.get(person_id).cloned())
         };
         self.host.on_event(ClientEvent::ContactsUpdated { contacts: contacts.clone() });
+        if let Some(entry) = entry {
+            self.tell_devices(DevicesMessage::Contacts { entries: vec![(person_id.to_string(), entry)] }).await;
+        }
         Ok(contacts)
+    }
+
+    /// Takes contact changes from another device of the person.
+    pub(crate) async fn merge_contacts(&self, entries: Vec<(String, ContactEntry)>) {
+        let contacts = {
+            let mut inner = self.inner.lock().await;
+            let mut changed = false;
+            for (person_id, entry) in entries {
+                changed |= inner.state.contacts.merge(&person_id, entry);
+            }
+            if !changed {
+                return;
+            }
+            self.persist(&inner);
+            inner.contact_list()
+        };
+        self.host.on_event(ClientEvent::ContactsUpdated { contacts });
     }
 
     /// The link that adds this person as a contact: its card, in the fragment.

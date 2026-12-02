@@ -209,6 +209,24 @@ impl BuccanetClient {
         Ok(self.client.decline_invitation(&letter_id).await?)
     }
 
+    /// A link that adds a new device to this person.
+    pub async fn link_device(&self) -> Result<String, BuccanetError> {
+        Ok(self.client.link_device().await?)
+    }
+
+    /// Asks to join a person's devices from a link; returns the code the other device shows.
+    pub async fn join_as_device(&self, link: String) -> Result<String, BuccanetError> {
+        Ok(self.client.join_as_device(&link).await?)
+    }
+
+    pub async fn devices(&self) -> Vec<DeviceInfo> {
+        self.client.devices().await.into_iter().map(Into::into).collect()
+    }
+
+    pub async fn unlink_device(&self, device_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.unlink_device(&device_id).await?)
+    }
+
     pub async fn privacy(&self) -> Privacy {
         self.client.privacy().await.into()
     }

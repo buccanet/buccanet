@@ -3,6 +3,7 @@
 
 use buccanet_protocol::api::{Subscribe, WatchRequest};
 use buccanet_protocol::log::{LogEntry, StreamRecord};
+use buccanet_protocol::mailbox::WatchMailbox;
 use futures::StreamExt;
 use futures::channel::mpsc;
 use futures::future::{Either, select};
@@ -118,6 +119,12 @@ impl Client {
             (stream_id, inner.room(room_id)?.unread())
         };
         self.relay.subscribe(&stream_id, &Subscribe { rooms: vec![read], ..Subscribe::default() }).await
+    }
+
+    /// Adds this person's mailbox to the open stream.
+    pub(crate) async fn follow_mailbox(&self, watch: WatchMailbox) -> Result<(), SdkError> {
+        let Some(stream_id) = self.inner.lock().await.stream_id.clone() else { return Ok(()) };
+        self.relay.subscribe(&stream_id, &Subscribe { mailboxes: vec![watch], ..Subscribe::default() }).await
     }
 
     /// Adds a join request to the open stream.

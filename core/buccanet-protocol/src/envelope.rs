@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::api::{AdminKey, DeviceKind};
+use crate::devices::DevicesMessage;
 use crate::person::PersonCard;
 use crate::profile::{PROFILES_MAX, Profile};
 
@@ -85,6 +86,8 @@ pub enum Envelope {
     /// Person cards: a member's own, and every member's from the admin who lets someone in, so
     /// members know which devices belong to one person and how to invite it.
     Cards(Vec<PersonCard>),
+    /// Between the devices of one person, in their private room only (`devices.rs`).
+    Devices(DevicesMessage),
     /// The sender left the room; an admin removes its leaf with a commit.
     Leaving,
     Unknown {
@@ -159,7 +162,7 @@ impl Envelope {
                 None => Ok(()),
             },
             Envelope::Cards(cards) if cards.len() > CARDS_MAX => Err(EnvelopeError::TooLong("cards")),
-            Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
+            Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Devices(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
     }
 
@@ -184,6 +187,7 @@ impl Envelope {
             Envelope::Profiles(profiles) => ("profiles", serde_json::to_value(profiles)?),
             Envelope::AdminKeys(keys) => ("admin_keys", serde_json::to_value(keys)?),
             Envelope::Cards(cards) => ("cards", serde_json::to_value(cards)?),
+            Envelope::Devices(message) => ("devices", serde_json::to_value(message)?),
             Envelope::Leaving => ("leaving", serde_json::json!({})),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
@@ -216,6 +220,7 @@ impl Envelope {
             "profiles" => Envelope::Profiles(serde_json::from_value(raw.body)?),
             "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),
             "cards" => Envelope::Cards(serde_json::from_value(raw.body)?),
+            "devices" => Envelope::Devices(serde_json::from_value(raw.body)?),
             "leaving" => Envelope::Leaving,
             _ => Envelope::Unknown { kind: raw.kind },
         })

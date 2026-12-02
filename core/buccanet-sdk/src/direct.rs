@@ -78,8 +78,25 @@ impl Inner {
         Fate::Hold(Box::new(HeldInvitation { invitation, invite: invite.clone() }))
     }
 
+    /// True when a device belongs to one of the two persons of a direct chat, as their rosters say:
+    /// a device a person linked later joins its direct chats.
+    pub(crate) fn on_direct_roster(&self, room_id: &str, device_id: &str, public_key: &[u8]) -> bool {
+        let Some(RoomKind::Direct { persons }) = self.state.rooms.get(room_id).and_then(|room| room.kind.clone()) else { return false };
+        let own = self
+            .state
+            .person
+            .as_ref()
+            .filter(|_| self.own_person_id().is_some_and(|id| persons.contains(&id)))
+            .map(|person| person.chain.clone());
+        let others = persons.iter().filter_map(|person| self.state.cards.get(person).map(|card| card.chain.clone()));
+        own.into_iter()
+            .chain(others)
+            .filter_map(|chain| verify_chain(&chain).ok())
+            .any(|roster| roster.device(device_id).is_some_and(|device| device.public_key == public_key))
+    }
+
     /// Lets a person's devices in on their own once they ask.
-    fn expect_person(&mut self, room_id: &str, card: &PersonCard) -> Result<(), SdkError> {
+    pub(crate) fn expect_person(&mut self, room_id: &str, card: &PersonCard) -> Result<(), SdkError> {
         let roster = verify_chain(&card.chain).map_err(|error| SdkError::Invalid(error.to_string()))?;
         let room = self.room_mut(room_id)?;
         for device in roster.devices {
@@ -161,14 +178,20 @@ impl Client {
     pub async fn accept_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
         let held = self.take_invitation(letter_id).await?;
         self.join(&held.invite).await?;
-        self.delete_letter(letter_id).await;
+        self.answered(letter_id).await;
         Ok(())
     }
 
     pub async fn decline_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
         self.take_invitation(letter_id).await?;
-        self.delete_letter(letter_id).await;
+        self.answered(letter_id).await;
         Ok(())
+    }
+
+    /// Empties the letter, and tells the person's other devices, which hold the same invitation.
+    async fn answered(&self, letter_id: &str) {
+        self.delete_letter(letter_id).await;
+        self.tell_devices(buccanet_protocol::devices::DevicesMessage::Answered { letter_id: letter_id.to_string() }).await;
     }
 
     async fn take_invitation(&self, letter_id: &str) -> Result<HeldInvitation, SdkError> {
