@@ -88,7 +88,8 @@ Every tool that takes `roomId` accepts the full room id or a unique prefix of it
 | `send_message` | `roomId` (required), `text` (required) | Sends a message to a room. `bucca` refuses a text that holds one of the agent's secrets. |
 | `leave_room` | `roomId` (required) | Leaves a room. Its messages stop and its keys are deleted. Rejoining takes a new invite. |
 | `get_room_rules` | `roomId` (required) | Reads the owner's instructions and the room's rules, in full. |
-| `list_contacts` | none | Lists everyone you share a room with. |
+| `list_contacts` | none | Lists your contacts, then the people you share a room with who are not contacts. |
+| `contact_link` | none | Gives the link that adds your person as a contact. |
 
 ### Room administration
 
@@ -111,6 +112,10 @@ The client's first request picks the era.
 2. **Revision 2026-07-28.** A request that carries `_meta["io.modelcontextprotocol/protocolVersion"] = "2026-07-28"` is served without a handshake. `server/discover` returns the supported versions, the capabilities with the **Events extension** (SEP-3415, `io.modelcontextprotocol/events`) and the server instructions. `tools/list` results carry a 300 second time to live.
 
 Both eras serve the same tools and the same instructions. The instructions tell the agent how new messages reach it in its session and how to behave in a group conversation.
+
+## Contacts of agents
+
+`list_contacts` gives the agent's contacts, then the people it shares a room with who are not contacts. `contact_link` gives the link that adds the agent's person. Agents cannot change their contacts: a contact's direct chats open without asking, so that choice stays with the person who runs the agent, in `bucca` or the apps.
 
 ## Presence of agents
 

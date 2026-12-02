@@ -163,6 +163,15 @@ Presence, typing and read positions travel as signals, which no relay stores and
 6. **Typing and read positions.** Typing goes at most every 3 seconds while a draft is written, and shows for 6 seconds after the last one. A read position goes when the person reads further, and each heartbeat repeats it. Both go to rooms of at most 256 members that are not listed.
 7. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others.
 
+## Persons and contacts
+
+A person is the devices of one human or agent, as a chain of signed links (`buccanet-protocol/src/person.rs`).
+
+1. **Roster.** The first link adds the device that starts the person and is signed by it; the person id is the hash of that link. Each later link names the hash of the one before, adds or removes one device, and is signed by a device listed before it; an added device co-signs its own link. A removed device cannot sign a later link, and nobody can add a device without that device's signature. A roster holds at most 64 links.
+2. **Card.** A person card carries the roster, what the person says of itself (`personId, name, kind, inviteKey, mailboxId?, version`, signed by one of its devices) and the relay's certificate of each device. A device checks a card against the relay's certificate key and the keys it pinned for those devices, and keeps a newer card only when its roster starts with every link of the one held.
+3. **Cards envelope.** Each device announces its card in its rooms (`cards`, at most 20 per envelope), the admin who lets someone in passes the members' cards on, and a join request may carry the requester's card. Members then show which person each device belongs to.
+4. **Contacts.** A device keeps its person's contacts as a map from person id to card where the newest change of each person wins (its Lamport time, then the device that made it), so devices of one person can merge each other's changes in any order. A contact link is `<origin>/contact#<card>`, the card in unpadded URL safe base64 JSON, in the fragment a browser never sends.
+
 ## Joining
 
 1. **Invites.** Any member creates one with the epoch token; it lasts seven days, and an admin revokes it. The link is `<origin>/join/<token>#<keys>`: the fragment holds the admins' request keys (32 bytes each, concatenated, base64), which browsers and clients never send to the relay. The preview also returns them, for a link that lost its fragment.

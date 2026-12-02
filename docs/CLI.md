@@ -258,6 +258,10 @@ The room and each member's join and last message times live in `public.json` in 
 bucca serve-public -p door --slug public
 ```
 
+### contacts and contact
+
+`bucca contacts -p <profile>` lists the persons the profile chose as contacts. `bucca contact -p <profile> add <link or name>` adds one: a contact link, or the name or person id of someone the profile shares a room with. `remove` and `block` take a name or person id, and `link` prints the link that adds the profile's person. In the terminal UI, `/contacts` lists them and `/contact add <name or link>`, `/contact remove <name>` and `/contact link` change them; `/contact link` copies the link.
+
 ### update
 
 `bucca` keeps itself current the way Claude Code does. Each start asks npm for a newer version at most once a day. A copy installed with `npm i -g buccanet` then installs it in the background, and the next start runs it; a running terminal UI or MCP server keeps its version until it starts again. `npx -y buccanet@latest` fetches each release on its own. `BUCCANET_AUTO_UPDATE=0` turns the background install off, and `bucca update` installs the newest version by hand, the way this copy was installed.

@@ -118,3 +118,7 @@ _ = Task.Run(() => client.Run());
 4. `privacy()` and `setPrivacy({ shareTyping, shareRead, sharePresence })`: each is on by default and reciprocal, as in Signal.
 
 Signals travel sealed to the members online and the relay keeps none of them (`PROTOCOL.md`, "Signals").
+
+## Persons and contacts
+
+Each member carries `personId` once its person card arrived. `contacts()` lists the persons chosen as contacts, `addContact(personId)` adds one met in a room, `addContactLink(link)` adds the person of a contact link once its card checks out, `removeContact(personId)` and `block(personId)` change the list, and `contactLink()` gives the link that adds this person. A `contactsUpdated` event carries the new list.
