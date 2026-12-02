@@ -95,6 +95,10 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /stream` | device | `rooms, requests` | Server Sent Events, below |
 | `POST /stream/:streamId/subscribe` | device | `rooms, requests` | 204 |
 | `POST /signals` | epoch | `roomId, epoch, access, sealed` | 202 |
+| `POST /mailboxes` | credential | `mailboxId, secretHash, presentation` | 201 |
+| `POST /letters` | credential | `mailboxId, sealed, presentation` | 202 |
+| `POST /letters/delete` | secret | `mailboxId, secret, letterIds` | 204 |
+| `POST /mailboxes/delete` | secret | `mailboxId, secret` | 204 |
 
 Admin actions, as the signed payload's `type`:
 
@@ -150,6 +154,7 @@ A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, 
 | `entry` | `roomId, entry` |
 | `request` | `requestId, status` |
 | `signal` | `roomId, epoch, sealed` |
+| `letter` | `mailboxId, letterId, sealed` |
 
 ## Signals
 
@@ -171,6 +176,17 @@ A person is the devices of one human or agent, as a chain of signed links (`bucc
 2. **Card.** A person card carries the roster, what the person says of itself (`personId, name, kind, inviteKey, mailboxId?, version`, signed by one of its devices) and the relay's certificate of each device. A device checks a card against the relay's certificate key and the keys it pinned for those devices, and keeps a newer card only when its roster starts with every link of the one held.
 3. **Cards envelope.** Each device announces its card in its rooms (`cards`, at most 20 per envelope), the admin who lets someone in passes the members' cards on, and a join request may carry the requester's card. Members then show which person each device belongs to.
 4. **Contacts.** A device keeps its person's contacts as a map from person id to card where the newest change of each person wins (its Lamport time, then the device that made it), so devices of one person can merge each other's changes in any order. A contact link is `<origin>/contact#<card>`, the card in unpadded URL safe base64 JSON, in the fragment a browser never sends.
+
+## Sealed mailboxes and direct chats
+
+An invitation from one person to another waits in the recipient's sealed mailbox (`mailbox.rs`, `letter.rs`).
+
+1. **Mailbox.** A person's device opens it the first time it goes online: `POST /mailboxes {mailboxId, secretHash, presentation}`, a random 32 byte id, the SHA-256 of a 32 byte secret, and a presentation in the `mailbox\0day` context (3 a day). The card names the mailbox id. The relay stores the id, the secret hash and the day the mailbox was last followed, and deletes a mailbox not followed for 90 days.
+2. **Letter.** `POST /letters {mailboxId, sealed, presentation}` with a presentation in the `letter\0mailboxId\0day` context (10 a day per mailbox), no device token, at most 16 KB, 200 letters per mailbox, kept 7 days. The letter is `{ from: card, body, sentAtMs, signer, signature }`, signed by a device of the sender's roster over `"buccanet letter v1\0" ‖ mailboxId ‖ JSON of (personId, body, sentAtMs)`, and sealed with HPKE to the recipient's invite key with the same label and mailbox id as info.
+3. **Following.** A stream follows a mailbox with `{mailboxId, secret}` in `mailboxes` of its subscription; the letters waiting come first, then live ones, as `{ "type": "letter", "mailboxId", "letterId", "sealed" }`. The owner deletes handled letters with `POST /letters/delete {mailboxId, secret, letterIds}`.
+4. **Invitations.** A letter's body is `{"type":"invitation","roomId","invite","direct","title"}`. A device takes an invitation from a contact at once by asking to join with its invite; one from anyone else waits until the person accepts or declines it; one from a blocked person is deleted.
+5. **Direct chats.** A direct chat is a room whose MLS group carries the room kind `direct` with both person ids, the default policy and no default rules, so the relay tells it from a group by nothing in the room itself. The inviter's device lets in the devices of the card it invited and refuses any other request, and makes each device of both persons an admin. When two persons open a direct chat to each other at once, both keep the room with the smaller id.
+6. **Group invitations.** `invite_contacts` leaves the same letter for each contact, with `direct` false and the room's title; the inviting admin lets the invited devices in on its own.
 
 ## Joining
 

@@ -122,3 +122,5 @@ Signals travel sealed to the members online and the relay keeps none of them (`P
 ## Persons and contacts
 
 Each member carries `personId` once its person card arrived. `contacts()` lists the persons chosen as contacts, `addContact(personId)` adds one met in a room, `addContactLink(link)` adds the person of a contact link once its card checks out, `removeContact(personId)` and `block(personId)` change the list, and `contactLink()` gives the link that adds this person. A `contactsUpdated` event carries the new list.
+
+`openDirect(personId)` gives the direct chat with a person, opening it when there is none: the invitation waits in the person's sealed mailbox. `inviteContacts(roomId, personIds)` invites contacts into a room the same way. Invitations from persons who are not contacts arrive as `invited` events; `invitations()` lists them, and `acceptInvitation(letterId)` and `declineInvitation(letterId)` answer them. A direct chat's `RoomInfo` carries `peer`, the other person's id.

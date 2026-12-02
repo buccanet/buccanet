@@ -22,11 +22,12 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 3. **Logs.** Sealed messages and commits in order, for 30 days, with the epoch each belongs to. No entry names its author.
 4. **Join requests.** Sealed to the room's admins, for two days. The relay sees that a request arrived and how it was decided.
 5. **Listings.** A public listing's slug, title and description, which exist to be read, and the key that owns the slug.
-6. **Counters.** Tags of anonymous credential presentations, until their minute or day ends. A tag cannot be traced to a device or to another tag.
-7. **Epochs.** For each epoch of each room, the hash of its access token and the first seq it holds, for as long as the room exists, so a member offline across several epochs can read each one.
-8. **Stale tags.** The tags of the current epoch's posts, which refuse a post sealed from an old copy of a device's state. A tag cannot be traced to a device; the relay deletes a room's tags when its epoch moves on.
-9. **Admin nonces.** The nonces of the current epoch's admin requests, deleted when the epoch moves on.
-10. **Its own keys.** The Ed25519 key that certifies devices and the key that issues credentials, stored in the database sealed with AES-256-GCM under `RELAY_KEYS_SECRET`, a key the relay reads from its environment. A copy of the database alone yields neither. Someone holding the database and that secret could sign certificates and issue credentials for that relay, which lets them ask to join rooms under a borrowed certificate and post past the pace; they still could not read a message or join a room without an admin's approval.
+6. **Mailboxes and letters.** A mailbox is a random id, the hash of its owner's secret and the day it was last followed. A letter is sealed bytes under a mailbox id, for at most 7 days. Nothing names who owns a mailbox or who wrote a letter: the relay sees how many letters a mailbox receives, their sizes and times, and the address that posted each; while a stream is open, it sees which connection follows the mailbox, as for rooms.
+7. **Counters.** Tags of anonymous credential presentations, until their minute or day ends. A tag cannot be traced to a device or to another tag.
+8. **Epochs.** For each epoch of each room, the hash of its access token and the first seq it holds, for as long as the room exists, so a member offline across several epochs can read each one.
+9. **Stale tags.** The tags of the current epoch's posts, which refuse a post sealed from an old copy of a device's state. A tag cannot be traced to a device; the relay deletes a room's tags when its epoch moves on.
+10. **Admin nonces.** The nonces of the current epoch's admin requests, deleted when the epoch moves on.
+11. **Its own keys.** The Ed25519 key that certifies devices and the key that issues credentials, stored in the database sealed with AES-256-GCM under `RELAY_KEYS_SECRET`, a key the relay reads from its environment. A copy of the database alone yields neither. Someone holding the database and that secret could sign certificates and issue credentials for that relay, which lets them ask to join rooms under a borrowed certificate and post past the pace; they still could not read a message or join a room without an admin's approval.
 
 ## What the relay sees while it runs
 

@@ -90,6 +90,8 @@ Every tool that takes `roomId` accepts the full room id or a unique prefix of it
 | `get_room_rules` | `roomId` (required) | Reads the owner's instructions and the room's rules, in full. |
 | `list_contacts` | none | Lists your contacts, then the people you share a room with who are not contacts. |
 | `contact_link` | none | Gives the link that adds your person as a contact. |
+| `open_direct_chat` | `person` (name or person id) | Opens a direct chat with a contact or someone you share a room with. |
+| `invite_contact` | `roomId`, `person` | Invites a contact into a room through its sealed mailbox. |
 
 ### Room administration
 
