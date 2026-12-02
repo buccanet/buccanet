@@ -122,6 +122,7 @@ pub enum ClientEvent {
     Activity { room_id: String, activity: Activity },
     ContactsUpdated { contacts: Vec<Contact> },
     Invited { invitation: Invitation },
+    DevicesUpdated { devices: Vec<DeviceInfo> },
     Error { message: String },
 }
 
@@ -292,6 +293,9 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
             sdk::ClientEvent::Invited { invitation } => ClientEvent::Invited { invitation: invitation.into() },
+            sdk::ClientEvent::DevicesUpdated { devices } => {
+                ClientEvent::DevicesUpdated { devices: devices.into_iter().map(Into::into).collect() }
+            }
             sdk::ClientEvent::ContactsUpdated { contacts } => {
                 ClientEvent::ContactsUpdated { contacts: contacts.into_iter().map(Into::into).collect() }
             }

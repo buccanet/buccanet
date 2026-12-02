@@ -58,6 +58,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         }
         ClientEvent::Activity { room_id, activity } => format!("[{}] {}", short(room_id), activity_line(activity)),
         ClientEvent::ContactsUpdated { contacts } => format!("contacts: {}", contacts.len()),
+        ClientEvent::DevicesUpdated { devices } => format!("devices: {}", devices.len()),
         ClientEvent::Invited { invitation } => format!(
             "invitation {} from {} to {}",
             invitation.letter_id,

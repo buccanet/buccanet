@@ -248,6 +248,7 @@ impl Client {
         self.send_devices(room_id, DevicesMessage::JoinThese { rooms }).await?;
         self.set_admin(room_id, &added, true).await?;
         self.announce_cards().await;
+        self.host.on_event(ClientEvent::DevicesUpdated { devices: self.devices().await });
         Ok(())
     }
 
@@ -265,6 +266,7 @@ impl Client {
         }
         self.announce_cards().await;
         self.host.on_event(ClientEvent::ContactsUpdated { contacts: self.contacts().await });
+        self.host.on_event(ClientEvent::DevicesUpdated { devices: self.devices().await });
         Ok(())
     }
 
@@ -303,6 +305,7 @@ impl Client {
             self.remove_member(&room, device_id).await?;
         }
         self.announce_cards().await;
+        self.host.on_event(ClientEvent::DevicesUpdated { devices: self.devices().await });
         Ok(())
     }
 

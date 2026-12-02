@@ -244,6 +244,7 @@ impl App {
             ClientEvent::Message { .. } => self.reload().await,
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
+            ClientEvent::DevicesUpdated { devices } => self.status.notice(format!("You have {} devices.", devices.len())),
             ClientEvent::Invited { invitation } => {
                 let what = if invitation.direct { "a direct chat" } else { "a room" };
                 self.status.notice(format!("{} invites you to {what}. /accept or /decline to answer.", text::line(&invitation.name)));

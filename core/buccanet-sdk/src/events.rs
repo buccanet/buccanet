@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
+pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -129,6 +130,9 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]
     Connection { live: bool },
+    /// The person's devices changed: one was linked or unlinked, or this device joined a person.
+    #[serde(rename_all = "camelCase")]
+    DevicesUpdated { devices: Vec<DeviceInfo> },
     /// A person invited this device to a room; it waits for an answer.
     #[serde(rename_all = "camelCase")]
     Invited { invitation: Invitation },
