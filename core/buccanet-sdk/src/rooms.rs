@@ -6,6 +6,7 @@ use std::future::Future;
 use buccanet_credentials::context;
 use buccanet_protocol::access::access_hash;
 use buccanet_protocol::api::{CreateRoom, RoomPolicy};
+use buccanet_protocol::control::RoomSettings;
 use buccanet_protocol::crypto::random;
 use buccanet_protocol::envelope::Envelope;
 use rand::RngCore;
@@ -16,7 +17,7 @@ use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
 use crate::history::build_share;
 use crate::processing::reconcile;
-use crate::room_state::RoomState;
+use crate::room_state::{OwnAdminKey, RoomState};
 use crate::rules;
 use crate::time::now_secs;
 
@@ -24,7 +25,8 @@ const COMMIT_ATTEMPTS: usize = 3;
 
 impl Client {
     /// Creates a room. The relay learns its group id, its policy, the creator's pseudonymous
-    /// admin key and the hash of the first epoch's token: nothing that names the creator.
+    /// admin key and the hash of the first epoch's token: nothing that names the creator. The
+    /// policy also goes into the MLS group, where members read it.
     pub async fn create_room(&self, title: Option<String>, policy: RoomPolicy) -> Result<RoomInfo, SdkError> {
         self.ready().await?;
         let limit = self.inner.lock().await.relay_keys()?.limits.create;
@@ -33,39 +35,21 @@ impl Client {
         rand::thread_rng().fill_bytes(&mut group_id);
         let info = {
             let mut inner = self.inner.lock().await;
-            inner.mls.create_group(&group_id)?;
+            inner.mls.create_group(&group_id, RoomSettings { policy, listed: false })?;
             let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
             let body =
                 CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
             let created = self.relay.create_room(&body).await?;
-            let me = inner.state.identity.device_id.clone();
-            let room = RoomState {
+            let room = created_room(NewRoom {
                 room_id: created.room_id.clone(),
                 group_id,
                 title: title.clone(),
                 policy,
-                admin: true,
-                start_seq: 1,
-                last_seq: 0,
-                epoch: 0,
                 access,
-                member_secret: random(32).map_err(|error| SdkError::State(error.to_string()))?,
-                members: Vec::new(),
-                messages: Vec::new(),
-                pending: Vec::new(),
-                opened: Vec::new(),
-                history_imported: true,
-                listed: false,
+                key,
+                me: inner.state.identity.device_id.clone(),
                 post_limit: inner.relay_keys()?.limits.post,
-                rules: None,
-                admin_id: me.clone(),
-                admins: vec![me.clone()],
-                sealed: 0,
-                announced: 0,
-                admin_keys: BTreeMap::from([(me, key.public())]),
-                admin_key: Some(key),
-                agent_run: 0,
-            };
+            })?;
             inner.state.rooms.insert(created.room_id.clone(), room);
             reconcile(&mut inner, &created.room_id);
             self.persist(&inner);
@@ -202,28 +186,80 @@ impl Client {
         }
     }
 
-    /// Reloads what the relay says of a room: whether it is listed and its pace, and for a member
-    /// that does not administer it, its policy. Who is in it stays what the MLS tree says.
+    /// Reloads what the relay says of a room: its pace, and its policy and listing while its
+    /// admins have not written them into the MLS group. Who is in it stays what the MLS tree
+    /// says. An admin whose room the relay stopped listing, as when its slug moved to another
+    /// room, writes the end of the listing into the group: the one change it takes from the relay.
     pub async fn refresh_room(&self, room_id: &str) -> Result<RoomInfo, SdkError> {
         let access = self.inner.lock().await.access(room_id)?;
         let view = self.relay.room(room_id, &access).await?;
-        let info = {
+        let (info, unlisted) = {
             let mut inner = self.inner.lock().await;
             let room = inner.room_mut(room_id)?;
             if room.group_id != view.group_id {
                 return Err(SdkError::Invalid(format!("the relay maps room {room_id} to another MLS group")));
             }
-            if !room.admin {
-                room.policy = view.policy;
+            let unlisted = room.settings_in_group && room.admin && room.listed && !view.listed;
+            if !room.settings_in_group {
+                if !room.admin {
+                    room.policy = view.policy;
+                }
+                room.listed = view.listed;
             }
-            room.listed = view.listed;
             room.post_limit = view.post_limit;
             reconcile(&mut inner, room_id);
             let info = inner.room(room_id)?.info();
             self.persist(&inner);
-            info
+            (info, unlisted)
         };
+        if unlisted {
+            self.commit_settings(room_id, false).await?;
+            return self.room(room_id).await;
+        }
         self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
         Ok(info)
     }
+}
+
+/// What a device knows of a room it just created.
+struct NewRoom {
+    room_id: String,
+    group_id: Vec<u8>,
+    title: Option<String>,
+    policy: RoomPolicy,
+    access: Vec<u8>,
+    key: OwnAdminKey,
+    me: String,
+    post_limit: u32,
+}
+
+fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
+    Ok(RoomState {
+        room_id: new.room_id,
+        group_id: new.group_id,
+        title: new.title,
+        policy: new.policy,
+        admin: true,
+        start_seq: 1,
+        last_seq: 0,
+        epoch: 0,
+        access: new.access,
+        member_secret: random(32).map_err(|error| SdkError::State(error.to_string()))?,
+        members: Vec::new(),
+        messages: Vec::new(),
+        pending: Vec::new(),
+        opened: Vec::new(),
+        history_imported: true,
+        listed: false,
+        settings_in_group: true,
+        post_limit: new.post_limit,
+        rules: None,
+        admin_id: new.me.clone(),
+        admins: vec![new.me.clone()],
+        sealed: 0,
+        announced: 0,
+        admin_keys: BTreeMap::from([(new.me, new.key.public())]),
+        admin_key: Some(new.key),
+        agent_run: 0,
+    })
 }

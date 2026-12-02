@@ -39,6 +39,7 @@ impl Client {
         self.adopt_default_rules().await;
         self.announce_profiles().await;
         self.catch_up_admin_duties().await;
+        self.catch_up_settings().await;
         let response = self.relay.stream(&self.everything().await).await?;
         self.host.on_event(ClientEvent::Connection { live: true });
         let mut body = response.bytes_stream();

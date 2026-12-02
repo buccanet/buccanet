@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use buccanet_protocol::CIPHERSUITE;
+use buccanet_protocol::control::{RoomControl, RoomSettings};
 use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
 use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
@@ -33,8 +34,8 @@ pub struct ReviewedCommit {
     pub committer: String,
     pub added: Vec<Leaf>,
     pub removed: Vec<String>,
-    /// The admin list the commit sets, when it changes the group's admin extension.
-    pub admins: Option<Vec<String>>,
+    /// The admins and settings the commit sets, when it changes the group's control extension.
+    pub control: Option<RoomControl>,
     pub self_removed: bool,
     staged: Box<StagedCommit>,
 }
@@ -82,7 +83,7 @@ fn leaf_of(node: &LeafNode) -> Leaf {
 mod access;
 mod admins;
 
-use admins::{admins_in, capabilities, with_admins};
+use admins::{capabilities, control_in, with_control};
 
 fn decode_message(bytes: &[u8]) -> Result<MlsMessageIn, SdkError> {
     MlsMessageIn::tls_deserialize_exact(bytes).map_err(SdkError::mls)
@@ -140,9 +141,14 @@ impl MlsEngine {
             .ok_or_else(|| SdkError::Mls("group missing from storage".into()))
     }
 
-    pub fn create_group(&self, group_id: &[u8]) -> Result<(), SdkError> {
-        let config =
-            MlsGroupCreateConfig::builder().ciphersuite(CIPHERSUITE).capabilities(capabilities()).use_ratchet_tree_extension(true).build();
+    /// A new group with this device as its one admin and `settings` in its control extension.
+    pub fn create_group(&self, group_id: &[u8], settings: RoomSettings) -> Result<(), SdkError> {
+        let config = MlsGroupCreateConfig::builder()
+            .ciphersuite(CIPHERSUITE)
+            .capabilities(capabilities())
+            .with_group_context_extensions(self.initial_control(settings)?)
+            .use_ratchet_tree_extension(true)
+            .build();
         MlsGroup::new_with_group_id(&self.provider, &self.signer, &config, GroupId::from_slice(group_id), self.credential.clone())
             .map_err(SdkError::mls)?;
         Ok(())
@@ -187,14 +193,15 @@ impl MlsEngine {
 
     /// Removes every leaf of a device, so no copy of it stays in the group. `admins` is the new
     /// admin list when the device was an admin.
-    pub fn remove_member(&self, group_id: &[u8], device_id: &str, admins: Option<&[String]>) -> Result<Vec<u8>, SdkError> {
+    /// Stages the removal of a device; `control` replaces the admins and settings in the same commit.
+    pub fn remove_member(&self, group_id: &[u8], device_id: &str, control: Option<(&[String], RoomSettings)>) -> Result<Vec<u8>, SdkError> {
         let mut group = self.load(group_id)?;
         let leaves: Vec<LeafNodeIndex> =
             group.members().filter(|member| identity_of(&member.credential) == device_id).map(|member| member.index).collect();
         if leaves.is_empty() {
             return Err(SdkError::Invalid(format!("{device_id} is not in the group")));
         }
-        let extensions = admins.map(|admins| with_admins(&group, admins)).transpose()?;
+        let extensions = control.map(|(admins, settings)| with_control(group.extensions().clone(), admins, settings)).transpose()?;
         let mut builder = group.commit_builder().propose_removals(leaves);
         if let Some(extensions) = extensions {
             builder = builder.propose_group_context_extensions(extensions).map_err(SdkError::mls)?;
@@ -265,13 +272,15 @@ fn review(group: &MlsGroup, committer: String, staged: Box<StagedCommit>) -> Res
     let added = staged.add_proposals().map(|add| leaf_of(add.add_proposal().key_package().leaf_node())).collect();
     let removed =
         staged.remove_proposals().filter_map(|remove| group.member(remove.remove_proposal().removed())).map(identity_of).collect();
-    let changes_admins = staged.queued_proposals().any(|queued| matches!(queued.proposal(), Proposal::GroupContextExtensions(_)));
-    let admins = if changes_admins { admins_in(staged.group_context().extensions())? } else { None };
-    Ok(ReviewedCommit { committer, added, removed, admins, self_removed: staged.self_removed(), staged })
+    let changes_control = staged.queued_proposals().any(|queued| matches!(queued.proposal(), Proposal::GroupContextExtensions(_)));
+    let control = if changes_control { control_in(staged.group_context().extensions())? } else { None };
+    Ok(ReviewedCommit { committer, added, removed, control, self_removed: staged.self_removed(), staged })
 }
 
 #[cfg(test)]
 mod tests {
+    use buccanet_protocol::api::RoomPolicy;
+
     use super::*;
 
     fn engine(id: &str) -> MlsEngine {
@@ -281,7 +290,7 @@ mod tests {
     #[test]
     fn adds_only_the_expected_device_with_its_pinned_key() {
         let (admin, bob) = (engine("admin"), engine("bob"));
-        admin.create_group(b"room").unwrap();
+        admin.create_group(b"room", settings(false)).unwrap();
         let package = bob.key_package().unwrap();
         let other_key = vec![7u8; 32];
         let refused = |device_id: &str, pinned_key: Option<&[u8]>| {
@@ -305,10 +314,18 @@ mod tests {
         }
     }
 
+    fn settings(listed: bool) -> RoomSettings {
+        RoomSettings { policy: RoomPolicy { approval: true, max_members: 8, agent_burst: 3 }, listed }
+    }
+
+    fn control(admins: &[&str], listed: bool) -> Option<RoomControl> {
+        Some(RoomControl { admins: admins.iter().map(|admin| admin.to_string()).collect(), settings: Some(settings(listed)) })
+    }
+
     #[test]
-    fn a_second_admin_comes_from_a_commit_and_leaves_with_its_removal() {
+    fn members_read_admins_and_settings_from_the_group() {
         let (ada, bob, eve) = (engine("ada"), engine("bob"), engine("eve"));
-        ada.create_group(b"room").unwrap();
+        ada.create_group(b"room", settings(false)).unwrap();
         let add = |engine: &MlsEngine, id: &str| {
             let (commit, welcome) =
                 ada.add_member(b"room", &engine.key_package().unwrap(), ExpectedJoiner { device_id: id, pinned_key: None }).unwrap();
@@ -316,28 +333,28 @@ mod tests {
             (commit, welcome)
         };
         bob.join(&add(&bob, "bob").1).unwrap();
-        assert_eq!(ada.admins(b"room").unwrap(), None);
+        assert_eq!(bob.control(b"room").unwrap(), control(&["ada"], false));
         let (add_eve, welcome) = add(&eve, "eve");
         let commit = committed(&bob, &add_eve);
         bob.merge_commit(b"room", commit).unwrap();
         eve.join(&welcome).unwrap();
 
         let admins = vec!["ada".to_string(), "bob".to_string()];
-        let promote = ada.set_admins(b"room", &admins).unwrap();
+        let promote = ada.set_control(b"room", &admins, settings(true)).unwrap();
         ada.merge_pending(b"room").unwrap();
         for member in [&bob, &eve] {
             let commit = committed(member, &promote);
-            assert_eq!(commit.admins.as_deref(), Some(admins.as_slice()));
+            assert_eq!(commit.control, control(&["ada", "bob"], true));
             member.merge_commit(b"room", commit).unwrap();
-            assert_eq!(member.admins(b"room").unwrap().as_deref(), Some(admins.as_slice()));
+            assert_eq!(member.control(b"room").unwrap(), control(&["ada", "bob"], true));
         }
 
-        let remove_ada = bob.remove_member(b"room", "ada", Some(&["bob".to_string()])).unwrap();
+        let remove_ada = bob.remove_member(b"room", "ada", Some((&["bob".to_string()], settings(true)))).unwrap();
         bob.merge_pending(b"room").unwrap();
         let commit = committed(&eve, &remove_ada);
         assert_eq!((commit.committer.as_str(), commit.removed.clone()), ("bob", vec!["ada".to_string()]));
-        assert_eq!(commit.admins, Some(vec!["bob".to_string()]));
+        assert_eq!(commit.control, control(&["bob"], true));
         eve.merge_commit(b"room", commit).unwrap();
-        assert_eq!(eve.admins(b"room").unwrap(), Some(vec!["bob".to_string()]));
+        assert_eq!(eve.control(b"room").unwrap(), control(&["bob"], true));
     }
 }

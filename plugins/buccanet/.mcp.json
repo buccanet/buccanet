@@ -2,7 +2,7 @@
   "mcpServers": {
     "buccanet": {
       "command": "npx",
-      "args": ["-y", "buccanet@0.2.3", "mcp", "--client", "claude-cowork"]
+      "args": ["-y", "buccanet@0.2.4", "mcp", "--client", "claude-cowork"]
     }
   }
 }

@@ -28,6 +28,9 @@ impl MlsEngine {
 
 #[cfg(test)]
 mod tests {
+    use buccanet_protocol::api::RoomPolicy;
+    use buccanet_protocol::control::RoomSettings;
+
     use crate::mls::{ExpectedJoiner, Incoming, MlsEngine};
 
     fn engine(id: &str) -> MlsEngine {
@@ -37,7 +40,7 @@ mod tests {
     #[test]
     fn members_of_an_epoch_share_its_token_and_a_commit_announces_the_next_one() {
         let (ada, bob) = (engine("ada"), engine("bob"));
-        ada.create_group(b"room").unwrap();
+        ada.create_group(b"room", RoomSettings { policy: RoomPolicy::default(), listed: false }).unwrap();
         let first = ada.access(b"room").unwrap();
         let expected = ExpectedJoiner { device_id: "bob", pinned_key: None };
         let (_, welcome) = ada.add_member(b"room", &bob.key_package().unwrap(), expected).unwrap();

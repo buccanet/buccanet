@@ -53,7 +53,7 @@ impl Inner {
         let me = self.state.identity.device_id.clone();
         for room in self.state.rooms.values_mut() {
             let leaves = self.mls.members(&room.group_id)?;
-            room.adopt_admins(self.mls.admins(&room.group_id)?, &me);
+            room.adopt_control(self.mls.control(&room.group_id)?, &me);
             pin_new(&mut self.state.pins, &leaves);
         }
         self.forget_departed();

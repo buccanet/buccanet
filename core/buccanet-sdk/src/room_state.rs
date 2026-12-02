@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy};
+use buccanet_protocol::control::{RoomControl, RoomSettings};
 use buccanet_protocol::envelope::RoomRules;
 use buccanet_protocol::join_seal::JoinPayload;
 use serde::{Deserialize, Serialize};
@@ -68,8 +69,11 @@ pub struct RoomState {
     #[serde(default)]
     pub opened: Vec<OpenedRequest>,
     pub history_imported: bool,
-    /// The room has a public listing, as the relay last said.
+    /// The room has a public listing. Policy and listing come from the MLS group once an admin
+    /// committed them there (`settings_in_group`), else from the relay.
     pub listed: bool,
+    #[serde(default)]
+    pub settings_in_group: bool,
     /// Posts per device and minute the relay accepts here.
     pub post_limit: u32,
     /// The room rules this device holds, from a room admin.
@@ -126,9 +130,23 @@ impl RoomState {
         self.admins.iter().any(|admin| admin == device_id)
     }
 
-    /// Takes the admin list the MLS group carries; a group without one has one admin.
-    pub fn adopt_admins(&mut self, listed: Option<Vec<String>>, me: &str) {
-        self.admins = listed.unwrap_or_else(|| vec![self.admin_id.clone()]);
+    pub fn settings(&self) -> RoomSettings {
+        RoomSettings { policy: self.policy, listed: self.listed }
+    }
+
+    /// Takes the admins and settings the MLS group carries. A group made before the control has
+    /// one admin, its creator, and keeps the relay's settings until an admin commits them.
+    pub fn adopt_control(&mut self, control: Option<RoomControl>, me: &str) {
+        let (admins, settings) = match control {
+            Some(control) => (control.admins, control.settings),
+            None => (vec![self.admin_id.clone()], None),
+        };
+        if let Some(settings) = settings {
+            self.policy = settings.policy;
+            self.listed = settings.listed;
+        }
+        self.settings_in_group = settings.is_some();
+        self.admins = admins;
         self.admin = self.is_admin(me);
         self.admin_keys.retain(|device_id, _| self.admins.contains(device_id));
         if !self.admin {
@@ -213,6 +231,7 @@ pub mod tests {
             opened: vec![],
             history_imported: false,
             listed: false,
+            settings_in_group: false,
             post_limit: 120,
             rules: None,
             admin_id: String::new(),

@@ -53,12 +53,14 @@ impl Client {
         let body =
             SetListing { slug, title: title.trim().to_string(), description: description.trim().to_string(), owner_key, owner_signature };
         let _: ListingView = self.admin_request(room_id, AdminAction::SetListing(body)).await?;
+        self.commit_settings(room_id, true).await?;
         self.refresh_room(room_id).await
     }
 
     /// Takes a room this device administers out of the public listings.
     pub async fn unlist(&self, room_id: &str) -> Result<RoomInfo, SdkError> {
         let _: serde_json::Value = self.admin_request(room_id, AdminAction::Unlist).await?;
+        self.commit_settings(room_id, false).await?;
         self.refresh_room(room_id).await
     }
 

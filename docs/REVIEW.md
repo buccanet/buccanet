@@ -46,7 +46,7 @@ Notation: `||` is concatenation, `0x00` is one zero byte, `u64be(x)` is 8 bytes 
 2. Basic credentials. The identity is the UTF-8 device id that the relay assigns at registration (a UUID v4).
 3. The ratchet tree travels in the Welcome (`ratchet_tree` extension).
 4. The relay parses each posted message with `read_framing` and accepts `PrivateMessage` only, of content type application on the post route and commit on the admin route. It reads `group_id`, `epoch` and `content_type` from the clear header. It refuses proposals.
-5. The room admin list is the group context extension `0xF0AD`, a JSON array of device ids. Commits that set it also set a `RequiredCapabilities` extension naming `0xF0AD`. Every leaf this SDK creates advertises the extension.
+5. The room control is the group context extension `0xF0AD`: a JSON object with the admin list, the room policy and the `listed` flag (`buccanet-protocol/src/control.rs`). Groups made before 2 December carry a JSON array of device ids alone, until an admin's client writes the object. Commits that set it also set a `RequiredCapabilities` extension naming `0xF0AD`. Every leaf this SDK creates advertises the extension.
 6. The creator picks the group id: 16 random bytes from `rand::thread_rng`. The relay refuses a group id already in use and accepts 1 to 64 bytes.
 
 ### 4.2 Epoch access token
@@ -178,7 +178,7 @@ muCMZProtocol! { present_day<limit, @Context_base, @Tag>,
 8. `log`: sealed MLS messages, commits with `nextAccessHash`, request entries, `clientMessageId`, for 30 days.
 9. `join_requests` and `invites`: sealed requests and their secret hashes for 2 days, invite token hashes.
 10. `listings`: slug, room id, title, description, owner key.
-11. `relay_keys`: the certificate private key and the credential issuing private key, in clear.
+11. `relay_keys`: the certificate public key, and the certificate and credential issuing private keys sealed with AES-256-GCM under `RELAY_KEYS_SECRET` from the relay's environment (`features/keys/sealing.rs`).
 
 ## 5. Known limits and accepted risks
 
@@ -192,7 +192,7 @@ muCMZProtocol! { present_day<limit, @Context_base, @Tag>,
 8. **Devices are free.** Pacing holds per credential. Each device takes 2 credentials a day, and the relay allows 30 new devices per client address an hour.
 9. **History shares come from one admin.** The messages an admin shares with a joiner carry that admin's claims of who wrote what. Their original authors did not sign them.
 10. **Admins hold the next epoch's token hash.** An admin who sends a wrong `nextAccessHash` locks members out of posting, and members detect it after merging. An admin who sends the hash of a token known outside the group gives that outsider read access to the room's ciphertexts and the ability to post ciphertexts.
-11. **Database copy and relay keys.** The certificate and issuing private keys live in the same database as the data. Whoever holds a copy can certify device ids and mint credentials.
+11. **Database copy and relay keys.** Since 2 December the certificate and issuing private keys are sealed under `RELAY_KEYS_SECRET`, which the database does not hold. Whoever holds a copy of the database and the relay's environment can still certify device ids and mint credentials.
 
 ## 6. Questions for the reviewer
 
@@ -210,7 +210,7 @@ muCMZProtocol! { present_day<limit, @Context_base, @Tag>,
 12. **Admin key pseudonymity.** Admin keys are per room and the signing key differs from the device key. The listing owner key is per device in the SDK. What does the relay learn about which rooms share an admin from admin keys, owner keys, `addAdminKey` timing and the streams that carry the `request.arrived` entries?
 13. **Certificates without proof of possession.** Registration certifies any 32 byte public key with a fresh device id, without a proof of possession. Admins require a key package signed by the certified key. Is that enough, or can a certificate for a key the registrant does not hold cause harm?
 14. **Profile canonicalization.** Profile bytes are `serde_json` output for a fixed struct, rebuilt by the receiver from parsed fields. Can two different field values produce the same bytes, or one value produce different bytes across implementations (Rust native and WebAssembly today, other languages later)?
-15. **Relay supplied policy.** Non admin clients take the room policy, including `agentBurst`, and the `listed` flag from the relay's room view. Should the policy live in the MLS group context instead?
+15. **Room settings in MLS.** Since 2 December the room policy and the `listed` flag live in the MLS control extension, and clients read them there; a relay that serves another `agentBurst` or `listed` changes nothing on the clients. Rooms made before keep the relay's values until an admin's client writes them. Is the transition sound, and is a GroupContextExtensions commit the right carrier?
 16. **Request status watch.** A stream registers a watch on a request id before it checks the request's secret (section 7, item 4). Request ids appear in the room's log as `request.arrived`. What can a member or another device learn from a status it should not read, given that the Welcome inside is encrypted to the requester's key package?
 17. **Composition.** Taken together (epoch token, stale tag, presentations, `clientMessageId`, size and time), does a single post carry any field or combination of fields that is stable across posts of the same device?
 
@@ -221,9 +221,9 @@ muCMZProtocol! { present_day<limit, @Context_base, @Tag>,
 3. **Admin nonces expire.** PROTOCOL.md says the relay checks that it never saw the nonce in the room. The relay keeps nonces for 2 days (`rooms/repo.rs` line 15) and the signed bytes carry no time, so a signed action replays after 2 days when the room's epoch has not moved.
 4. **Request watch before the secret check.** PROTOCOL.md says the requester follows its request with its secret. `delivery/streams.rs` lines 43 to 48 register the watch, then check the secret. A failed check returns an error and leaves the watch in place, so the stream receives the decided status, Welcome included.
 5. **Listing key per device.** PRIVACY.md says each admin key serves one room, so the relay cannot tell that two rooms share an admin. The SDK signs every listing of a device with one listing key (`listings.rs` lines 36 to 45), so the relay sees which listed rooms one device listed.
-6. **Agent burst values come from the relay.** PROTOCOL.md says clients enforce `agentBurst` and decide from the MLS group. A non admin client copies `policy` and `listed` from the relay's room view (`rooms.rs` lines 207 to 228), and `listed` switches the burst off (`room_state.rs` lines 159 to 179). The relay chooses both values for non admin members.
+6. **Agent burst values came from the relay.** A non admin client copied `policy` and `listed` from the relay's room view, and `listed` switches the burst off. Fixed on 2 December: both live in the MLS control extension (roadmap H12).
 7. **Connections link requests.** PRIVACY.md says two requests from one address close in time may come from one device. The SDK sends anonymous and device token requests through one pooled HTTP client (`relay.rs` lines 25 to 33 and 102 to 128), so the relay can see them on one connection.
-8. **What the database holds.** PRIVACY.md does not list the stale tags of each room's current epoch, the access hash of every epoch kept with no expiry, or the relay's certificate and issuing private keys stored in the same database.
+8. **What the database holds.** PRIVACY.md does not list the stale tags of each room's current epoch, the access hash of every epoch kept with no expiry, or the relay's certificate and issuing private keys stored in the same database. Fixed on 2 December: PRIVACY.md lists them, and the private keys are sealed (roadmap H13).
 9. **Device token uses.** PROTOCOL.md, section Authority, lists the device token for registering, the day's credential and opening a stream. The relay also requires it for `GET /devices/me/certificate` and `POST /stream/:streamId/subscribe`, as the API table of the same document shows.
 
 ## 8. Code map

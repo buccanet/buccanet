@@ -4,6 +4,7 @@
 use buccanet_protocol::access::access_hash;
 use buccanet_protocol::admin_auth::Signed;
 use buccanet_protocol::api::{Accepted, AdminAction, AdminKey};
+use buccanet_protocol::control::RoomSettings;
 use buccanet_protocol::crypto;
 use buccanet_protocol::envelope::Envelope;
 use serde::de::DeserializeOwned;
@@ -104,7 +105,7 @@ impl Client {
         let admins = next_admins(room, device_id, admin)?;
         let drop_keys =
             if admin { Vec::new() } else { room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default() };
-        let commit = inner.mls.set_admins(&group_id, &admins)?;
+        let commit = inner.mls.set_control(&group_id, &admins, room.settings())?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
         let action = AdminAction::SetAdmins { commit, next_access_hash, drop_keys };
         self.commit_change(&mut inner, room_id, action).await
@@ -122,14 +123,49 @@ impl Client {
         if !room.admin {
             return Err(SdkError::Invalid("only a room admin can remove a member".into()));
         }
-        let group_id = room.group_id.clone();
+        let (group_id, settings) = (room.group_id.clone(), room.settings());
         let admins: Option<Vec<String>> =
             room.is_admin(device_id).then(|| room.admins.iter().filter(|admin| *admin != device_id).cloned().collect());
         let drop_keys = room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default();
-        let commit = inner.mls.remove_member(&group_id, device_id, admins.as_deref())?;
+        let commit = inner.mls.remove_member(&group_id, device_id, admins.as_deref().map(|admins| (admins, settings)))?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
         let action = AdminAction::Remove { commit, next_access_hash, removed: 1, drop_keys };
         self.commit_change(&mut inner, room_id, action).await
+    }
+
+    /// Writes a room's policy and `listed` into its MLS group, its admins unchanged. The relay
+    /// orders the commit as it orders a change of admins.
+    pub(crate) async fn commit_settings(&self, room_id: &str, listed: bool) -> Result<(), SdkError> {
+        self.retrying(|| self.commit_control(room_id, listed)).await?;
+        self.follow_room(room_id).await
+    }
+
+    async fn commit_control(&self, room_id: &str, listed: bool) -> Result<(), SdkError> {
+        let mut inner = self.inner.lock().await;
+        let room = inner.room(room_id)?;
+        if !room.admin {
+            return Err(SdkError::Invalid("only a room admin can change its settings".into()));
+        }
+        let settings = RoomSettings { listed, ..room.settings() };
+        let (group_id, admins) = (room.group_id.clone(), room.admins.clone());
+        let commit = inner.mls.set_control(&group_id, &admins, settings)?;
+        let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
+        self.commit_change(&mut inner, room_id, AdminAction::SetAdmins { commit, next_access_hash, drop_keys: Vec::new() }).await
+    }
+
+    /// Writes the settings of the rooms this device administers whose MLS group lacks them,
+    /// rooms made before the settings moved into the group.
+    pub(crate) async fn catch_up_settings(&self) {
+        let owed: Vec<(String, bool)> = {
+            let inner = self.inner.lock().await;
+            let rooms = inner.state.rooms.values();
+            rooms.filter(|room| room.admin && !room.settings_in_group).map(|room| (room.room_id.clone(), room.listed)).collect()
+        };
+        for (room_id, listed) in owed {
+            if let Err(error) = self.commit_settings(&room_id, listed).await {
+                self.host.on_event(ClientEvent::Error { message: format!("settings of room {room_id}: {error}") });
+            }
+        }
     }
 
     /// Sends a staged commit as an admin request; merges it once the relay ordered it, or drops

@@ -189,6 +189,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         opened: Vec::new(),
         history_imported: false,
         listed: false,
+        settings_in_group: false,
         post_limit: post_limit.unwrap_or(limits.post),
         rules: None,
         admin_id: joined.welcomer,

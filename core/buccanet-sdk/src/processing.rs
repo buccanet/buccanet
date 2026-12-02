@@ -139,8 +139,8 @@ fn unreadable(inner: &mut Inner, sealed: &Sealed, error: String) -> Outcome {
 fn on_commit(inner: &mut Inner, room_id: &str, commit: ReviewedCommit, next_access_hash: Option<Vec<u8>>) -> Outcome {
     let Some(room) = inner.state.rooms.get(room_id) else { return Outcome::default() };
     let group_id = room.group_id.clone();
-    let proposed =
-        Proposed { committer: &commit.committer, added: &commit.added, removed: &commit.removed, admins: commit.admins.as_deref() };
+    let admins = commit.control.as_ref().map(|control| control.admins.as_slice());
+    let proposed = Proposed { committer: &commit.committer, added: &commit.added, removed: &commit.removed, admins };
     let checked = inner
         .mls
         .members(&group_id)
@@ -201,15 +201,15 @@ pub fn admin_duties(inner: &Inner, room_id: &str) -> Vec<Action> {
 /// Rebuilds a room's members and admins from its MLS group and the members' profiles.
 pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let Some(group_id) = inner.state.rooms.get(room_id).map(|room| room.group_id.clone()) else { return Outcome::default() };
-    let read = inner.mls.members(&group_id).and_then(|leaves| Ok((leaves, inner.mls.admins(&group_id)?)));
-    let (leaves, admins) = match read {
+    let read = inner.mls.members(&group_id).and_then(|leaves| Ok((leaves, inner.mls.control(&group_id)?)));
+    let (leaves, control) = match read {
         Ok(read) => read,
         Err(error) => return Outcome::error(format!("room {room_id}: {error}")),
     };
     let me = inner.state.identity.device_id.clone();
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
-    room.adopt_admins(admins, &me);
+    room.adopt_control(control, &me);
     room.reconcile_members(&leaves, &state.profiles);
     let info = room.info();
     inner.forget_departed();
