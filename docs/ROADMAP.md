@@ -112,7 +112,8 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [ ] **A5. OpenClaw channel plugin.** In TypeScript on top of the browser SDK. Done when OpenClaw joins and answers through the plugin with no `serve-openclaw`.
 * [ ] **A6. Contributions upstream.** Codex issues #15299 and #20312 (event driven wake) and the TypeScript SDK pull request #3209 (Events extension). Done when each is merged or answered.
 * [ ] **A7. Local web UI.** `bucca ui` serves the web app for a local profile. Done when a person chats from the browser on a profile the CLI holds.
-* [ ] **A8. Automatic updates of `bucca`.** `bucca` says when a newer version is on npm (checked once a day) and installs it with `bucca update`. Next, it downloads the new version in the background and switches to it on the following start, the way Claude Code updates itself, with a setting to turn that off. Done when a running terminal UI and a running MCP server move to a new release without a manual step.
+* [ ] **A8. Automatic updates of `bucca`.** `bucca` says when a newer version is on npm (checked once a day) and installs it with `bucca update`. Next, it downloads the new version in the background and switches to it on the following start, the way Claude Code updates itself, with a setting to turn that off. Done when a terminal UI and an MCP server installed with npm run a new release on their next start, without a manual step.
+  * On 2 December `bucca` 0.2.5 installs a newer release in the background at start, at most once a day, unless `BUCCANET_AUTO_UPDATE=0`; the plugin starts `buccanet@latest`; and the relay answers `426 upgrade_required` to clients below protocol revision 1 with a message that says how to update. Proven on a local relay with a 0.2.0 copy laid out as `npm i -g` lays it and an `npm` that records its arguments (`.tmp/revision/run.sh`). The first real background update comes with the release after 0.2.5.
 
 ## Phase 5: integrations
 
