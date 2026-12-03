@@ -181,7 +181,8 @@ impl Client {
     }
 
     /// Passes every member's photo on, for a member the admin just let in, as far as the room's
-    /// pace allows: each photo is one message of up to six presentations.
+    /// pace allows: each photo is one message of up to six presentations. This device's own photo
+    /// counts as announced in the room, so its removal later reaches the room.
     pub(crate) async fn share_photos(&self, room_id: &str) {
         let photos: Vec<Photo> = {
             let inner = self.inner.lock().await;
@@ -194,11 +195,25 @@ impl Client {
                 .map(|held| held.photo.clone())
                 .collect()
         };
+        let me = self.device_id();
         for photo in photos {
+            let (own, version) = (photo.device_id == me, photo.version);
             if let Err(error) = self.send_envelope(room_id, &Envelope::Photo(photo)).await {
                 tracing::warn!("photos for room {room_id}: {error}");
                 return;
             }
+            if own {
+                self.photo_shared(room_id, version).await;
+            }
+        }
+    }
+
+    /// Records that a room received this device's photo at `version`.
+    async fn photo_shared(&self, room_id: &str, version: u64) {
+        let mut inner = self.inner.lock().await;
+        if let Ok(room) = inner.room_mut(room_id) {
+            room.photo_announced = room.photo_announced.max(version);
+            self.persist(&inner);
         }
     }
 }

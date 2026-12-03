@@ -85,8 +85,10 @@ impl Photos {
         let own = self.held.get(me).map(|held| (held.photo.version, held.photo.bytes.as_slice()));
         let (version, bytes) = own.unwrap_or((0, &[]));
         let newer = (photo.version, photo.device_id.as_str()) > (version, me);
+        // The copy takes the sibling's version, so the sibling's next change counts above it. On a
+        // tie it takes one more, above this device's own; the sibling, with the larger id, wins that tie again.
         let decision = if bytes != photo.bytes.as_slice() && newer {
-            SiblingPhoto::Adopt(self.next_version(me).max(photo.version + 1))
+            SiblingPhoto::Adopt(if photo.version > version { photo.version } else { photo.version + 1 })
         } else {
             SiblingPhoto::Keep
         };
@@ -201,6 +203,19 @@ mod tests {
         assert_eq!(on_phone.take_sibling("phone", &adopted), SiblingPhoto::Keep, "the same image ends the exchange");
         assert_eq!(on_phone.next_version("phone"), 3, "the next change counts above the laptop's");
         let removal = sign_own(&phone, "phone", 3, Vec::new()).unwrap();
-        assert_eq!(on_laptop.take_sibling("laptop", &removal), SiblingPhoto::Adopt(4));
+        assert_eq!(on_laptop.take_sibling("laptop", &removal), SiblingPhoto::Adopt(3));
+    }
+
+    #[test]
+    fn a_change_made_before_the_echo_of_a_copy_still_wins() {
+        let (laptop, phone) = (engine("laptop"), engine("phone"));
+        let (mut on_laptop, mut on_phone) = (Photos::default(), Photos::default());
+        let first = sign_own(&laptop, "laptop", on_laptop.next_version("laptop"), image(1, 10)).unwrap();
+        on_laptop.keep(first.clone());
+        let SiblingPhoto::Adopt(version) = on_phone.take_sibling("phone", &first) else { panic!("the phone takes the photo") };
+        on_phone.keep(sign_own(&phone, "phone", version, first.bytes.clone()).unwrap());
+        // The laptop removes its photo before it reads the phone's copy.
+        let removal = sign_own(&laptop, "laptop", on_laptop.next_version("laptop"), Vec::new()).unwrap();
+        assert!(matches!(on_phone.take_sibling("phone", &removal), SiblingPhoto::Adopt(_)), "the removal wins over the copy");
     }
 }

@@ -100,3 +100,33 @@ async fn a_linked_device_takes_the_photo_of_its_person() {
     phone.sync().await.unwrap();
     assert_eq!(phone.own_photo().await, None, "a removal reaches the other device");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_removal_reaches_rooms_that_received_the_photo_on_a_welcome() {
+    // The photo comes first: the devices room and the shared room see it only through the welcome share.
+    let laptop = device("Ada laptop").await;
+    let id = laptop.set_photo(png(10_000, 4)).await.unwrap();
+    let link = laptop.link_device().await.unwrap();
+    let devices = laptop.rooms().await.into_iter().find(|room| room.devices).expect("the devices room").room_id;
+    let phone = device("Ada phone").await;
+    admit(&laptop, &devices, &phone, &link).await;
+    let policy = RoomPolicy { approval: true, ..RoomPolicy::default() };
+    let shared = laptop.create_room(Some("Shared".into()), policy).await.unwrap().room_id;
+    let invite = laptop.create_invite(&shared).await.unwrap();
+    let bob = device("Bob").await;
+    admit(&laptop, &shared, &bob, &invite).await;
+    admit(&laptop, &shared, &phone, &invite).await;
+    bob.sync().await.unwrap();
+    assert_eq!(phone.own_photo().await.as_deref(), Some(id.as_str()));
+    assert_eq!(photo_of(&bob, &shared, &laptop.device_id()).await.as_deref(), Some(id.as_str()));
+
+    laptop.remove_photo().await.unwrap();
+    phone.sync().await.unwrap();
+    bob.sync().await.unwrap();
+    assert_eq!(phone.own_photo().await, None, "the linked device drops the photo");
+    for device_id in [laptop.device_id(), phone.device_id()] {
+        assert_eq!(photo_of(&bob, &shared, &device_id).await, None, "the shared room shows no photo of either device");
+    }
+    assert_eq!(bob.photo(&id).await, None);
+}
