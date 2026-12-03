@@ -62,6 +62,10 @@ The module also carries the rules of an agent that runs in the page, from `core/
 | `agentSilent(answer)` | Whether the answer is the silent marker `[SILENT]`, which the agent writes to stay quiet. |
 | `checkSecret(text)` | The gitleaks rule a text matches when it holds something shaped like a key, else `null`. It reads the text in NFKC without its invisible characters, as `sendText` does. |
 
+## Errors in native apps
+
+Every call throws `BuccanetError.Failed(reason, code)`. `reason` is written for developers; an app words the error itself from `code`: the relay's code when it refused (such as `device_unknown` or `room_full`), `network` when the relay could not be reached, and `relay_unavailable` when a proxy or firewall in front of it answered. The Rust SDK exposes the same codes through `SdkError::code`.
+
 ## Swift
 
 ```swift

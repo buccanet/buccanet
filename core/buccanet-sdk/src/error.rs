@@ -1,5 +1,10 @@
 use buccanet_protocol::api::codes;
 
+/// The code of an error raised on this side: the relay could not be reached.
+pub const NETWORK_CODE: &str = "network";
+/// The code of an answer from something in front of the relay, such as a proxy or a firewall.
+pub const RELAY_UNAVAILABLE_CODE: &str = "relay_unavailable";
+
 #[derive(Debug, thiserror::Error)]
 pub enum SdkError {
     #[error("relay answered {status} {code}: {message}")]
@@ -54,6 +59,17 @@ impl SdkError {
         }
     }
 
+    /// A stable code an app can turn into its own words: the relay's code when it refused,
+    /// `network` when it could not be reached, `relay_unavailable` when something in front of it
+    /// answered instead.
+    pub fn code(&self) -> Option<&str> {
+        match self {
+            SdkError::Network(_) => Some(NETWORK_CODE),
+            SdkError::Edge { .. } => Some(RELAY_UNAVAILABLE_CODE),
+            _ => self.relay_code(),
+        }
+    }
+
     pub fn mls(error: impl std::fmt::Debug) -> Self {
         SdkError::Mls(format!("{error:?}"))
     }
@@ -62,5 +78,19 @@ impl SdkError {
 impl From<reqwest::Error> for SdkError {
     fn from(error: reqwest::Error) -> Self {
         SdkError::Network(error.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_error_an_app_words_carries_a_stable_code() {
+        let refused = SdkError::Relay { status: 404, code: "device_unknown".into(), message: "gone".into() };
+        assert_eq!(refused.code(), Some("device_unknown"));
+        assert_eq!(SdkError::Network("dns".into()).code(), Some(NETWORK_CODE));
+        assert_eq!(SdkError::Edge { status: 502 }.code(), Some(RELAY_UNAVAILABLE_CODE));
+        assert_eq!(SdkError::Invalid("x".into()).code(), None);
     }
 }

@@ -11,15 +11,16 @@ uniffi::setup_scaffolding!();
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum BuccanetError {
-    /// `code` is the relay's stable code when the relay refused, such as `device_unknown`, which
-    /// tells the app that the relay forgot this device.
+    /// `code` is a stable code for the app to word: the relay's code when it refused, such as
+    /// `device_unknown`, which tells the app that the relay forgot this device; `network` when the
+    /// relay could not be reached; `relay_unavailable` when something in front of it answered.
     #[error("{reason}")]
     Failed { reason: String, code: Option<String> },
 }
 
 impl From<sdk::SdkError> for BuccanetError {
     fn from(error: sdk::SdkError) -> Self {
-        BuccanetError::Failed { reason: error.to_string(), code: error.relay_code().map(str::to_string) }
+        BuccanetError::Failed { reason: error.to_string(), code: error.code().map(str::to_string) }
     }
 }
 
