@@ -119,6 +119,7 @@ pub enum ClientEvent {
     LeftRoom { room_id: String },
     HistoryImported { room_id: String, count: u32, shared_by: String },
     Connection { live: bool },
+    DeviceUnknown,
     Activity { room_id: String, activity: Activity },
     ContactsUpdated { contacts: Vec<Contact> },
     Invited { invitation: Invitation },
@@ -291,6 +292,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::LeftRoom { room_id } => ClientEvent::LeftRoom { room_id },
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
+            sdk::ClientEvent::DeviceUnknown => ClientEvent::DeviceUnknown,
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
             sdk::ClientEvent::Invited { invitation } => ClientEvent::Invited { invitation: invitation.into() },
             sdk::ClientEvent::DevicesUpdated { devices } => {

@@ -275,6 +275,7 @@ impl App {
             ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
             ClientEvent::Connection { live } => self.connection_changed(live),
             ClientEvent::Error { message } => self.status.error(text::line(&message)),
+            ClientEvent::DeviceUnknown => self.status.error("The relay no longer knows this device: create a new profile."),
         }
     }
 

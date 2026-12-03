@@ -66,6 +66,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
             if invitation.direct { "a direct chat".to_string() } else { short(&invitation.room_id) }
         ),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
+        ClientEvent::DeviceUnknown => "error: the relay no longer knows this device; create a new profile".to_string(),
         ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } => return None,
     })
 }

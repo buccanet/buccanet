@@ -130,6 +130,9 @@ pub enum ClientEvent {
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]
     Connection { live: bool },
+    /// The relay no longer knows this device, as after a relay reset: the stream stops, and the
+    /// app sets the device aside and offers a new one.
+    DeviceUnknown,
     /// The person's devices changed: one was linked or unlinked, or this device joined a person.
     #[serde(rename_all = "camelCase")]
     DevicesUpdated { devices: Vec<DeviceInfo> },

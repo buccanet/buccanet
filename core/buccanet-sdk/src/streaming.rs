@@ -1,7 +1,7 @@
 //! The live stream: one connection follows every room in its current epoch and every join
 //! request this device waits on; a room's next epoch is added as soon as this device reaches it.
 
-use buccanet_protocol::api::{Subscribe, WatchRequest};
+use buccanet_protocol::api::{Subscribe, WatchRequest, codes};
 use buccanet_protocol::log::{LogEntry, StreamRecord};
 use buccanet_protocol::mailbox::WatchMailbox;
 use futures::StreamExt;
@@ -27,6 +27,12 @@ impl Client {
             match self.follow().await {
                 Ok(()) => delay = RECONNECT_MIN_MS,
                 Err(SdkError::Network(_)) => {}
+                Err(error) if error.relay_code() == Some(codes::DEVICE_UNKNOWN) => {
+                    self.inner.lock().await.stream_id = None;
+                    self.host.on_event(ClientEvent::Connection { live: false });
+                    self.host.on_event(ClientEvent::DeviceUnknown);
+                    return;
+                }
                 Err(error) => self.host.on_event(ClientEvent::Error { message: format!("stream: {error}") }),
             }
             self.inner.lock().await.stream_id = None;
