@@ -227,8 +227,14 @@ mod tests {
     use crate::events::MemberInfo;
 
     fn room(admins: &[&str]) -> RoomState {
-        let member =
-            |id: &str| MemberInfo { device_id: id.into(), name: id.to_uppercase(), kind: DeviceKind::Human, admin: false, person_id: None };
+        let member = |id: &str| MemberInfo {
+            device_id: id.into(),
+            name: id.to_uppercase(),
+            kind: DeviceKind::Human,
+            admin: false,
+            person_id: None,
+            photo: None,
+        };
         RoomState {
             admin: admins.contains(&"ada"),
             members: vec![member("ada"), member("bob")],

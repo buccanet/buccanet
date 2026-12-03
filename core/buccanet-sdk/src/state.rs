@@ -12,6 +12,7 @@ use crate::direct::HeldInvitation;
 use crate::error::SdkError;
 use crate::mls::StorageSnapshot;
 use crate::persons::{Cards, OwnPerson};
+use crate::photos::Photos;
 use crate::profiles::Profiles;
 use crate::room_state::RoomState;
 use crate::trust::Pins;
@@ -110,6 +111,9 @@ pub struct Persisted {
     /// Signed profiles of this device and of the members it shares a room with.
     #[serde(default)]
     pub profiles: Profiles,
+    /// Signed photos of this device and of the members it shares a room with.
+    #[serde(default)]
+    pub photos: Photos,
     /// The key that owned this device's slug before each slug had its own; the first slug it lists again takes it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub listing_key: Option<KeyPair>,
@@ -186,6 +190,7 @@ impl Persisted {
             requests: Vec::new(),
             pins: Pins::new(),
             profiles: Profiles::new(),
+            photos: Photos::default(),
             listing_key: None,
             listing_keys: BTreeMap::new(),
             privacy: Privacy::default(),

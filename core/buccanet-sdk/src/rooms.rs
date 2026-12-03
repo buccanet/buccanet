@@ -292,6 +292,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         sealed: 0,
         announced: 0,
         carded: 0,
+        photo_announced: 0,
         kind: None,
         expected: Vec::new(),
         peer: None,

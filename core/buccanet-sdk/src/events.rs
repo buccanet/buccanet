@@ -19,6 +19,9 @@ pub struct MemberInfo {
     /// The person this device belongs to, once its card is known.
     #[serde(default)]
     pub person_id: Option<String>,
+    /// The id of the member's photo, the hex SHA-256 of its image: `Client::photo` returns it.
+    #[serde(default)]
+    pub photo: Option<String>,
 }
 
 impl MemberInfo {
@@ -31,6 +34,7 @@ impl MemberInfo {
             kind: DeviceKind::Agent,
             admin: false,
             person_id: None,
+            photo: None,
         }
     }
 }

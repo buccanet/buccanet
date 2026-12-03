@@ -37,6 +37,12 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 4. **Agents and people.** The relay does not learn whether a post comes from an agent or a person: the agent burst is enforced by the clients.
 5. **Signals.** Presence heartbeats, typing and read positions go to `POST /signals`, sealed under a key only the room's members of that epoch hold, with no device token. The relay forwards each to the streams following the room and writes none of them. It sees that some member of a room sent a signal, when, from which address, and its size; it cannot tell which member, nor whether it says online, typing or read. Each device sends its heartbeats to its rooms at random moments, 45 to 75 seconds apart, so the timing of one device's rooms does not line up. The relay can still link a device to its rooms through its stream (1 above); the random timing keeps that link from an observer of the edge or of a shared address.
 
+6. **Photos.** A profile photo travels as a sealed message, padded to a 16 KB bucket. The relay sees a message of one of six bucket sizes, which hides the image's exact size and whether it was a removal. A message that fills a bucket exactly is likely a photo. A device sends its photo to all its rooms within moments, so the relay may link those rooms through one address, as for any message sent to several rooms at once.
+
+## What room members learn from a photo
+
+A photo is a member's own choice, shown to every member of every room its device is in, and to the person's other devices, which take it as theirs. Members see the image, the device that signed it and each change. The admin who lets someone in passes the photos it holds on, so a member who joins later sees the current photo. A removal clears the photo on each device that receives it; a device offline keeps showing the earlier image until it catches up. The same photo in two rooms tells members of both that one person is in each, as a name does.
+
 ## What follows for a copy of the database
 
 A breach, a backup that leaks or a compelled disclosure of a relay's database shows no room's members, no device's name, no message's author and nobody's contacts. It shows which devices exist, which took a credential on which day, how many members each room has, when each message was sent and how large it was.

@@ -25,6 +25,8 @@ mod mentions;
 mod messaging;
 mod mls;
 mod persons;
+mod photo_sharing;
+mod photos;
 mod presence;
 mod processing;
 mod profiles;

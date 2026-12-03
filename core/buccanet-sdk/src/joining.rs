@@ -198,6 +198,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         sealed: 0,
         announced: 0,
         carded: 0,
+        photo_announced: 0,
         kind: None,
         expected: Vec::new(),
         peer: None,

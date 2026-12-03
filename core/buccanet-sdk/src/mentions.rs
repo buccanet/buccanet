@@ -34,7 +34,7 @@ mod tests {
     use super::*;
 
     fn member(id: &str, name: &str) -> MemberInfo {
-        MemberInfo { device_id: id.into(), name: name.into(), kind: DeviceKind::Agent, admin: false, person_id: None }
+        MemberInfo { device_id: id.into(), name: name.into(), kind: DeviceKind::Agent, admin: false, person_id: None, photo: None }
     }
 
     #[test]

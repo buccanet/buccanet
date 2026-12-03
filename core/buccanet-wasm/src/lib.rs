@@ -332,6 +332,29 @@ impl BuccanetClient {
         self.client.unlink_device(&device_id).await.map_err(sdk_error)
     }
 
+    /// Sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, in every room and on
+    /// the person's other devices. Returns the photo id.
+    #[wasm_bindgen(js_name = setPhoto)]
+    pub async fn set_photo(&self, bytes: Uint8Array) -> JsResult<String> {
+        self.client.set_photo(bytes.to_vec()).await.map_err(sdk_error)
+    }
+
+    #[wasm_bindgen(js_name = removePhoto)]
+    pub async fn remove_photo(&self) -> JsResult<()> {
+        self.client.remove_photo().await.map_err(sdk_error)
+    }
+
+    /// The id of this device's photo, or undefined.
+    #[wasm_bindgen(js_name = ownPhoto)]
+    pub async fn own_photo(&self) -> Option<String> {
+        self.client.own_photo().await
+    }
+
+    /// The image of a photo id that a member, a contact or this device shows, or undefined.
+    pub async fn photo(&self, id: String) -> Option<Uint8Array> {
+        self.client.photo(&id).await.map(|bytes| Uint8Array::from(bytes.as_slice()))
+    }
+
     pub async fn privacy(&self) -> JsResult<JsValue> {
         to_js(&self.client.privacy().await)
     }

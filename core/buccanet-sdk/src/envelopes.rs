@@ -1,5 +1,5 @@
 //! What a decrypted envelope changes in a room: texts, the admins' title and rules, the history
-//! a new member receives, profiles, admin keys and members leaving.
+//! a new member receives, profiles, photos, admin keys and members leaving.
 
 use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
@@ -16,38 +16,55 @@ use crate::rules;
 pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, plaintext: &[u8]) -> Outcome {
     let Ok(envelope) = Envelope::decode(plaintext) else { return Outcome::default() };
     match envelope {
-        Envelope::Profiles(profiles) => return on_profiles(inner, room_id, profiles),
-        Envelope::AdminKeys(key) => return on_admin_keys(inner, room_id, &sender, key),
-        Envelope::Leaving => return on_leaving(inner, room_id, &sender),
-        Envelope::Cards(cards) => return on_cards(inner, room_id, cards),
-        Envelope::Devices(message) => return on_devices(inner, room_id, sender, message),
-        _ => {}
+        Envelope::Profiles(profiles) => on_profiles(inner, room_id, profiles),
+        Envelope::AdminKeys(key) => on_admin_keys(inner, room_id, &sender, key),
+        Envelope::Leaving => on_leaving(inner, room_id, &sender),
+        Envelope::Cards(cards) => on_cards(inner, room_id, cards),
+        Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
+        Envelope::Photo(photo) => inner.on_photo(room_id, photo),
+        Envelope::Text { text, at, mentions, .. } => on_text(inner, Posted { room_id, seq, sender }, text, at, mentions),
+        other => on_room_content(inner, room_id, sender, other),
     }
+}
+
+/// Where and by whom an envelope was posted.
+struct Posted<'a> {
+    room_id: &'a str,
+    seq: u64,
+    sender: String,
+}
+
+/// A text from another member, within the room's agent burst.
+fn on_text(inner: &mut Inner, posted: Posted, text: String, at: String, mentions: Vec<String>) -> Outcome {
+    let author = author(inner, posted.room_id, &posted.sender);
+    let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
+    if !room.within_burst(author.kind) {
+        return Outcome::default();
+    }
+    let mentions = mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
+    let message = ChatMessage {
+        room_id: posted.room_id.into(),
+        seq: posted.seq,
+        sender_device_id: posted.sender,
+        author_name: author.name,
+        author_kind: author.kind,
+        text,
+        at,
+        own: false,
+        shared: false,
+        mentions,
+        unreadable: false,
+    };
+    room.store_message(message.clone());
+    Outcome::event(ClientEvent::Message { message })
+}
+
+/// The room's title and rules from an admin, and the history the admin who let this device in shares.
+fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: Envelope) -> Outcome {
     let me = inner.state.identity.device_id.clone();
     let author = author(inner, room_id, &sender);
     let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
     match envelope {
-        Envelope::Text { text, at, mentions, .. } => {
-            if !room.within_burst(author.kind) {
-                return Outcome::default();
-            }
-            let mentions = mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
-            let message = ChatMessage {
-                room_id: room_id.into(),
-                seq,
-                sender_device_id: sender,
-                author_name: author.name,
-                author_kind: author.kind,
-                text,
-                at,
-                own: false,
-                shared: false,
-                mentions,
-                unreadable: false,
-            };
-            room.store_message(message.clone());
-            Outcome::event(ClientEvent::Message { message })
-        }
         Envelope::RoomMeta { title } if room.is_admin(&sender) => {
             room.title = Some(title);
             Outcome::event(ClientEvent::RoomUpdated { room: room.info() })

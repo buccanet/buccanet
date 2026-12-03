@@ -61,7 +61,7 @@ impl Inner {
         Ok(())
     }
 
-    /// Drops the pinned keys and profiles of devices that share no room with this device any
+    /// Drops the pinned keys, profiles and photos of devices that share no room with this device any
     /// more, and the cards of people met no more. The keys of contacts' devices stay pinned.
     pub fn forget_departed(&mut self) {
         self.forget_strangers();
@@ -79,6 +79,7 @@ impl Inner {
             members.chain([state.identity.device_id.as_str()]).chain(contact_devices.iter().map(String::as_str)).collect();
         prune(&mut state.pins, &present);
         state.profiles.retain(|device_id, _| present.contains(device_id.as_str()));
+        state.photos.retain(&present);
     }
 }
 

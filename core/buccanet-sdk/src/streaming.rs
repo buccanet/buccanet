@@ -47,6 +47,9 @@ impl Client {
         self.sync().await?;
         self.adopt_default_rules().await;
         self.announce_profiles().await;
+        if let Err(error) = self.announce_photos().await {
+            tracing::warn!("photo: {error}");
+        }
         if let Err(error) = self.ensure_mailbox().await {
             tracing::warn!("mailbox: {error}");
         }

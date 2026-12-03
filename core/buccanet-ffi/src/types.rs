@@ -53,6 +53,8 @@ pub struct MemberInfo {
     pub admin: bool,
     /// The person this device belongs to, once its card is known.
     pub person_id: Option<String>,
+    /// The member's photo id; `photo(id)` returns the image.
+    pub photo: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -166,11 +168,13 @@ pub struct Contact {
     pub kind: DeviceKind,
     pub devices: Vec<String>,
     pub blocked: bool,
+    /// The photo id of the first of the person's devices that has one.
+    pub photo: Option<String>,
 }
 
 impl From<sdk::Contact> for Contact {
     fn from(c: sdk::Contact) -> Self {
-        Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked }
+        Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked, photo: c.photo }
     }
 }
 
@@ -234,7 +238,7 @@ impl From<Privacy> for sdk::Privacy {
 
 impl From<sdk::MemberInfo> for MemberInfo {
     fn from(m: sdk::MemberInfo) -> Self {
-        Self { device_id: m.device_id, name: m.name, kind: m.kind.into(), admin: m.admin, person_id: m.person_id }
+        Self { device_id: m.device_id, name: m.name, kind: m.kind.into(), admin: m.admin, person_id: m.person_id, photo: m.photo }
     }
 }
 

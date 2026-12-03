@@ -53,6 +53,8 @@ pub enum Action {
         room_id: String,
         certificate: buccanet_protocol::certificate::DeviceCertificate,
     },
+    /// Sends this device's photo to the rooms that have not seen its current version.
+    AnnouncePhotos,
     /// Acts on what another device of the person said in their devices room.
     Devices {
         room_id: String,
@@ -239,7 +241,7 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
     room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
-    room.reconcile_members(&leaves, &state.profiles, &persons_of_devices(&state.cards));
+    room.reconcile_members(&leaves, &state.profiles, &persons_of_devices(&state.cards), &state.photos);
     let info = room.info();
     inner.forget_departed();
     Outcome::event(ClientEvent::RoomUpdated { room: info })

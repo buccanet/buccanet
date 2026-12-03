@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::commits::PendingCommit;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
 use crate::mls::Leaf;
+use crate::photos::Photos;
 use crate::profiles::Profiles;
 
 /// Messages kept per room on the device for display and history sharing.
@@ -95,6 +96,9 @@ pub struct RoomState {
     /// The version of this device's person card last announced in the room; 0 before any.
     #[serde(default)]
     pub carded: u64,
+    /// The version of this device's photo last sent to the room; 0 before any.
+    #[serde(default)]
+    pub photo_announced: u64,
     /// The kind the MLS group carries: a direct chat, or a person's devices.
     #[serde(default)]
     pub kind: Option<RoomKind>,
@@ -192,18 +196,17 @@ impl RoomState {
     }
 
     /// Rebuilds the member list from the MLS tree. Names and kinds come from the members'
-    /// signed profiles; a member without one yet shows as unverified.
-    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles, persons: &BTreeMap<String, String>) {
+    /// signed profiles, photos from their signed photos; a member without a profile yet shows
+    /// as unverified.
+    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles, persons: &BTreeMap<String, String>, photos: &Photos) {
         let members: Vec<MemberInfo> = leaves
             .iter()
             .map(|leaf| {
-                let admin = self.is_admin(&leaf.device_id);
-                let person_id = persons.get(&leaf.device_id).cloned();
-                match profiles.get(&leaf.device_id) {
-                    Some(profile) => {
-                        MemberInfo { device_id: leaf.device_id.clone(), name: profile.name.clone(), kind: profile.kind, admin, person_id }
-                    }
-                    None => MemberInfo { admin, person_id, ..MemberInfo::unverified(&leaf.device_id) },
+                let device_id = leaf.device_id.clone();
+                let (admin, person_id, photo) = (self.is_admin(&device_id), persons.get(&device_id).cloned(), photos.id_of(&device_id));
+                match profiles.get(&device_id) {
+                    Some(profile) => MemberInfo { device_id, name: profile.name.clone(), kind: profile.kind, admin, person_id, photo },
+                    None => MemberInfo { admin, person_id, photo, ..MemberInfo::unverified(&device_id) },
                 }
             })
             .collect();
@@ -278,6 +281,7 @@ pub mod tests {
             sealed: 0,
             announced: 0,
             carded: 0,
+            photo_announced: 0,
             kind: None,
             expected: Vec::new(),
             peer: None,

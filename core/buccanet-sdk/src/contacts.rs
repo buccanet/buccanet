@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::ClientEvent;
+use crate::photos::Photos;
 
 const LINK_PATH: &str = "/contact#";
 
@@ -62,18 +63,23 @@ pub struct Contact {
     pub kind: DeviceKind,
     pub devices: Vec<String>,
     pub blocked: bool,
+    /// The photo id of the first of the person's devices that has one.
+    #[serde(default)]
+    pub photo: Option<String>,
 }
 
-fn contact_of(person_id: &str, entry: &ContactEntry) -> Contact {
-    let devices = verify_chain(&entry.card.chain)
+fn contact_of(person_id: &str, entry: &ContactEntry, photos: &Photos) -> Contact {
+    let devices: Vec<String> = verify_chain(&entry.card.chain)
         .map(|roster| roster.devices.into_iter().map(|device| device.device_id).collect())
         .unwrap_or_default();
+    let photo = devices.iter().find_map(|device_id| photos.id_of(device_id));
     Contact {
         person_id: person_id.to_string(),
         name: entry.card.about.name.clone(),
         kind: entry.card.about.kind,
         devices,
         blocked: entry.blocked,
+        photo,
     }
 }
 
@@ -85,9 +91,9 @@ pub fn card_of_link(link: &str) -> Result<PersonCard, SdkError> {
 }
 
 impl Inner {
-    fn contact_list(&self) -> Vec<Contact> {
+    pub(crate) fn contact_list(&self) -> Vec<Contact> {
         let entries = self.state.contacts.entries.iter().filter(|(_, entry)| !entry.removed);
-        let mut contacts: Vec<Contact> = entries.map(|(person_id, entry)| contact_of(person_id, entry)).collect();
+        let mut contacts: Vec<Contact> = entries.map(|(person_id, entry)| contact_of(person_id, entry, &self.state.photos)).collect();
         contacts.sort_by_key(|contact| contact.name.to_lowercase());
         contacts
     }

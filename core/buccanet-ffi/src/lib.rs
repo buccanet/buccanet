@@ -229,6 +229,26 @@ impl BuccanetClient {
         Ok(self.client.unlink_device(&device_id).await?)
     }
 
+    /// Sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, in every room and on
+    /// the person's other devices. Returns the photo id.
+    pub async fn set_photo(&self, bytes: Vec<u8>) -> Result<String, BuccanetError> {
+        Ok(self.client.set_photo(bytes).await?)
+    }
+
+    pub async fn remove_photo(&self) -> Result<(), BuccanetError> {
+        Ok(self.client.remove_photo().await?)
+    }
+
+    /// The id of this device's photo.
+    pub async fn own_photo(&self) -> Option<String> {
+        self.client.own_photo().await
+    }
+
+    /// The image of a photo id that a member, a contact or this device shows.
+    pub async fn photo(&self, id: String) -> Option<Vec<u8>> {
+        self.client.photo(&id).await
+    }
+
     pub async fn privacy(&self) -> Privacy {
         self.client.privacy().await.into()
     }

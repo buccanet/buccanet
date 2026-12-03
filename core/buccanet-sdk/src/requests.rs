@@ -79,13 +79,14 @@ impl Client {
         self.admitted(room_id, joiner).await
     }
 
-    /// Passes on every member's profile and card, and recent history, to a member just let in.
+    /// Passes on every member's profile, card and photo, and recent history, to a member just let in.
     pub(crate) async fn admitted(&self, room_id: &str, joiner: Option<DeviceCertificate>) -> Result<(), SdkError> {
         self.follow_room(room_id).await?;
         // Profiles and cards first, so the joiner names the sharer of the history it receives next.
         self.share_profiles(room_id).await?;
         self.share_cards(room_id).await?;
         self.share_history(room_id).await?;
+        self.share_photos(room_id).await;
         let Some(certificate) = joiner else { return Ok(()) };
         let (direct, devices) = {
             let inner = self.inner.lock().await;
@@ -133,18 +134,35 @@ impl Client {
     }
 }
 
+/// Who a room lets in on its own: its owners, the devices it expects, everyone when it needs no
+/// approval, and in a direct chat the devices of its two persons only.
+struct Gate {
+    owners: Vec<(String, Vec<u8>)>,
+    automatic: bool,
+    expected: Vec<PersonDevice>,
+    direct: bool,
+    devices: bool,
+}
+
+impl Gate {
+    fn of(inner: &Inner, room: &crate::room_state::RoomState) -> Self {
+        Self {
+            owners: inner.state.auto_approve.owners.iter().map(|owner| (owner.device_id.clone(), owner.public_key.clone())).collect(),
+            automatic: !room.policy.approval,
+            expected: room.expected.clone(),
+            direct: room.peer.is_some(),
+            devices: matches!(room.kind, Some(RoomKind::Devices { .. })),
+        }
+    }
+}
+
 /// Opens the requests not opened yet. Returns the events and approvals they bring, and the
 /// requests that do not check out, to reject.
 fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> Result<(Outcome, Vec<String>), SdkError> {
     let room = inner.room(room_id)?;
     let Some(key) = room.admin_key.clone() else { return Ok((Outcome::default(), Vec::new())) };
     let known: Vec<String> = room.opened.iter().map(|opened| opened.request_id.clone()).collect();
-    let owners: Vec<(String, Vec<u8>)> =
-        inner.state.auto_approve.owners.iter().map(|owner| (owner.device_id.clone(), owner.public_key.clone())).collect();
-    let automatic = !room.policy.approval;
-    let expected = room.expected.clone();
-    let direct = room.peer.is_some();
-    let devices = matches!(room.kind, Some(RoomKind::Devices { .. }));
+    let gate = Gate::of(inner, room);
     let (mut outcome, mut invalid) = (Outcome::default(), Vec::new());
     for request in waiting.into_iter().filter(|request| !known.contains(&request.request_id)) {
         let opened = join_seal::open(&request.sealed, room_id, &key.request_private, &key.request_key);
@@ -154,37 +172,52 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
             invalid.push(request.request_id);
             continue;
         }
-        // The card shows the person behind the device, once it checks out and lists that device.
-        if let Some(card) = payload.card.clone().filter(|card| card_lists(card, &payload.certificate.device_id)) {
-            inner.adopt_card(card);
-        }
-        let certificate = &payload.certificate;
-        let owner = owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
-        let invited =
-            expected.iter().any(|device| device.device_id == certificate.device_id && device.public_key == certificate.public_key)
-                || (direct && inner.on_direct_roster(room_id, &certificate.device_id, &certificate.public_key));
-        // A direct chat takes the devices of its two persons only; its invite link names no one else.
-        if direct && !invited && !owner {
+        let Some((pending, approve)) = open_one(inner, room_id, &gate, &request.request_id, payload)? else {
             invalid.push(request.request_id);
             continue;
-        }
-        let pending = PendingJoin {
-            room_id: room_id.into(),
-            request_id: request.request_id.clone(),
-            device_id: certificate.device_id.clone(),
-            name: payload.profile.name.clone(),
-            kind: payload.profile.kind,
-            code: devices.then(|| crate::devices::device_code(&certificate.public_key, room_id)),
         };
-        let room = inner.room_mut(room_id)?;
-        room.opened.push(OpenedRequest { request_id: request.request_id.clone(), payload });
-        room.pending.push(pending.clone());
-        if automatic || owner || invited {
+        if approve {
             outcome.actions.push(Action::Approve { room_id: room_id.into(), request_id: request.request_id });
         }
         outcome.events.push(ClientEvent::JoinRequested { request: pending });
     }
     Ok((outcome, invalid))
+}
+
+/// Records a request that checks out as pending. Returns it and whether the room lets it in on
+/// its own, or nothing for a request the room refuses.
+fn open_one(
+    inner: &mut Inner,
+    room_id: &str,
+    gate: &Gate,
+    request_id: &str,
+    payload: JoinPayload,
+) -> Result<Option<(PendingJoin, bool)>, SdkError> {
+    // The card shows the person behind the device, once it checks out and lists that device.
+    if let Some(card) = payload.card.clone().filter(|card| card_lists(card, &payload.certificate.device_id)) {
+        inner.adopt_card(card);
+    }
+    let certificate = &payload.certificate;
+    let owner = gate.owners.iter().any(|(id, key)| *id == certificate.device_id && *key == certificate.public_key);
+    let invited =
+        gate.expected.iter().any(|device| device.device_id == certificate.device_id && device.public_key == certificate.public_key)
+            || (gate.direct && inner.on_direct_roster(room_id, &certificate.device_id, &certificate.public_key));
+    // A direct chat takes the devices of its two persons only; its invite link names no one else.
+    if gate.direct && !invited && !owner {
+        return Ok(None);
+    }
+    let pending = PendingJoin {
+        room_id: room_id.into(),
+        request_id: request_id.into(),
+        device_id: certificate.device_id.clone(),
+        name: payload.profile.name.clone(),
+        kind: payload.profile.kind,
+        code: gate.devices.then(|| crate::devices::device_code(&certificate.public_key, room_id)),
+    };
+    let room = inner.room_mut(room_id)?;
+    room.opened.push(OpenedRequest { request_id: request_id.into(), payload });
+    room.pending.push(pending.clone());
+    Ok(Some((pending, gate.automatic || owner || invited)))
 }
 
 /// True when the card's roster lists the device.

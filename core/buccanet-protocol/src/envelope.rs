@@ -7,6 +7,7 @@ use serde_json::Value;
 use crate::api::{AdminKey, DeviceKind};
 use crate::devices::DevicesMessage;
 use crate::person::PersonCard;
+use crate::photo::{self, Photo};
 use crate::profile::{PROFILES_MAX, Profile};
 
 pub const ENVELOPE_VERSION: u32 = 1;
@@ -86,6 +87,9 @@ pub enum Envelope {
     /// Person cards: a member's own, and every member's from the admin who lets someone in, so
     /// members know which devices belong to one person and how to invite it.
     Cards(Vec<PersonCard>),
+    /// A member's photo, signed by its device: a member's own on each change and on joining, and
+    /// every member's from the admin who lets someone in. Older clients skip it as unknown.
+    Photo(Photo),
     /// Between the devices of one person, in their private room only (`devices.rs`).
     Devices(DevicesMessage),
     /// The sender left the room; an admin removes its leaf with a commit.
@@ -162,6 +166,11 @@ impl Envelope {
                 None => Ok(()),
             },
             Envelope::Cards(cards) if cards.len() > CARDS_MAX => Err(EnvelopeError::TooLong("cards")),
+            Envelope::Photo(photo) => match photo::check_image(&photo.bytes) {
+                Err(photo::PhotoError::TooLarge) => Err(EnvelopeError::TooLong("photo")),
+                Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
+                Ok(()) => Ok(()),
+            },
             Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Devices(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
     }
@@ -188,11 +197,21 @@ impl Envelope {
             Envelope::AdminKeys(keys) => ("admin_keys", serde_json::to_value(keys)?),
             Envelope::Cards(cards) => ("cards", serde_json::to_value(cards)?),
             Envelope::Devices(message) => ("devices", serde_json::to_value(message)?),
+            Envelope::Photo(photo) => return Self::encode_padded("photo", serde_json::to_value(photo)?),
             Envelope::Leaving => ("leaving", serde_json::json!({})),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
         let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
         Ok(serde_json::to_vec(&raw)?)
+    }
+
+    /// A photo envelope, padded with JSON whitespace to its size bucket: decoders, older ones
+    /// included, skip whitespace after the value.
+    fn encode_padded(kind: &str, body: Value) -> Result<Vec<u8>, EnvelopeError> {
+        let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
+        let mut bytes = serde_json::to_vec(&raw)?;
+        bytes.resize(photo::padded_len(bytes.len()), b' ');
+        Ok(bytes)
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Envelope, EnvelopeError> {
@@ -221,6 +240,7 @@ impl Envelope {
             "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),
             "cards" => Envelope::Cards(serde_json::from_value(raw.body)?),
             "devices" => Envelope::Devices(serde_json::from_value(raw.body)?),
+            "photo" => Envelope::Photo(serde_json::from_value(raw.body)?),
             "leaving" => Envelope::Leaving,
             _ => Envelope::Unknown { kind: raw.kind },
         })
@@ -230,6 +250,7 @@ impl Envelope {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::photo::{PHOTO_MAX_BYTES, PHOTO_PAD_BUCKET, PHOTO_PAD_RESERVE};
 
     #[test]
     fn text_round_trips_and_unknown_types_are_tolerated() {
@@ -265,6 +286,37 @@ mod tests {
         let keys = Envelope::AdminKeys(AdminKey { key: vec![1; 32], request_key: vec![2; 32] });
         assert_eq!(Envelope::decode(&keys.encode().unwrap()).unwrap(), keys);
         assert_eq!(Envelope::decode(&Envelope::Leaving.encode().unwrap()).unwrap(), Envelope::Leaving);
+    }
+
+    #[test]
+    fn photos_round_trip_padded_and_bound_their_image() {
+        let image = crate::photo::tests::png(PHOTO_MAX_BYTES);
+        let photo = Envelope::Photo(Photo { device_id: "d".into(), version: 3, bytes: image, signature: vec![1; 64] });
+        let encoded = photo.encode().unwrap();
+        assert_eq!((encoded.len() + PHOTO_PAD_RESERVE) % PHOTO_PAD_BUCKET, 0);
+        assert_eq!(Envelope::decode(&encoded).unwrap(), photo);
+        let removed = Envelope::Photo(Photo { device_id: "d".into(), version: 4, bytes: vec![], signature: vec![1; 64] });
+        assert_eq!(Envelope::decode(&removed.encode().unwrap()).unwrap(), removed);
+        let oversized = Envelope::Photo(Photo { bytes: crate::photo::tests::png(PHOTO_MAX_BYTES + 1), ..photo_of(&removed) });
+        assert!(matches!(oversized.encode(), Err(EnvelopeError::TooLong("photo"))));
+        let gif = br#"{"v":1,"type":"photo","body":{"deviceId":"d","version":1,"bytes":"R0lGODlh","signature":"AQ"}}"#;
+        assert!(matches!(Envelope::decode(gif), Err(EnvelopeError::Invalid("photo"))));
+    }
+
+    #[test]
+    fn a_client_that_does_not_know_photos_skips_them() {
+        let photo = Photo { device_id: "d".into(), version: 1, bytes: crate::photo::tests::png(40_000), signature: vec![1; 64] };
+        let encoded = String::from_utf8(Envelope::Photo(photo).encode().unwrap()).unwrap();
+        // An older client reads the padded envelope as a type it does not know.
+        let older = encoded.replacen(r#""type":"photo""#, r#""type":"portrait""#, 1);
+        assert_eq!(Envelope::decode(older.as_bytes()).unwrap(), Envelope::Unknown { kind: "portrait".into() });
+    }
+
+    fn photo_of(envelope: &Envelope) -> Photo {
+        match envelope {
+            Envelope::Photo(photo) => photo.clone(),
+            other => panic!("expected a photo, got {other:?}"),
+        }
     }
 
     #[test]

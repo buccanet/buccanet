@@ -22,6 +22,7 @@ pub mod listing;
 pub mod log;
 pub mod mailbox;
 pub mod person;
+pub mod photo;
 pub mod profile;
 pub mod signal;
 

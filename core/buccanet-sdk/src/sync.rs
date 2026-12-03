@@ -81,10 +81,8 @@ impl Client {
             Action::Approve { room_id, request_id } => self.approve(room_id, request_id).await,
             Action::Remove { room_id, device_id } => self.remove_member(room_id, device_id).await,
             Action::RefreshRoom { room_id } => self.refresh_room(room_id).await.map(|_| ()),
-            Action::AnnounceProfile { room_id } => match self.announce_profile(room_id).await {
-                Ok(()) => self.announce_card(room_id).await,
-                Err(error) => Err(error),
-            },
+            Action::AnnounceProfile { room_id } => self.announce_arrival(room_id).await,
+            Action::AnnouncePhotos => self.announce_photos().await,
             Action::OpenRequests { room_id } => self.open_requests(room_id).await,
             Action::RegisterAdminKey { room_id, key } => self.register_admin_key(room_id, key.clone()).await,
             Action::AnnounceAdminKeys { room_id } => self.announce_admin_keys(room_id).await,
@@ -95,6 +93,13 @@ impl Client {
         if let Err(error) = result {
             self.host.on_event(ClientEvent::Error { message: format!("{action:?} failed: {error}") });
         }
+    }
+
+    /// Introduces this device in a room it just joined: its profile, its card and its photo.
+    async fn announce_arrival(&self, room_id: &str) -> Result<(), SdkError> {
+        self.announce_profile(room_id).await?;
+        self.announce_card(room_id).await?;
+        self.announce_photo(room_id).await
     }
 
     /// A room whose part this device missed expired on the relay: it can no longer catch up.

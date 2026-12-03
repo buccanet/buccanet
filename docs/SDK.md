@@ -110,6 +110,15 @@ _ = Task.Run(() => client.Run());
 
 `activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 
+## Profile photos
+
+1. `set_photo(bytes)` (`setPhoto`) sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, and returns its id: the hex SHA-256 of the image. Apps resize the image before the call. `remove_photo()` (`removePhoto`) removes it.
+2. The photo goes to every room of the device. The person's other devices take it as their own.
+3. `MemberInfo.photo` and `Contact.photo` carry the id of a member's photo and of a contact's, `own_photo()` (`ownPhoto`) the id of this device's. `photo(id)` returns the image, or nothing for an id the device does not hold.
+4. A changed photo arrives as `roomUpdated` for each room its device is in, and as `contactsUpdated` when the device belongs to a contact.
+5. The device keeps up to 2 MiB of other devices' images in its state blob and drops the oldest past that. It forgets the photos of devices it shares no room with, as it forgets their profiles.
+6. Swift takes and returns `Data`, Kotlin `ByteArray`, C# `byte[]` and the browser `Uint8Array`.
+
 ## Presence, typing and read positions
 
 1. `markRead(roomId, seq)` records how far the person read: it drives `unread` and `readSeq` in each room, and the members who share theirs see it.
