@@ -39,11 +39,34 @@ pub struct DeviceInfo {
     pub this_device: bool,
 }
 
+/// What a device is called before its signed profile reaches this one: its id's first characters.
+fn unnamed_device(device_id: &str) -> String {
+    format!("Device {}", device_id.chars().take(8).collect::<String>())
+}
+
 fn state_error(error: impl std::fmt::Display) -> SdkError {
     SdkError::State(error.to_string())
 }
 
 impl Inner {
+    /// This person's devices, each named by its signed profile.
+    pub(crate) fn device_list(&self) -> Vec<DeviceInfo> {
+        let me = &self.state.identity.device_id;
+        let Some(roster) = self.state.person.as_ref().and_then(|person| verify_chain(&person.chain).ok()) else { return Vec::new() };
+        roster
+            .devices
+            .into_iter()
+            .map(|device| {
+                let name = match self.state.profiles.get(&device.device_id) {
+                    Some(profile) => profile.name.clone(),
+                    None if &device.device_id == me => self.state.identity.name.clone(),
+                    None => unnamed_device(&device.device_id),
+                };
+                DeviceInfo { this_device: &device.device_id == me, device_id: device.device_id, name }
+            })
+            .collect()
+    }
+
     pub(crate) fn devices_room(&self) -> Option<String> {
         let devices = |room: &&crate::room_state::RoomState| matches!(room.kind, Some(RoomKind::Devices { .. }));
         self.state.rooms.values().find(devices).map(|room| room.room_id.clone())
@@ -152,21 +175,7 @@ impl Client {
 
     /// This person's devices.
     pub async fn devices(&self) -> Vec<DeviceInfo> {
-        let inner = self.inner.lock().await;
-        let me = inner.state.identity.device_id.clone();
-        let Some(roster) = inner.state.person.as_ref().and_then(|person| verify_chain(&person.chain).ok()) else { return Vec::new() };
-        roster
-            .devices
-            .into_iter()
-            .map(|device| {
-                let name = inner
-                    .state
-                    .profiles
-                    .get(&device.device_id)
-                    .map_or_else(|| inner.state.identity.name.clone(), |profile| profile.name.clone());
-                DeviceInfo { this_device: device.device_id == me, device_id: device.device_id, name }
-            })
-            .collect()
+        self.inner.lock().await.device_list()
     }
 
     /// Proposes the roster link of a device just let into the devices room.

@@ -73,7 +73,12 @@ fn on_profiles(inner: &mut Inner, room_id: &str, incoming: Vec<Profile>) -> Outc
     if !profiles::adopt(&inner.mls, &mut inner.state.profiles, &leaves, incoming) {
         return Outcome::default();
     }
-    reconcile(inner, room_id)
+    let mut outcome = reconcile(inner, room_id);
+    // The person's devices are named by the profiles they share in their devices room.
+    if inner.devices_room().as_deref() == Some(room_id) {
+        outcome.events.push(ClientEvent::DevicesUpdated { devices: inner.device_list() });
+    }
+    outcome
 }
 
 /// An admin's keys for the room: kept to retire them when the admin leaves, and registered with

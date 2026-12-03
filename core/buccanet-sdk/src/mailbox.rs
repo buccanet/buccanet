@@ -39,13 +39,20 @@ impl Client {
         let (id, secret) = (random(MAILBOX_ID_BYTES).map_err(crypto_error)?, random(MAILBOX_ID_BYTES).map_err(crypto_error)?);
         let presentation = self.present(&context::mailbox(now_secs() / 86_400), limit, 1).await?.remove(0);
         self.relay.create_mailbox(&CreateMailbox { mailbox_id: id.clone(), secret_hash: sha256(&secret), presentation }).await?;
-        let mut inner = self.inner.lock().await;
-        if let Some(person) = inner.state.person.as_mut() {
-            person.mailbox = Some(OwnMailbox { id, secret });
-            person.version += 1;
+        let watch = {
+            let mut inner = self.inner.lock().await;
+            if let Some(person) = inner.state.person.as_mut() {
+                person.mailbox = Some(OwnMailbox { id, secret });
+                person.version += 1;
+            }
+            self.persist(&inner);
+            inner.mailbox_watch()
+        };
+        // An open stream follows the new mailbox at once; a stream still opening picks it up.
+        match watch {
+            Some(watch) => self.follow_mailbox(watch).await,
+            None => Ok(()),
         }
-        self.persist(&inner);
-        Ok(())
     }
 
     /// Seals `body` to a person and leaves it in that person's mailbox.

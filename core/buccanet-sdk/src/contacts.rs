@@ -165,6 +165,9 @@ impl Client {
 
     /// The link that adds this person as a contact: its card, in the fragment.
     pub async fn contact_link(&self) -> Result<String, SdkError> {
+        // The card names the mailbox invitations reach, so a device opens it before handing one out.
+        self.ready().await?;
+        self.ensure_mailbox().await?;
         let inner = self.inner.lock().await;
         let card = inner.own_card()?;
         let encoded = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&card).map_err(|error| SdkError::State(error.to_string()))?);
