@@ -194,6 +194,14 @@ impl Client {
                     attempt += 1;
                     self.sync().await?;
                 }
+                // The relay may have ordered the commit before its answer was lost: the room's log
+                // tells, and the sync merges or drops it.
+                Err(error @ SdkError::Network(_)) => {
+                    if let Err(unread) = self.sync().await {
+                        tracing::warn!("sync after a commit without answer: {unread}");
+                    }
+                    return Err(error);
+                }
                 other => return other,
             }
         }
@@ -291,5 +299,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         admin_key_unregistered: false,
         admin_key: Some(new.key),
         agent_run: 0,
+        pending_commit: None,
     })
 }

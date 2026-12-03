@@ -6,6 +6,7 @@ use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::log::{LogBody, LogEntry, MessageKind};
 
 use crate::client::Inner;
+use crate::commits::own_commit;
 use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::mls::{Incoming, ReviewedCommit};
@@ -46,6 +47,11 @@ pub enum Action {
     /// Follows the room's current epoch on the live stream.
     Follow {
         room_id: String,
+    },
+    /// Welcomes a member that this device's commit, ordered while the device was stopped, let in.
+    Admitted {
+        room_id: String,
+        certificate: buccanet_protocol::certificate::DeviceCertificate,
     },
     /// Acts on what another device of the person said in their devices room.
     Devices {
@@ -106,6 +112,9 @@ struct Sealed<'a> {
 
 fn on_message(inner: &mut Inner, sealed: Sealed, bytes: &[u8]) -> Outcome {
     let Some(group_id) = inner.state.rooms.get(sealed.room_id).map(|room| room.group_id.clone()) else { return Outcome::default() };
+    if let Some(outcome) = own_commit(inner, sealed.room_id, bytes, sealed.next_access_hash.clone()) {
+        return outcome;
+    }
     match inner.mls.process(&group_id, bytes) {
         Ok(Incoming::Application { sender, plaintext }) => on_envelope(inner, sealed.room_id, sealed.seq, sender, &plaintext),
         Ok(Incoming::Commit(commit)) => on_commit(inner, sealed.room_id, commit, sealed.next_access_hash),
@@ -165,6 +174,11 @@ fn on_commit(inner: &mut Inner, room_id: &str, commit: ReviewedCommit, next_acce
     let (self_removed, added) = (commit.self_removed, commit.added.clone());
     if let Err(error) = inner.mls.merge_commit(&group_id, commit) {
         return Outcome::error(format!("room {room_id}: {error}"));
+    }
+    // The relay ordered this commit in place of any of this device's at the same epoch, whose
+    // staged copy the merge dropped.
+    if let Some(room) = inner.state.rooms.get_mut(room_id) {
+        room.pending_commit = None;
     }
     if self_removed {
         return left(inner, room_id);

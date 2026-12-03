@@ -205,5 +205,6 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         admin_keys: Default::default(),
         admin_key_unregistered: false,
         agent_run: 0,
+        pending_commit: None,
     })
 }

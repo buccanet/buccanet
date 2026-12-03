@@ -3,16 +3,16 @@
 
 use buccanet_protocol::access::access_hash;
 use buccanet_protocol::admin_auth::Signed;
-use buccanet_protocol::api::{Accepted, AdminAction, AdminKey};
+use buccanet_protocol::api::{AdminAction, AdminKey};
 use buccanet_protocol::control::RoomSettings;
 use buccanet_protocol::crypto;
 use buccanet_protocol::envelope::Envelope;
 use serde::de::DeserializeOwned;
 
 use crate::client::{Client, Inner};
+use crate::commits::PendingCommit;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
-use crate::processing::{next_epoch, reconcile};
 use crate::room_state::{OwnAdminKey, RoomState};
 
 fn crypto_error(error: impl std::fmt::Display) -> SdkError {
@@ -131,8 +131,8 @@ impl Client {
             if admin { Vec::new() } else { room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default() };
         let commit = inner.mls.set_control(&group_id, &admins, room.settings())?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
-        let action = AdminAction::SetAdmins { commit, next_access_hash, drop_keys };
-        self.commit_change(&mut inner, room_id, action).await
+        let pending = PendingCommit::of(&commit, None);
+        self.post_commit(&mut inner, room_id, pending, AdminAction::SetAdmins { commit, next_access_hash, drop_keys }).await
     }
 
     pub async fn remove_member(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
@@ -153,8 +153,8 @@ impl Client {
         let drop_keys = room.admin_keys.get(device_id).map(|key| vec![key.key.clone()]).unwrap_or_default();
         let commit = inner.mls.remove_member(&group_id, device_id, admins.as_deref().map(|admins| (admins, settings)))?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
-        let action = AdminAction::Remove { commit, next_access_hash, removed: 1, drop_keys };
-        self.commit_change(&mut inner, room_id, action).await
+        let pending = PendingCommit::of(&commit, None);
+        self.post_commit(&mut inner, room_id, pending, AdminAction::Remove { commit, next_access_hash, removed: 1, drop_keys }).await
     }
 
     /// Writes a room's policy and `listed` into its MLS group, its admins unchanged. The relay
@@ -174,7 +174,9 @@ impl Client {
         let (group_id, admins) = (room.group_id.clone(), room.admins.clone());
         let commit = inner.mls.set_control(&group_id, &admins, settings)?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
-        self.commit_change(&mut inner, room_id, AdminAction::SetAdmins { commit, next_access_hash, drop_keys: Vec::new() }).await
+        let pending = PendingCommit::of(&commit, None);
+        let action = AdminAction::SetAdmins { commit, next_access_hash, drop_keys: Vec::new() };
+        self.post_commit(&mut inner, room_id, pending, action).await
     }
 
     /// Writes the settings of the rooms this device administers whose MLS group lacks them,
@@ -188,27 +190,6 @@ impl Client {
         for (room_id, listed) in owed {
             if let Err(error) = self.commit_settings(&room_id, listed).await {
                 self.host.on_event(ClientEvent::Error { message: format!("settings of room {room_id}: {error}") });
-            }
-        }
-    }
-
-    /// Sends a staged commit as an admin request; merges it once the relay ordered it, or drops
-    /// it when the relay refused.
-    async fn commit_change(&self, inner: &mut Inner, room_id: &str, action: AdminAction) -> Result<(), SdkError> {
-        let group_id = inner.room(room_id)?.group_id.clone();
-        match self.signed_request::<Accepted>(inner, room_id, action).await {
-            Ok(accepted) => {
-                inner.mls.merge_pending(&group_id)?;
-                next_epoch(inner, room_id, None).map_err(SdkError::State)?;
-                let room = inner.room_mut(room_id)?;
-                room.last_seq = room.last_seq.max(accepted.seq);
-                reconcile(inner, room_id);
-                self.persist(inner);
-                Ok(())
-            }
-            Err(error) => {
-                inner.mls.clear_pending(&group_id)?;
-                Err(error)
             }
         }
     }

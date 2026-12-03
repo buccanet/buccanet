@@ -7,6 +7,7 @@
 mod activity;
 mod admins;
 mod client;
+mod commits;
 mod contacts;
 mod devices;
 mod direct;

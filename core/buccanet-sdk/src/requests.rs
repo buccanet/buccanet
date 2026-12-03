@@ -2,7 +2,8 @@
 //! and approves with an MLS commit whose next epoch's token hash goes to the relay, or rejects.
 
 use buccanet_protocol::access::access_hash;
-use buccanet_protocol::api::{Accepted, AdminAction, PendingRequest};
+use buccanet_protocol::api::{AdminAction, PendingRequest};
+use buccanet_protocol::certificate::DeviceCertificate;
 use buccanet_protocol::framing::key_package_owner;
 use buccanet_protocol::join_seal::{self, JoinPayload};
 
@@ -10,13 +11,13 @@ use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::person::PersonDevice;
 
 use crate::client::{Client, Inner};
+use crate::commits::PendingCommit;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, PendingJoin};
 use crate::mls::ExpectedJoiner;
-use crate::processing::{Action, Outcome, next_epoch, reconcile};
-use crate::profiles;
+use crate::processing::{Action, Outcome};
 use crate::room_state::OpenedRequest;
-use crate::trust::{pin_new, pinned_key};
+use crate::trust::pinned_key;
 
 /// Why an opened request cannot be let in: its certificate, key package and profile must name
 /// the same device and key, and the certificate must be the relay's.
@@ -63,35 +64,44 @@ impl Client {
         Ok(self.inner.lock().await.room(room_id)?.pending.clone())
     }
 
-    /// Adds the requester with an MLS commit, then passes on every member's profile and card, and recent history.
+    /// Adds the requester with an MLS commit, then welcomes it.
     pub async fn approve(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
         let opened = self.inner.lock().await.room(room_id)?.opened.iter().any(|opened| opened.request_id == request_id);
         if !opened {
             self.open_requests(room_id).await?;
         }
-        let (joiner, direct, devices) = {
+        let joiner = {
             let inner = self.inner.lock().await;
-            let room = inner.room(room_id)?;
-            let opened = room.opened.iter().find(|opened| opened.request_id == request_id);
-            let joiner = opened.map(|opened| opened.payload.certificate.clone());
-            (joiner, room.peer.is_some(), matches!(room.kind, Some(RoomKind::Devices { .. })))
+            let opened = inner.room(room_id)?.opened.iter().find(|opened| opened.request_id == request_id);
+            opened.map(|opened| opened.payload.certificate.clone())
         };
         self.retrying(|| self.commit_add(room_id, request_id)).await?;
+        self.admitted(room_id, joiner).await
+    }
+
+    /// Passes on every member's profile and card, and recent history, to a member just let in.
+    pub(crate) async fn admitted(&self, room_id: &str, joiner: Option<DeviceCertificate>) -> Result<(), SdkError> {
         self.follow_room(room_id).await?;
         // Profiles and cards first, so the joiner names the sharer of the history it receives next.
         self.share_profiles(room_id).await?;
         self.share_cards(room_id).await?;
         self.share_history(room_id).await?;
-        match joiner {
+        let Some(certificate) = joiner else { return Ok(()) };
+        let (direct, devices) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            (room.peer.is_some(), matches!(room.kind, Some(RoomKind::Devices { .. })))
+        };
+        if direct {
             // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
-            Some(certificate) if direct => self.set_admin(room_id, &certificate.device_id, true).await.map(|_| ()),
-            // A device let into the person's devices room is proposed for the person's roster.
-            Some(certificate) if devices => {
-                let device = PersonDevice { device_id: certificate.device_id.clone(), public_key: certificate.public_key.clone() };
-                self.propose_device(room_id, device, certificate).await
-            }
-            _ => Ok(()),
+            return self.set_admin(room_id, &certificate.device_id, true).await.map(|_| ());
         }
+        if devices {
+            // A device let into the person's devices room is proposed for the person's roster.
+            let device = PersonDevice { device_id: certificate.device_id.clone(), public_key: certificate.public_key.clone() };
+            return self.propose_device(room_id, device, certificate).await;
+        }
+        Ok(())
     }
 
     async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
@@ -107,28 +117,9 @@ impl Client {
         let expected = ExpectedJoiner { device_id: &device_id, pinned_key: pinned.as_deref() };
         let (commit, welcome) = inner.mls.add_member(&group_id, &payload.key_package, expected)?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
+        let pending = PendingCommit::of(&commit, Some(request_id.into()));
         let action = AdminAction::Approve { request_id: request_id.into(), commit, welcome, next_access_hash };
-        match self.signed_request::<Accepted>(&inner, room_id, action).await {
-            Ok(accepted) => {
-                inner.mls.merge_pending(&group_id)?;
-                next_epoch(&mut inner, room_id, None).map_err(SdkError::State)?;
-                let leaves = inner.mls.members(&group_id)?;
-                let held = &mut *inner;
-                pin_new(&mut held.state.pins, &leaves);
-                profiles::adopt(&held.mls, &mut held.state.profiles, &leaves, vec![payload.profile]);
-                let room = inner.room_mut(room_id)?;
-                room.last_seq = room.last_seq.max(accepted.seq);
-                room.pending.retain(|pending| pending.request_id != request_id);
-                room.opened.retain(|opened| opened.request_id != request_id);
-                reconcile(&mut inner, room_id);
-                self.persist(&inner);
-                Ok(())
-            }
-            Err(error) => {
-                inner.mls.clear_pending(&group_id)?;
-                Err(error)
-            }
-        }
+        self.post_commit(&mut inner, room_id, pending, action).await
     }
 
     pub async fn reject(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {

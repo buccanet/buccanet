@@ -11,6 +11,7 @@ use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::person::PersonDevice;
 use serde::{Deserialize, Serialize};
 
+use crate::commits::PendingCommit;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
 use crate::mls::Leaf;
 use crate::profiles::Profiles;
@@ -115,6 +116,9 @@ pub struct RoomState {
     /// Agent texts in a row since a person last wrote, for the room's agent burst.
     #[serde(default)]
     pub agent_run: u32,
+    /// This device's commit sent to the relay and not merged yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_commit: Option<PendingCommit>,
 }
 
 impl RoomState {
@@ -281,6 +285,7 @@ pub mod tests {
             admin_keys: BTreeMap::new(),
             admin_key_unregistered: false,
             agent_run: 0,
+            pending_commit: None,
         }
     }
 
