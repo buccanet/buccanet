@@ -163,8 +163,14 @@ impl BuccanetClient {
         self.client.activity(&room_id).into_iter().map(Into::into).collect()
     }
 
+    /// The persons chosen as contacts. It leaves out the persons blocked, which `blocked` lists.
     pub async fn contacts(&self) -> Vec<Contact> {
         self.client.contacts().await.into_iter().map(Into::into).collect()
+    }
+
+    /// The persons blocked, each with `blocked` set.
+    pub async fn blocked(&self) -> Vec<Contact> {
+        self.client.blocked().await.into_iter().map(Into::into).collect()
     }
 
     /// Adds a person met in a room, by the person id its members show.
@@ -183,6 +189,11 @@ impl BuccanetClient {
 
     pub async fn block(&self, person_id: String) -> Result<Vec<Contact>, BuccanetError> {
         Ok(self.client.block(&person_id).await?.into_iter().map(Into::into).collect())
+    }
+
+    /// Lifts a block on every device of the person; a person that was a contact is one again.
+    pub async fn unblock(&self, person_id: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.unblock(&person_id).await?.into_iter().map(Into::into).collect())
     }
 
     /// The link that adds this person as a contact.

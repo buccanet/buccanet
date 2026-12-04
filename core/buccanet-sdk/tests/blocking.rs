@@ -1,0 +1,64 @@
+//! Blocking and unblocking a person between devices on a real relay. Start a local relay, then run
+//! `BUCCANET_TEST_RELAY=http://127.0.0.1:8758 cargo test -p buccanet-sdk --test blocking -- --ignored`.
+
+mod common;
+
+use std::time::Duration;
+
+use buccanet_sdk::{Client, ClientEvent, DeviceKind, RoomPolicy};
+
+use common::{device, first, running, within};
+
+/// `adder` adds the person of `added` by a friend name it leaves; returns that person's id.
+async fn befriend(adder: &Client, added: &Client) -> String {
+    let handle = added.create_handle().await.unwrap();
+    let contacts = adder.claim_handle(&handle.name).await.unwrap();
+    contacts.into_iter().find(|contact| contact.name == added.name()).expect("the claim adds the person").person_id
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_blocked_persons_invitation_is_refused_and_the_one_after_the_unblock_arrives() {
+    let ((ada, mut ada_events), (bob, _bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let bob_id = befriend(&ada, &bob).await;
+    let ada_id = befriend(&bob, &ada).await;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+
+    let contacts = ada.block(&bob_id).await.unwrap();
+    assert!(contacts.is_empty(), "a blocked person is no contact: {contacts:?}");
+    let blocked = ada.blocked().await;
+    assert_eq!(blocked.iter().map(|contact| (contact.person_id.as_str(), contact.blocked)).collect::<Vec<_>>(), [(bob_id.as_str(), true)]);
+
+    let refused = bob.open_direct(&ada_id).await.unwrap();
+    let arrived = within(&mut ada_events, Duration::from_secs(5), |event| match event {
+        ClientEvent::Invited { invitation } => Some(invitation.room_id),
+        ClientEvent::JoinedRoom { room } => Some(room.room_id),
+        _ => None,
+    })
+    .await;
+    assert_eq!(arrived, None, "the invitation of a blocked person is dropped");
+    assert!(ada.invitations().await.is_empty());
+
+    let contacts = ada.unblock(&bob_id).await.unwrap();
+    assert_eq!(
+        contacts.iter().map(|contact| contact.person_id.as_str()).collect::<Vec<_>>(),
+        [bob_id.as_str()],
+        "Bob was a contact, so he is one again"
+    );
+    assert!(ada.blocked().await.is_empty());
+    assert!(ada.unblock(&bob_id).await.is_err(), "a person not blocked cannot be unblocked");
+
+    // A contact's invitation is taken at once, with no answer to give.
+    let group = bob.create_room(Some("After".into()), RoomPolicy { approval: true, ..RoomPolicy::default() }).await.unwrap();
+    bob.invite_contacts(&group.room_id, std::slice::from_ref(&ada_id)).await.unwrap();
+    let joined = first(&mut ada_events, |event| match event {
+        ClientEvent::JoinedRoom { room } => Some(room.room_id),
+        ClientEvent::Invited { invitation } => panic!("Bob's invitation waits for an answer: {invitation:?}"),
+        _ => None,
+    })
+    .await;
+    assert_eq!(joined, group.room_id);
+    assert!(ada.rooms().await.iter().all(|room| room.room_id != refused.room_id), "the refused invitation stays refused");
+    ada_run.abort();
+    bob_run.abort();
+}

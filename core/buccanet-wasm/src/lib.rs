@@ -253,9 +253,14 @@ impl BuccanetClient {
         to_js(&self.client.activity(&room_id))
     }
 
-    /// The persons the person here chose as contacts.
+    /// The persons the person here chose as contacts, without the persons blocked.
     pub async fn contacts(&self) -> JsResult<JsValue> {
         to_js(&self.client.contacts().await)
+    }
+
+    /// The persons blocked, each with `blocked` set.
+    pub async fn blocked(&self) -> JsResult<JsValue> {
+        to_js(&self.client.blocked().await)
     }
 
     /// Adds a person met in a room, by the person id its members show.
@@ -277,6 +282,11 @@ impl BuccanetClient {
 
     pub async fn block(&self, person_id: String) -> JsResult<JsValue> {
         to_js(&self.client.block(&person_id).await.map_err(sdk_error)?)
+    }
+
+    /// Lifts a block on every device of the person; a person that was a contact is one again.
+    pub async fn unblock(&self, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.unblock(&person_id).await.map_err(sdk_error)?)
     }
 
     /// The link that adds this person as a contact.

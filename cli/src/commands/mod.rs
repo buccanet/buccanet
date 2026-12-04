@@ -200,12 +200,12 @@ pub enum Command {
         #[arg(long, env = "BUCCANET_RELAY", default_value = DEFAULT_RELAY)]
         relay: String,
     },
-    /// List a profile's contacts.
+    /// List a profile's contacts, then the persons it blocked.
     Contacts {
         #[arg(long, short)]
         profile: String,
     },
-    /// Add, remove or block a contact, or print the link that adds this profile's person.
+    /// Add, remove, block or unblock a contact, or print the link that adds this profile's person.
     Contact {
         #[arg(long, short)]
         profile: String,

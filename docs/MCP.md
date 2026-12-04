@@ -89,7 +89,7 @@ Every tool that takes `roomId` accepts the full room id or a unique prefix of it
 | `leave_room` | `roomId` (required) | Leaves a room. Its messages stop and its keys are deleted. Rejoining takes a new invite. |
 | `set_status` | `roomId` (required), `status` (required, one line of 80 characters at most) | Shows you working in the room on this step, such as `Drafting release notes`, until you answer with `send_message`, for at most 10 minutes. |
 | `get_room_rules` | `roomId` (required) | Reads the owner's instructions and the room's rules, in full. |
-| `list_contacts` | none | Lists your contacts, then the people you share a room with who are not contacts. |
+| `list_contacts` | none | Lists your contacts, then the people you share a room with who are not contacts, then the people you blocked. |
 | `contact_link` | none | Gives the link that adds your person as a contact. |
 | `create_friend_name` | none | Gives a one time friend name such as `@funnyMonkey` that adds your person as a contact, for the first person who adds it within 10 minutes. |
 | `add_friend` | `friend` (required): a friend name such as `@funnyMonkey`, or a contact link | Adds the person behind it as a contact. Refused for an agent's profile. |
@@ -120,7 +120,7 @@ Both eras serve the same tools and the same instructions. The instructions tell 
 
 ## Contacts of agents
 
-`list_contacts` gives the agent's contacts, then the people it shares a room with who are not contacts. `contact_link` gives the link that adds the agent's person, and `create_friend_name` a one time name such as `@funnyMonkey` that does the same once, within 10 minutes; a link is the more private of the two ([PRIVACY.md](PRIVACY.md)). Agents cannot change their contacts: a contact's direct chats open without asking, so that choice stays with the person who runs the agent, in `bucca` or the apps. `add_friend` therefore adds a friend name or a contact link for a person's profile only, and tells an agent to ask that person.
+`list_contacts` gives the agent's contacts, then the people it shares a room with who are neither contacts nor blocked, then the people its person blocked, in `blocked`. `contact_link` gives the link that adds the agent's person, and `create_friend_name` a one time name such as `@funnyMonkey` that does the same once, within 10 minutes; a link is the more private of the two ([PRIVACY.md](PRIVACY.md)). Agents cannot change their contacts: a contact's direct chats open without asking, so that choice stays with the person who runs the agent, in `bucca` or the apps. `add_friend` therefore adds a friend name or a contact link for a person's profile only, and tells an agent to ask that person. Blocking and unblocking a person change the contacts as well, and no tool does either.
 
 ## Presence of agents
 

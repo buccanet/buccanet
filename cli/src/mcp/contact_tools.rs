@@ -1,8 +1,8 @@
-//! The contact tools of an agent: who it knows, the link and the one time friend name that add its
-//! person as a contact, a direct chat with a person, and contacts invited into a room. Changing the
-//! contacts stays with the person who runs the agent, in `bucca` or the apps: a contact's direct
-//! chats open without asking, so a member must not talk an agent into one. `add_friend` therefore
-//! works for a person's profile only.
+//! The contact tools of an agent: who it knows and who it blocked, the link and the one time friend
+//! name that add its person as a contact, a direct chat with a person, and contacts invited into a
+//! room. Changing the contacts, blocks included, stays with the person who runs the agent, in
+//! `bucca` or the apps: a contact's direct chats open without asking, so a member must not talk an
+//! agent into one, or out of a block. `add_friend` therefore works for a person's profile only.
 
 use buccanet_sdk::DeviceKind;
 use serde_json::{Value, json};
@@ -19,7 +19,12 @@ const AGENTS_ADD_NO_CONTACT: &str = "Agents cannot change their contacts: a cont
 pub fn definitions(room: &Value) -> Vec<Value> {
     let person = json!({ "type": "string", "description": "The person's name or person id, as list_contacts gives it" });
     vec![
-        tool("list_contacts", "Your contacts, then the people you share a room with who are not contacts.", json!({}), &[]),
+        tool(
+            "list_contacts",
+            "Your contacts, then the people you share a room with who are not contacts, then the people you blocked.",
+            json!({}),
+            &[],
+        ),
         tool("contact_link", "The link that adds you as a contact, to give your owner or another person.", json!({}), &[]),
         tool(
             "create_friend_name",
@@ -65,25 +70,34 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> ToolOutput {
 }
 
 async fn list_contacts(ctx: &ToolContext) -> ToolOutput {
-    let contacts = ctx.client.contacts().await;
+    let (contacts, blocked) = (ctx.client.contacts().await, ctx.client.blocked().await);
+    let known: Vec<&String> = contacts.iter().chain(&blocked).map(|contact| &contact.person_id).collect();
+    let met = met_elsewhere(ctx, &known).await;
+    let listed =
+        |label: &str, contact: &buccanet_sdk::Contact| format!("{label} {} ({})", text::line(&contact.name), kind_label(contact.kind));
+    let mut lines: Vec<String> = contacts.iter().map(|contact| listed("contact", contact)).collect();
+    lines.extend(met.iter().map(|member| format!("met {} ({}) {}", text::line(&member.name), kind_label(member.kind), member.device_id)));
+    lines.extend(blocked.iter().map(|contact| listed("blocked", contact)));
+    let summary = if lines.is_empty() { "No contacts yet.".to_string() } else { lines.join("\n") };
+    ToolOutput::ok(summary, json!({ "contacts": contacts, "met": met, "blocked": blocked }))
+}
+
+/// The members of the agent's rooms, one per person, who are neither the agent nor among `known`.
+async fn met_elsewhere(ctx: &ToolContext, known: &[&String]) -> Vec<buccanet_sdk::MemberInfo> {
     let me = ctx.client.device_id();
     let mut met: Vec<buccanet_sdk::MemberInfo> = Vec::new();
     for room in ctx.client.rooms().await {
         for member in room.members {
-            let contact = member.person_id.as_ref().is_some_and(|person| contacts.iter().any(|known| &known.person_id == person));
+            let listed = member.person_id.as_ref().is_some_and(|person| known.contains(&person));
             let seen = met
                 .iter()
-                .any(|known| known.device_id == member.device_id || (known.person_id.is_some() && known.person_id == member.person_id));
-            if member.device_id != me && !contact && !seen {
+                .any(|other| other.device_id == member.device_id || (other.person_id.is_some() && other.person_id == member.person_id));
+            if member.device_id != me && !listed && !seen {
                 met.push(member);
             }
         }
     }
-    let mut lines: Vec<String> =
-        contacts.iter().map(|contact| format!("contact {} ({})", text::line(&contact.name), kind_label(contact.kind))).collect();
-    lines.extend(met.iter().map(|member| format!("met {} ({}) {}", text::line(&member.name), kind_label(member.kind), member.device_id)));
-    let summary = if lines.is_empty() { "No contacts yet.".to_string() } else { lines.join("\n") };
-    ToolOutput::ok(summary, json!({ "contacts": contacts, "met": met }))
+    met
 }
 
 async fn create_friend_name(ctx: &ToolContext) -> ToolOutput {

@@ -28,9 +28,14 @@ pub struct Contacts {
 }
 
 impl Contacts {
-    /// True for a person that is a contact now.
+    /// True for a person that is a contact now: added, and not blocked.
     pub fn holds(&self, person_id: &str) -> bool {
-        self.entries.get(person_id).is_some_and(|entry| !entry.removed)
+        self.entries.get(person_id).is_some_and(|entry| !entry.removed && !entry.blocked)
+    }
+
+    /// True for a person whose invitations are dropped.
+    pub fn blocks(&self, person_id: &str) -> bool {
+        self.entries.get(person_id).is_some_and(|entry| entry.blocked)
     }
 
     /// Takes a change when it is newer than the one held for its person.
@@ -47,10 +52,34 @@ impl Contacts {
     }
 
     /// A change made on this device, newer than every change it has seen.
-    pub fn change(&mut self, person_id: &str, card: PersonCard, device_id: &str, removed: bool, blocked: bool) {
+    pub fn change(&mut self, person_id: &str, card: PersonCard, device_id: &str, change: ContactChange) {
+        let (removed, blocked) = change.applied(self.entries.get(person_id));
         self.lamport += 1;
         let entry = ContactEntry { card, lamport: self.lamport, changed_by: device_id.to_string(), removed, blocked };
         self.merge(person_id, entry);
+    }
+}
+
+/// What the person here does to another person's place in its contacts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContactChange {
+    Add,
+    Remove,
+    Block,
+    Unblock,
+}
+
+impl ContactChange {
+    /// The `removed` and `blocked` flags after the change. Adding takes the person in and lifts a
+    /// block; removing keeps a block; blocking and unblocking keep the contact as it stood.
+    fn applied(self, held: Option<&ContactEntry>) -> (bool, bool) {
+        let (removed, blocked) = held.map_or((true, false), |entry| (entry.removed, entry.blocked));
+        match self {
+            Self::Add => (false, false),
+            Self::Remove => (true, blocked),
+            Self::Block => (removed, true),
+            Self::Unblock => (removed, false),
+        }
     }
 }
 
@@ -91,8 +120,18 @@ pub fn card_of_link(link: &str) -> Result<PersonCard, SdkError> {
 }
 
 impl Inner {
+    /// The persons that are contacts now, by name.
     pub(crate) fn contact_list(&self) -> Vec<Contact> {
-        let entries = self.state.contacts.entries.iter().filter(|(_, entry)| !entry.removed);
+        self.contacts_where(|person_id| self.state.contacts.holds(person_id))
+    }
+
+    /// The persons blocked, by name, whether or not they were contacts before.
+    pub(crate) fn blocked_list(&self) -> Vec<Contact> {
+        self.contacts_where(|person_id| self.state.contacts.blocks(person_id))
+    }
+
+    fn contacts_where(&self, wanted: impl Fn(&str) -> bool) -> Vec<Contact> {
+        let entries = self.state.contacts.entries.iter().filter(|(person_id, _)| wanted(person_id));
         let mut contacts: Vec<Contact> = entries.map(|(person_id, entry)| contact_of(person_id, entry, &self.state.photos)).collect();
         contacts.sort_by_key(|contact| contact.name.to_lowercase());
         contacts
@@ -105,13 +144,19 @@ impl Inner {
 }
 
 impl Client {
+    /// The persons chosen as contacts. It leaves out the persons blocked, which `blocked` lists.
     pub async fn contacts(&self) -> Vec<Contact> {
         self.inner.lock().await.contact_list()
     }
 
-    /// Adds a person met in a room.
+    /// The persons blocked, each with `blocked` set, whether or not they were contacts.
+    pub async fn blocked(&self) -> Vec<Contact> {
+        self.inner.lock().await.blocked_list()
+    }
+
+    /// Adds a person met in a room. Adding a blocked person lifts the block.
     pub async fn add_contact(&self, person_id: &str) -> Result<Vec<Contact>, SdkError> {
-        self.change_contact(person_id, false, false).await
+        self.change_contact(person_id, ContactChange::Add).await
     }
 
     /// Adds the person of a contact link, once its card checks out.
@@ -129,24 +174,34 @@ impl Client {
             card.verify(&certificate_key).map_err(|error| SdkError::Invalid(error.to_string()))?;
             inner.adopt_card(card);
         }
-        self.change_contact(&person_id, false, false).await
+        self.change_contact(&person_id, ContactChange::Add).await
     }
 
+    /// Removes a contact. A blocked person stays blocked.
     pub async fn remove_contact(&self, person_id: &str) -> Result<Vec<Contact>, SdkError> {
-        self.change_contact(person_id, true, false).await
+        self.change_contact(person_id, ContactChange::Remove).await
     }
 
-    /// Blocks a person: its invitations are dropped, and it is no contact.
+    /// Blocks a person: its invitations are dropped, and it leaves the contacts until unblocked.
     pub async fn block(&self, person_id: &str) -> Result<Vec<Contact>, SdkError> {
-        self.change_contact(person_id, true, true).await
+        self.change_contact(person_id, ContactChange::Block).await
     }
 
-    async fn change_contact(&self, person_id: &str, removed: bool, blocked: bool) -> Result<Vec<Contact>, SdkError> {
+    /// Lifts a block on every device of the person. A person that was a contact when blocked is
+    /// one again. Anyone else stays out of the contacts, and its next invitation waits for an answer.
+    pub async fn unblock(&self, person_id: &str) -> Result<Vec<Contact>, SdkError> {
+        if !self.inner.lock().await.state.contacts.blocks(person_id) {
+            return Err(SdkError::Invalid("that person is not blocked".into()));
+        }
+        self.change_contact(person_id, ContactChange::Unblock).await
+    }
+
+    async fn change_contact(&self, person_id: &str, change: ContactChange) -> Result<Vec<Contact>, SdkError> {
         let (contacts, entry) = {
             let mut inner = self.inner.lock().await;
             let card = inner.card_for(person_id)?;
             let me = inner.state.identity.device_id.clone();
-            inner.state.contacts.change(person_id, card, &me, removed, blocked);
+            inner.state.contacts.change(person_id, card, &me, change);
             self.persist(&inner);
             (inner.contact_list(), inner.state.contacts.entries.get(person_id).cloned())
         };
@@ -203,16 +258,94 @@ mod tests {
     fn the_newest_change_wins_in_any_order() {
         let mut here = Contacts::default();
         let mut there = Contacts::default();
-        here.change("p", card("Ada"), "laptop", false, false);
-        there.change("p", card("Ada"), "phone", false, false);
-        there.change("p", card("Ada"), "phone", true, false);
+        here.change("p", card("Ada"), "laptop", ContactChange::Add);
+        there.change("p", card("Ada"), "phone", ContactChange::Add);
+        there.change("p", card("Ada"), "phone", ContactChange::Remove);
         let (a, b) = (here.entries["p"].clone(), there.entries["p"].clone());
         here.merge("p", b.clone());
         there.merge("p", a.clone());
         assert_eq!(here.entries["p"], there.entries["p"]);
         assert!(!here.holds("p"), "the later removal wins on both devices");
-        here.change("p", card("Ada"), "laptop", false, false);
+        here.change("p", card("Ada"), "laptop", ContactChange::Add);
         assert!(here.holds("p"), "a change after it counts over it");
+    }
+
+    /// Hands the entry `from` holds for `p` to `to`.
+    fn tell(from: &Contacts, to: &mut Contacts) -> bool {
+        to.merge("p", from.entries["p"].clone())
+    }
+
+    #[test]
+    fn a_block_and_its_lifting_reach_every_device_and_restore_the_contact() {
+        let (mut laptop, mut phone) = (Contacts::default(), Contacts::default());
+        laptop.change("p", card("Ada"), "laptop", ContactChange::Add);
+        tell(&laptop, &mut phone);
+        laptop.change("p", card("Ada"), "laptop", ContactChange::Block);
+        tell(&laptop, &mut phone);
+        assert!(phone.blocks("p") && !phone.holds("p"), "the phone takes the block");
+        phone.change("p", card("Ada"), "phone", ContactChange::Unblock);
+        tell(&phone, &mut laptop);
+        for device in [&laptop, &phone] {
+            assert!(!device.blocks("p") && device.holds("p"), "a contact before the block is one again");
+        }
+        // The block arrives after its lifting: it is older, so it changes nothing.
+        let (mut late, mut early) = (Contacts::default(), Contacts::default());
+        late.change("p", card("Ada"), "laptop", ContactChange::Block);
+        early.merge("p", late.entries["p"].clone());
+        early.change("p", card("Ada"), "phone", ContactChange::Unblock);
+        assert!(!tell(&late, &mut early), "an older block loses to the unblock made after it");
+        assert!(tell(&early, &mut late) && !late.blocks("p"));
+    }
+
+    #[test]
+    fn a_block_and_an_unblock_made_at_once_settle_the_same_way_everywhere() {
+        let (mut laptop, mut phone) = (Contacts::default(), Contacts::default());
+        laptop.change("p", card("Ada"), "laptop", ContactChange::Add);
+        tell(&laptop, &mut phone);
+        // Both devices change the person at the same Lamport time, before either hears of the other.
+        laptop.change("p", card("Ada"), "laptop", ContactChange::Block);
+        phone.change("p", card("Ada"), "phone", ContactChange::Unblock);
+        let (from_laptop, from_phone) = (laptop.entries["p"].clone(), phone.entries["p"].clone());
+        assert_eq!(from_laptop.lamport, from_phone.lamport);
+        laptop.merge("p", from_phone);
+        phone.merge("p", from_laptop);
+        assert_eq!(laptop.entries["p"], phone.entries["p"]);
+        assert!(phone.holds("p") && !phone.blocks("p"), "the tie goes to the greater device id on both devices");
+        // A block made after that lamport counts over it everywhere.
+        laptop.change("p", card("Ada"), "laptop", ContactChange::Block);
+        assert!(tell(&laptop, &mut phone) && phone.blocks("p"));
+    }
+
+    #[test]
+    fn unblocking_never_adds_a_person_that_was_no_contact() {
+        let mut contacts = Contacts::default();
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Block);
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Unblock);
+        assert!(!contacts.holds("p") && !contacts.blocks("p"));
+        // A block written before `removed` and `blocked` were apart set both: lifting it leaves the person out.
+        let mut older = card_entry(true, true);
+        older.lamport = 1;
+        contacts.merge("q", older);
+        contacts.change("q", card("Bo"), "laptop", ContactChange::Unblock);
+        assert!(!contacts.holds("q") && !contacts.blocks("q"));
+    }
+
+    #[test]
+    fn removing_a_blocked_person_keeps_the_block_and_adding_lifts_it() {
+        let mut contacts = Contacts::default();
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Add);
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Block);
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Remove);
+        assert!(contacts.blocks("p"));
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Unblock);
+        assert!(!contacts.holds("p"), "the removal made while blocked stands");
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Block);
+        contacts.change("p", card("Ada"), "laptop", ContactChange::Add);
+        assert!(contacts.holds("p") && !contacts.blocks("p"));
+    }
+
+    fn card_entry(removed: bool, blocked: bool) -> ContactEntry {
+        ContactEntry { card: card("Bo"), lamport: 0, changed_by: "old".into(), removed, blocked }
     }
 
     #[test]

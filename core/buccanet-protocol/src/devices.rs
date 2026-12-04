@@ -9,7 +9,9 @@ use crate::certificate::DeviceCertificate;
 use crate::person::{PersonCard, RosterLink};
 
 /// A change of one contact; the newest change of each person wins (its Lamport time, then the
-/// device that made it).
+/// device that made it). `removed` says whether the person is out of the contacts and `blocked`
+/// whether its invitations are dropped, each on its own, so lifting a block leaves the contact as
+/// it stood. A block written before the two were apart also set `removed`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContactEntry {

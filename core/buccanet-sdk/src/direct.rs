@@ -52,7 +52,7 @@ impl Inner {
         let LetterBody::Invitation { room_id, invite, direct, title } = &letter.body else { return Fate::Drop };
         let person_id = letter.from.about.person_id.clone();
         self.adopt_card(letter.from.clone());
-        let blocked = self.state.contacts.entries.get(&person_id).is_some_and(|entry| entry.blocked);
+        let blocked = self.state.contacts.blocks(&person_id);
         let known = self.state.rooms.contains_key(room_id) || self.state.requests.iter().any(|request| &request.room_id == room_id);
         // Two persons who opened a chat to each other at once keep the room with the smaller id.
         let superseded = *direct && self.direct_room_with(&person_id).is_some_and(|existing| room_id.as_str() >= existing.as_str());
