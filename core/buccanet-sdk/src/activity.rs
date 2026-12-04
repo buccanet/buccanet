@@ -1,9 +1,9 @@
 //! What the members of a room are doing, learned from their signals: online, away or working,
-//! typing, and how far they read. Held in memory only, never saved: it describes the moment.
+//! the step an agent at work names, typing, and how far they read. Held in memory only, never saved: it describes the moment.
 
 use std::collections::HashMap;
 
-use buccanet_protocol::signal::{PresenceState, SignalBody};
+use buccanet_protocol::signal::{PresenceState, SignalBody, step_text};
 use serde::{Deserialize, Serialize};
 
 /// A member heard from within this window is online. Heartbeats come every 45 to 75 seconds,
@@ -32,6 +32,9 @@ pub struct Activity {
     pub typing: bool,
     /// The last seq of the room the member read, when it shares it.
     pub read_seq: Option<u64>,
+    /// What an agent at work does now, such as `Drafting release notes`, while it shows working.
+    #[serde(default)]
+    pub step: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -40,6 +43,7 @@ struct Heard {
     presence_at: u64,
     typing_until: u64,
     read_seq: Option<u64>,
+    step: Option<String>,
 }
 
 impl Heard {
@@ -52,7 +56,8 @@ impl Heard {
             },
             _ => Presence::Offline,
         };
-        Activity { device_id: device_id.to_string(), presence, typing: now < self.typing_until, read_seq: self.read_seq }
+        let step = if presence == Presence::Working { self.step.clone() } else { None };
+        Activity { device_id: device_id.to_string(), presence, typing: now < self.typing_until, read_seq: self.read_seq, step }
     }
 
     /// The next moment this member's activity changes by itself.
@@ -94,8 +99,13 @@ impl Activities {
                 if let Some(seq) = read_seq {
                     heard.read_seq = Some(heard.read_seq.map_or(seq, |known| known.max(seq)));
                 }
+                if state != PresenceState::Working {
+                    heard.step = None;
+                }
                 returned = was_offline;
             }
+            // A step that is not one line of `STEP_MAX_CHARS` at most is dropped, as a sender refuses it.
+            SignalBody::Step { text } => heard.step = text.filter(|text| step_text(text).as_ref() == Some(text)),
             SignalBody::Unknown => return None,
         }
         let activity = heard.view(device_id, now);
@@ -178,6 +188,35 @@ mod tests {
         activities.heed("room", "bob", SignalBody::Read { seq: 9 }, 7_000);
         activities.heed("room", "bob", SignalBody::Read { seq: 5 }, 8_000);
         assert_eq!(activities.room("room", 8_000)[0].read_seq, Some(9));
+    }
+
+    #[test]
+    fn a_step_shows_while_its_agent_works_and_clears_once_it_stops() {
+        let mut activities = Activities::default();
+        let step = |text: &str| SignalBody::Step { text: Some(text.into()) };
+        activities.heed("room", "bot", presence(PresenceState::Working, None), 0);
+        let shown = activities.heed("room", "bot", step("Drafting release notes"), 10).unwrap().activity;
+        assert_eq!((shown.presence, shown.step.as_deref()), (Presence::Working, Some("Drafting release notes")));
+        assert_eq!(activities.heed("room", "bot", presence(PresenceState::Working, None), 20), None, "a heartbeat keeps the step");
+        let cleared = activities.heed("room", "bot", SignalBody::Step { text: None }, 30).unwrap().activity;
+        assert_eq!(cleared.step, None);
+        activities.heed("room", "bot", step("Testing"), 40);
+        let done = activities.heed("room", "bot", presence(PresenceState::Online, None), 50).unwrap().activity;
+        assert_eq!((done.presence, done.step), (Presence::Online, None));
+        activities.heed("room", "bot", presence(PresenceState::Working, None), 60);
+        assert_eq!(activities.room("room", 60)[0].step, None, "an answered step does not come back");
+        assert_eq!(activities.heed("room", "bot", step(&"a".repeat(81)), 70), None, "a step too long is dropped");
+    }
+
+    #[test]
+    fn a_step_heard_before_working_waits_for_it_and_offline_hides_it() {
+        let mut activities = Activities::default();
+        activities.heed("room", "bot", presence(PresenceState::Online, None), 0);
+        activities.heed("room", "bot", SignalBody::Step { text: Some("Reading".into()) }, 1);
+        assert_eq!(activities.room("room", 1)[0].step, None);
+        activities.heed("room", "bot", presence(PresenceState::Working, None), 2);
+        assert_eq!(activities.room("room", 2)[0].step.as_deref(), Some("Reading"));
+        assert_eq!(activities.room("room", 2 + PRESENCE_TTL_MS)[0].step, None);
     }
 
     #[test]

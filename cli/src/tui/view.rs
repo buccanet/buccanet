@@ -341,11 +341,13 @@ fn draw_members(frame: &mut Frame, app: &App, area: Rect) {
             };
             let presence = if member.device_id == me { Presence::Online } else { app.presence_of(&member.device_id) };
             let (mark, mark_color) = presence_mark(presence);
+            let step = app.step_of(&member.device_id).map(|step| format!(" · {}", text::line(step))).unwrap_or_default();
             Line::from(vec![
                 Span::styled(format!("{mark} "), Style::default().fg(mark_color)),
                 Span::styled(format!("[{}] ", kind_tag(member.kind)), Style::default().fg(DIM)),
                 Span::styled(text::line(&member.name), Style::default().fg(color)),
                 Span::styled(note, Style::default().fg(DIM)),
+                Span::styled(step, Style::default().fg(CYAN)),
             ])
         })
         .collect();

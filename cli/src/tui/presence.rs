@@ -25,6 +25,11 @@ impl App {
         self.activity_of(device_id).map_or(Presence::Offline, |activity| activity.presence)
     }
 
+    /// What an agent of the open room at work says it does now.
+    pub fn step_of(&self, device_id: &str) -> Option<&str> {
+        self.activity_of(device_id)?.step.as_deref()
+    }
+
     /// The names of the open room's members who type now.
     pub fn typing_names(&self) -> Vec<String> {
         let Some(room) = self.room() else { return Vec::new() };

@@ -15,6 +15,7 @@ pub mod crypto;
 pub mod devices;
 pub mod envelope;
 pub mod framing;
+pub mod handle;
 pub mod join_seal;
 pub mod kind;
 pub mod letter;

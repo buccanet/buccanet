@@ -1,6 +1,7 @@
-//! `bucca contacts` and `bucca contact`: the persons a profile chose as contacts, and the link
-//! that adds its own person. A contact's direct chats open without asking.
+//! `bucca contacts` and `bucca contact`: the persons a profile chose as contacts, the link that
+//! adds its own person, and one time friend names. A contact's direct chats open without asking.
 
+use buccanet_protocol::handle::HandleName;
 use buccanet_sdk::{Client, Contact};
 use clap::Subcommand;
 
@@ -11,7 +12,8 @@ use buccanet_agent::text;
 
 #[derive(Debug, Subcommand)]
 pub enum ContactAction {
-    /// Add a contact: a contact link, or the name or person id of someone you share a room with.
+    /// Add a contact: a contact link, a friend name such as @funnyMonkey, or the name or person
+    /// id of someone you share a room with.
     Add { target: String },
     /// Remove a contact, by name or person id.
     Remove { person: String },
@@ -19,6 +21,8 @@ pub enum ContactAction {
     Block { person: String },
     /// Print the link that adds this profile's person as a contact.
     Link,
+    /// Print a friend name such as @funnyMonkey that adds this profile's person once, within ten minutes.
+    Handle,
 }
 
 fn print(contacts: &[Contact]) {
@@ -50,13 +54,33 @@ pub async fn change(profile: &str, action: ContactAction) -> CommandResult {
             println!("{}", client.contact_link().await?);
             return Ok(());
         }
-        ContactAction::Add { target } if target.contains("/contact#") => client.add_contact_link(&target).await?,
-        ContactAction::Add { target } => client.add_contact(&person_of(&client, &target).await?).await?,
+        ContactAction::Handle => {
+            let handle = client.create_handle().await?;
+            println!("{}\nGive it to one person: it adds you once, until {}.", handle.name, handle.expires_at);
+            return Ok(());
+        }
+        ContactAction::Add { target } => add(&client, &target).await?,
         ContactAction::Remove { person } => client.remove_contact(&person_of(&client, &person).await?).await?,
         ContactAction::Block { person } => client.block(&person_of(&client, &person).await?).await?,
     };
     print(&contacts);
     Ok(())
+}
+
+/// Adds a contact link, a friend name, or a person met in a room. A name that starts with `@` is a
+/// friend name; another one is a friend name when nobody met carries it.
+async fn add(client: &Client, target: &str) -> Result<Vec<Contact>, Box<dyn std::error::Error>> {
+    if target.contains("/contact#") {
+        return Ok(client.add_contact_link(target).await?);
+    }
+    if target.trim_start().starts_with('@') {
+        return Ok(client.claim_handle(target).await?);
+    }
+    match person_of(client, target).await {
+        Ok(person) => Ok(client.add_contact(&person).await?),
+        Err(_) if HandleName::parse(target).is_some() => Ok(client.claim_handle(target).await?),
+        Err(error) => Err(error),
+    }
 }
 
 /// The person a name or person id names, among contacts and the people met in rooms.

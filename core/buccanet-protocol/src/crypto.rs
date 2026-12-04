@@ -1,6 +1,6 @@
 //! The primitives a client and a relay share outside MLS, from the crypto provider MLS already
 //! uses: Ed25519 signatures, HPKE (X25519, HKDF SHA-256, AES-128-GCM, the ciphersuite's own),
-//! AES-128-GCM under a shared key, and SHA-256.
+//! AES-GCM under a shared key, and SHA-256.
 
 use openmls_rust_crypto::RustCrypto;
 use openmls_traits::crypto::OpenMlsCrypto;
@@ -67,12 +67,23 @@ pub fn open(private: &[u8], info: &[u8], sealed: &Sealed) -> Result<Vec<u8>, Cry
 
 /// Bytes of an AES-128-GCM key, and of the nonce `aead_seal` puts before its ciphertext.
 pub const AEAD_KEY_BYTES: usize = 16;
+/// Bytes of an AES-256-GCM key.
+pub const AEAD_256_KEY_BYTES: usize = 32;
 const AEAD_NONCE_BYTES: usize = 12;
 
-/// AES-128-GCM under `key` with a fresh nonce, returned before the ciphertext.
+/// AES-128-GCM for a 16 byte key, AES-256-GCM for a 32 byte key.
+fn aead_type(key: &[u8]) -> Result<AeadType, CryptoError> {
+    match key.len() {
+        AEAD_KEY_BYTES => Ok(AeadType::Aes128Gcm),
+        AEAD_256_KEY_BYTES => Ok(AeadType::Aes256Gcm),
+        _ => Err(CryptoError::Provider),
+    }
+}
+
+/// AES-GCM under `key` with a fresh nonce, returned before the ciphertext.
 pub fn aead_seal(key: &[u8], aad: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
     let nonce = random(AEAD_NONCE_BYTES)?;
-    let sealed = provider().aead_encrypt(AeadType::Aes128Gcm, key, plaintext, &nonce, aad).map_err(|_| CryptoError::Provider)?;
+    let sealed = provider().aead_encrypt(aead_type(key)?, key, plaintext, &nonce, aad).map_err(|_| CryptoError::Provider)?;
     Ok([nonce, sealed].concat())
 }
 
@@ -81,7 +92,7 @@ pub fn aead_open(key: &[u8], aad: &[u8], sealed: &[u8]) -> Result<Vec<u8>, Crypt
         return Err(CryptoError::Open);
     }
     let (nonce, ciphertext) = sealed.split_at(AEAD_NONCE_BYTES);
-    provider().aead_decrypt(AeadType::Aes128Gcm, key, ciphertext, nonce, aad).map_err(|_| CryptoError::Open)
+    provider().aead_decrypt(aead_type(key)?, key, ciphertext, nonce, aad).map_err(|_| CryptoError::Open)
 }
 
 pub fn sha256(bytes: &[u8]) -> Vec<u8> {
@@ -121,5 +132,9 @@ mod tests {
         assert_eq!(aead_open(&random(AEAD_KEY_BYTES).unwrap(), b"room", &sealed), Err(CryptoError::Open));
         assert_eq!(aead_open(&key, b"room", &sealed[..12]), Err(CryptoError::Open));
         assert_ne!(aead_seal(&key, b"room", b"payload").unwrap(), sealed);
+        let long = random(AEAD_256_KEY_BYTES).unwrap();
+        assert_eq!(aead_open(&long, b"room", &aead_seal(&long, b"room", b"payload").unwrap()).unwrap(), b"payload");
+        assert_eq!(aead_open(&long[..AEAD_KEY_BYTES], b"room", &aead_seal(&long, b"room", b"payload").unwrap()), Err(CryptoError::Open));
+        assert_eq!(aead_seal(&long[..20], b"room", b"payload"), Err(CryptoError::Provider));
     }
 }

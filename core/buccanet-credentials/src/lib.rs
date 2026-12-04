@@ -241,6 +241,16 @@ pub mod context {
     pub fn letter(mailbox_id: &str, day: u64) -> Vec<u8> {
         format!("letter\0{mailbox_id}\0{day}").into_bytes()
     }
+
+    /// Leaving one time friend names during one day.
+    pub fn handle(day: u64) -> Vec<u8> {
+        format!("handle\0{day}").into_bytes()
+    }
+
+    /// Claiming one time friend names during one day.
+    pub fn handle_claim(day: u64) -> Vec<u8> {
+        format!("claim\0{day}").into_bytes()
+    }
 }
 
 #[cfg(test)]

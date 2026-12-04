@@ -22,6 +22,7 @@ fn reciprocal(body: SignalBody, privacy: &Privacy) -> Option<SignalBody> {
     match body {
         SignalBody::Typing { .. } if !privacy.share_typing => None,
         SignalBody::Read { .. } if !privacy.share_read => None,
+        SignalBody::Step { .. } if !privacy.share_presence => None,
         SignalBody::Presence { .. } if !privacy.share_presence && !privacy.share_read => None,
         SignalBody::Presence { read_seq, .. } if !privacy.share_presence => read_seq.map(|seq| SignalBody::Read { seq }),
         SignalBody::Presence { state, .. } if !privacy.share_read => Some(SignalBody::Presence { state, read_seq: None }),
@@ -102,9 +103,12 @@ mod tests {
     fn a_device_sees_only_what_it_shares() {
         let presence = SignalBody::Presence { state: PresenceState::Online, read_seq: Some(7) };
         let all = Privacy::default();
-        assert_eq!(reciprocal(presence, &all), Some(presence));
+        assert_eq!(reciprocal(presence.clone(), &all), Some(presence.clone()));
         let no_presence = Privacy { share_presence: false, ..all };
-        assert_eq!(reciprocal(presence, &no_presence), Some(SignalBody::Read { seq: 7 }));
+        assert_eq!(reciprocal(presence.clone(), &no_presence), Some(SignalBody::Read { seq: 7 }));
+        let step = SignalBody::Step { text: Some("Testing".into()) };
+        assert_eq!(reciprocal(step.clone(), &no_presence), None);
+        assert_eq!(reciprocal(step.clone(), &Privacy { share_read: false, ..all }), Some(step));
         let no_read = Privacy { share_read: false, ..all };
         assert_eq!(reciprocal(presence, &no_read), Some(SignalBody::Presence { state: PresenceState::Online, read_seq: None }));
         assert_eq!(reciprocal(SignalBody::Typing { active: true }, &Privacy { share_typing: false, ..all }), None);

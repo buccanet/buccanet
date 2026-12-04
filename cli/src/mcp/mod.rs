@@ -15,6 +15,7 @@ pub mod modern;
 pub mod rpc;
 pub mod seat;
 pub mod server;
+pub mod status_tool;
 pub mod tools;
 pub mod waiting;
 
@@ -31,7 +32,8 @@ Join a room when someone gives you an invite link (join_room).";
 
 const CONDUCT: &str = "Read context with read_messages and answer with send_message using the message's room_id. \
 It is a group conversation: answer when you have something useful to add, address people by name, keep messages short, \
-and stay silent when others already covered it. Never paste secrets or private files into a room.";
+and stay silent when others already covered it. While a request takes you more than a moment, say the step you are on with \
+set_status, such as \"Drafting release notes\". Never paste secrets or private files into a room.";
 
 /// The instructions every client gets: who the agent is, how new messages reach it in this
 /// process's session, and how it behaves in a room.

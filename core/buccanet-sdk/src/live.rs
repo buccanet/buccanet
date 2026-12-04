@@ -1,6 +1,7 @@
 //! What a device holds while it is online, beyond the rooms' logs: the signal key of each epoch,
-//! the counters that order signals, its own presence, the rooms where its agent works, when each
-//! room hears its next heartbeat, and what the members are doing. Never saved.
+//! the counters that order signals, its own presence, the rooms where its agent works and the step
+//! it names there, when each room hears its next heartbeat, and what the members are doing. Never
+//! saved.
 
 use std::collections::HashMap;
 
@@ -26,6 +27,12 @@ fn drawn((low, high): (u64, u64)) -> u64 {
     rand::thread_rng().gen_range(low..high)
 }
 
+/// This device's agent at work in a room: until when, and the step it names, if any.
+struct Working {
+    until: u64,
+    step: Option<String>,
+}
+
 #[derive(Default)]
 pub struct Live {
     pub activities: Activities,
@@ -33,7 +40,7 @@ pub struct Live {
     sent: HashMap<(String, u64), u64>,
     heard: HashMap<(String, u64, String), u64>,
     away: bool,
-    working: HashMap<String, u64>,
+    working: HashMap<String, Working>,
     due: HashMap<String, u64>,
     /// When this device last said it types in each room.
     typing: HashMap<String, u64>,
@@ -77,12 +84,23 @@ impl Live {
         self.away = away;
     }
 
+    /// At work in a room from `now`, with no step yet, or done.
     pub fn set_working(&mut self, room_id: &str, working: bool, now: u64) {
         if working {
-            self.working.insert(room_id.to_string(), now + WORKING_MAX_MS);
+            self.working.insert(room_id.to_string(), Working { until: now + WORKING_MAX_MS, step: None });
         } else {
             self.working.remove(room_id);
         }
+    }
+
+    /// At work in a room from `now` on `step`.
+    pub fn set_step(&mut self, room_id: &str, step: String, now: u64) {
+        self.working.insert(room_id.to_string(), Working { until: now + WORKING_MAX_MS, step: Some(step) });
+    }
+
+    /// The step this device's agent names in a room while it works there.
+    pub fn step(&self, room_id: &str, now: u64) -> Option<String> {
+        self.working.get(room_id).filter(|working| working.until > now).and_then(|working| working.step.clone())
     }
 
     /// Whether to tell a room that this device types or stopped: a start goes at most once per
@@ -103,7 +121,7 @@ impl Live {
     /// What this device's heartbeat in a room says.
     pub fn state(&self, room_id: &str, now: u64) -> PresenceState {
         match self.working.get(room_id) {
-            Some(until) if *until > now => PresenceState::Working,
+            Some(working) if working.until > now => PresenceState::Working,
             _ if self.away => PresenceState::Away,
             _ => PresenceState::Online,
         }
@@ -199,5 +217,19 @@ mod tests {
         assert_eq!(live.state("a", 1), PresenceState::Working);
         assert_eq!(live.state("b", 1), PresenceState::Away);
         assert_eq!(live.state("a", WORKING_MAX_MS), PresenceState::Away);
+    }
+
+    #[test]
+    fn a_step_lasts_while_working_and_a_new_task_starts_without_one() {
+        let mut live = Live::default();
+        live.set_step("a", "Drafting".into(), 0);
+        assert_eq!((live.state("a", 1), live.step("a", 1).as_deref()), (PresenceState::Working, Some("Drafting")));
+        assert_eq!(live.step("a", WORKING_MAX_MS), None, "the step ends with the work");
+        live.set_step("a", "Testing".into(), 0);
+        live.set_working("a", true, 5);
+        assert_eq!((live.state("a", 6), live.step("a", 6)), (PresenceState::Working, None));
+        live.set_step("a", "Testing".into(), 7);
+        live.set_working("a", false, 8);
+        assert_eq!((live.state("a", 9), live.step("a", 9)), (PresenceState::Online, None));
     }
 }

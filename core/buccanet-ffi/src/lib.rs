@@ -190,6 +190,16 @@ impl BuccanetClient {
         Ok(self.client.contact_link().await?)
     }
 
+    /// Leaves this person's card on the relay under a fresh friend name, for its first claim within ten minutes.
+    pub async fn create_handle(&self) -> Result<Handle, BuccanetError> {
+        Ok(self.client.create_handle().await?.into())
+    }
+
+    /// Takes the card left under a friend name such as `@funnyMonkey` and adds its person as a contact.
+    pub async fn claim_handle(&self, name: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.claim_handle(&name).await?.into_iter().map(Into::into).collect())
+    }
+
     /// The direct chat with a person, opened now when there is none.
     pub async fn open_direct(&self, person_id: String) -> Result<RoomInfo, BuccanetError> {
         Ok(self.client.open_direct(&person_id).await?.into())

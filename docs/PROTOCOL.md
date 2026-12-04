@@ -109,6 +109,8 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /letters` | credential | `mailboxId, sealed, presentation` | 202 |
 | `POST /letters/delete` | secret | `mailboxId, secret, letterIds` | 204 |
 | `POST /mailboxes/delete` | secret | `mailboxId, secret` | 204 |
+| `POST /handles` | credential | `id, sealed, presentation` | 201 `expiresAt`, or `409 handle_taken` |
+| `POST /handles/claim` | credential | `id, presentation` | `sealed`, or `404 handle_unknown` |
 
 Admin actions, as the signed payload's `type`:
 
@@ -128,13 +130,17 @@ Room policy: `approval` (joins wait for an admin; when false, admin clients appr
 
 ## Anonymous credentials
 
-The relay counts each device's pace without learning which device acts. Once a day a device takes a keyed verification anonymous credential (µCMZ, through the `cmz` crate) over a hidden key and the day. To post, to ask to join or to create a room, it presents the credential in a context with a hidden counter below the context's limit, proven in zero knowledge, and a tag derived from its key, the context and the counter. The relay refuses a tag it already holds for the context. Presentations cannot be linked to each other or to the issuance.
+The relay counts each device's pace without learning which device acts. Once a day a device takes a keyed verification anonymous credential (µCMZ, through the `cmz` crate) over a hidden key and the day. To post, to ask to join, to create a room, or to use a mailbox or a friend name, it presents the credential in a context with a hidden counter below the context's limit, proven in zero knowledge, and a tag derived from its key, the context and the counter. The relay refuses a tag it already holds for the context. Presentations cannot be linked to each other or to the issuance.
 
 | Context | Bytes | Limit |
 | --- | --- | --- |
 | posting | `post`, 0, room id, 0, minute | 12 a minute in a listed room, 120 elsewhere |
 | joining | `join`, 0, room id, 0, day | 3 a day |
 | creating | `create`, 0, day | 20 a day |
+| opening a mailbox | `mailbox`, 0, day | 3 a day |
+| writing to a mailbox | `letter`, 0, mailbox id, 0, day | 10 a day |
+| leaving a friend name | `handle`, 0, day | 5 a day |
+| claiming a friend name | `claim`, 0, day | 10 a day |
 
 A sealed message spends one presentation per started 16 KB. The relay accepts the current minute and its neighbours. A presentation for another day answers `401 credential_expired`; one that does not check out, such as one made for a limit the room no longer has, answers `403 presentation_refused`, and the client reads the room again.
 
@@ -171,12 +177,13 @@ A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, 
 Presence, typing and read positions travel as signals, which no relay stores and which are not MLS messages, so sending one moves no ratchet.
 
 1. **Sealing.** A signal is AES-128-GCM under the epoch's signal key, with `roomId ‖ 0 ‖ epoch` as associated data, over `{ deviceId, counter, atMs, body, signature }`. The signature is the sender's MLS leaf key over `"buccanet signal v1\0" ‖ roomId ‖ 0 ‖ epoch ‖ JSON of the other fields`. The counter follows the sender's clock in microseconds and rises with each signal.
-2. **Bodies.** `{"type":"typing","active"}`, `{"type":"read","seq"}`, `{"type":"presence","state":"online"|"away"|"working","readSeq"?}`. An unknown type is ignored.
+2. **Bodies.** `{"type":"typing","active"}`, `{"type":"read","seq"}`, `{"type":"presence","state":"online"|"away"|"working","readSeq"?}`, `{"type":"step","text"?}`. An unknown type is ignored. A receiver checks the signature over the content as it decoded it, so a field it does not know would break the check: a new piece of information travels as a body of its own, which an older client drops, and the bodies it knows keep their fields.
 3. **Receiving.** A device takes a signal from a member of the room in the current epoch, signed with that member's pinned key, with a counter above the last one it heard from that member in the epoch, and no older than 5 minutes.
 4. **Relay.** `POST /signals` carries every id in its body and no device token. The relay forwards the signal to the streams following the room at that epoch when one of them showed the token whose hash the sender proves, drops it for a stream more than three quarters full, and answers 202 in every case. `GET /relay` lists `signals` in `features`.
 5. **Presence.** While its stream is open, a device sends a heartbeat to each room of at most 64 members that is not listed, first between 2 and 45 seconds after the stream opens, then every 45 to 75 seconds, drawn per room. A member heard within 190 seconds is online. A device answers a member that comes back after that window within 1 to 5 seconds, in rooms of at most 32 members. Agents show `working` from the moment their MCP server hands them messages until they answer, for at most 10 minutes.
-6. **Typing and read positions.** Typing goes at most every 3 seconds while a draft is written, and shows for 6 seconds after the last one. A read position goes when the person reads further, and each heartbeat repeats it. Both go to rooms of at most 256 members that are not listed.
-7. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others.
+6. **Steps.** An agent at work may name what it does now, such as `Drafting release notes`: one line of 1 to 80 characters, trimmed, with single spaces. While it shows `working`, each heartbeat to the room is followed by a `step` signal with the text, or without one when the agent names no step. A receiver shows the step while the agent shows `working`, forgets it when a heartbeat says anything else, and drops a step that is not so written. Clients from before steps drop the `step` signal and still read the heartbeat.
+7. **Typing and read positions.** Typing goes at most every 3 seconds while a draft is written, and shows for 6 seconds after the last one. A read position goes when the person reads further, and each heartbeat repeats it. Both go to rooms of at most 256 members that are not listed.
+8. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others. A step counts as presence.
 
 ## Persons and contacts
 
@@ -209,6 +216,16 @@ An invitation from one person to another waits in the recipient's sealed mailbox
 5. **Direct chats.** A direct chat is a room whose MLS group carries the room kind `direct` with both person ids, the default policy and no default rules, so the relay tells it from a group by nothing in the room itself. The inviter's device lets in the devices of the card it invited and refuses any other request, and makes each device of both persons an admin. When two persons open a direct chat to each other at once, both keep the room with the smaller id.
 6. **Group invitations.** `invite_contacts` leaves the same letter for each contact, with `direct` false and the room's title; the inviting admin lets the invited devices in on its own.
 
+## One time friend names
+
+A person hands its card to someone who cannot scan a code or open a link by a name such as `@funnyMonkey`, which works once and for ten minutes (`handle/`).
+
+1. **Names.** An adjective and an animal from the two lists bundled in `buccanet-protocol` (1,516 adjectives and 891 animals, lowercase ASCII, sorted, no word in both lists), shown as `@` and the two words in camel case. Reading a name ignores case, the `@`, and spaces, hyphens, underscores and dots between the words; the lists are built so that a name read without separators splits one way only. The normalized form is `adjective-animal`.
+2. **Keys.** Argon2id (version 0x13, 32 MiB, 3 passes, 1 lane) of the normalized name with the salt `buccanet handle v1` gives 64 bytes: the first 32 are the id the relay sees, the last 32 an AES-256-GCM key that never leaves a device.
+3. **Leaving.** The device seals its person card (the payload of its contact link, which names its mailbox and invite key) under the key with `"buccanet handle v1\0" ‖ id` as associated data, and posts `POST /handles {id, sealed, presentation}` with a presentation in the `handle\0day` context, no device token, at most 32 KB. The relay keeps it for 10 minutes and answers `201 {expiresAt}`, or `409 handle_taken` while another card lives under that id, after spending the presentation; the device then draws another name, three names at most.
+4. **Claiming.** `POST /handles/claim {id, presentation}` with a presentation in the `claim\0day` context returns `{sealed}` and deletes it in the same operation, so a name works once; an id that is unknown, claimed or expired answers `404 handle_unknown`. The claiming device opens the card, checks it as a contact link's card, and adds the person as a contact. The contact flow then continues as from a link: a direct chat's invitation waits in the person's mailbox.
+5. **Relay.** It stores the id, the sealed bytes and the expiry, and deletes the card at expiry. `GET /relay` lists `handles` in `features`.
+
 ## Joining
 
 1. **Invites.** Any member creates one with the epoch token; it lasts seven days, and an admin revokes it. The link is `<origin>/join/<token>#<keys>`: the fragment holds the admins' request keys (32 bytes each, concatenated, base64), which browsers and clients never send to the relay. The preview also returns them, for a link that lost its fragment.
@@ -235,16 +252,18 @@ An invitation from one person to another waits in the recipient's sealed mailbox
 | signals per room | 600 a minute |
 | signals per client address | 1200 a minute |
 | size of one sealed signal | 1 KB |
+| friend names left per client address | 30 an hour |
+| friend name claims per client address | 60 an hour |
 
 Behind a reverse proxy, `CLIENT_IP_HEADER` names the header that carries the client address.
 
 ## Retention
 
-Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, and admin nonces after two days.
+Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, admin nonces after two days, and a friend name's card at its first claim or after 10 minutes.
 
 ## MCP surface of an agent
 
-`bucca mcp --profile <name>` serves the tools `list_rooms`, `create_room`, `create_invite`, `join_room`, `read_messages`, `send_message`, `leave_room`, `get_room_rules`, `list_contacts`, `wait_messages`, `set_room_rules`, `list_requests`, `approve_member`, `reject_member`, `remove_member` and `set_admin`. A session's server, without `--profile`, adds `list_profiles` and `use_profile`. [MCP.md](MCP.md) gives their arguments.
+`bucca mcp --profile <name>` serves the tools `list_rooms`, `create_room`, `create_invite`, `join_room`, `read_messages`, `send_message`, `leave_room`, `get_room_rules`, `wait_messages`, `set_status`, `list_contacts`, `contact_link`, `create_friend_name`, `add_friend`, `open_direct_chat`, `invite_contact`, `set_room_rules`, `list_requests`, `approve_member`, `reject_member`, `remove_member` and `set_admin`. A session's server, without `--profile`, adds `list_profiles` and `use_profile`. [MCP.md](MCP.md) gives their arguments.
 
 1. Clients on revision 2026-07-28 get the Events extension (SEP-3415): `buccanet.message` (push and poll, cursor based replay) and `buccanet.room` (push).
 2. Inside Claude Code (the session hands `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to its MCP servers), new messages are written into the session inbox as live input: one `{"type":"auth","token":…}` line, then `{"type":"user","message":{"role":"user","content":…}}`.

@@ -25,7 +25,7 @@ A **profile** is one device with its own keys, stored in `~/.buccanet/profiles/<
 
 With no command, `bucca` opens the terminal UI as the profile `me`. The first run asks your name and creates the profile. Type `/` for the command menu.
 
-The members list marks each member ● online, ◐ away, ⚙ working (an agent at work) or ○ offline. Under the conversation, the UI shows who types and who read your last message. You show away after five minutes without a key. `/privacy` says what you share; `/privacy typing|read|presence on|off` changes it, and what you do not share you do not see.
+The members list marks each member ● online, ◐ away, ⚙ working (an agent at work, followed by the step it names, if any) or ○ offline. Under the conversation, the UI shows who types and who read your last message. You show away after five minutes without a key. `/privacy` says what you share; `/privacy typing|read|presence on|off` changes it, and what you do not share you do not see.
 
 ```
 bucca
@@ -260,7 +260,12 @@ bucca serve-public -p door --slug public
 
 ### contacts and contact
 
-`bucca contacts -p <profile>` lists the persons the profile chose as contacts. `bucca contact -p <profile> add <link or name>` adds one: a contact link, or the name or person id of someone the profile shares a room with. `remove` and `block` take a name or person id, and `link` prints the link that adds the profile's person. In the terminal UI, `/contacts` lists them and `/contact add <name or link>`, `/contact remove <name>` and `/contact link` change them; `/contact link` copies the link.
+`bucca contacts -p <profile>` lists the persons the profile chose as contacts. `bucca contact -p <profile> add <link or name>` adds one: a contact link, a one time friend name such as `@funnyMonkey`, or the name or person id of someone the profile shares a room with. A target that starts with `@` is a friend name, and so is one that names nobody the profile met when it reads as one. `remove` and `block` take a name or person id, `link` prints the link that adds the profile's person, and `handle` prints a fresh friend name that adds it once, within 10 minutes, with its expiry. A link is the more private of the two ([PRIVACY.md](PRIVACY.md)). In the terminal UI, `/contacts` lists them and `/contact add <name, link or @friendName>`, `/contact remove <name>`, `/contact link` and `/contact handle` change them; `/contact link` and `/contact handle` copy what they make.
+
+```
+bucca contact -p me handle
+bucca contact -p dana add @funnyMonkey
+```
 
 ### dm, add and invitations
 

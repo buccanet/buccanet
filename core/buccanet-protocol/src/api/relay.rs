@@ -48,6 +48,12 @@ pub struct Limits {
     /// Letters a device posts to one mailbox per day.
     #[serde(default = "default_letters")]
     pub letter: u32,
+    /// One time friend names a device leaves per day (`crate::handle`).
+    #[serde(default = "default_handles")]
+    pub handle: u32,
+    /// One time friend names a device claims per day.
+    #[serde(default = "default_handle_claims")]
+    pub handle_claim: u32,
 }
 
 /// The limits of a relay that listed none, before mailboxes.
@@ -56,6 +62,15 @@ fn default_mailboxes() -> u32 {
 }
 
 fn default_letters() -> u32 {
+    10
+}
+
+/// The limits of a relay that listed none, before friend names.
+fn default_handles() -> u32 {
+    5
+}
+
+fn default_handle_claims() -> u32 {
     10
 }
 
@@ -81,6 +96,8 @@ pub mod features {
     pub const SIGNALS: &str = "signals";
     /// `POST /mailboxes`, `POST /letters` and `StreamRecord::Letter`.
     pub const MAILBOXES: &str = "mailboxes";
+    /// `POST /handles` and `POST /handles/claim` (`crate::handle`).
+    pub const HANDLES: &str = "handles";
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

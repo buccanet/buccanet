@@ -31,6 +31,10 @@ pub mod codes {
     pub const PRESENTATION_REFUSED: &str = "presentation_refused";
     pub const INVITE_EXPIRED: &str = "invite_expired";
     pub const STALE_STATE: &str = "stale_state";
+    /// A friend name with this id is live already: the client draws another name.
+    pub const HANDLE_TAKEN: &str = "handle_taken";
+    /// No friend name with this id is live: it was never made, was claimed already or expired.
+    pub const HANDLE_UNKNOWN: &str = "handle_unknown";
     /// The relay runs a newer protocol than the client: the client updates Buccanet.
     pub const UPGRADE_REQUIRED: &str = "upgrade_required";
     pub const INTERNAL: &str = "internal";

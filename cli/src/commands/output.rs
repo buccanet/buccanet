@@ -15,7 +15,7 @@ pub fn short(id: &str) -> String {
     text::short(id, 8)
 }
 
-/// A member's activity: `activity 1a2b3c4d online, typing, read #12`.
+/// A member's activity: `activity 1a2b3c4d working, read #12: Drafting release notes`.
 fn activity_line(activity: &Activity) -> String {
     let presence = match activity.presence {
         Presence::Online => "online",
@@ -29,6 +29,9 @@ fn activity_line(activity: &Activity) -> String {
     }
     if let Some(seq) = activity.read_seq {
         line.push_str(&format!(", read #{seq}"));
+    }
+    if let Some(step) = &activity.step {
+        line.push_str(&format!(": {}", text::line(step)));
     }
     line
 }

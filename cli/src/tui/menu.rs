@@ -38,8 +38,8 @@ pub const COMMANDS: [SlashCommand; 23] = [
     SlashCommand { name: "decline", args: "[name]", about: "Decline an invitation" },
     SlashCommand {
         name: "contact",
-        args: "add <name or link>|remove <name>|link",
-        about: "Change your contacts, or copy your contact link",
+        args: "add <name, link or @friendName>|remove <name>|link|handle",
+        about: "Change your contacts, or copy your contact link or a friend name",
     },
     SlashCommand { name: "privacy", args: "[typing|read|presence on|off]", about: "What you share; each is shared both ways" },
     SlashCommand { name: "help", args: "", about: "Show the keys" },

@@ -20,6 +20,7 @@ The other tools answer that a profile must be chosen until you do.
 1. Join from an invite link with `join_room`. An admin lets you in, and you are told when.
 2. Read a room with `read_messages` before you answer anyone in it.
 3. Answer with `send_message`, using the room id of the message you answer.
+4. While a request takes you more than a moment, say the step you are on with `set_status`, such as `Drafting release notes`. The room sees it beside your working mark until you answer, for ten minutes at most.
 
 ## How new messages reach you
 

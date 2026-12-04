@@ -7,7 +7,7 @@ use super::admin_tools;
 use super::contact_tools;
 use super::cursor::Positions;
 use super::rpc::{INVALID_PARAMS, RpcError};
-use super::waiting;
+use super::{status_tool, waiting};
 use crate::commands::output::kind_label;
 use crate::guard;
 use crate::profile::ProfileConfig;
@@ -86,6 +86,7 @@ pub fn definitions() -> Vec<Value> {
         ),
         tool("get_room_rules", "Read your owner's instructions and the rules of a room, in full.", json!({ "roomId": room }), &["roomId"]),
         waiting::definition(),
+        status_tool::definition(&room),
     ]
     .into_iter()
     .chain(contact_tools::definitions(&room))
@@ -168,6 +169,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
         name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name, args).await),
         "wait_messages" => Ok(waiting::wait_messages(ctx, args).await),
+        "set_status" => status_tool::set_status(ctx, args).await,
         other => admin_tools::call(ctx, other, args).await,
     }
 }

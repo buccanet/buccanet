@@ -285,6 +285,18 @@ impl BuccanetClient {
         self.client.contact_link().await.map_err(sdk_error)
     }
 
+    /// Leaves this person's card on the relay under a fresh friend name: `{ name, expiresAt }`.
+    #[wasm_bindgen(js_name = createHandle)]
+    pub async fn create_handle(&self) -> JsResult<JsValue> {
+        to_js(&self.client.create_handle().await.map_err(sdk_error)?)
+    }
+
+    /// Takes the card left under a friend name such as `@funnyMonkey` and adds its person as a contact.
+    #[wasm_bindgen(js_name = claimHandle)]
+    pub async fn claim_handle(&self, name: String) -> JsResult<JsValue> {
+        to_js(&self.client.claim_handle(&name).await.map_err(sdk_error)?)
+    }
+
     /// The direct chat with a person, opened now when there is none.
     #[wasm_bindgen(js_name = openDirect)]
     pub async fn open_direct(&self, person_id: String) -> JsResult<JsValue> {

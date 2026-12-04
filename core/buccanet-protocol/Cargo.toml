@@ -16,6 +16,8 @@ openmls.workspace = true
 tls_codec.workspace = true
 openmls_rust_crypto.workspace = true
 openmls_traits.workspace = true
+# Derives a one time friend name's relay id and key (`handle`). Pure Rust, so it builds for WebAssembly.
+argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 openmls_basic_credential.workspace = true

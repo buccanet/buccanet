@@ -1,12 +1,13 @@
 //! `/contacts` and `/contact` in the terminal UI: the persons chosen as contacts, adding one met in
-//! the open room or from a contact link, and the link that adds the person here.
+//! the open room, from a contact link or from a friend name, and the link and the one time friend
+//! name that add the person here.
 
 use buccanet_sdk::Contact;
 
 use super::app::App;
 use buccanet_agent::text;
 
-const USAGE: &str = "Use /contact add <name or link>, /contact remove <name> or /contact link.";
+const USAGE: &str = "Use /contact add <name, link or @friendName>, /contact remove <name>, /contact link or /contact handle.";
 
 fn listed(contacts: &[Contact]) -> String {
     if contacts.is_empty() {
@@ -24,7 +25,9 @@ pub async fn run(app: &mut App, rest: &str) -> Result<String, String> {
     let (action, target) = rest.split_once(' ').map_or((rest, ""), |(action, target)| (action, target.trim()));
     let changed = match action {
         "link" => return link(app).await,
+        "handle" => return handle(app).await,
         "add" if target.contains("/contact#") => app.client.add_contact_link(target).await,
+        "add" if target.starts_with('@') => app.client.claim_handle(target).await,
         "add" => app.client.add_contact(&person_here(app, target).await?).await,
         "remove" => app.client.remove_contact(&person_known(app, target).await?).await,
         _ => return Err(USAGE.into()),
@@ -39,6 +42,14 @@ async fn link(app: &App) -> Result<String, String> {
         Ok(()) => Ok("Your contact link is copied. Whoever opens it can add you and message you.".into()),
         Err(_) => Ok(format!("Your contact link: {link}")),
     }
+}
+
+/// Copies a fresh friend name that adds the person here once.
+async fn handle(app: &App) -> Result<String, String> {
+    let handle = app.client.create_handle().await.map_err(|error| error.to_string())?;
+    let copied = arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(handle.name.clone())).is_ok();
+    let shown = if copied { format!("{} is copied", handle.name) } else { format!("Your friend name is {}", handle.name) };
+    Ok(format!("{shown}. The first person who adds it adds you, until {}.", handle.expires_at))
 }
 
 /// The person of a member of the open room, by name.

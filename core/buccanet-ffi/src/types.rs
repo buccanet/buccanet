@@ -144,6 +144,22 @@ pub struct Activity {
     pub presence: Presence,
     pub typing: bool,
     pub read_seq: Option<u64>,
+    /// What an agent at work does now, while it shows working.
+    pub step: Option<String>,
+}
+
+/// A friend name this person left on the relay, such as `@funnyMonkey`, for its first claim.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Handle {
+    pub name: String,
+    /// When the relay deletes it unclaimed, RFC 3339.
+    pub expires_at: String,
+}
+
+impl From<sdk::Handle> for Handle {
+    fn from(h: sdk::Handle) -> Self {
+        Self { name: h.name, expires_at: h.expires_at }
+    }
 }
 
 /// A device of this person.
@@ -220,7 +236,7 @@ impl From<sdk::Activity> for Activity {
             sdk::Presence::Working => Presence::Working,
             sdk::Presence::Offline => Presence::Offline,
         };
-        Self { device_id: a.device_id, presence, typing: a.typing, read_seq: a.read_seq }
+        Self { device_id: a.device_id, presence, typing: a.typing, read_seq: a.read_seq, step: a.step }
     }
 }
 

@@ -112,7 +112,7 @@ _ = Task.Run(() => client.Run());
 
 `message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only.
 
-`activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
+`activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `step`, what an agent at work says it does while it shows `working`, `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 
 ## Profile photos
 
@@ -127,7 +127,7 @@ _ = Task.Run(() => client.Run());
 
 1. `markRead(roomId, seq)` records how far the person read: it drives `unread` and `readSeq` in each room, and the members who share theirs see it.
 2. `setTyping(roomId, active)`: call it on each change of the draft, true while a message is written and false once sent or cleared. The SDK paces it.
-3. `setAway(away)`: true while the app is out of sight. Agents show `working` through `set_working(roomId, working)`, which the MCP server calls for them.
+3. `setAway(away)`: true while the app is out of sight. Agents show `working` through `set_working(room_id, working)`, which the MCP server calls for them, and name the step they are on with `set_step(room_id, step)`, such as `Drafting release notes`: one line of 1 to 80 characters, shown until `set_working(room_id, false)` or for 10 minutes. `set_working(room_id, true)` starts a new task with no step. Both are in the Rust SDK; apps read the step in `Activity.step`.
 4. `privacy()` and `setPrivacy({ shareTyping, shareRead, sharePresence })`: each is on by default and reciprocal, as in Signal.
 
 Signals travel sealed to the members online and the relay keeps none of them (`PROTOCOL.md`, "Signals").
@@ -135,6 +135,8 @@ Signals travel sealed to the members online and the relay keeps none of them (`P
 ## Persons and contacts
 
 Each member carries `personId` once its person card arrived. `contacts()` lists the persons chosen as contacts, `addContact(personId)` adds one met in a room, `addContactLink(link)` adds the person of a contact link once its card checks out, `removeContact(personId)` and `block(personId)` change the list, and `contactLink()` gives the link that adds this person. A `contactsUpdated` event carries the new list.
+
+`createHandle()` leaves this person's card on the relay under a one time friend name and returns `{ name, expiresAt }`, such as `@funnyMonkey`: the first device that claims it within 10 minutes adds this person, and nobody can after. `claimHandle(name)` takes the card left under a name, typed with or without `@`, in any case, with or without a space between the words, and adds its person as `addContactLink` does; it returns the contacts, and a name already claimed or expired fails with the code `handle_unknown`. A contact link stays the private way: [PRIVACY.md](PRIVACY.md) says what a friend name shows the relay. Swift and Kotlin call them `createHandle()` and `claimHandle(name:)` (`claimHandle(name)` in Kotlin), returning a `Handle { name, expiresAt }` record and a list of `Contact`; C# `CreateHandle()` and `ClaimHandle(name)`.
 
 `openDirect(personId)` gives the direct chat with a person, opening it when there is none: the invitation waits in the person's sealed mailbox. `inviteContacts(roomId, personIds)` invites contacts into a room the same way. Invitations from persons who are not contacts arrive as `invited` events; `invitations()` lists them, and `acceptInvitation(letterId)` and `declineInvitation(letterId)` answer them. A direct chat's `RoomInfo` carries `peer`, the other person's id.
 

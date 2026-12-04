@@ -116,7 +116,12 @@ impl Client {
 
     /// Adds the person of a contact link, once its card checks out.
     pub async fn add_contact_link(&self, link: &str) -> Result<Vec<Contact>, SdkError> {
-        let card = card_of_link(link)?;
+        self.add_card(card_of_link(link)?).await
+    }
+
+    /// Adds the person of a card handed over outside a room, a contact link or a friend name,
+    /// once the card checks out.
+    pub(crate) async fn add_card(&self, card: PersonCard) -> Result<Vec<Contact>, SdkError> {
         let person_id = card.about.person_id.clone();
         {
             let mut inner = self.inner.lock().await;

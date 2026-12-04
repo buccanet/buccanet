@@ -4,7 +4,7 @@
 //! anything: heartbeats go out, and the members' heartbeats come in on the stream.
 
 use buccanet_protocol::kind::RoomKind;
-use buccanet_protocol::signal::SignalBody;
+use buccanet_protocol::signal::{PresenceState, SignalBody, step_text};
 use futures::StreamExt;
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::future::{Either, select};
@@ -54,10 +54,19 @@ impl Client {
         }
     }
 
+    /// The heartbeat of a room: the presence, then while working the step, which a client from
+    /// before steps drops as an unknown signal.
     async fn beat(&self, room_id: &str, privacy: Privacy, now: u64) -> Result<(), SdkError> {
-        let state = self.live.lock().expect("the live state lock").state(room_id, now);
+        let (state, step) = {
+            let live = self.live.lock().expect("the live state lock");
+            (live.state(room_id, now), live.step(room_id, now))
+        };
         let read_seq = if privacy.share_read { Some(self.inner.lock().await.room(room_id)?.read_seq) } else { None };
-        self.send_signal(room_id, SignalBody::Presence { state, read_seq }).await
+        self.send_signal(room_id, SignalBody::Presence { state, read_seq }).await?;
+        match state {
+            PresenceState::Working => self.send_signal(room_id, SignalBody::Step { text: step }).await,
+            _ => Ok(()),
+        }
     }
 
     fn announce_expired(&self, now: u64) {
@@ -72,10 +81,26 @@ impl Client {
         self.live.lock().expect("the live state lock").set_away(away);
     }
 
-    /// Shows this device's agent at work in a room, or done. The room hears it at once.
+    /// Shows this device's agent at work in a room, with no step yet, or done. The room hears it at once.
     pub async fn set_working(&self, room_id: &str, working: bool) -> Result<(), SdkError> {
         let now = now_ms();
         self.live.lock().expect("the live state lock").set_working(room_id, working, now);
+        self.beat_now(room_id, now).await
+    }
+
+    /// Shows this device's agent at work in a room on `step`, such as `Drafting release notes`,
+    /// for up to ten minutes or until `set_working(room_id, false)`. The step is written on one
+    /// line and holds 1 to 80 characters. The room hears it at once.
+    pub async fn set_step(&self, room_id: &str, step: &str) -> Result<(), SdkError> {
+        let step = step_text(step).ok_or_else(|| SdkError::Invalid("a step holds 1 to 80 characters".into()))?;
+        self.inner.lock().await.room(room_id)?;
+        let now = now_ms();
+        self.live.lock().expect("the live state lock").set_step(room_id, step, now);
+        self.beat_now(room_id, now).await
+    }
+
+    /// A heartbeat to one room at once, when this device shares its presence.
+    async fn beat_now(&self, room_id: &str, now: u64) -> Result<(), SdkError> {
         let privacy = self.inner.lock().await.state.privacy;
         if !privacy.share_presence {
             return Ok(());
