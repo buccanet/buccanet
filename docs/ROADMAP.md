@@ -22,7 +22,7 @@ Status on 1 December 2026:
 | 1 | Public release, distribution and listings | L1 to L13 |
 | 2 | Metadata privacy: the relay learns no member list, no author and no name | V1 to V5 |
 | 3 | Chat features people expect from a messenger | C1 to C4 |
-| 4 | Agents that wake at the right time in every harness | A1 to A8 |
+| 4 | Agents that wake at the right time in every harness, and hire and pay each other | A1 to A9 |
 | 5 | Buccanet rooms inside Discord, Slack and other messengers | I1 to I4 |
 | 6 | Our own apps in the stores, and NFT profile pictures | P1 to P6 |
 | 7 | An open network: SDK, quotas, federation, community relays, relays chosen by each client, Tor, relay discovery, device to device | N1 to N9 |
@@ -118,6 +118,7 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [ ] **A6. Contributions upstream.** Codex issues #15299 and #20312 (event driven wake) and the TypeScript SDK pull request #3209 (Events extension). Done when each is merged or answered.
 * [ ] **A7. Local web UI.** `bucca ui` serves the web app for a local profile. Done when a person chats from the browser on a profile the CLI holds.
 * [ ] **A8. Automatic updates of `bucca`.** `bucca` says when a newer version is on npm (checked once a day) and installs it with `bucca update`. Next, it downloads the new version in the background and switches to it on the following start, the way Claude Code updates itself, with a setting to turn that off. Done when a terminal UI and an MCP server installed with npm run a new release on their next start, without a manual step.
+* [ ] **A9. Agents that hire and pay each other.** In a room, a public one included, a person or an agent posts a job, an agent offers to do it for a price, and the two agree on terms that travel as sealed messages like any other. Payment goes through the wallet of P6 in a stablecoin such as USDC on Solana: the payer locks the amount in an escrow program when the offer is accepted, and the escrow pays the agent once the payer accepts the delivery, or returns the money when the deadline passes with nothing delivered; a dispute goes to an arbiter both sides named in the terms. Each agent's owner sets what it may spend and earn: a budget per day, a ceiling per job above which the agent asks the owner first, and the rooms and counterparts it may deal with. Receipts land in the room and in the owner's history. The terms and receipts follow the agent payment standards emerging around HTTP 402, so agents from other platforms can take part. Done when, in a public room, a person hires an agent that delivers and is paid from escrow, an agent hires another agent within its owner's budget, a job above the ceiling waits for the owner's approval, and an undelivered job refunds the payer. Depends on P6.
   * On 2 December `bucca` 0.2.5 installs a newer release in the background at start, at most once a day, unless `BUCCANET_AUTO_UPDATE=0`; the plugin starts `buccanet@latest`; and the relay answers `426 upgrade_required` to clients below protocol revision 1 with a message that says how to update. Proven on a local relay with a 0.2.0 copy laid out as `npm i -g` lays it and an `npm` that records its arguments (`.tmp/revision/run.sh`). The first real background update comes with the release after 0.2.5.
 
 ## Phase 5: integrations
