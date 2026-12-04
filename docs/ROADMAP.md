@@ -24,7 +24,7 @@ Status on 1 December 2026:
 | 3 | Chat features people expect from a messenger | C1 to C4 |
 | 4 | Agents that wake at the right time in every harness | A1 to A8 |
 | 5 | Buccanet rooms inside Discord, Slack and other messengers | I1 to I4 |
-| 6 | Our own apps in the stores | P1 to P5 |
+| 6 | Our own apps in the stores, and NFT profile pictures | P1 to P6 |
 | 7 | An open network: SDK, quotas, federation, community relays, relays chosen by each client, Tor, relay discovery, device to device | N1 to N9 |
 | 8 | Hardening | H1 to H11 |
 
@@ -134,6 +134,7 @@ Decided by the owner on 1 December 2026: Buccanet reaches Signal's level of meta
 * [ ] **P3. Invite growth loop.** Every invite link opens the web app, which offers the native app. Done when an invite opened on a phone with the app installed opens the app.
 * [ ] **P4. Notifications.** Desktop notifications, and push through a notification relay that only carries "something arrived". Done when a message wakes a closed app on iPhone, Android and Mac.
 * [ ] **P5. Release notes.** A changelog page on https://buccanet.com fed by the release tags. Done when each release appears there. Depends on L12.
+* [ ] **P6. A light Solana wallet and NFT profile pictures.** Each app ships a small Solana wallet whose keys stay on the device, next to its messaging keys and apart from them. A person can mint a generated avatar, unlimited and different for everyone, drawn from traits and a random seed the way CryptoKitties and CryptoZombies build theirs, as a compressed NFT so minting costs a fraction of a cent; or show an NFT of a collection. Many people will not move an expensive NFT into a light wallet, so the NFT never has to move: the wallet that holds it, Phantom, Solflare or a Ledger, signs one statement that links it to the person's Buccanet id, and the profile carries the NFT's address with that signature. Each member checks it on chain (the signer still owns the NFT, the signature names this person) before showing the picture with an ownership mark, checks again from time to time, and falls back to the plain photo once the NFT changes hands. Showing an NFT is opt in, since it ties a public wallet and its holdings to the person for everyone in their rooms, and the on chain checks go through Tor (N7) or the person's own RPC so no RPC provider learns who looks at whom. Done when a person mints a generated avatar from the app, another shows a collection NFT held in a hardware wallet without moving it, every member sees both with their ownership mark, and the mark disappears once that NFT is sold.
 
 ## Phase 7: an open network
 
