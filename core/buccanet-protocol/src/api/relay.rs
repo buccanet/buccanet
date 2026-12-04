@@ -1,0 +1,100 @@
+//! The relay and its devices: registration, what the relay publishes about itself, and the day
+//! credentials.
+
+use serde::{Deserialize, Serialize};
+
+use crate::certificate::DeviceCertificate;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DeviceKind {
+    Human,
+    Agent,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegisterDevice {
+    /// Ed25519 public key that signs this device's MLS messages.
+    #[serde(with = "crate::b64")]
+    pub public_key: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceRegistered {
+    pub device_id: String,
+    pub token: String,
+    pub certificate: DeviceCertificate,
+}
+
+/// The limits a relay counts credential presentations against.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Limits {
+    /// Posts per device and minute in a listed room.
+    pub post_listed: u32,
+    /// Posts per device and minute in any other room.
+    pub post: u32,
+    /// Join requests per device, room and day.
+    pub join: u32,
+    /// Rooms a device creates per day.
+    pub create: u32,
+    /// A sealed message spends one presentation per this many bytes, rounded up.
+    pub bytes_per_presentation: u32,
+    /// Mailboxes a device opens per day.
+    #[serde(default = "default_mailboxes")]
+    pub mailbox: u32,
+    /// Letters a device posts to one mailbox per day.
+    #[serde(default = "default_letters")]
+    pub letter: u32,
+}
+
+/// The limits of a relay that listed none, before mailboxes.
+fn default_mailboxes() -> u32 {
+    3
+}
+
+fn default_letters() -> u32 {
+    10
+}
+
+/// What a relay publishes about itself: the keys clients check its signatures with.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RelayInfo {
+    /// Ed25519 key that signs device certificates.
+    #[serde(with = "crate::b64")]
+    pub certificate_key: Vec<u8>,
+    /// The public issuing key of the day credentials.
+    #[serde(with = "crate::b64")]
+    pub credential_key: Vec<u8>,
+    pub limits: Limits,
+    /// What this relay serves beyond rooms, joins and listings (`features`).
+    #[serde(default)]
+    pub features: Vec<String>,
+}
+
+/// Names a relay lists in `RelayInfo::features`.
+pub mod features {
+    /// `POST /signals` and `StreamRecord::Signal`.
+    pub const SIGNALS: &str = "signals";
+    /// `POST /mailboxes`, `POST /letters` and `StreamRecord::Letter`.
+    pub const MAILBOXES: &str = "mailboxes";
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IssueCredential {
+    #[serde(with = "crate::b64")]
+    pub request: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CredentialIssued {
+    #[serde(with = "crate::b64")]
+    pub reply: Vec<u8>,
+    /// Days since the Unix epoch, in UTC, that the credential holds for.
+    pub day: u64,
+}
