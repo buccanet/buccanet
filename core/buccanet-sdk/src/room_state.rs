@@ -161,6 +161,14 @@ impl RoomState {
         self.admins.iter().any(|admin| admin == device_id)
     }
 
+    /// True for a direct chat this device joined and has not introduced itself in, while it is no
+    /// admin yet. The device that let it in makes it an admin with a commit right after the
+    /// Welcome, so the device waits for that commit before it sends: a message sealed in the
+    /// Welcome's epoch would reach the relay after the commit, which refuses it as stale.
+    pub fn awaits_promotion(&self) -> bool {
+        self.peer.is_some() && !self.admin && self.announced == 0
+    }
+
     /// Takes the kind the MLS group carries, and the other person of a direct chat.
     pub fn adopt_kind(&mut self, kind: Option<RoomKind>, own_person: Option<&str>) {
         self.peer = match &kind {

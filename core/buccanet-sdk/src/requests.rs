@@ -82,27 +82,30 @@ impl Client {
     /// Passes on every member's profile, card and photo, and recent history, to a member just let in.
     pub(crate) async fn admitted(&self, room_id: &str, joiner: Option<DeviceCertificate>) -> Result<(), SdkError> {
         self.follow_room(room_id).await?;
+        let (direct, devices, promoted) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            let promoted = joiner.as_ref().is_some_and(|certificate| room.is_admin(&certificate.device_id));
+            (room.peer.is_some(), matches!(room.kind, Some(RoomKind::Devices { .. })), promoted)
+        };
+        if let Some(certificate) = joiner.as_ref().filter(|_| direct && !promoted) {
+            // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
+            // The joiner introduces itself once this commit lands, so it comes before anything else is sent.
+            self.set_admin(room_id, &certificate.device_id, true).await?;
+        }
         // Profiles and cards first, so the joiner names the sharer of the history it receives next.
         self.share_profiles(room_id).await?;
         self.share_cards(room_id).await?;
         self.share_history(room_id).await?;
         self.share_photos(room_id).await;
-        let Some(certificate) = joiner else { return Ok(()) };
-        let (direct, devices) = {
-            let inner = self.inner.lock().await;
-            let room = inner.room(room_id)?;
-            (room.peer.is_some(), matches!(room.kind, Some(RoomKind::Devices { .. })))
-        };
-        if direct {
-            // In a direct chat every device of both persons is an admin, so either side admits its own new devices.
-            return self.set_admin(room_id, &certificate.device_id, true).await.map(|_| ());
-        }
-        if devices {
+        match joiner {
             // A device let into the person's devices room is proposed for the person's roster.
-            let device = PersonDevice { device_id: certificate.device_id.clone(), public_key: certificate.public_key.clone() };
-            return self.propose_device(room_id, device, certificate).await;
+            Some(certificate) if devices => {
+                let device = PersonDevice { device_id: certificate.device_id.clone(), public_key: certificate.public_key.clone() };
+                self.propose_device(room_id, device, certificate).await
+            }
+            _ => Ok(()),
         }
-        Ok(())
     }
 
     async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {

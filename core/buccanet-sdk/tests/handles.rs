@@ -1,52 +1,12 @@
 //! One time friend names between devices on a real relay. Start a local relay, then run
 //! `BUCCANET_TEST_RELAY=http://127.0.0.1:8758 cargo test -p buccanet-sdk --test handles -- --ignored`.
 
-use std::sync::Arc;
-use std::time::Duration;
+mod common;
 
 use buccanet_protocol::api::codes;
-use buccanet_sdk::{Client, ClientEvent, ClientHost, DeviceKind};
-use futures::StreamExt;
-use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
+use buccanet_sdk::{ClientEvent, DeviceKind};
 
-/// Hands every event to the test.
-struct Events(UnboundedSender<ClientEvent>);
-
-impl ClientHost for Events {
-    fn on_event(&self, event: ClientEvent) {
-        let _ = self.0.unbounded_send(event);
-    }
-
-    fn save_state(&self, _state: Vec<u8>) {}
-}
-
-fn relay() -> String {
-    std::env::var("BUCCANET_TEST_RELAY").expect("BUCCANET_TEST_RELAY names a local relay")
-}
-
-async fn device(name: &str, kind: DeviceKind) -> (Client, UnboundedReceiver<ClientEvent>) {
-    let (sender, events) = unbounded();
-    let client = Client::register(&relay(), name, kind, Arc::new(Events(sender))).await.expect("the relay registers a device");
-    (client, events)
-}
-
-/// Follows a device's stream in the background until the test ends.
-fn running(client: &Client) -> tokio::task::JoinHandle<()> {
-    let client = client.clone();
-    tokio::spawn(async move { client.run().await })
-}
-
-/// The first event `pick` takes, within 30 seconds.
-async fn first<T>(events: &mut UnboundedReceiver<ClientEvent>, mut pick: impl FnMut(ClientEvent) -> Option<T>) -> T {
-    let wait = async {
-        loop {
-            if let Some(found) = pick(events.next().await.expect("the client keeps running")) {
-                return found;
-            }
-        }
-    };
-    tokio::time::timeout(Duration::from_secs(30), wait).await.expect("the event arrives within 30 seconds")
-}
+use common::{device, first, running};
 
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]

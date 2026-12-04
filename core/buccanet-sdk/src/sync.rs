@@ -13,8 +13,10 @@ use crate::processing::{Action, Outcome, apply_entry, left};
 const ROOMS_PER_SYNC: usize = 100;
 
 impl Client {
-    /// Reads every room's log up to its end, then the join requests this device waits on.
+    /// Takes the join requests approved meanwhile, then reads every room's log up to its end, the
+    /// rooms just joined included: a commit ordered after a Welcome lands before this device sends there.
     pub async fn sync(&self) -> Result<(), SdkError> {
+        self.check_requests().await?;
         loop {
             let reads: Vec<ReadRoom> = self.inner.lock().await.state.rooms.values().map(|room| room.unread()).collect();
             let mut read_any = false;
@@ -34,7 +36,7 @@ impl Client {
             }
         }
         self.settle_commits().await;
-        self.check_requests().await
+        Ok(())
     }
 
     /// Applies entries of one room in seq order; replays are skipped.

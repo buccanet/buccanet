@@ -173,7 +173,7 @@ fn on_commit(inner: &mut Inner, room_id: &str, commit: ReviewedCommit, next_acce
     if let Err(reason) = checked {
         return Outcome::error(format!("room {room_id}: commit refused, {reason}"));
     }
-    let (self_removed, added) = (commit.self_removed, commit.added.clone());
+    let (self_removed, added, awaited) = (commit.self_removed, commit.added.clone(), room.awaits_promotion());
     if let Err(error) = inner.mls.merge_commit(&group_id, commit) {
         return Outcome::error(format!("room {room_id}: {error}"));
     }
@@ -190,9 +190,20 @@ fn on_commit(inner: &mut Inner, room_id: &str, commit: ReviewedCommit, next_acce
         Ok(()) => reconcile(inner, room_id),
         Err(message) => Outcome::error(message),
     };
-    outcome.actions.extend([Action::Follow { room_id: room_id.into() }, Action::RefreshRoom { room_id: room_id.into() }]);
-    outcome.actions.extend(admin_duties(inner, room_id));
+    outcome.actions.extend(after_commit(inner, room_id, awaited));
     outcome
+}
+
+/// What a merged commit calls for: following the room's new epoch, reading its view, the
+/// introduction a device that just became an admin of a direct chat held back, and admin duties.
+fn after_commit(inner: &Inner, room_id: &str, awaited_promotion: bool) -> Vec<Action> {
+    let promoted = awaited_promotion && inner.state.rooms.get(room_id).is_some_and(|room| !room.awaits_promotion());
+    let mut actions = vec![Action::Follow { room_id: room_id.into() }, Action::RefreshRoom { room_id: room_id.into() }];
+    if promoted {
+        actions.push(Action::AnnounceProfile { room_id: room_id.into() });
+    }
+    actions.extend(admin_duties(inner, room_id));
+    actions
 }
 
 /// Takes the token of the epoch a merged commit opened.

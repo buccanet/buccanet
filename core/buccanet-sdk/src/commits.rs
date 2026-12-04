@@ -142,7 +142,7 @@ fn discard(inner: &mut Inner, room_id: &str) -> Result<(), SdkError> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use buccanet_protocol::access::access_hash;
     use buccanet_protocol::api::DeviceKind;
     use buccanet_protocol::control::RoomSettings;
@@ -156,7 +156,8 @@ mod tests {
 
     const GROUP: &[u8] = b"room-group";
 
-    fn device(id: &str) -> Inner {
+    /// A device that never met a relay, with no room yet.
+    pub(crate) fn device(id: &str) -> Inner {
         let mls = MlsEngine::new(id, MlsEngine::new_signer().unwrap()).unwrap();
         let identity = Identity {
             device_id: id.into(),
