@@ -13,6 +13,7 @@ use crate::client::{Client, Inner};
 use crate::commits::PendingCommit;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
+use crate::processing::Outcome;
 use crate::room_state::{OwnAdminKey, RoomState};
 
 fn crypto_error(error: impl std::fmt::Display) -> SdkError {
@@ -115,14 +116,13 @@ impl Client {
     /// Makes a member an admin of a room this device administers, or takes the role back. A
     /// room keeps at least one admin.
     pub async fn set_admin(&self, room_id: &str, device_id: &str, admin: bool) -> Result<RoomInfo, SdkError> {
-        self.retrying(|| self.commit_admins(room_id, device_id, admin)).await?;
+        let merged = self.retrying(|| self.commit_admins(room_id, device_id, admin)).await?;
+        self.deliver(merged).await;
         self.follow_room(room_id).await?;
-        let info = self.room(room_id).await?;
-        self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
-        Ok(info)
+        self.room(room_id).await
     }
 
-    async fn commit_admins(&self, room_id: &str, device_id: &str, admin: bool) -> Result<(), SdkError> {
+    async fn commit_admins(&self, room_id: &str, device_id: &str, admin: bool) -> Result<Outcome, SdkError> {
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         let group_id = room.group_id.clone();
@@ -136,12 +136,13 @@ impl Client {
     }
 
     pub async fn remove_member(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
-        self.retrying(|| self.commit_remove(room_id, device_id)).await?;
+        let merged = self.retrying(|| self.commit_remove(room_id, device_id)).await?;
+        self.deliver(merged).await;
         self.follow_room(room_id).await
     }
 
     /// Removes a member; an admin leaves the admin list in the same commit and its keys the relay.
-    async fn commit_remove(&self, room_id: &str, device_id: &str) -> Result<(), SdkError> {
+    async fn commit_remove(&self, room_id: &str, device_id: &str) -> Result<Outcome, SdkError> {
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         if !room.admin {
@@ -160,11 +161,12 @@ impl Client {
     /// Writes a room's policy and `listed` into its MLS group, its admins unchanged. The relay
     /// orders the commit as it orders a change of admins.
     pub(crate) async fn commit_settings(&self, room_id: &str, listed: bool) -> Result<(), SdkError> {
-        self.retrying(|| self.commit_control(room_id, listed)).await?;
+        let merged = self.retrying(|| self.commit_control(room_id, listed)).await?;
+        self.deliver(merged).await;
         self.follow_room(room_id).await
     }
 
-    async fn commit_control(&self, room_id: &str, listed: bool) -> Result<(), SdkError> {
+    async fn commit_control(&self, room_id: &str, listed: bool) -> Result<Outcome, SdkError> {
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         if !room.admin {

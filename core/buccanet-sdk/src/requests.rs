@@ -75,7 +75,8 @@ impl Client {
             let opened = inner.room(room_id)?.opened.iter().find(|opened| opened.request_id == request_id);
             opened.map(|opened| opened.payload.certificate.clone())
         };
-        self.retrying(|| self.commit_add(room_id, request_id)).await?;
+        let merged = self.retrying(|| self.commit_add(room_id, request_id)).await?;
+        self.deliver(merged).await;
         self.admitted(room_id, joiner).await
     }
 
@@ -108,7 +109,7 @@ impl Client {
         }
     }
 
-    async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
+    async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<Outcome, SdkError> {
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         let opened = room.opened.iter().find(|opened| opened.request_id == request_id).cloned();

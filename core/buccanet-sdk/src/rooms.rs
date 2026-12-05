@@ -182,10 +182,10 @@ impl Client {
     }
 
     /// Runs a commit again, after a sync, while another admin moved the room to a newer epoch.
-    pub(crate) async fn retrying<F, Fut>(&self, mut commit: F) -> Result<(), SdkError>
+    pub(crate) async fn retrying<T, F, Fut>(&self, mut commit: F) -> Result<T, SdkError>
     where
         F: FnMut() -> Fut,
-        Fut: Future<Output = Result<(), SdkError>>,
+        Fut: Future<Output = Result<T, SdkError>>,
     {
         let mut attempt = 1;
         loop {

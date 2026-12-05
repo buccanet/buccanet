@@ -37,23 +37,24 @@ impl PendingCommit {
 impl Client {
     /// Saves the staged commit with its room, sends it as an admin request, and merges it once
     /// the relay ordered it. A refusal drops it. Without an answer it stays pending, and the
-    /// room's log decides at the next read.
+    /// room's log decides at the next read. Returns what the merge tells the host, the room as
+    /// the commit left it, for the caller to deliver once it releases the lock.
     pub(crate) async fn post_commit(
         &self,
         inner: &mut Inner,
         room_id: &str,
         pending: PendingCommit,
         action: AdminAction,
-    ) -> Result<(), SdkError> {
+    ) -> Result<Outcome, SdkError> {
         inner.room_mut(room_id)?.pending_commit = Some(pending);
         self.persist(inner);
         match self.signed_request::<Accepted>(inner, room_id, action).await {
             Ok(accepted) => {
-                merge_own(inner, room_id, None)?;
+                let (_, outcome) = merge_own(inner, room_id, None)?;
                 let room = inner.room_mut(room_id)?;
                 room.last_seq = room.last_seq.max(accepted.seq);
                 self.persist(inner);
-                Ok(())
+                Ok(outcome)
             }
             Err(error @ SdkError::Network(_)) => Err(error),
             Err(error) => {
