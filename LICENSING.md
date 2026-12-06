@@ -19,3 +19,7 @@ Each repository carries its license text in its own `LICENSE` file.
 ## Commercial license for the relay
 
 The AGPL lets anyone run and modify the relay, provided the source of a modified relay offered as a service is published. Companies that want to run a modified relay without publishing it can buy a commercial license. See `COMMERCIAL.md` in `buccanet-relay`.
+
+## Asking about a license
+
+Open an issue in the GitHub repository concerned, for example https://github.com/buccanet/buccanet-relay/issues for the relay.
