@@ -95,7 +95,8 @@ pub async fn create(name: &str, title: Option<String>, policy: RoomPolicy) -> Co
         Access::Owner(owner) => {
             let args =
                 json!({ "title": title, "approval": policy.approval, "maxMembers": policy.max_members, "agentBurst": policy.agent_burst });
-            through_owner(&owner, "create_room", args).await?["roomId"].as_str().unwrap_or_default().to_string()
+            let created = through_owner(&owner, "create_room", args).await?;
+            created["roomId"].as_str().ok_or("the process that owns the profile returned no room id")?.to_string()
         }
     };
     println!("{room_id}");
@@ -103,14 +104,20 @@ pub async fn create(name: &str, title: Option<String>, policy: RoomPolicy) -> Co
 }
 
 pub async fn invite(name: &str, room: &str) -> CommandResult {
+    print!("{}", buccanet_sdk::invite_message(&invite_link(name, room).await?));
+    Ok(())
+}
+
+/// A fresh invite link to a room, made by the profile or by the process that owns it.
+pub async fn invite_link(name: &str, room: &str) -> Result<String, Box<dyn std::error::Error>> {
     let link = match access(name).await? {
         Access::Direct(client) => client.create_invite(&resolve_room(&client, room).await?).await?,
         Access::Owner(owner) => {
-            through_owner(&owner, "create_invite", json!({ "roomId": room })).await?["invite"].as_str().unwrap_or_default().to_string()
+            let created = through_owner(&owner, "create_invite", json!({ "roomId": room })).await?;
+            created["invite"].as_str().ok_or("the process that owns the profile returned no invite link")?.to_string()
         }
     };
-    print!("{}", buccanet_sdk::invite_message(&link));
-    Ok(())
+    Ok(link)
 }
 
 /// Where a profile asks to join: an invite link, or the slug of a listed room.
@@ -153,7 +160,8 @@ pub async fn send(name: &str, room: &str, text: &str) -> CommandResult {
             client.send_text(&resolve_room(&client, room).await?, text).await?.seq
         }
         Access::Owner(owner) => {
-            through_owner(&owner, "send_message", json!({ "roomId": room, "text": text })).await?["seq"].as_u64().unwrap_or_default()
+            let sent = through_owner(&owner, "send_message", json!({ "roomId": room, "text": text })).await?;
+            sent["seq"].as_u64().ok_or("the process that owns the profile returned no seq")?
         }
     };
     println!("{seq}");

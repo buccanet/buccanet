@@ -5,10 +5,12 @@ mod debug;
 mod delete;
 mod devices;
 mod direct;
+mod guide;
 pub mod output;
 pub mod public;
 mod report;
 pub mod run;
+mod service;
 pub mod session;
 pub mod setup;
 
@@ -190,6 +192,9 @@ pub enum Command {
     /// Own a public room as its admission service: create it and its listing, admit the joins
     /// the listing brings, remove idle and blocked members. It sends no message.
     ServePublic(public::PublicOptions),
+    /// Own an open room as a bot that answers every message a person writes there, so App
+    /// Review has someone to chat with; with --print-link, print a fresh invite link to it.
+    ServeGuide(guide::GuideOptions),
     /// Serve MCP over stdio for one agent profile, or for the session it runs in: a Claude Code
     /// session, or a client named with --client such as claude-desktop. A session chooses its
     /// profile with the list_profiles and use_profile tools.
@@ -351,6 +356,7 @@ pub async fn run(command: Command) -> CommandResult {
             run::serve_openclaw(&profile, hooks_url, run::secret("OPENCLAW_HOOKS_TOKEN", hooks_token_file)?).await
         }
         Command::ServePublic(options) => public::serve(options).await,
+        Command::ServeGuide(options) => guide::serve(options).await,
         Command::ServeBridge { profile, port, token_file } => {
             run::serve_bridge(&profile, port, run::secret("BUCCANET_BRIDGE_TOKEN", token_file)?).await
         }

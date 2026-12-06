@@ -1,6 +1,5 @@
-//! Who the admission service lets into its public room and how long it keeps quiet members.
-//! Pure: the service reads the request, the blocklist and the joins of the last minute, and acts
-//! on the verdict.
+//! Who the admission service lets into its public room. Pure: the service reads the request,
+//! the blocklist and the joins of the last minute, and acts on the verdict.
 //!
 //! A name is read as readers see it (line breaks as spaces), in NFKC without its invisible
 //! characters, word by word. Each word is compared on its confusable skeleton (Unicode UTS 39),
@@ -21,11 +20,6 @@ const RESERVED_STEMS: [&str; 8] = ["buccanet", "admin", "moderat", "operator", "
 /// Words a member's name may not hold whole, alone or plural. As starts they would refuse
 /// ordinary names such as Hostess or Model.
 const RESERVED_WORDS: [&str; 2] = ["host", "mod"];
-
-/// Above this share of its seats, in percent, the room is crowded.
-const CROWDED_PERCENT: u64 = 90;
-/// The longest a member may stay quiet in a crowded room.
-pub const CROWDED_IDLE: Duration = Duration::from_secs(3600);
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Verdict {
@@ -78,13 +72,6 @@ pub fn decide(device_id: &str, name: &str, blocklist: &[String], pace: &JoinPace
     Verdict::Admit
 }
 
-/// How long a member may stay quiet: `idle`, or [`CROWDED_IDLE`] at most once the room holds
-/// more than 90 percent of its seats, so quiet joins cannot keep it full for a day.
-pub fn idle_limit(members: usize, max_members: u32, idle: Duration) -> Duration {
-    let crowded = members as u64 * 100 > u64::from(max_members) * CROWDED_PERCENT;
-    if crowded { idle.min(CROWDED_IDLE) } else { idle }
-}
-
 /// The joins admitted in the last minute, against a cap.
 pub struct JoinPace {
     per_minute: usize,
@@ -105,8 +92,17 @@ impl JoinPace {
     }
 
     pub fn has_room(&self) -> bool {
+        self.wait().is_zero()
+    }
+
+    /// How long until the pace admits one more join: zero when it admits one now.
+    pub fn wait(&self) -> Duration {
         let now = Instant::now();
-        self.admitted.iter().filter(|at| now.duration_since(**at) < PACE_WINDOW).count() < self.per_minute
+        let recent: Vec<&Instant> = self.admitted.iter().filter(|at| now.duration_since(**at) < PACE_WINDOW).collect();
+        match recent.len().checked_sub(self.per_minute) {
+            Some(over) => PACE_WINDOW - now.duration_since(*recent[over]),
+            None => Duration::ZERO,
+        }
     }
 
     pub fn record(&mut self) {
@@ -147,21 +143,15 @@ mod tests {
     }
 
     #[test]
-    fn a_crowded_room_keeps_quiet_members_one_hour() {
-        let day = Duration::from_secs(86_400);
-        assert_eq!(idle_limit(180, 200, day), day);
-        assert_eq!(idle_limit(181, 200, day), CROWDED_IDLE);
-        assert_eq!(idle_limit(181, 200, Duration::from_secs(60)), Duration::from_secs(60));
-    }
-
-    #[test]
     fn blocklist_names_and_pace_decide_in_that_order() {
         let mut pace = JoinPace::new(1);
         let blocked = vec!["bad".to_string()];
         assert_eq!(decide("bad", "Petrel", &blocked, &pace), Verdict::Refuse("blocklisted device"));
         assert_eq!(decide("ok", "Admin", &blocked, &pace), Verdict::Refuse("reserved name"));
         assert_eq!(decide("ok", "Petrel", &blocked, &pace), Verdict::Admit);
+        assert_eq!(pace.wait(), Duration::ZERO);
         pace.record();
         assert_eq!(decide("ok2", "Tern", &blocked, &pace), Verdict::Later);
+        assert!(pace.wait() > Duration::from_secs(59) && pace.wait() <= PACE_WINDOW);
     }
 }
