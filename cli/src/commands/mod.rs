@@ -2,10 +2,12 @@
 
 pub mod contacts;
 mod debug;
+mod delete;
 mod devices;
 mod direct;
 pub mod output;
 pub mod public;
+mod report;
 pub mod run;
 pub mod session;
 pub mod setup;
@@ -250,6 +252,17 @@ pub enum Command {
         #[command(subcommand)]
         action: devices::DeviceAction,
     },
+    /// Delete a profile's device: it leaves every room and its person, the relay deletes what it
+    /// holds under it, and the profile's folder goes. Without --yes it only says so.
+    Delete {
+        #[arg(long, short)]
+        profile: String,
+        /// Delete for good.
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Report a person to the relay's operator, with messages of a room quoted.
+    Report(report::ReportOptions),
     /// Install the newest bucca the way this copy was installed.
     Update,
     /// Internal: the process that owns a Claude Code session's profile.
@@ -330,6 +343,8 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Accept { profile, invitation } => direct::answer(&profile, &invitation, true).await,
         Command::Decline { profile, invitation } => direct::answer(&profile, &invitation, false).await,
         Command::Device { profile, action } => devices::run(&profile, action).await,
+        Command::Delete { profile, yes } => delete::delete(&profile, yes).await,
+        Command::Report(options) => report::report(options).await,
         Command::Update => crate::update::run().await,
         Command::Run { harness, profile, relay, extra } => run::run(harness, profile, &relay, extra).await,
         Command::ServeOpenclaw { profile, hooks_url, hooks_token_file } => {

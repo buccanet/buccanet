@@ -29,6 +29,8 @@ pub struct Inner {
     pub mls: MlsEngine,
     /// The live stream open on the relay, to which new rooms and epochs are added.
     pub stream_id: Option<String>,
+    /// The device was deleted (`deletion.rs`): nothing is saved any more.
+    pub deleted: bool,
 }
 
 impl Inner {
@@ -126,7 +128,7 @@ impl Client {
         state.relay = Some(RelayKeys { certificate_key: info.certificate_key, credential_key: info.credential_key, limits: info.limits });
         state.certificate = Some(registered.certificate);
         pin_new(&mut state.pins, &[Leaf { device_id: state.identity.device_id.clone(), signature_key: mls.public_key() }]);
-        let mut inner = Inner { state, mls, stream_id: None };
+        let mut inner = Inner { state, mls, stream_id: None, deleted: false };
         inner.ensure_own_profile()?;
         inner.ensure_person()?;
         let client = Self::assemble(inner, host);
@@ -140,7 +142,7 @@ impl Client {
             Decoded::Current(persisted, snapshot) => {
                 check_relay_url(&persisted.identity.relay_url)?;
                 let mls = MlsEngine::restore(&persisted.identity.device_id, &persisted.identity.public_key, snapshot)?;
-                let mut inner = Inner { state: *persisted, mls, stream_id: None };
+                let mut inner = Inner { state: *persisted, mls, stream_id: None, deleted: false };
                 inner.adopt_trees()?;
                 inner
             }
@@ -198,6 +200,9 @@ impl Client {
     }
 
     pub(crate) fn persist(&self, inner: &Inner) {
+        if inner.deleted {
+            return;
+        }
         match inner.mls.snapshot().and_then(|snapshot| inner.state.encode(snapshot)) {
             Ok(bytes) => self.host.save_state(bytes),
             Err(error) => self.host.on_event(ClientEvent::Error { message: format!("state not saved: {error}") }),
@@ -252,5 +257,5 @@ fn upgraded_inner(upgraded: Upgraded) -> Result<Inner, SdkError> {
     let mut state = Persisted::new(upgraded.identity);
     state.auto_approve = upgraded.owners;
     pin_new(&mut state.pins, &[Leaf { device_id: state.identity.device_id.clone(), signature_key: mls.public_key() }]);
-    Ok(Inner { state, mls, stream_id: None })
+    Ok(Inner { state, mls, stream_id: None, deleted: false })
 }

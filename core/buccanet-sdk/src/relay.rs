@@ -1,6 +1,7 @@
 //! HTTP client of the relay API v2. The device token goes only to the routes that take it:
-//! registration, credentials and streams. Room routes carry an epoch's access token or an admin
-//! signature in their body, so nothing in a request names the device.
+//! certificates, credentials, streams, reports and the deletion of the device. Room routes carry
+//! an epoch's access token or an admin signature in their body, so nothing in a request names the
+//! device.
 
 use buccanet_protocol::admin_auth::Signed;
 use buccanet_protocol::api::{
@@ -10,6 +11,7 @@ use buccanet_protocol::api::{
 };
 use buccanet_protocol::handle::{ClaimHandle, CreateHandle, HandleClaimed, HandleCreated};
 use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter, WatchMailbox};
+use buccanet_protocol::report::{FileReport, ReportFiled};
 use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
 use serde::Serialize;
@@ -146,6 +148,15 @@ impl RelayClient {
 
     pub async fn credential(&self, body: &IssueCredential) -> Result<CredentialIssued, SdkError> {
         self.post_as_device("/credentials", body).await
+    }
+
+    /// Asks the relay to delete what it holds under this device; its token stops working.
+    pub async fn delete_device(&self) -> Result<(), SdkError> {
+        self.checked(self.device_http.post(self.url("/devices/me/delete")), true).await.map(|_| ())
+    }
+
+    pub async fn file_report(&self, body: &FileReport) -> Result<ReportFiled, SdkError> {
+        self.post_as_device("/reports", body).await
     }
 
     pub async fn create_room(&self, body: &CreateRoom) -> Result<RoomCreated, SdkError> {

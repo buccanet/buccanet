@@ -112,8 +112,11 @@ impl Inner {
         Some(device_id)
     }
 
-    fn secrets(&self) -> Option<PersonSecrets> {
+    /// What the person's devices share, with the relay's certificates of the devices its roster lists.
+    pub(crate) fn secrets(&self) -> Option<PersonSecrets> {
         let person = self.state.person.as_ref()?;
+        let roster = verify_chain(&person.chain).ok()?;
+        let certificates = person.certificates.iter().cloned().chain(self.state.certificate.clone());
         Some(PersonSecrets {
             chain: person.chain.clone(),
             invite_private: person.invite.private.clone(),
@@ -121,7 +124,7 @@ impl Inner {
             mailbox_id: person.mailbox.as_ref().map(|mailbox| mailbox.id.clone()),
             mailbox_secret: person.mailbox.as_ref().map(|mailbox| mailbox.secret.clone()),
             version: person.version,
-            certificates: person.certificates.iter().cloned().chain(self.state.certificate.clone()).collect(),
+            certificates: certificates.filter(|known| roster.device(&known.device_id).is_some()).collect(),
         })
     }
 
@@ -340,10 +343,15 @@ impl Client {
 
 impl Inner {
     fn remove_from_roster(&mut self, device_id: &str) -> Result<(), SdkError> {
-        let me = self.state.identity.device_id.clone();
-        if device_id == me {
+        if device_id == self.state.identity.device_id {
             return Err(SdkError::Invalid("unlink this device from another device of yours".into()));
         }
+        self.append_removal(device_id)
+    }
+
+    /// Signs the roster link that removes a device, this one included, and makes it the person's.
+    pub(crate) fn append_removal(&mut self, device_id: &str) -> Result<(), SdkError> {
+        let me = self.state.identity.device_id.clone();
         let person = self.state.person.as_ref().ok_or_else(|| SdkError::State("no person".into()))?;
         let last = person.chain.last().ok_or_else(|| SdkError::State("the roster is empty".into()))?;
         let (version, prev) = (last.version + 1, last.hash());

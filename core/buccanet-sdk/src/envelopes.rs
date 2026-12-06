@@ -1,5 +1,5 @@
 //! What a decrypted envelope changes in a room: texts, the admins' title and rules, the history
-//! a new member receives, profiles, photos, admin keys and members leaving.
+//! a new member receives, profiles, photos, admin keys, a handed admin key and members leaving.
 
 use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
@@ -8,6 +8,7 @@ use buccanet_protocol::profile::Profile;
 
 use crate::client::Inner;
 use crate::events::{ChatMessage, ClientEvent};
+use crate::handover::on_handover;
 use crate::processing::{Action, Outcome, author, on_leaving, reconcile};
 use crate::profiles;
 use crate::room_state::RoomState;
@@ -18,6 +19,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
     match envelope {
         Envelope::Profiles(profiles) => on_profiles(inner, room_id, profiles),
         Envelope::AdminKeys(key) => on_admin_keys(inner, room_id, &sender, key),
+        Envelope::AdminHandover(handover) => on_handover(inner, room_id, &sender, handover),
         Envelope::Leaving => on_leaving(inner, room_id, &sender),
         Envelope::Cards(cards) => on_cards(inner, room_id, cards),
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),

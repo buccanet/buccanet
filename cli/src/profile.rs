@@ -162,6 +162,12 @@ impl Profile {
         self.dir.join(CONTROL_SOCKET)
     }
 
+    /// Deletes the profile's folder, its device's keys and state with it.
+    pub fn remove(self) -> Result<(), ProfileError> {
+        fs::remove_dir_all(&self.dir)?;
+        Ok(())
+    }
+
     pub fn save_config(&self) -> Result<(), ProfileError> {
         write_private(&self.dir.join("profile.json"), &serde_json::to_vec_pretty(&self.config)?)?;
         Ok(())

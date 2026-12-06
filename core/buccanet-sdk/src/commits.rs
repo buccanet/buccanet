@@ -3,16 +3,17 @@
 //! finds it in the room's log and merges it there. A commit the log never shows once read to its
 //! end was not ordered, and the device drops it.
 
-use buccanet_protocol::api::{Accepted, AdminAction};
+use buccanet_protocol::api::{Accepted, AdminAction, Sync};
 use buccanet_protocol::certificate::DeviceCertificate;
 use buccanet_protocol::crypto::sha256;
+use buccanet_protocol::log::LogEntry;
 use serde::{Deserialize, Serialize};
 
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::ClientEvent;
 use crate::mls::Leaf;
-use crate::processing::{Action, Outcome, admin_duties, next_epoch, reconcile};
+use crate::processing::{Action, Outcome, admin_duties, apply_entry, next_epoch, reconcile};
 use crate::profiles;
 use crate::trust::pin_new;
 
@@ -50,7 +51,10 @@ impl Client {
         self.persist(inner);
         match self.signed_request::<Accepted>(inner, room_id, action).await {
             Ok(accepted) => {
-                let (_, outcome) = merge_own(inner, room_id, None)?;
+                let mut outcome = self.read_before(inner, room_id, accepted.seq).await?;
+                let (_, merged) = merge_own(inner, room_id, None)?;
+                outcome.events.extend(merged.events);
+                outcome.actions.extend(merged.actions);
                 let room = inner.room_mut(room_id)?;
                 room.last_seq = room.last_seq.max(accepted.seq);
                 self.persist(inner);
@@ -63,6 +67,27 @@ impl Client {
                 Err(error)
             }
         }
+    }
+
+    /// Applies the room's entries the relay ordered before `seq`, the seq of this device's commit,
+    /// that this device has not read: messages other members sealed in the epoch the commit
+    /// closes, which the group no longer opens once the commit is merged. A read that fails leaves
+    /// the commit pending, for the next read of the log to merge.
+    async fn read_before(&self, inner: &mut Inner, room_id: &str, seq: u64) -> Result<Outcome, SdkError> {
+        let mut outcome = Outcome::default();
+        while inner.room(room_id)?.last_seq + 1 < seq {
+            let page = self.relay.sync(&Sync { rooms: vec![inner.room(room_id)?.unread()] }).await?;
+            let entries: Vec<LogEntry> = page.rooms.into_iter().flat_map(|room| room.entries).filter(|entry| entry.seq < seq).collect();
+            if entries.is_empty() {
+                break;
+            }
+            for entry in entries {
+                let applied = apply_entry(inner, room_id, entry);
+                outcome.events.extend(applied.events);
+                outcome.actions.extend(applied.actions);
+            }
+        }
+        Ok(outcome)
     }
 
     /// Drops the commits still pending once every room's log was read to its end: the relay
@@ -168,7 +193,7 @@ pub(crate) mod tests {
             relay_url: "https://relay.test".into(),
             public_key: mls.public_key(),
         };
-        Inner { state: Persisted::new(identity), mls, stream_id: None }
+        Inner { state: Persisted::new(identity), mls, stream_id: None, deleted: false }
     }
 
     /// Ada's device, admin of a room at epoch 0.
@@ -193,7 +218,7 @@ pub(crate) mod tests {
         let saved = inner.state.encode(inner.mls.snapshot().unwrap()).unwrap();
         let Decoded::Current(state, snapshot) = Persisted::decode(&saved).unwrap() else { panic!("a current state") };
         let mls = MlsEngine::restore(&state.identity.device_id, &state.identity.public_key, snapshot).unwrap();
-        Inner { state: *state, mls, stream_id: None }
+        Inner { state: *state, mls, stream_id: None, deleted: false }
     }
 
     /// Ada stages the addition of Bob and saves it as `post_commit` does before sending.

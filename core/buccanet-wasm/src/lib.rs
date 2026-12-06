@@ -354,6 +354,19 @@ impl BuccanetClient {
         self.client.unlink_device(&device_id).await.map_err(sdk_error)
     }
 
+    /// Deletes this device and what the relay holds under it. Once it resolves, delete the state
+    /// kept from `onState`.
+    #[wasm_bindgen(js_name = deleteThisDevice)]
+    pub async fn delete_this_device(&self) -> JsResult<()> {
+        self.client.delete_this_device().await.map_err(sdk_error)
+    }
+
+    /// Reports a person: `{ roomId?, subject, reason, details?, messageSeqs }`, `reason` one of
+    /// `spam`, `harassment`, `sexualContent`, `violence`, `illegalContent`, `other`. Returns the report id.
+    pub async fn report(&self, report: JsValue) -> JsResult<String> {
+        self.client.report(from_js(report)?).await.map_err(sdk_error)
+    }
+
     /// Sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, in every room and on
     /// the person's other devices. Returns the photo id.
     #[wasm_bindgen(js_name = setPhoto)]

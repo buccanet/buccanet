@@ -143,3 +143,35 @@ Each member carries `personId` once its person card arrived. `contacts()` lists 
 `openDirect(personId)` gives the direct chat with a person, opening it when there is none: the invitation waits in the person's sealed mailbox. `inviteContacts(roomId, personIds)` invites contacts into a room the same way. Invitations from persons who are not contacts arrive as `invited` events; `invitations()` lists them, and `acceptInvitation(letterId)` and `declineInvitation(letterId)` answer them. A direct chat's `RoomInfo` carries `peer`, the other person's id.
 
 `linkDevice()` gives a link that adds a new device to the person; on the new device, `joinAsDevice(link)` asks to join and returns the code its screen shows. The person lets it in by approving the waiting request whose `code` matches. `devices()` lists the person's devices, `unlinkDevice(deviceId)` removes one, and `devicesUpdated` events follow the changes. The devices room carries `devices: true` in its `RoomInfo`; apps keep it out of their room list.
+
+## Deleting this device
+
+`delete_this_device()` deletes the device, as app stores require of an account: it leaves every room, handing the admin role to another member where it is the only admin, leaves its person when the person has other devices, or else deletes the person's mailbox and takes back its friend names, and has the relay delete what it holds under the device. Once it returns, the relay refuses the device's token, the SDK saves nothing more, and the app deletes the state blob it kept and stops `run`. A call that fails half way, on a network error for instance, can be made again. A relay that does not list `deletion` in its features fails it as invalid before anything changes. [PRIVACY.md](PRIVACY.md) lists what is deleted.
+
+| Binding | Call |
+| --- | --- |
+| Rust | `client.delete_this_device().await -> Result<(), SdkError>` |
+| Browser | `await client.deleteThisDevice()` |
+| Swift | `try await client.deleteThisDevice()` |
+| Kotlin | `client.deleteThisDevice()` |
+| C# | `await client.DeleteThisDevice()` |
+
+## Reports
+
+`report(report)` reports a person to the relay's operator and returns the report's id. The app fills in a `Report`:
+
+1. `roomId`: the room the report is about, optional; quoting messages needs it.
+2. `subject`: the person id, or the device id of a member of `roomId` whose card the device never received.
+3. `reason`: `spam`, `harassment`, `sexualContent`, `violence`, `illegalContent` or `other`.
+4. `details`: the person's own words, 2,000 characters at most, optional.
+5. `messageSeqs`: the seqs of the messages of `roomId` to quote, 20 at most.
+
+The SDK adds the person's name, kind and devices from what the device holds, and the plaintext, author and time of each message quoted. Reporting oneself, a person the device does not know, or a message it does not hold or could not read fails as invalid; past 10 reports an hour the relay answers `rate_limited`. Reporting blocks nobody: the app offers to block the person too and calls `block(personId)` after.
+
+| Binding | Call |
+| --- | --- |
+| Rust | `client.report(Report { room_id, subject, reason: ReportReason::Harassment, details, message_seqs }).await -> Result<String, SdkError>` |
+| Browser | `await client.report({ roomId, subject, reason: 'harassment', details, messageSeqs })` |
+| Swift | `try await client.report(report: Report(roomId:subject:reason:details:messageSeqs:))`, `reason: .harassment` |
+| Kotlin | `client.report(Report(roomId, subject, ReportReason.HARASSMENT, details, messageSeqs))` |
+| C# | `await client.Report(new Report(roomId, subject, ReportReason.Harassment, details, messageSeqs))` |

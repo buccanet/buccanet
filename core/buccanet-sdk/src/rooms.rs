@@ -163,6 +163,11 @@ impl Client {
         if last_admin {
             return Err(SdkError::Invalid("you are the only admin of this room: make another member admin before leaving".into()));
         }
+        self.announce_leaving(room_id).await
+    }
+
+    /// Tells the members this device leaves, then forgets the room.
+    pub(crate) async fn announce_leaving(&self, room_id: &str) -> Result<(), SdkError> {
         self.send_envelope(room_id, &Envelope::Leaving).await?;
         self.forget_room(room_id).await
     }

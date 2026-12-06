@@ -10,6 +10,7 @@ use serde_json::Value;
 use crate::contacts::Contacts;
 use crate::direct::HeldInvitation;
 use crate::error::SdkError;
+use crate::handles::LeftHandle;
 use crate::mls::StorageSnapshot;
 use crate::persons::{Cards, OwnPerson};
 use crate::photos::Photos;
@@ -133,6 +134,9 @@ pub struct Persisted {
     /// Invitations from persons that are not contacts, waiting for an answer.
     #[serde(default)]
     pub invitations: Vec<HeldInvitation>,
+    /// The friend names this device left that may still be live, so deleting the device takes them back.
+    #[serde(default)]
+    pub handles: Vec<LeftHandle>,
     pub mls: Vec<(String, String)>,
 }
 
@@ -198,6 +202,7 @@ impl Persisted {
             cards: Cards::new(),
             contacts: Contacts::default(),
             invitations: Vec::new(),
+            handles: Vec::new(),
             mls: Vec::new(),
         }
     }

@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::api::{AdminKey, DeviceKind};
 use crate::devices::DevicesMessage;
+use crate::handover::AdminHandover;
 use crate::person::PersonCard;
 use crate::photo::{self, Photo};
 use crate::profile::{PROFILES_MAX, Profile};
@@ -84,6 +85,9 @@ pub enum Envelope {
     /// An admin's pseudonymous keys for the room, announced to the other admins, who register
     /// them with the relay. Counts only from a member the MLS admin list names.
     AdminKeys(AdminKey),
+    /// A fresh admin key sealed to the member a leaving admin hands the role to (`handover.rs`).
+    /// Older clients skip it as unknown.
+    AdminHandover(AdminHandover),
     /// Person cards: a member's own, and every member's from the admin who lets someone in, so
     /// members know which devices belong to one person and how to invite it.
     Cards(Vec<PersonCard>),
@@ -171,6 +175,7 @@ impl Envelope {
                 Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
                 Ok(()) => Ok(()),
             },
+            Envelope::AdminHandover(handover) => within(&handover.device_id, 100, "device id"),
             Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Devices(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
     }
@@ -195,6 +200,7 @@ impl Envelope {
             ),
             Envelope::Profiles(profiles) => ("profiles", serde_json::to_value(profiles)?),
             Envelope::AdminKeys(keys) => ("admin_keys", serde_json::to_value(keys)?),
+            Envelope::AdminHandover(handover) => ("admin_handover", serde_json::to_value(handover)?),
             Envelope::Cards(cards) => ("cards", serde_json::to_value(cards)?),
             Envelope::Devices(message) => ("devices", serde_json::to_value(message)?),
             Envelope::Photo(photo) => return Self::encode_padded("photo", serde_json::to_value(photo)?),
@@ -238,6 +244,7 @@ impl Envelope {
             }
             "profiles" => Envelope::Profiles(serde_json::from_value(raw.body)?),
             "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),
+            "admin_handover" => Envelope::AdminHandover(serde_json::from_value(raw.body)?),
             "cards" => Envelope::Cards(serde_json::from_value(raw.body)?),
             "devices" => Envelope::Devices(serde_json::from_value(raw.body)?),
             "photo" => Envelope::Photo(serde_json::from_value(raw.body)?),
@@ -285,6 +292,9 @@ mod tests {
         assert!(unnamed.encode().is_err());
         let keys = Envelope::AdminKeys(AdminKey { key: vec![1; 32], request_key: vec![2; 32] });
         assert_eq!(Envelope::decode(&keys.encode().unwrap()).unwrap(), keys);
+        let sealed = crate::crypto::Sealed { kem_output: vec![5; 32], ciphertext: vec![6; 64] };
+        let handover = Envelope::AdminHandover(AdminHandover { device_id: "bob".into(), sealed });
+        assert_eq!(Envelope::decode(&handover.encode().unwrap()).unwrap(), handover);
         assert_eq!(Envelope::decode(&Envelope::Leaving.encode().unwrap()).unwrap(), Envelope::Leaving);
     }
 

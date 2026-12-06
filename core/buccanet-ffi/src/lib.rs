@@ -251,6 +251,19 @@ impl BuccanetClient {
         Ok(self.client.unlink_device(&device_id).await?)
     }
 
+    /// Deletes this device: it leaves every room, leaves its person, or deletes the person's
+    /// mailbox when it is the last device, and the relay deletes what it holds under it. Once it
+    /// returns, delete the state blob kept from `save_state` and stop `run`.
+    pub async fn delete_this_device(&self) -> Result<(), BuccanetError> {
+        Ok(self.client.delete_this_device().await?)
+    }
+
+    /// Reports a person to the relay's operator, with the messages chosen; returns the report id.
+    /// Call `block` after it to block the person as well.
+    pub async fn report(&self, report: Report) -> Result<String, BuccanetError> {
+        Ok(self.client.report(report.into()).await?)
+    }
+
     /// Sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, in every room and on
     /// the person's other devices. Returns the photo id.
     pub async fn set_photo(&self, bytes: Vec<u8>) -> Result<String, BuccanetError> {

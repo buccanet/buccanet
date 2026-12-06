@@ -40,6 +40,7 @@ The plaintext of every application message is UTF-8 JSON:
 | `profiles` | an array of `deviceId`, `name`, `kind`, `version`, `signature` | members' names and kinds, each signed by its own device: a member sends its own when it joins, and the admin who lets someone in passes every member's on |
 | `photo` | `deviceId`, `version`, `bytes`, `signature` | a member's profile photo, signed by its own device; empty `bytes` remove it |
 | `admin_keys` | `key`, `requestKey` | an admin's pseudonymous keys for the room; counts only from a member the admin list names, and the other admins register it with the relay |
+| `admin_handover` | `deviceId`, `sealed {kemOutput, ciphertext}` | an admin key a leaving admin made for the member it named, sealed to that member's person (below) |
 | `leaving` | `{}` | the sender left; an admin removes its leaf with a commit |
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone.
@@ -76,7 +77,7 @@ Comparing keys out of band (safety numbers) is on the roadmap.
 
 Three kinds of authority reach the relay, none of which names a member of a room. They travel in request bodies, never in a path or a header, so no proxy log holds them.
 
-1. **Device token.** Bearer token in `Authorization`, only to read the device's certificate (`GET /devices/me/certificate`), to take the day's credential and to open or extend a stream (`POST /stream`, `POST /stream/:streamId/subscribe`).
+1. **Device token.** Bearer token in `Authorization`, only to read the device's certificate (`GET /devices/me/certificate`), to take the day's credential, to open or extend a stream (`POST /stream`, `POST /stream/:streamId/subscribe`), to file a report (`POST /reports`) and to delete the device (`POST /devices/me/delete`).
 2. **Epoch token.** `{ "epoch": e, "access": token }` in the body: any member of epoch `e` posts and reads with it.
 3. **Admin signature.** `{ "admin": { key, epoch, nonce, signature }, "payload": json }`. Each admin generates an Ed25519 key per room, unlinkable to its device and to its other rooms. The signature covers `buccanet admin v1`, a zero byte, the room id, a zero byte, the epoch (8 bytes, big endian), the 16 byte nonce and the payload. The relay checks that the key is one of the room's, that the epoch is the room's, and that it never saw the nonce in the room.
 
@@ -89,6 +90,7 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `GET /relay` | none | | `certificateKey, credentialKey, limits` |
 | `POST /devices` | none | `publicKey` | `deviceId, token, certificate` |
 | `GET /devices/me/certificate` | device | | `certificate` |
+| `POST /devices/me/delete` | device | | 204, also for a token that names no device |
 | `POST /credentials` | device | `request` | `reply, day`: today's credential, twice a day at most |
 | `POST /rooms` | credential | `groupId, policy, admin {key, requestKey}, accessHash, presentation` | `roomId` |
 | `POST /rooms/:roomId/view` | epoch | | `roomId, groupId, policy, epoch, lastSeq, memberCount, listed, postLimit, admins` |
@@ -111,6 +113,7 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /mailboxes/delete` | secret | `mailboxId, secret` | 204 |
 | `POST /handles` | credential | `id, sealed, presentation` | 201 `expiresAt`, or `409 handle_taken` |
 | `POST /handles/claim` | credential | `id, presentation` | `sealed`, or `404 handle_unknown` |
+| `POST /reports` | device | `roomId?, reported {personId?, name, kind, deviceIds}, reason, details?, messages [{deviceId, author, at, text}]` | 201 `reportId` |
 
 Admin actions, as the signed payload's `type`:
 
@@ -226,13 +229,31 @@ A person hands its card to someone who cannot scan a code or open a link by a na
 4. **Claiming.** `POST /handles/claim {id, presentation}` with a presentation in the `claim\0day` context returns `{sealed}` and deletes it in the same operation, so a name works once; an id that is unknown, claimed or expired answers `404 handle_unknown`. The claiming device opens the card, checks it as a contact link's card, and adds the person as a contact. The contact flow then continues as from a link: a direct chat's invitation waits in the person's mailbox.
 5. **Relay.** It stores the id, the sealed bytes and the expiry, and deletes the card at expiry. `GET /relay` lists `handles` in `features`.
 
+## Deleting a device
+
+A device deletes itself, as app stores require of an account (`Client::delete_this_device`). The relay must list `deletion` in the `features` of `GET /relay`; a client checks it before it changes anything.
+
+1. **Rooms.** The device leaves each room as `leaving` does and forgets it, its person's devices room last. It forgets a room where it is the only member.
+2. **Handover.** Where it is the only admin, it picks a successor among the members whose person's invite key it holds: a device of its own person first, then a human, then an agent. It makes the successor an admin with a commit, makes a fresh admin key, registers it with the relay with `addAdminKey`, and sends `admin_handover`: the key pairs `{keyPrivate, key, requestPrivate, requestKey}` sealed with HPKE to the invite key of the successor's person, with `"buccanet admin handover v1\0" ‖ roomId ‖ 0 ‖ deviceId` as info. The device the handover names adopts the key when the sender is a room admin and its own key is not one the relay knows, then announces it with `admin_keys`. A room whose other members' persons the leaving device never met keeps no admin.
+3. **Person.** When the person has other devices, the device signs the roster link that removes itself and hands the new roster to them in `secrets`; they announce the person's card without it. The last device of a person claims each friend name it left that may still live, which deletes the card, and deletes the person's mailbox.
+4. **Relay.** `POST /devices/me/delete` with the device token deletes the device's registration and its credential issuance records, and closes its streams. Certificates are signed on request and stored nowhere, and nothing else the relay keeps names a device. The token then answers `401 device_unknown`, and the call itself answers 204 again, so a client that lost the first answer asks again.
+5. **Device.** The client clears its state and saves nothing more; the host deletes the state blob it kept.
+
+## Reports
+
+A device reports a person to its relay's operator, who reads each report within a day (`report.rs`). The relay reads no room, so a report carries only what the reporter discloses.
+
+1. **Body.** `POST /reports` with the device token: `roomId` (optional), `reported` (`personId` when the reporter holds the person's card, `name`, `kind`, `deviceIds`, from the card's roster or the member's device), `reason` (`spam`, `harassment`, `sexualContent`, `violence`, `illegalContent` or `other`), `details` (the reporter's words, 2,000 characters at most) and `messages` (at most 20, each `deviceId, author, at, text` as the reporter's device decrypted it; they need `roomId`). A report holds 128 KB of JSON at most. The answer is `201 {reportId}`.
+2. **Relay.** It stores the report as filed with its id, the reporter's device id and the time it arrived, deletes it after 180 days, and counts 10 reports an hour per device. When its operator configured an email API, it sends the report there; otherwise it logs that no email goes out. `GET /relay` lists `reports` in `features`.
+3. **Blocking.** A report does not block anyone. The app offers to block the person as well and calls `block`.
+
 ## Joining
 
 1. **Invites.** Any member creates one with the epoch token; it lasts seven days, and an admin revokes it. The link is `<origin>/join/<token>#<keys>`: the fragment holds the admins' request keys (32 bytes each, concatenated, base64), which browsers and clients never send to the relay. The preview also returns them, for a link that lost its fragment.
 2. **Sealed requests.** The requester seals `{ keyPackage, certificate, profile }` once for each admin request key with HPKE (X25519, HKDF SHA-256, AES-128-GCM), with `buccanet join v1`, a zero byte and the room id as info. The relay stores the request and appends `request.arrived`; only the admins' signed `requests` action reads the sealed parts. The requester follows its request with a secret whose hash it sent.
 3. **Approval.** An admin opens its part, checks the relay certificate, the key package and the profile against each other, adds the key package with an MLS commit and sends the commit, the Welcome and the next epoch's token hash. The requester reads the Welcome from its request, joins at `startSeq`, and reads the log from there with the new epoch's token.
 4. **Listings.** A listed room has a slug of 1 to 40 lowercase letters, digits and inner hyphens, a title of up to 80 characters and a description of up to 280. The slug belongs to the Ed25519 owner key that first listed it, which signs `buccanet listing owner v1`, a zero byte, the slug, a zero byte and the room id; the owner moves the slug to another room the same way. A room holds one slug. The listing returns the admins' request keys, and requests through it wait like any other.
-5. **Leaving.** A member sends a `leaving` envelope and forgets the room. The first admin to read it removes the member's leaf. The last admin cannot leave.
+5. **Leaving.** A member sends a `leaving` envelope and forgets the room. The first admin to read it removes the member's leaf. The last admin cannot leave, except when its device is deleted (below), which hands the role on first.
 
 ## Limits
 
@@ -254,12 +275,13 @@ A person hands its card to someone who cannot scan a code or open a link by a na
 | size of one sealed signal | 1 KB |
 | friend names left per client address | 30 an hour |
 | friend name claims per client address | 60 an hour |
+| reports per device | 10 an hour |
 
 Behind a reverse proxy, `CLIENT_IP_HEADER` names the header that carries the client address.
 
 ## Retention
 
-Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, admin nonces after two days, and a friend name's card at its first claim or after 10 minutes.
+Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, admin nonces after two days, a friend name's card at its first claim or after 10 minutes, and a report after 180 days.
 
 ## MCP surface of an agent
 

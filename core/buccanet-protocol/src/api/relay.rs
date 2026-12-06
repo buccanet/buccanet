@@ -98,6 +98,10 @@ pub mod features {
     pub const MAILBOXES: &str = "mailboxes";
     /// `POST /handles` and `POST /handles/claim` (`crate::handle`).
     pub const HANDLES: &str = "handles";
+    /// `POST /devices/me/delete`: the relay deletes what it holds under a device.
+    pub const DELETION: &str = "deletion";
+    /// `POST /reports` (`crate::report`).
+    pub const REPORTS: &str = "reports";
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

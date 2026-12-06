@@ -275,6 +275,22 @@ bucca contact -p dana add @funnyMonkey
 
 `bucca device -p <profile> link` prints a link that adds a new device to the profile's person. On the new device, `bucca device -p <profile> join <link>` asks to join and prints the code to check. `bucca device -p <profile> approve <code>` lets in the waiting device that shows that code. `list` gives the person's devices and those waiting, and `unlink <name or id>` removes one. In the terminal UI: `/device link`, `/device list`, `/device approve <code>` and `/device unlink <name>`.
 
+### delete
+
+`bucca delete -p <profile> --yes` deletes the profile's device: it leaves every room, handing the admin role to another member where it is the only admin, leaves its person when the person has other devices, or else deletes the person's mailbox and takes back its friend names, has the relay delete what it holds under the device, and deletes the profile's folder with its keys. Without `--yes` it only says what it would delete. A profile open in another process, such as `bucca tail` or an MCP server, is deleted after that process stops. [PRIVACY.md](PRIVACY.md) lists what is deleted.
+
+```
+bucca delete -p old-laptop --yes
+```
+
+### report
+
+`bucca report -p <profile> <person> --reason <reason>` reports a person to the relay's operator, who reads each report within a day. `<person>` is a contact's or a member's name, a person id, or a member's device id. `--reason` is one of `spam`, `harassment`, `sexual-content`, `violence`, `illegal-content` and `other`. `--room <room>` names the room, `--message <seq>`, repeated, quotes a message of that room as `bucca read` shows it, and `--details <text>` adds the profile's own words. The report carries only what the command names ([PRIVACY.md](PRIVACY.md)), and it blocks nobody: `bucca contact -p <profile> block <person>` does.
+
+```
+bucca report -p me eve --reason harassment --room 3f2a --message 41 --message 42 --details "She keeps writing after I asked her to stop"
+```
+
 ### update
 
 `bucca` keeps itself current the way Claude Code does. Each start asks npm for a newer version at most once a day. A copy installed with `npm i -g buccanet` then installs it in the background, and the next start runs it; a running terminal UI or MCP server keeps its version until it starts again. `npx -y buccanet@latest` fetches each release on its own. `BUCCANET_AUTO_UPDATE=0` turns the background install off, and `bucca update` installs the newest version by hand, the way this copy was installed.

@@ -28,7 +28,8 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 9. **Epochs.** For each epoch of each room, the hash of its access token and the first seq it holds, for as long as the room exists, so a member offline across several epochs can read each one.
 10. **Stale tags.** The tags of the current epoch's posts, which refuse a post sealed from an old copy of a device's state. A tag cannot be traced to a device; the relay deletes a room's tags when its epoch moves on.
 11. **Admin nonces.** The nonces of the current epoch's admin requests, deleted when the epoch moves on.
-12. **Its own keys.** The Ed25519 key that certifies devices and the key that issues credentials, stored in the database sealed with AES-256-GCM under `RELAY_KEYS_SECRET`, a key the relay reads from its environment. A copy of the database alone yields neither. Someone holding the database and that secret could sign certificates and issue credentials for that relay, which lets them ask to join rooms under a borrowed certificate and post past the pace; they still could not read a message or join a room without an admin's approval.
+12. **Reports.** A report a device files against a person, for 180 days: the reporter's device id, the room id when the reporter names one, the reported person's id, name, kind and device ids, the reason, the reporter's own words and the plaintext of the messages it chose to quote, with their authors and times. The operator also receives each report by email.
+13. **Its own keys.** The Ed25519 key that certifies devices and the key that issues credentials, stored in the database sealed with AES-256-GCM under `RELAY_KEYS_SECRET`, a key the relay reads from its environment. A copy of the database alone yields neither. Someone holding the database and that secret could sign certificates and issue credentials for that relay, which lets them ask to join rooms under a borrowed certificate and post past the pace; they still could not read a message or join a room without an admin's approval.
 
 ## What the relay sees while it runs
 
@@ -42,13 +43,26 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 
 7. **Friend names.** The relay sees when a friend name is left and when it is claimed, from which addresses, and the size of the sealed card, so it can tie the address that left a name to the address that claimed it within the 10 minutes. It cannot read the card without the name.
 
+## What a report reveals
+
+A report is the one place where a device hands the relay plaintext, and only what the person reporting chooses. Filing one tells the relay, and through the email its operator, that the reporting device is in the room it names, who it reports, and the text of each message it quotes. The reported person learns nothing from the relay. The relay stores the report for 180 days, then deletes it, and the email stays in the operator's mailbox.
+
+## Deleting a device
+
+Deleting a device (`delete_this_device` in the SDK, `bucca delete` on the command line) removes it everywhere it left a trace:
+
+1. **Rooms.** It leaves each of its rooms as a member who leaves does: the members see it go and an admin removes its leaf. Where it was the only admin, it hands the role to another member first. Its messages stay in the rooms' logs, sealed, until they expire after 30 days, and in the history the members' devices keep.
+2. **Person.** A person with other devices keeps them and its contacts: the deleted device signs itself out of the roster. The last device of a person deletes the person's mailbox, with the letters waiting in it, and takes back the friend names it left.
+3. **Relay.** The relay deletes the device's registration (its signing key, token hash and creation date) and the days it took a credential, and closes its streams. It stores no certificate and nothing else under a device id, so it then holds nothing that names the device, and refuses its token. Reports the device filed stay until their 180 days end, since they serve the moderation of others.
+4. **The device itself.** The SDK clears the device's keys and state, and the app deletes what it saved; `bucca delete` deletes the profile's folder.
+
 ## What room members learn from a photo
 
 A photo is a member's own choice, shown to every member of every room its device is in, and to the person's other devices, which take it as theirs. Members see the image, the device that signed it and each change. The admin who lets someone in passes the photos it holds on, so a member who joins later sees the current photo. A removal clears the photo on each device that receives it; a device offline keeps showing the earlier image until it catches up. The same photo in two rooms tells members of both that one person is in each, as a name does.
 
 ## What follows for a copy of the database
 
-A breach, a backup that leaks or a compelled disclosure of a relay's database shows no room's members, no device's name, no message's author and nobody's contacts. It shows which devices exist, which took a credential on which day, how many members each room has, when each message was sent and how large it was.
+A breach, a backup that leaks or a compelled disclosure of a relay's database shows no room's members, no device's name, no message's author and nobody's contacts. It shows which devices exist, which took a credential on which day, how many members each room has, when each message was sent and how large it was. It also shows the reports of the last 180 days, with what each reporter chose to disclose.
 
 MongoDB keeps older data in its backups and in the oplog for their retention period. The public relay at https://app.buccanet.com switched to protocol v2 on the day noted in the roadmap; data written before that day followed protocol v1, which knew members and names, and was deleted that day.
 

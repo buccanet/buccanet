@@ -1,7 +1,8 @@
 //! Request and response bodies of the relay HTTP API v2.
 //!
 //! Three kinds of authority reach the relay, and none of them names a member of a room:
-//! 1. a device token, only to register, to obtain the day's credential and to open a stream;
+//! 1. a device token, only to obtain the day's credential, to open a stream, to file a report and
+//!    to delete the device;
 //! 2. a room's epoch access token, which any member holds, to post in and read the room;
 //! 3. an admin key signature ([`crate::admin_auth`]), pseudonymous and per room, for admin acts.
 //!

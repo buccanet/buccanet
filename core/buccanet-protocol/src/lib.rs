@@ -16,6 +16,7 @@ pub mod devices;
 pub mod envelope;
 pub mod framing;
 pub mod handle;
+pub mod handover;
 pub mod join_seal;
 pub mod kind;
 pub mod letter;
@@ -25,6 +26,7 @@ pub mod mailbox;
 pub mod person;
 pub mod photo;
 pub mod profile;
+pub mod report;
 pub mod signal;
 
 /// The only MLS ciphersuite Buccanet accepts.

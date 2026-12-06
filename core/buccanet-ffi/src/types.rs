@@ -162,6 +162,47 @@ impl From<sdk::Handle> for Handle {
     }
 }
 
+/// Why a person is reported.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ReportReason {
+    Spam,
+    Harassment,
+    SexualContent,
+    Violence,
+    IllegalContent,
+    Other,
+}
+
+impl From<ReportReason> for sdk::ReportReason {
+    fn from(reason: ReportReason) -> Self {
+        match reason {
+            ReportReason::Spam => sdk::ReportReason::Spam,
+            ReportReason::Harassment => sdk::ReportReason::Harassment,
+            ReportReason::SexualContent => sdk::ReportReason::SexualContent,
+            ReportReason::Violence => sdk::ReportReason::Violence,
+            ReportReason::IllegalContent => sdk::ReportReason::IllegalContent,
+            ReportReason::Other => sdk::ReportReason::Other,
+        }
+    }
+}
+
+/// A report of a person: `subject` is a person id, or the device id of a member of `room_id`;
+/// `message_seqs` are the seqs of the messages of `room_id` to quote.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Report {
+    pub room_id: Option<String>,
+    pub subject: String,
+    pub reason: ReportReason,
+    pub details: Option<String>,
+    pub message_seqs: Vec<u64>,
+}
+
+impl From<Report> for sdk::Report {
+    fn from(r: Report) -> Self {
+        Self { room_id: r.room_id, subject: r.subject, reason: r.reason.into(), details: r.details, message_seqs: r.message_seqs }
+    }
+}
+
 /// A device of this person.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct DeviceInfo {
