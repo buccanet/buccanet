@@ -59,7 +59,7 @@ pub fn rules(idle: Duration) -> String {
         "This room is a demo of Buccanet for App Review. The Buccanet guide is a bot. It answers every message written here \
 within a few seconds and suggests what to try next.\n\n\
 1. Messages here are end to end encrypted to the members of this room. The relay stores them sealed and cannot read them.\n\
-2. Write nothing private. Anyone with the invite link can join and read what is written from then on.\n\
+2. Write nothing private. Anyone with the invite link can join. A new member receives the room's recent messages.\n\
 3. A member who joined more than {delay} ago and wrote nothing for {delay} is removed. Joining again from the invite link \
 takes one tap."
     )
