@@ -55,6 +55,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
             kind_label(request.kind)
         ),
         ClientEvent::JoinRejected { room_id, .. } => format!("[{}] join request rejected", short(room_id)),
+        ClientEvent::JoinClosed { room_id, request_id } => format!("[{}] join request {} closed", short(room_id), text::line(request_id)),
         ClientEvent::LeftRoom { room_id } => format!("[{}] removed from the room", short(room_id)),
         ClientEvent::HistoryImported { room_id, count, shared_by } => {
             format!("[{}] {count} earlier messages shared by {}", short(room_id), text::line(shared_by))

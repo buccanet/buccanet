@@ -64,7 +64,7 @@ The module also carries the rules of an agent that runs in the page, from `core/
 
 ## Errors in native apps
 
-Every call throws `BuccanetError.Failed(reason, code)`. `reason` is written for developers; an app words the error itself from `code`: the relay's code when it refused (such as `device_unknown` or `room_full`), `network` when the relay could not be reached, and `relay_unavailable` when a proxy or firewall in front of it answered. The Rust SDK exposes the same codes through `SdkError::code`.
+Every call throws `BuccanetError.Failed(reason, code)`. `reason` is written for developers; an app words the error itself from `code`: the relay's code when it refused (such as `device_unknown` or `room_full`), `network` when the relay could not be reached, `relay_unavailable` when a proxy or firewall in front of it answered, and `already_member` when the device asks to join a room it is already in, so the app opens that room. The Rust SDK exposes the same codes through `SdkError::code`.
 
 ## Swift
 
@@ -110,7 +110,7 @@ _ = Task.Run(() => client.Run());
 
 ## Events
 
-`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only.
+`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `joinClosed`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only.
 
 `activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `step`, what an agent at work says it does while it shows `working`, `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 

@@ -128,6 +128,10 @@ pub enum ClientEvent {
     JoinRequested { request: PendingJoin },
     #[serde(rename_all = "camelCase")]
     JoinRejected { room_id: String, request_id: String },
+    /// A join request of a room this device administers no longer waits: an admin let it in or
+    /// declined it, on this device or another. Apps take its card down.
+    #[serde(rename_all = "camelCase")]
+    JoinClosed { room_id: String, request_id: String },
     #[serde(rename_all = "camelCase")]
     LeftRoom { room_id: String },
     #[serde(rename_all = "camelCase")]

@@ -4,6 +4,8 @@ use buccanet_protocol::api::codes;
 pub const NETWORK_CODE: &str = "network";
 /// The code of an answer from something in front of the relay, such as a proxy or a firewall.
 pub const RELAY_UNAVAILABLE_CODE: &str = "relay_unavailable";
+/// The code of a join this device asked for a room it is already in: the app opens the room.
+pub const ALREADY_MEMBER_CODE: &str = "already_member";
 
 #[derive(Debug, thiserror::Error)]
 pub enum SdkError {
@@ -19,6 +21,9 @@ pub enum SdkError {
     Mls(String),
     #[error("unknown room {0}")]
     UnknownRoom(String),
+    /// This device asked to join a room it is already in.
+    #[error("this device is already in room {0}")]
+    AlreadyMember(String),
     #[error("invalid input: {0}")]
     Invalid(String),
     #[error("stored state is unreadable: {0}")]
@@ -61,11 +66,12 @@ impl SdkError {
 
     /// A stable code an app can turn into its own words: the relay's code when it refused,
     /// `network` when it could not be reached, `relay_unavailable` when something in front of it
-    /// answered instead.
+    /// answered instead, `already_member` when this device asked to join a room it is in.
     pub fn code(&self) -> Option<&str> {
         match self {
             SdkError::Network(_) => Some(NETWORK_CODE),
             SdkError::Edge { .. } => Some(RELAY_UNAVAILABLE_CODE),
+            SdkError::AlreadyMember(_) => Some(ALREADY_MEMBER_CODE),
             _ => self.relay_code(),
         }
     }
@@ -91,6 +97,7 @@ mod tests {
         assert_eq!(refused.code(), Some("device_unknown"));
         assert_eq!(SdkError::Network("dns".into()).code(), Some(NETWORK_CODE));
         assert_eq!(SdkError::Edge { status: 502 }.code(), Some(RELAY_UNAVAILABLE_CODE));
+        assert_eq!(SdkError::AlreadyMember("room".into()).code(), Some(ALREADY_MEMBER_CODE));
         assert_eq!(SdkError::Invalid("x".into()).code(), None);
     }
 }

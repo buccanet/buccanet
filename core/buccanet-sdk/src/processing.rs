@@ -258,11 +258,16 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     Outcome::event(ClientEvent::RoomUpdated { room: info })
 }
 
+/// A request was decided, by this device or another admin: it leaves the room's waiting list,
+/// and the admins' apps take its card down.
 fn on_decided(inner: &mut Inner, room_id: &str, request_id: &str) -> Outcome {
     let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
     room.pending.retain(|pending| pending.request_id != request_id);
     room.opened.retain(|opened| opened.request_id != request_id);
-    Outcome::default()
+    if !room.admin {
+        return Outcome::default();
+    }
+    Outcome::event(ClientEvent::JoinClosed { room_id: room_id.into(), request_id: request_id.into() })
 }
 
 /// A member left: each room admin offers to take its leaf out of the group, and the first

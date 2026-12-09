@@ -2,7 +2,7 @@
 //! those keys, and the Welcome that arrives once an admin approves.
 
 use buccanet_credentials::context;
-use buccanet_protocol::api::{InvitePreview, JoinRequested, RequestJoin, RequestState, RequestStatus, WatchRequest};
+use buccanet_protocol::api::{InvitePreview, JoinRequested, RequestJoin, RequestState, RequestStatus, WatchRequest, codes};
 use buccanet_protocol::crypto::{random, sha256};
 use buccanet_protocol::join_seal::{self, JoinPayload};
 use std::future::Future;
@@ -54,8 +54,8 @@ impl Client {
         self.request_join(&preview.room_id, &keys, |body| async move { self.relay.request_join(&token, &body).await }).await
     }
 
-    /// Seals a fresh key package, this device's certificate and its profile to the admins'
-    /// request keys, sends them with `send`, and follows the request with a secret.
+    /// Asks to join with `send`. A device that asked already and still waits keeps that request,
+    /// so the admins see one request per device; a device already in the room asks nothing.
     pub(crate) async fn request_join<F, Fut>(&self, room_id: &str, request_keys: &[Vec<u8>], send: F) -> Result<JoinPending, SdkError>
     where
         F: FnOnce(RequestJoin) -> Fut,
@@ -65,6 +65,28 @@ impl Client {
             return Err(SdkError::Invalid("this room names no admin to ask".into()));
         }
         self.ready().await?;
+        let own = self.inner.lock().await.state.requests.iter().find(|request| request.room_id == room_id).cloned();
+        if let Some(own) = own
+            && self.check_request(&own).await?
+        {
+            return Ok(JoinPending { room_id: own.room_id, request_id: own.request_id });
+        }
+        // Checking the request may have just let this device in.
+        if self.inner.lock().await.state.rooms.contains_key(room_id) {
+            return Err(SdkError::AlreadyMember(room_id.into()));
+        }
+        let own = self.send_request(room_id, request_keys, send).await?;
+        self.follow_request(WatchRequest { request_id: own.request_id.clone(), secret: own.secret }).await?;
+        Ok(JoinPending { room_id: own.room_id, request_id: own.request_id })
+    }
+
+    /// Seals a fresh key package, this device's certificate and its profile to the admins'
+    /// request keys, sends them with `send`, and keeps the request with its secret.
+    async fn send_request<F, Fut>(&self, room_id: &str, request_keys: &[Vec<u8>], send: F) -> Result<OwnRequest, SdkError>
+    where
+        F: FnOnce(RequestJoin) -> Fut,
+        Fut: Future<Output = Result<JoinRequested, SdkError>>,
+    {
         let limit = self.inner.lock().await.relay_keys()?.limits.join;
         let presentation = self.present(&context::join(room_id, now_secs() / 86_400), limit, 1).await?.remove(0);
         let (sealed, secret) = {
@@ -74,25 +96,41 @@ impl Client {
             (join_seal::seal(&payload, room_id, request_keys).map_err(crypto_error)?, random(32).map_err(crypto_error)?)
         };
         let requested = send(RequestJoin { sealed, secret_hash: sha256(&secret), presentation }).await?;
-        let own = OwnRequest { room_id: requested.room_id.clone(), request_id: requested.request_id.clone(), secret };
-        {
-            let mut inner = self.inner.lock().await;
-            inner.state.requests.retain(|request| request.room_id != own.room_id);
-            inner.state.requests.push(own.clone());
-            self.persist(&inner);
-        }
-        self.follow_request(WatchRequest { request_id: own.request_id, secret: own.secret }).await?;
-        Ok(JoinPending { room_id: requested.room_id, request_id: requested.request_id })
+        let own = OwnRequest { room_id: requested.room_id, request_id: requested.request_id, secret };
+        let mut inner = self.inner.lock().await;
+        inner.state.requests.retain(|request| request.room_id != own.room_id);
+        inner.state.requests.push(own.clone());
+        self.persist(&inner);
+        Ok(own)
     }
 
     /// Asks the relay where this device's join requests stand.
     pub(crate) async fn check_requests(&self) -> Result<(), SdkError> {
         let requests = self.inner.lock().await.state.requests.clone();
         for own in requests {
-            let status = self.relay.request_status(&own.request_id, &own.secret).await?;
-            self.on_request_status(&own.request_id, status).await;
+            self.check_request(&own).await?;
         }
         Ok(())
+    }
+
+    /// Asks the relay where one of this device's requests stands, and acts on its answer. True
+    /// while the request waits.
+    async fn check_request(&self, own: &OwnRequest) -> Result<bool, SdkError> {
+        match self.relay.request_status(&own.request_id, &own.secret).await {
+            Ok(status) => {
+                let waiting = status.state == RequestState::Pending;
+                self.on_request_status(&own.request_id, status).await;
+                Ok(waiting)
+            }
+            // The relay deletes a request two days after it arrives.
+            Err(error) if error.relay_code() == Some(codes::NOT_FOUND) => {
+                let mut inner = self.inner.lock().await;
+                inner.state.requests.retain(|request| request.request_id != own.request_id);
+                self.persist(&inner);
+                Ok(false)
+            }
+            Err(error) => Err(error),
+        }
     }
 
     /// Joins the room of an approved request, or drops a rejected one.
@@ -102,6 +140,8 @@ impl Client {
             let Some(own) = inner.state.requests.iter().find(|own| own.request_id == request_id).cloned() else { return };
             let outcome = match status.state {
                 RequestState::Pending => return,
+                // A device already in the room sent this request again, and an admin closed it.
+                RequestState::Rejected if inner.state.rooms.contains_key(&own.room_id) => Outcome::default(),
                 RequestState::Rejected => {
                     Outcome::event(ClientEvent::JoinRejected { room_id: own.room_id.clone(), request_id: request_id.into() })
                 }

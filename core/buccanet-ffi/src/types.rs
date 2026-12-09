@@ -113,20 +113,55 @@ pub struct JoinPending {
 
 #[derive(Debug, Clone, uniffi::Enum)]
 pub enum ClientEvent {
-    Message { message: ChatMessage },
-    JoinedRoom { room: RoomInfo },
-    RoomUpdated { room: RoomInfo },
-    JoinRequested { request: PendingJoin },
-    JoinRejected { room_id: String, request_id: String },
-    LeftRoom { room_id: String },
-    HistoryImported { room_id: String, count: u32, shared_by: String },
-    Connection { live: bool },
+    Message {
+        message: ChatMessage,
+    },
+    JoinedRoom {
+        room: RoomInfo,
+    },
+    RoomUpdated {
+        room: RoomInfo,
+    },
+    JoinRequested {
+        request: PendingJoin,
+    },
+    JoinRejected {
+        room_id: String,
+        request_id: String,
+    },
+    /// A join request of a room this device administers no longer waits: take its card down.
+    JoinClosed {
+        room_id: String,
+        request_id: String,
+    },
+    LeftRoom {
+        room_id: String,
+    },
+    HistoryImported {
+        room_id: String,
+        count: u32,
+        shared_by: String,
+    },
+    Connection {
+        live: bool,
+    },
     DeviceUnknown,
-    Activity { room_id: String, activity: Activity },
-    ContactsUpdated { contacts: Vec<Contact> },
-    Invited { invitation: Invitation },
-    DevicesUpdated { devices: Vec<DeviceInfo> },
-    Error { message: String },
+    Activity {
+        room_id: String,
+        activity: Activity,
+    },
+    ContactsUpdated {
+        contacts: Vec<Contact>,
+    },
+    Invited {
+        invitation: Invitation,
+    },
+    DevicesUpdated {
+        devices: Vec<DeviceInfo>,
+    },
+    Error {
+        message: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -350,6 +385,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::RoomUpdated { room } => ClientEvent::RoomUpdated { room: room.into() },
             sdk::ClientEvent::JoinRequested { request } => ClientEvent::JoinRequested { request: request.into() },
             sdk::ClientEvent::JoinRejected { room_id, request_id } => ClientEvent::JoinRejected { room_id, request_id },
+            sdk::ClientEvent::JoinClosed { room_id, request_id } => ClientEvent::JoinClosed { room_id, request_id },
             sdk::ClientEvent::LeftRoom { room_id } => ClientEvent::LeftRoom { room_id },
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },

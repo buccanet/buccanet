@@ -273,6 +273,7 @@ impl App {
                 self.reload().await;
             }
             ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
+            ClientEvent::JoinClosed { request_id, .. } => self.pending.retain(|pending| pending.request_id != request_id),
             ClientEvent::Connection { live } => self.connection_changed(live),
             ClientEvent::Error { message } => self.status.error(text::line(&message)),
             ClientEvent::DeviceUnknown => self.status.error("The relay no longer knows this device: create a new profile."),

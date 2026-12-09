@@ -39,7 +39,7 @@ fn js_error(error: impl std::fmt::Display) -> JsValue {
 
 fn sdk_error(error: SdkError) -> JsValue {
     let thrown = js_error(&error);
-    if let Some(code) = error.relay_code() {
+    if let Some(code) = error.code() {
         let _ = Reflect::set(&thrown, &JsValue::from_str("code"), &JsValue::from_str(code));
     }
     thrown

@@ -55,7 +55,7 @@ pub use buccanet_protocol::envelope::RoomRules;
 pub use buccanet_protocol::report::ReportReason;
 pub use client::{Client, ClientHost, JoinPending};
 pub use devices::device_code;
-pub use error::{NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
+pub use error::{ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{Activity, ChatMessage, ClientEvent, Contact, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, RoomInfo};
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};

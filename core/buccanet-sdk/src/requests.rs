@@ -55,6 +55,24 @@ impl Client {
             self.reject(room_id, &request_id).await?;
         }
         self.deliver(outcome).await;
+        self.close_moot_requests(room_id).await
+    }
+
+    /// Declines the opened requests of devices already in the room, such as a second request
+    /// sent before the first was let in: the device is in, and nothing is left to decide.
+    pub(crate) async fn close_moot_requests(&self, room_id: &str) -> Result<(), SdkError> {
+        let moot: Vec<String> = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            room.opened
+                .iter()
+                .filter(|opened| room.member(&opened.payload.certificate.device_id).is_some())
+                .map(|opened| opened.request_id.clone())
+                .collect()
+        };
+        for request_id in moot {
+            self.reject(room_id, &request_id).await?;
+        }
         Ok(())
     }
 
@@ -64,17 +82,23 @@ impl Client {
         Ok(self.inner.lock().await.room(room_id)?.pending.clone())
     }
 
-    /// Adds the requester with an MLS commit, then welcomes it.
+    /// Adds the requester with an MLS commit, then welcomes it. A requester already in the room
+    /// is in: its request closes with nothing to commit.
     pub async fn approve(&self, room_id: &str, request_id: &str) -> Result<(), SdkError> {
         let opened = self.inner.lock().await.room(room_id)?.opened.iter().any(|opened| opened.request_id == request_id);
         if !opened {
             self.open_requests(room_id).await?;
         }
-        let joiner = {
+        let (joiner, member) = {
             let inner = self.inner.lock().await;
-            let opened = inner.room(room_id)?.opened.iter().find(|opened| opened.request_id == request_id);
-            opened.map(|opened| opened.payload.certificate.clone())
+            let room = inner.room(room_id)?;
+            let joiner = room.opened.iter().find(|opened| opened.request_id == request_id).map(|opened| opened.payload.certificate.clone());
+            let member = joiner.as_ref().is_some_and(|certificate| room.member(&certificate.device_id).is_some());
+            (joiner, member)
         };
+        if member {
+            return self.reject(room_id, request_id).await;
+        }
         let merged = self.retrying(|| self.commit_add(room_id, request_id)).await?;
         self.deliver(merged).await;
         self.admitted(room_id, joiner).await
@@ -99,6 +123,8 @@ impl Client {
         self.share_cards(room_id).await?;
         self.share_history(room_id).await?;
         self.share_photos(room_id).await;
+        // Another request the joiner sent while it waited has nothing left to decide.
+        self.close_moot_requests(room_id).await?;
         match joiner {
             // A device let into the person's devices room is proposed for the person's roster.
             Some(certificate) if devices => {
@@ -173,6 +199,11 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         let Ok(payload) = opened else { continue };
         if let Err(reason) = check_payload(inner, &payload) {
             outcome.events.push(ClientEvent::Error { message: format!("room {room_id}: a join request was turned down, {reason}") });
+            invalid.push(request.request_id);
+            continue;
+        }
+        // A device already in the room has nothing to ask, as when an older app asked again.
+        if inner.room(room_id)?.member(&payload.certificate.device_id).is_some() {
             invalid.push(request.request_id);
             continue;
         }
