@@ -83,6 +83,7 @@ impl Client {
             return Err(SdkError::Invalid("this relay cannot delete a device yet: its operator has to update it".into()));
         }
         self.ready().await?;
+        self.clear_push_token().await?;
         let (devices_room, rooms, others) = {
             let inner = self.inner.lock().await;
             let devices_room = inner.devices_room();
@@ -179,6 +180,7 @@ mod tests {
             admin: false,
             person_id: person_id.map(str::to_string),
             photo: None,
+            silenced: false,
         }
     }
 

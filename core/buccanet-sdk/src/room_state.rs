@@ -1,7 +1,7 @@
 //! What a device keeps of one room: its MLS group, its place in the room's log, the access
 //! token of the current epoch, and what the members wrote.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy};
 use buccanet_protocol::control::{RoomControl, RoomSettings};
@@ -9,6 +9,7 @@ use buccanet_protocol::envelope::RoomRules;
 use buccanet_protocol::join_seal::JoinPayload;
 use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::person::PersonDevice;
+use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
 use crate::commits::PendingCommit;
@@ -123,6 +124,12 @@ pub struct RoomState {
     /// This device's commit sent to the relay and not merged yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_commit: Option<PendingCommit>,
+    /// How often the room wakes this device and notifies the person.
+    #[serde(default)]
+    pub notifications: NotificationLevel,
+    /// Members the person silenced here: person ids, or device ids for members with no card.
+    #[serde(default)]
+    pub silenced: BTreeSet<String>,
 }
 
 impl RoomState {
@@ -131,7 +138,7 @@ impl RoomState {
             room_id: self.room_id.clone(),
             title: self.title.clone(),
             policy: self.policy,
-            members: self.members.clone(),
+            members: self.members.iter().map(|member| self.marked(member)).collect(),
             admin: self.admin,
             last_seq: self.last_seq,
             rules: self.rules.clone(),
@@ -140,7 +147,22 @@ impl RoomState {
             peer: self.peer.clone(),
             devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
             unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
+            notifications: self.notifications,
         }
+    }
+
+    /// What names a member among the silenced: its person, or its device when no card is known.
+    pub fn silence_key(member: &MemberInfo) -> String {
+        member.person_id.clone().unwrap_or_else(|| member.device_id.clone())
+    }
+
+    /// True when the person silenced this member here.
+    pub fn is_silenced(&self, member: &MemberInfo) -> bool {
+        self.silenced.contains(&Self::silence_key(member))
+    }
+
+    fn marked(&self, member: &MemberInfo) -> MemberInfo {
+        MemberInfo { silenced: self.is_silenced(member), ..member.clone() }
     }
 
     /// The access token of the room's current epoch, as the relay takes it.
@@ -213,7 +235,9 @@ impl RoomState {
                 let device_id = leaf.device_id.clone();
                 let (admin, person_id, photo) = (self.is_admin(&device_id), persons.get(&device_id).cloned(), photos.id_of(&device_id));
                 match profiles.get(&device_id) {
-                    Some(profile) => MemberInfo { device_id, name: profile.name.clone(), kind: profile.kind, admin, person_id, photo },
+                    Some(profile) => {
+                        MemberInfo { device_id, name: profile.name.clone(), kind: profile.kind, admin, person_id, photo, silenced: false }
+                    }
                     None => MemberInfo { admin, person_id, photo, ..MemberInfo::unverified(&device_id) },
                 }
             })
@@ -298,6 +322,8 @@ pub mod tests {
             admin_key_unregistered: false,
             agent_run: 0,
             pending_commit: None,
+            notifications: NotificationLevel::Every,
+            silenced: BTreeSet::new(),
         }
     }
 

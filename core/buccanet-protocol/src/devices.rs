@@ -72,6 +72,10 @@ pub enum DevicesMessage {
     /// An invitation one device answered; the others drop it.
     #[serde(rename_all = "camelCase")]
     Answered { letter_id: String },
+    /// A member the person silenced or heard again in a room: a person id, or a device id for a
+    /// member with no person card.
+    #[serde(rename_all = "camelCase")]
+    Silenced { room_id: String, member: String, silenced: bool },
     #[serde(other)]
     Unknown,
 }

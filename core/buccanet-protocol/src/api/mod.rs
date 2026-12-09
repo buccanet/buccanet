@@ -201,6 +201,9 @@ pub struct RequestJoin {
     /// A day credential presented in the room's join context.
     #[serde(with = "crate::b64")]
     pub presentation: Vec<u8>,
+    /// Wakes the requester once an admin answers, on a relay that wakes devices.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wake: Option<crate::wake::WakeHandle>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

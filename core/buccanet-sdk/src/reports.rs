@@ -156,6 +156,7 @@ mod tests {
             admin: false,
             person_id: None,
             photo: None,
+            silenced: false,
         };
         room.members = vec![eve];
         room.messages = vec![message(3, "first"), message(4, "second"), ChatMessage { unreadable: true, ..message(5, "") }];

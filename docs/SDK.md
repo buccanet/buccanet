@@ -114,6 +114,13 @@ _ = Task.Run(() => client.Run());
 
 `activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `step`, what an agent at work says it does while it shows `working`, `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 
+## Notifications and push
+
+1. `notifies(message)` says whether a message calls for a notification now. It is false for the person's own messages, from this device or another of theirs, for the devices room, for a room set to off, and for a member the person silenced there; a room set to a cadence notifies once per interval. Apps ask it before each notification they show.
+2. `set_room_notifications(roomId, level)` (`setRoomNotifications`) sets a room to `every`, `tenMinutes`, `hourly` or `off`; `RoomInfo.notifications` carries it.
+3. `set_member_silenced(roomId, deviceId, silenced)` (`setMemberSilenced`) silences a member of a room, its whole person once its card is known, on all the person's devices; `MemberInfo.silenced` carries it.
+4. `set_push_token(platform, token)` hands over the token from Firebase (`fcm`) or Apple (`apns`, `apnsSandbox` for development builds), on start and whenever it changes. The device then leaves wake handles with a relay that lists `wakes`, and keeps them in step with its rooms. `clear_push_token()` takes them back. On a push, the app runs `sync()`, which also reads the mailbox, and shows what `notifies` lets through.
+
 ## Profile photos
 
 1. `set_photo(bytes)` (`setPhoto`) sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, and returns its id: the hex SHA-256 of the image. Apps resize the image before the call. `remove_photo()` (`removePhoto`) removes it.

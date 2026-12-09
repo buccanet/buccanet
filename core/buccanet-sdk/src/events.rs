@@ -2,6 +2,7 @@
 
 use buccanet_protocol::api::{DeviceKind, RoomPolicy};
 use buccanet_protocol::envelope::RoomRules;
+use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
 pub use crate::activity::{Activity, Presence};
@@ -22,6 +23,9 @@ pub struct MemberInfo {
     /// The id of the member's photo, the hex SHA-256 of its image: `Client::photo` returns it.
     #[serde(default)]
     pub photo: Option<String>,
+    /// The person silenced this member in the room: its messages notify nobody here.
+    #[serde(default)]
+    pub silenced: bool,
 }
 
 impl MemberInfo {
@@ -35,6 +39,7 @@ impl MemberInfo {
             admin: false,
             person_id: None,
             photo: None,
+            silenced: false,
         }
     }
 }
@@ -66,6 +71,9 @@ pub struct RoomInfo {
     /// The person's own devices room, which apps keep out of the room list.
     #[serde(default)]
     pub devices: bool,
+    /// How often the room wakes this device and notifies the person.
+    #[serde(default)]
+    pub notifications: NotificationLevel,
 }
 
 impl RoomInfo {

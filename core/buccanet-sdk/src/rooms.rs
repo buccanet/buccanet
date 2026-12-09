@@ -51,6 +51,9 @@ impl Client {
         self.announce_profile(&info.room_id).await?;
         self.announce_card(&info.room_id).await?;
         self.announce_admin_keys(&info.room_id).await?;
+        if let Err(error) = self.upkeep_wakes().await {
+            tracing::warn!("wakes: {error}");
+        }
         if kind.is_some() {
             return self.room(&info.room_id).await;
         }
@@ -306,5 +309,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         admin_key: Some(new.key),
         agent_run: 0,
         pending_commit: None,
+        notifications: Default::default(),
+        silenced: Default::default(),
     })
 }

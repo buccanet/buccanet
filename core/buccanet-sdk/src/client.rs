@@ -93,6 +93,8 @@ pub struct Client {
     pub(crate) relay: RelayClient,
     pub(crate) host: Arc<dyn ClientHost>,
     identity: Arc<Identity>,
+    /// Held while the wake handles change, so two upkeeps never register and take back at once.
+    pub(crate) wakes_lock: Arc<Mutex<()>>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -157,7 +159,7 @@ impl Client {
     fn assemble(inner: Inner, host: Arc<dyn ClientHost>) -> Self {
         let identity = Arc::new(inner.state.identity.clone());
         let relay = RelayClient::new(&identity.relay_url, Some(identity.token.clone()));
-        Self { inner: Arc::new(Mutex::new(inner)), live: Arc::default(), relay, host, identity }
+        Self { inner: Arc::new(Mutex::new(inner)), live: Arc::default(), relay, host, identity, wakes_lock: Arc::default() }
     }
 
     /// Pins the relay's keys and takes the device's certificate, for a device that has neither,

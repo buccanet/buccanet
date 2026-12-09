@@ -55,6 +55,8 @@ pub struct MemberInfo {
     pub person_id: Option<String>,
     /// The member's photo id; `photo(id)` returns the image.
     pub photo: Option<String>,
+    /// The person silenced this member in the room.
+    pub silenced: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -75,6 +77,8 @@ pub struct RoomInfo {
     pub peer: Option<String>,
     /// The person's own devices room, kept out of room lists.
     pub devices: bool,
+    /// How often the room wakes this device and notifies the person.
+    pub notifications: crate::notifications::NotificationLevel,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -330,7 +334,15 @@ impl From<Privacy> for sdk::Privacy {
 
 impl From<sdk::MemberInfo> for MemberInfo {
     fn from(m: sdk::MemberInfo) -> Self {
-        Self { device_id: m.device_id, name: m.name, kind: m.kind.into(), admin: m.admin, person_id: m.person_id, photo: m.photo }
+        Self {
+            device_id: m.device_id,
+            name: m.name,
+            kind: m.kind.into(),
+            admin: m.admin,
+            person_id: m.person_id,
+            photo: m.photo,
+            silenced: m.silenced,
+        }
     }
 }
 
@@ -349,6 +361,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             unread: r.unread,
             peer: r.peer,
             devices: r.devices,
+            notifications: r.notifications.into(),
         }
     }
 }

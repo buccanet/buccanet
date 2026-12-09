@@ -1,11 +1,13 @@
 //! The Buccanet SDK for Swift, Kotlin and C#. Same Rust core as the CLI and the web app.
 
+mod notifications;
 mod types;
 
 use std::sync::Arc;
 
 use buccanet_sdk as sdk;
-pub use types::*;
+pub use notifications::{NotificationLevel, Platform};
+use types::*;
 
 uniffi::setup_scaffolding!();
 
@@ -290,6 +292,31 @@ impl BuccanetClient {
 
     pub async fn set_privacy(&self, privacy: Privacy) {
         self.client.set_privacy(privacy.into()).await;
+    }
+
+    /// Hands over the push token from Firebase or Apple, on start and whenever it changes, so the
+    /// relay can wake this device while its app is closed.
+    pub async fn set_push_token(&self, platform: Platform, token: String) -> Result<(), BuccanetError> {
+        Ok(self.client.set_push_token(platform.into(), token).await?)
+    }
+
+    /// Stops the relay waking this device, as when the person turns notifications off.
+    pub async fn clear_push_token(&self) -> Result<(), BuccanetError> {
+        Ok(self.client.clear_push_token().await?)
+    }
+
+    pub async fn set_room_notifications(&self, room_id: String, level: NotificationLevel) -> Result<(), BuccanetError> {
+        Ok(self.client.set_room_notifications(&room_id, level.into()).await?)
+    }
+
+    /// Silences a member of a room, named by its device, or hears it again.
+    pub async fn set_member_silenced(&self, room_id: String, device_id: String, silenced: bool) -> Result<(), BuccanetError> {
+        Ok(self.client.set_member_silenced(&room_id, &device_id, silenced).await?)
+    }
+
+    /// Whether a message calls for a notification now; ask before showing each one.
+    pub async fn notifies(&self, message: ChatMessage) -> bool {
+        self.client.notifies(&message.into()).await
     }
 }
 

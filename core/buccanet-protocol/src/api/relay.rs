@@ -88,6 +88,10 @@ pub struct RelayInfo {
     /// What this relay serves beyond rooms, joins and listings (`features`).
     #[serde(default)]
     pub features: Vec<String>,
+    /// The push gateway's HPKE key that wake handles are sealed to, when the relay wakes
+    /// devices (`features::WAKES`, `crate::wake`).
+    #[serde(default, with = "crate::b64::option", skip_serializing_if = "Option::is_none")]
+    pub wake_key: Option<Vec<u8>>,
 }
 
 /// Names a relay lists in `RelayInfo::features`.
@@ -102,6 +106,9 @@ pub mod features {
     pub const DELETION: &str = "deletion";
     /// `POST /reports` (`crate::report`).
     pub const REPORTS: &str = "reports";
+    /// `POST /wakes/room`, `POST /wakes/mailbox`, `POST /wakes/delete`, the `wake` of a join
+    /// request and `POST /mailboxes/letters` (`crate::wake`).
+    pub const WAKES: &str = "wakes";
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

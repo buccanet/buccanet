@@ -1,5 +1,6 @@
 //! Catching up: every room's log after the last seq processed, epoch by epoch with each epoch's
-//! token, and the join requests this device waits on.
+//! token, the join requests this device waits on, and the letters waiting in its mailbox. One
+//! `sync` is all a device woken by a push runs.
 
 use buccanet_protocol::api::{ReadRoom, Sync};
 use buccanet_protocol::log::LogEntry;
@@ -15,6 +16,7 @@ const ROOMS_PER_SYNC: usize = 100;
 impl Client {
     /// Takes the join requests approved meanwhile, then reads every room's log up to its end, the
     /// rooms just joined included: a commit ordered after a Welcome lands before this device sends there.
+    /// Last, it reads the invitations waiting in the mailbox.
     pub async fn sync(&self) -> Result<(), SdkError> {
         self.check_requests().await?;
         loop {
@@ -36,7 +38,7 @@ impl Client {
             }
         }
         self.settle_commits().await;
-        Ok(())
+        self.check_mailbox().await
     }
 
     /// Applies entries of one room in seq order; replays are skipped.
@@ -56,12 +58,18 @@ impl Client {
 
     /// Hands events to the host, then runs the actions they call for.
     pub(crate) async fn deliver(&self, outcome: Outcome) {
+        let rooms_changed =
+            outcome.events.iter().any(|event| matches!(event, ClientEvent::JoinedRoom { .. } | ClientEvent::LeftRoom { .. }));
         for event in outcome.events {
             self.forget_departed_activity(&event);
             self.host.on_event(event);
         }
         for action in outcome.actions {
             Box::pin(self.run_action(action)).await;
+        }
+        // A room joined gets a wake handle, and a room left gives its handle back.
+        if rooms_changed && let Err(error) = Box::pin(self.upkeep_wakes()).await {
+            tracing::warn!("wakes: {error}");
         }
     }
 

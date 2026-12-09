@@ -53,3 +53,19 @@ pub struct DeleteLetters {
     pub mailbox: WatchMailbox,
     pub letter_ids: Vec<String>,
 }
+
+/// A letter waiting in a mailbox, as `POST /mailboxes/letters` lists it to the mailbox's owner.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaitingLetter {
+    pub letter_id: String,
+    #[serde(with = "crate::b64")]
+    pub sealed: Vec<u8>,
+}
+
+/// The answer of `POST /mailboxes/letters`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaitingLetters {
+    pub letters: Vec<WaitingLetter>,
+}

@@ -87,7 +87,7 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 
 | Method and path | Authority | Body | Answer |
 | --- | --- | --- | --- |
-| `GET /relay` | none | | `certificateKey, credentialKey, limits` |
+| `GET /relay` | none | | `certificateKey, credentialKey, limits, features`, and `wakeKey` on a relay that wakes devices |
 | `POST /devices` | none | `publicKey` | `deviceId, token, certificate` |
 | `GET /devices/me/certificate` | device | | `certificate` |
 | `POST /devices/me/delete` | device | | 204, also for a token that names no device |
@@ -100,9 +100,9 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /rooms/:roomId/invites` | epoch | | `inviteId, token, url, expiresAt` |
 | `POST /rooms/:roomId/admin` | admin | an action, below | depends on the action |
 | `GET /invites/:token` | none | | `roomId, memberCount, approval, expiresAt, requestKeys` |
-| `POST /invites/:token/requests` | credential | `sealed, secretHash, presentation` | `requestId, roomId` |
+| `POST /invites/:token/requests` | credential | `sealed, secretHash, presentation, wake?` | `requestId, roomId` |
 | `GET /listings/:slug` | none | | `slug, roomId, title, description, memberCount, maxMembers, requestKeys` |
-| `POST /listings/:slug/requests` | credential | `sealed, secretHash, presentation` | `requestId, roomId` |
+| `POST /listings/:slug/requests` | credential | `sealed, secretHash, presentation, wake?` | `requestId, roomId` |
 | `POST /requests/:requestId` | secret | `secret` | `roomId, state`, and once approved `welcome, policy, startSeq, postLimit` |
 | `POST /stream` | device | `rooms, requests` | Server Sent Events, below |
 | `POST /stream/:streamId/subscribe` | device | `rooms, requests` | 204 |
@@ -111,6 +111,10 @@ Base path `/api/v2`. JSON bodies, binary fields as unpadded URL safe base64. No 
 | `POST /letters` | credential | `mailboxId, sealed, presentation` | 202 |
 | `POST /letters/delete` | secret | `mailboxId, secret, letterIds` | 204 |
 | `POST /mailboxes/delete` | secret | `mailboxId, secret` | 204 |
+| `POST /mailboxes/letters` | secret | `mailboxId, secret` | `letters: [{ letterId, sealed }]` |
+| `POST /wakes/room` | epoch | `roomId, epoch, access, handle {handleId, sealed, secretHash, interval}` | 204 |
+| `POST /wakes/mailbox` | secret | `mailboxId, secret, handle` | 204 |
+| `POST /wakes/delete` | secret | `handleId, secret` | 204, also for a handle the relay no longer holds |
 | `POST /handles` | credential | `id, sealed, presentation` | 201 `expiresAt`, or `409 handle_taken` |
 | `POST /handles/claim` | credential | `id, presentation` | `sealed`, or `404 handle_unknown` |
 | `POST /reports` | device | `roomId?, reported {personId?, name, kind, deviceIds}, reason, details?, messages [{deviceId, author, at, text}]` | 201 `reportId` |
@@ -247,6 +251,17 @@ A device reports a person to its relay's operator, who reads each report within 
 2. **Relay.** It stores the report as filed with its id, the reporter's device id and the time it arrived, deletes it after 180 days, and counts 10 reports an hour per device. When its operator configured an email API, it sends the report there; otherwise it logs that no email goes out. `GET /relay` lists `reports` in `features`.
 3. **Blocking.** A report does not block anyone. The app offers to block the person as well and calls `block`.
 
+## Wakes
+
+A relay wakes a device whose app is closed through a push gateway, without learning which device it wakes (`wake.rs`). The relay lists `wakes` in `features` and gives the gateway's HPKE key as `wakeKey` in `GET /relay`.
+
+1. **Handle.** A device that holds a push token from Firebase Cloud Messaging or Apple leaves a handle for each room that may notify it, one for its person's mailbox, and one inside each join request it sends (`wake`). A handle is `{handleId, sealed, secretHash, interval}`: 16 random bytes, the device's `{platform, token}` sealed with HPKE to `wakeKey` with `buccanet wake v1` and a zero byte as info, the SHA-256 of a 32 byte secret, and the seconds between two wakes, 30 at least. Each seal is fresh, so the relay cannot tell that two handles belong to one device. Platforms are `fcm`, `apns` and `apnsSandbox`.
+2. **Registering.** `POST /wakes/room` takes the room's current epoch token, and `POST /wakes/mailbox` the mailbox secret. A handle id the relay holds is replaced only with the same secret hash. A room holds as many handles as its member limit plus 8. A device registers its handles again once a day, and whenever it changes a room's notification level: every message, at most one every 10 minutes, at most one an hour, or off, which takes the handle back.
+3. **Waking.** When a room's log takes a message or a `request.arrived`, when a letter reaches a mailbox, and when an admin answers a join request, the relay takes the handles due, those whose last wake is older than their interval, marks them woken, and posts `{wakes: [{handleId, sealed, kind}]}` to the gateway with no room, mailbox or request. `kind` is `message`, `joinRequest`, `invitation` or `decision`.
+4. **Gateway.** It opens each seal with its private key and asks Firebase or Apple to wake the device: an empty high priority data message on Android, a generic alert on Apple platforms with the words of `kind` and the handle id as collapse and thread id. It answers `{gone: [handleId]}` for the tokens Firebase or Apple no longer know, and the relay deletes those handles. The woken app runs one sync, decrypts on the device and shows what arrived.
+5. **Without a stream.** `POST /mailboxes/letters {mailboxId, secret}` lists the letters waiting, so the sync of a woken device reads its invitations.
+6. **Taking back.** `POST /wakes/delete {handleId, secret}` deletes a handle: a device does so for a room it left or set to off, and for all its handles when it stops receiving pushes or is deleted.
+
 ## Joining
 
 1. **Invites.** Any member creates one with the epoch token; it lasts seven days, and an admin revokes it. The link is `<origin>/join/<token>#<keys>`: the fragment holds the admins' request keys (32 bytes each, concatenated, base64), which browsers and clients never send to the relay. The preview also returns them, for a link that lost its fragment.
@@ -276,12 +291,14 @@ A device reports a person to its relay's operator, who reads each report within 
 | friend names left per client address | 30 an hour |
 | friend name claims per client address | 60 an hour |
 | reports per device | 10 an hour |
+| wake handle registrations and deletions per client address | 600 an hour |
+| wake handles per room | the room's member limit plus 8 |
 
 Behind a reverse proxy, `CLIENT_IP_HEADER` names the header that carries the client address.
 
 ## Retention
 
-Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, admin nonces after two days, a friend name's card at its first claim or after 10 minutes, and a report after 180 days.
+Log entries expire after 30 days (`MESSAGE_TTL_DAYS`). A device offline longer than that reads `gone` for its room and asks to join again. Join requests are deleted after two days, an expired invite after seven more days, credential tags once their context ends, admin nonces after two days, a friend name's card at its first claim or after 10 minutes, a report after 180 days, and a wake handle 30 days after its device last registered it, at once when the gateway reports its token gone, or with its join request.
 
 ## MCP surface of an agent
 

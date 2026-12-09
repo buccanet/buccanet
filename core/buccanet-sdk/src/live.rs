@@ -46,9 +46,21 @@ pub struct Live {
     typing: HashMap<String, u64>,
     /// Wakes the heartbeat loop of the open stream when a heartbeat moves earlier.
     pub wake: Option<UnboundedSender<()>>,
+    /// When each room last notified the person, for rooms set to a cadence.
+    notified: HashMap<String, u64>,
 }
 
 impl Live {
+    /// True when a room may notify now, `cadence_ms` after its last notification; the
+    /// notification then counts.
+    pub fn may_notify(&mut self, room_id: &str, cadence_ms: u64, now: u64) -> bool {
+        if self.notified.get(room_id).is_some_and(|last| now < last.saturating_add(cadence_ms)) {
+            return false;
+        }
+        self.notified.insert(room_id.to_string(), now);
+        true
+    }
+
     /// The signal key of a room's epoch, exported once.
     pub fn key<E>(&mut self, room_id: &str, epoch: u64, export: impl FnOnce() -> Result<Vec<u8>, E>) -> Result<Vec<u8>, E> {
         let slot = (room_id.to_string(), epoch);

@@ -28,6 +28,7 @@ pub mod photo;
 pub mod profile;
 pub mod report;
 pub mod signal;
+pub mod wake;
 
 /// The only MLS ciphersuite Buccanet accepts.
 pub const CIPHERSUITE: openmls::prelude::Ciphersuite = openmls::prelude::Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;

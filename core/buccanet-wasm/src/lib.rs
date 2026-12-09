@@ -3,6 +3,8 @@
 
 use std::sync::Arc;
 
+mod notifications;
+
 use buccanet_agent::reply::{ReplyTurn, is_silent, reply_prompt};
 use buccanet_agent::{secrets, wakes};
 use buccanet_sdk::{ChatMessage, Client, ClientEvent, ClientHost, DeviceKind, RoomPolicy, SdkError};

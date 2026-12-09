@@ -219,6 +219,10 @@ impl Client {
                 self.persist(&inner);
                 Ok(())
             }
+            DevicesMessage::Silenced { room_id, member, silenced } => {
+                self.on_silenced(&room_id, member, silenced).await;
+                Ok(())
+            }
             DevicesMessage::Unknown => Ok(()),
         }
     }

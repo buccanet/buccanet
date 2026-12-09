@@ -53,6 +53,9 @@ impl Client {
         if let Err(error) = self.ensure_mailbox().await {
             tracing::warn!("mailbox: {error}");
         }
+        if let Err(error) = self.upkeep_wakes().await {
+            tracing::warn!("wakes: {error}");
+        }
         self.announce_cards().await;
         self.catch_up_admin_duties().await;
         self.catch_up_settings().await;

@@ -95,7 +95,8 @@ impl Client {
             self.persist(&inner);
             (join_seal::seal(&payload, room_id, request_keys).map_err(crypto_error)?, random(32).map_err(crypto_error)?)
         };
-        let requested = send(RequestJoin { sealed, secret_hash: sha256(&secret), presentation }).await?;
+        let wake = self.request_wake().await;
+        let requested = send(RequestJoin { sealed, secret_hash: sha256(&secret), presentation, wake }).await?;
         let own = OwnRequest { room_id: requested.room_id, request_id: requested.request_id, secret };
         let mut inner = self.inner.lock().await;
         inner.state.requests.retain(|request| request.room_id != own.room_id);
@@ -251,6 +252,8 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         admin_key_unregistered: false,
         agent_run: 0,
         pending_commit: None,
+        notifications: Default::default(),
+        silenced: Default::default(),
     })
 }
 

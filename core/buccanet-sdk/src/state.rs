@@ -17,6 +17,7 @@ use crate::photos::Photos;
 use crate::profiles::Profiles;
 use crate::room_state::RoomState;
 use crate::trust::Pins;
+use crate::wakes::Wakes;
 
 /// Version 2 follows rooms through their log and epoch tokens; version 1 had a device inbox.
 const STATE_VERSION: u32 = 2;
@@ -137,6 +138,9 @@ pub struct Persisted {
     /// The friend names this device left that may still be live, so deleting the device takes them back.
     #[serde(default)]
     pub handles: Vec<LeftHandle>,
+    /// Where this device receives pushes, and the wake handles it left with the relay.
+    #[serde(default)]
+    pub wakes: Wakes,
     pub mls: Vec<(String, String)>,
 }
 
@@ -203,6 +207,7 @@ impl Persisted {
             contacts: Contacts::default(),
             invitations: Vec::new(),
             handles: Vec::new(),
+            wakes: Wakes::default(),
             mls: Vec::new(),
         }
     }

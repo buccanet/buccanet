@@ -10,8 +10,9 @@ use buccanet_protocol::api::{
     RoomView, Subscribe, Sync, SyncPage,
 };
 use buccanet_protocol::handle::{ClaimHandle, CreateHandle, HandleClaimed, HandleCreated};
-use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter, WatchMailbox};
+use buccanet_protocol::mailbox::{CreateMailbox, DeleteLetters, PostLetter, WaitingLetters, WatchMailbox};
 use buccanet_protocol::report::{FileReport, ReportFiled};
+use buccanet_protocol::wake::{DeleteWake, RegisterMailboxWake, RegisterRoomWake};
 use buccanet_protocol::{API_PREFIX, REVISION_HEADER};
 use reqwest::{RequestBuilder, Response};
 use serde::Serialize;
@@ -191,6 +192,23 @@ impl RelayClient {
 
     pub async fn delete_mailbox(&self, body: &WatchMailbox) -> Result<(), SdkError> {
         self.post_empty("/mailboxes/delete", body).await
+    }
+
+    /// The letters waiting in a mailbox, read by its owner without a stream.
+    pub async fn waiting_letters(&self, body: &WatchMailbox) -> Result<WaitingLetters, SdkError> {
+        self.post("/mailboxes/letters", body).await
+    }
+
+    pub async fn register_room_wake(&self, body: &RegisterRoomWake) -> Result<(), SdkError> {
+        self.post_empty("/wakes/room", body).await
+    }
+
+    pub async fn register_mailbox_wake(&self, body: &RegisterMailboxWake) -> Result<(), SdkError> {
+        self.post_empty("/wakes/mailbox", body).await
+    }
+
+    pub async fn delete_wake(&self, body: &DeleteWake) -> Result<(), SdkError> {
+        self.post_empty("/wakes/delete", body).await
     }
 
     pub async fn create_handle(&self, body: &CreateHandle) -> Result<HandleCreated, SdkError> {

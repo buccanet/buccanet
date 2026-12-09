@@ -85,6 +85,21 @@ impl Client {
         }
     }
 
+    /// Reads the letters waiting in the mailbox without a stream, so a device woken by a push
+    /// sees its invitations. Relays that wake devices list them (`features::WAKES`), and this
+    /// device knows its relay does once it holds the gateway's key.
+    pub(crate) async fn check_mailbox(&self) -> Result<(), SdkError> {
+        let watch = {
+            let inner = self.inner.lock().await;
+            inner.state.wakes.key.as_ref().and(inner.mailbox_watch())
+        };
+        let Some(watch) = watch else { return Ok(()) };
+        for letter in self.relay.waiting_letters(&watch).await?.letters {
+            self.on_letter(&watch.mailbox_id, &letter.letter_id, &letter.sealed).await;
+        }
+        Ok(())
+    }
+
     /// Removes a handled letter from the mailbox.
     pub(crate) async fn delete_letter(&self, letter_id: &str) {
         let Some(mailbox) = self.inner.lock().await.mailbox_watch() else { return };
