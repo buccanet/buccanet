@@ -97,15 +97,19 @@ async fn a_room_wakes_its_members_through_the_gateway_and_never_names_itself() {
     let room = ada.create_room(Some("Crew".into()), RoomPolicy { approval: true, ..RoomPolicy::default() }).await.unwrap().room_id;
     let link = ada.create_invite(&room).await.unwrap();
 
-    let asked = bob.join(&link).await.unwrap();
-    ada.approve(&room, &asked.request_id).await.unwrap();
-    let decision = next_batch(&mut bodies, Duration::from_secs(10)).await.expect("the answer wakes the requester");
-    assert_eq!(decision.wakes, vec![(target(Platform::Fcm, "bob-token"), WakeKind::Decision)]);
+    // Both ask before either is in, so a request arriving wakes nobody yet.
+    let (bob_asked, carol_asked) = (bob.join(&link).await.unwrap(), carol.join(&link).await.unwrap());
+    ada.approve(&room, &bob_asked.request_id).await.unwrap();
+    ada.approve(&room, &carol_asked.request_id).await.unwrap();
+    let mut answers = Vec::new();
+    while answers.len() < 2 {
+        answers.extend(next_batch(&mut bodies, Duration::from_secs(10)).await.expect("each answer wakes its requester").wakes);
+    }
+    answers.sort_by(|left, right| left.0.token.cmp(&right.0.token));
+    let decided =
+        vec![(target(Platform::Fcm, "bob-token"), WakeKind::Decision), (target(Platform::Apns, "carol-token"), WakeKind::Decision)];
+    assert_eq!(answers, decided);
     first(&mut bob_events, |event| matches!(event, ClientEvent::JoinedRoom { room: info } if info.room_id == room).then_some(())).await;
-
-    let asked = carol.join(&link).await.unwrap();
-    ada.approve(&room, &asked.request_id).await.unwrap();
-    next_batch(&mut bodies, Duration::from_secs(10)).await.expect("the answer wakes Carol too");
     first(&mut carol_events, |event| matches!(event, ClientEvent::JoinedRoom { room: info } if info.room_id == room).then_some(())).await;
     // Each call returns once the handles changed, so the room's handles are settled after both.
     bob.set_room_notifications(&room, NotificationLevel::Every).await.unwrap();

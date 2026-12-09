@@ -149,6 +149,12 @@ fn within(text: &str, max_chars: usize, what: &'static str) -> Result<(), Envelo
 }
 
 impl Envelope {
+    /// True for what a person reads, a text, which wakes the room's closed apps. Profiles, cards,
+    /// photos, keys, rules and history travel quietly.
+    pub fn wakes(&self) -> bool {
+        matches!(self, Envelope::Text { .. })
+    }
+
     /// Bounds every field a member writes, on both sides of the wire.
     fn validate(&self) -> Result<(), EnvelopeError> {
         match self {

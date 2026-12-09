@@ -70,7 +70,7 @@ impl Client {
         let client_message_id = uuid::Uuid::new_v4().to_string();
         let mut attempt = 1;
         loop {
-            let body = self.seal(room_id, &plaintext, &client_message_id).await?;
+            let body = PostMessage { quiet: !envelope.wakes(), ..self.seal(room_id, &plaintext, &client_message_id).await? };
             match self.relay.post_message(room_id, &body).await {
                 Err(error) if error.is_stale_epoch() && attempt < SEND_ATTEMPTS => {
                     attempt += 1;
@@ -106,7 +106,15 @@ impl Client {
         let minute = now_secs() / 60;
         let count = mls_message.len().div_ceil(bytes_per).max(1);
         let presentations = self.present(&context::post(room_id, minute), limit, count).await?;
-        Ok(PostMessage { access, client_message_id: client_message_id.to_string(), mls_message, stale_tag: tag, minute, presentations })
+        Ok(PostMessage {
+            access,
+            client_message_id: client_message_id.to_string(),
+            mls_message,
+            stale_tag: tag,
+            minute,
+            presentations,
+            quiet: false,
+        })
     }
 }
 

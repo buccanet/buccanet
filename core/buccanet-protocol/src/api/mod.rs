@@ -126,6 +126,10 @@ pub struct PostMessage {
     /// [`Limits::bytes_per_presentation`] of the message.
     #[serde(with = "crate::b64::list")]
     pub presentations: Vec<Vec<u8>>,
+    /// The message wakes nobody: profiles, cards, photos and keys, which no person reads. Texts
+    /// leave it out.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub quiet: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

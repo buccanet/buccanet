@@ -44,7 +44,7 @@ A relay orders and stores sealed messages for the rooms that use it. It cannot r
 
 7. **Friend names.** The relay sees when a friend name is left and when it is claimed, from which addresses, and the size of the sealed card, so it can tie the address that left a name to the address that claimed it within the 10 minutes. It cannot read the card without the name.
 
-8. **Wakes.** A device registers its handles from its own address, all within moments once a day, so the relay may link the rooms of one handle batch through that address, as for photos.
+8. **Wakes.** A device registers its handles from its own address, all within moments once a day, so the relay may link the rooms of one handle batch through that address, as for photos. A post marked quiet wakes nobody, so the relay tells the texts people read from the profiles, cards, photos and keys devices exchange, without knowing who wrote either.
 
 ## What a report reveals
 
