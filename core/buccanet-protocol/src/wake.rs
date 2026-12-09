@@ -46,6 +46,7 @@ pub enum Platform {
 #[serde(rename_all = "camelCase")]
 pub struct PushTarget {
     pub platform: Platform,
+    /// Apple's device token in hex, or the app's Firebase installation ID.
     pub token: String,
 }
 
