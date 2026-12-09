@@ -202,11 +202,13 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
             invalid.push(request.request_id);
             continue;
         }
+        let room = inner.room(room_id)?;
         // A device already in the room has nothing to ask, as when an older app asked again.
-        if inner.room(room_id)?.member(&payload.certificate.device_id).is_some() {
+        if room.member(&payload.certificate.device_id).is_some() {
             invalid.push(request.request_id);
             continue;
         }
+        invalid.extend(superseded(room, &payload.certificate.device_id));
         let Some((pending, approve)) = open_one(inner, room_id, &gate, &request.request_id, payload)? else {
             invalid.push(request.request_id);
             continue;
@@ -217,6 +219,13 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
         outcome.events.push(ClientEvent::JoinRequested { request: pending });
     }
     Ok((outcome, invalid))
+}
+
+/// The requests a device sent before the one it sends now. An older app asks again while it
+/// waits and follows its newest request only, so letting it in through an older one would leave
+/// it outside: the older ones close.
+fn superseded(room: &crate::room_state::RoomState, device_id: &str) -> Vec<String> {
+    room.opened.iter().filter(|opened| opened.payload.certificate.device_id == device_id).map(|opened| opened.request_id.clone()).collect()
 }
 
 /// Records a request that checks out as pending. Returns it and whether the room lets it in on
@@ -258,4 +267,26 @@ fn open_one(
 /// True when the card's roster lists the device.
 fn card_lists(card: &buccanet_protocol::person::PersonCard, device_id: &str) -> bool {
     buccanet_protocol::person::verify_chain(&card.chain).is_ok_and(|roster| roster.device(device_id).is_some())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use buccanet_protocol::api::DeviceKind;
+    use buccanet_protocol::profile::Profile;
+
+    fn opened(request_id: &str, device_id: &str) -> OpenedRequest {
+        let profile =
+            Profile { device_id: device_id.into(), name: "Eve".into(), kind: DeviceKind::Human, version: 1, signature: vec![1; 64] };
+        let certificate = DeviceCertificate { device_id: device_id.into(), public_key: vec![2; 32], signature: vec![3; 64] };
+        OpenedRequest { request_id: request_id.into(), payload: JoinPayload { key_package: vec![4; 10], certificate, profile, card: None } }
+    }
+
+    #[test]
+    fn a_device_asking_again_closes_its_own_older_requests_only() {
+        let mut room = crate::room_state::tests::room();
+        room.opened = vec![opened("first", "eve"), opened("other", "bob"), opened("second", "eve")];
+        assert_eq!(superseded(&room, "eve"), vec!["first".to_string(), "second".to_string()]);
+        assert!(superseded(&room, "ada").is_empty());
+    }
 }
