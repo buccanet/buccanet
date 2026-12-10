@@ -1,6 +1,8 @@
 //! The admin side of joining: an admin opens the sealed requests of its rooms, checks who asks,
 //! and approves with an MLS commit whose next epoch's token hash goes to the relay, or rejects.
 
+use std::collections::BTreeSet;
+
 use buccanet_protocol::access::access_hash;
 use buccanet_protocol::api::{AdminAction, PendingRequest};
 use buccanet_protocol::certificate::DeviceCertificate;
@@ -15,7 +17,7 @@ use crate::commits::PendingCommit;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, PendingJoin};
 use crate::mls::ExpectedJoiner;
-use crate::processing::{Action, Outcome};
+use crate::processing::{Action, Outcome, on_decided};
 use crate::room_state::OpenedRequest;
 use crate::trust::pinned_key;
 
@@ -47,7 +49,10 @@ impl Client {
         let waiting: Vec<PendingRequest> = self.admin_request(room_id, AdminAction::Requests).await?;
         let (outcome, invalid) = {
             let mut inner = self.inner.lock().await;
-            let (outcome, invalid) = open_new(&mut inner, room_id, waiting)?;
+            let mut outcome = close_unlisted(&mut inner, room_id, &waiting)?;
+            let (opened, invalid) = open_new(&mut inner, room_id, waiting)?;
+            outcome.events.extend(opened.events);
+            outcome.actions.extend(opened.actions);
             self.persist(&inner);
             (outcome, invalid)
         };
@@ -221,6 +226,22 @@ fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> R
     Ok((outcome, invalid))
 }
 
+/// Closes the requests this device holds that the relay no longer lists as waiting: another
+/// admin decided them while this device was away, or the relay deleted them after two days.
+fn close_unlisted(inner: &mut Inner, room_id: &str, waiting: &[PendingRequest]) -> Result<Outcome, SdkError> {
+    let mut outcome = Outcome::default();
+    for request_id in unlisted(inner.room(room_id)?, waiting) {
+        outcome.events.extend(on_decided(inner, room_id, &request_id).events);
+    }
+    Ok(outcome)
+}
+
+/// The ids of the requests the room holds, opened or pending, that `waiting` leaves out.
+fn unlisted(room: &crate::room_state::RoomState, waiting: &[PendingRequest]) -> BTreeSet<String> {
+    let held = room.opened.iter().map(|opened| &opened.request_id).chain(room.pending.iter().map(|pending| &pending.request_id));
+    held.filter(|id| !waiting.iter().any(|request| request.request_id == **id)).cloned().collect()
+}
+
 /// The requests a device sent before the one it sends now. An older app asks again while it
 /// waits and follows its newest request only, so letting it in through an older one would leave
 /// it outside: the older ones close.
@@ -288,5 +309,23 @@ mod tests {
         room.opened = vec![opened("first", "eve"), opened("other", "bob"), opened("second", "eve")];
         assert_eq!(superseded(&room, "eve"), vec!["first".to_string(), "second".to_string()]);
         assert!(superseded(&room, "ada").is_empty());
+    }
+
+    #[test]
+    fn a_request_the_relay_no_longer_lists_closes() {
+        let mut room = crate::room_state::tests::room();
+        room.opened = vec![opened("decided", "eve"), opened("waiting", "bob")];
+        let pending = |request_id: &str| PendingJoin {
+            room_id: "r".into(),
+            request_id: request_id.into(),
+            device_id: "d".into(),
+            name: "Eve".into(),
+            kind: DeviceKind::Human,
+            code: None,
+        };
+        room.pending = vec![pending("decided"), pending("expired"), pending("waiting")];
+        let waiting = vec![PendingRequest { request_id: "waiting".into(), sealed: Vec::new(), created_at: String::new() }];
+        let expected: BTreeSet<String> = ["decided", "expired"].into_iter().map(String::from).collect();
+        assert_eq!(unlisted(&room, &waiting), expected);
     }
 }
