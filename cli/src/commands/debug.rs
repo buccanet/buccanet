@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use buccanet_sdk::{ChatMessage, Client, ClientEvent, DeviceKind, RoomInfo, RoomPolicy};
+use buccanet_sdk::{ChatMessage, Client, ClientEvent, DeviceKind, NO_AGENT_BURST, RoomInfo, RoomPolicy};
 use clap::ValueEnum;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -93,8 +93,10 @@ pub async fn create(name: &str, title: Option<String>, policy: RoomPolicy) -> Co
     let room_id = match access(name).await? {
         Access::Direct(client) => client.create_room(title, policy).await?.room_id,
         Access::Owner(owner) => {
-            let args =
-                json!({ "title": title, "approval": policy.approval, "maxMembers": policy.max_members, "agentBurst": policy.agent_burst });
+            let mut args = json!({ "title": title, "approval": policy.approval, "maxMembers": policy.max_members });
+            if policy.agent_burst != NO_AGENT_BURST {
+                args["agentBurst"] = json!(policy.agent_burst);
+            }
             let created = through_owner(&owner, "create_room", args).await?;
             created["roomId"].as_str().ok_or("the process that owns the profile returned no room id")?.to_string()
         }

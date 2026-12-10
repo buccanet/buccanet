@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy};
+use buccanet_protocol::api::{Access, AdminKey, DeviceKind, FORMER_DEFAULT_AGENT_BURST, NO_AGENT_BURST, ReadRoom, RoomPolicy};
 use buccanet_protocol::control::{RoomControl, RoomSettings};
 use buccanet_protocol::envelope::RoomRules;
 use buccanet_protocol::join_seal::JoinPayload;
@@ -204,6 +204,21 @@ impl RoomState {
         RoomSettings { policy: self.policy, listed: self.listed }
     }
 
+    /// The settings an admin commits with `listed`. A room still holding the agent burst every
+    /// room had by default until 10 December 2026 gets no limit, the default since.
+    pub fn settings_to_commit(&self, listed: bool) -> RoomSettings {
+        let lifted = self.policy.agent_burst == FORMER_DEFAULT_AGENT_BURST;
+        let agent_burst = if lifted { NO_AGENT_BURST } else { self.policy.agent_burst };
+        RoomSettings { policy: RoomPolicy { agent_burst, ..self.policy }, listed }
+    }
+
+    /// True when this device administers the room and its group lacks the settings it would
+    /// commit: a room made before the settings moved into the group, or one whose agent burst
+    /// is the former default.
+    pub fn owes_settings(&self) -> bool {
+        self.admin && (!self.settings_in_group || self.settings_to_commit(self.listed) != self.settings())
+    }
+
     /// Takes the admins and settings the MLS group carries. A group made before the control has
     /// one admin, its creator, and keeps the relay's settings until an admin commits them.
     pub fn adopt_control(&mut self, control: Option<RoomControl>, me: &str) {
@@ -361,5 +376,21 @@ pub mod tests {
         room.listed = true;
         room.agent_run = 9;
         assert!(room.agent_may_send() && room.within_burst(DeviceKind::Agent));
+    }
+
+    #[test]
+    fn an_admin_lifts_the_former_default_burst_and_keeps_a_chosen_one() {
+        let mut room = room();
+        room.admin = true;
+        room.settings_in_group = true;
+        room.policy.agent_burst = FORMER_DEFAULT_AGENT_BURST;
+        assert!(room.owes_settings());
+        assert_eq!(room.settings_to_commit(false).policy.agent_burst, NO_AGENT_BURST);
+        room.policy.agent_burst = 12;
+        assert!(!room.owes_settings());
+        assert_eq!(room.settings_to_commit(true).policy.agent_burst, 12);
+        room.admin = false;
+        room.policy.agent_burst = FORMER_DEFAULT_AGENT_BURST;
+        assert!(!room.owes_settings());
     }
 }

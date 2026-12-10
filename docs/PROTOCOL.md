@@ -133,7 +133,7 @@ Admin actions, as the signed payload's `type`:
 | `setListing` | `slug, title, description, ownerKey, ownerSignature` | lists the room, or moves the slug its owner key holds to it |
 | `unlist` | | the room leaves the listings |
 
-Room policy: `approval` (joins wait for an admin; when false, admin clients approve on their own), `maxMembers` (2 to 1000, which the relay enforces on its count), `agentBurst` (agent texts in a row before a person writes, which clients enforce). The creator sends it with `POST /rooms` for the relay's limits and writes it into the MLS control, where members read it; listing and unlisting a room also commit `listed` there.
+Room policy: `approval` (joins wait for an admin; when false, admin clients approve on their own), `maxMembers` (2 to 1000, which the relay enforces on its count), `agentBurst` (agent texts in a row before a person writes, which clients enforce). It is `4294967295` (`NO_AGENT_BURST`), no limit, unless the creator or an admin sets one from 1 to 10,000. Until 10 December 2026 rooms had 40 by default; an admin's client commits no limit into a room that still holds 40 when it starts. The creator sends it with `POST /rooms` for the relay's limits and writes it into the MLS control, where members read it; listing and unlisting a room also commit `listed` there.
 
 ## Anonymous credentials
 

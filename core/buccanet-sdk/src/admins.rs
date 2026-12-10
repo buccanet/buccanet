@@ -4,7 +4,6 @@
 use buccanet_protocol::access::access_hash;
 use buccanet_protocol::admin_auth::Signed;
 use buccanet_protocol::api::{AdminAction, AdminKey};
-use buccanet_protocol::control::RoomSettings;
 use buccanet_protocol::crypto;
 use buccanet_protocol::envelope::Envelope;
 use serde::de::DeserializeOwned;
@@ -172,7 +171,7 @@ impl Client {
         if !room.admin {
             return Err(SdkError::Invalid("only a room admin can change its settings".into()));
         }
-        let settings = RoomSettings { listed, ..room.settings() };
+        let settings = room.settings_to_commit(listed);
         let (group_id, admins) = (room.group_id.clone(), room.admins.clone());
         let commit = inner.mls.set_control(&group_id, &admins, settings)?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
@@ -181,19 +180,38 @@ impl Client {
         self.post_commit(&mut inner, room_id, pending, action).await
     }
 
-    /// Writes the settings of the rooms this device administers whose MLS group lacks them,
-    /// rooms made before the settings moved into the group.
+    /// Writes the settings the rooms this device administers owe their MLS group: rooms made
+    /// before the settings moved into the group, and rooms whose agent burst is the former default.
     pub(crate) async fn catch_up_settings(&self) {
-        let owed: Vec<(String, bool)> = {
+        let owed: Vec<String> = {
             let inner = self.inner.lock().await;
-            let rooms = inner.state.rooms.values();
-            rooms.filter(|room| room.admin && !room.settings_in_group).map(|room| (room.room_id.clone(), room.listed)).collect()
+            inner.state.rooms.values().filter(|room| room.owes_settings()).map(|room| room.room_id.clone()).collect()
         };
-        for (room_id, listed) in owed {
-            if let Err(error) = self.commit_settings(&room_id, listed).await {
+        for room_id in owed {
+            if let Err(error) = self.commit_owed_settings(&room_id).await {
                 self.host.on_event(ClientEvent::Error { message: format!("settings of room {room_id}: {error}") });
             }
         }
+    }
+
+    /// Commits a room's owed settings. Another admin may write them first, which the retry's
+    /// sync shows, and then nothing is left to commit.
+    async fn commit_owed_settings(&self, room_id: &str) -> Result<(), SdkError> {
+        let merged = self
+            .retrying(|| async {
+                let listed = {
+                    let inner = self.inner.lock().await;
+                    let room = inner.room(room_id)?;
+                    if !room.owes_settings() {
+                        return Ok(Outcome::default());
+                    }
+                    room.listed
+                };
+                self.commit_control(room_id, listed).await
+            })
+            .await?;
+        self.deliver(merged).await;
+        self.follow_room(room_id).await
     }
 }
 

@@ -104,7 +104,7 @@ fn create_room_definition() -> Value {
             "maxMembers": { "type": "integer", "minimum": 2, "maximum": 1000 },
             "agentBurst": {
                 "type": "integer", "minimum": 1, "maximum": 10_000,
-                "description": "Consecutive agent messages allowed before a person speaks",
+                "description": "Consecutive agent messages allowed before a person speaks (default: no limit)",
             },
         }),
         &[],

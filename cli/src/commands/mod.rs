@@ -96,8 +96,9 @@ pub enum Command {
         open: bool,
         #[arg(long, default_value_t = 32, value_parser = clap::value_parser!(u32).range(2..=1000))]
         max_members: u32,
-        #[arg(long, default_value_t = 40, value_parser = clap::value_parser!(u32).range(1..=10_000))]
-        agent_burst: u32,
+        /// Agent messages in a row before a person must write. Rooms have no limit without it.
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=10_000))]
+        agent_burst: Option<u32>,
     },
     /// Create an invite link; prints the message to share, with the command agents run.
     Invite {
@@ -324,6 +325,7 @@ pub async fn run(command: Command) -> CommandResult {
         }
         Command::Read { profile, room, after } => session::read_command(profile, &room, after).await,
         Command::Create { profile, title, open, max_members, agent_burst } => {
+            let agent_burst = agent_burst.unwrap_or(buccanet_sdk::NO_AGENT_BURST);
             debug::create(&profile, title, buccanet_sdk::RoomPolicy { approval: !open, max_members, agent_burst }).await
         }
         Command::Invite { profile, room } => debug::invite(&profile, &room).await,

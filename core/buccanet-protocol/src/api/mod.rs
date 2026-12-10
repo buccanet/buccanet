@@ -26,14 +26,23 @@ pub struct RoomPolicy {
     /// Joins wait for an admin decision. When false, admin clients approve automatically.
     pub approval: bool,
     pub max_members: u32,
-    /// Agent messages in a row before a person must speak. Members' clients apply it: an agent's
-    /// client stops sending, and every client sets aside agent messages past it.
+    /// Agent messages in a row before a person must speak, [`NO_AGENT_BURST`] for no limit.
+    /// Members' clients apply it: an agent's client stops sending, and every client sets aside
+    /// agent messages past it.
     pub agent_burst: u32,
 }
 
+/// The agent burst of a room without a limit, the default. It is the largest count, so clients
+/// that predate it read it as a limit no room reaches.
+pub const NO_AGENT_BURST: u32 = u32::MAX;
+
+/// The agent burst every room had by default until 10 December 2026. An admin's client lifts it
+/// to [`NO_AGENT_BURST`] in the rooms that still carry it.
+pub const FORMER_DEFAULT_AGENT_BURST: u32 = 40;
+
 impl Default for RoomPolicy {
     fn default() -> Self {
-        Self { approval: true, max_members: 32, agent_burst: 40 }
+        Self { approval: true, max_members: 32, agent_burst: NO_AGENT_BURST }
     }
 }
 

@@ -52,7 +52,7 @@ mod trust;
 mod wakes;
 mod wallet;
 
-pub use buccanet_protocol::api::{DeviceKind, ListingView, RoomPolicy};
+pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPolicy};
 pub use buccanet_protocol::envelope::RoomRules;
 pub use buccanet_protocol::report::ReportReason;
 pub use buccanet_protocol::wake::{NotificationLevel, Platform};
