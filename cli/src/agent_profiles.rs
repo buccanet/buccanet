@@ -153,7 +153,8 @@ async fn take_over(name: &str) -> Result<String, String> {
     Ok(name.to_string())
 }
 
-async fn release(name: &str) -> Result<(), String> {
+/// Asks the process holding a profile to let it go, and waits until it has.
+pub async fn release(name: &str) -> Result<(), String> {
     let socket = profile::control_socket(name).map_err(|error| error.to_string())?;
     let answer = control::forward(&socket, RELEASE_TOOL, &json!({})).await.map_err(|error| error.message)?;
     if answer.is_error {

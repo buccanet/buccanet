@@ -50,6 +50,11 @@ impl ClaudeInbox {
         (socket.exists() && inside_session(&socket)).then_some(Self { socket, token })
     }
 
+    #[cfg(test)]
+    pub fn at(socket: PathBuf, token: &str) -> Self {
+        Self { socket, token: token.to_string() }
+    }
+
     /// Whether the session still listens: a closed session leaves no one on its socket.
     pub fn is_open(&self) -> bool {
         std::os::unix::net::UnixStream::connect(&self.socket).is_ok()
