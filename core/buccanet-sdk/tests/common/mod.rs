@@ -82,6 +82,8 @@ pub async fn within<T>(
 pub struct Watched {
     pub url: String,
     conflicts: Arc<AtomicUsize>,
+    /// While false, the path refuses connections and the open ones end, as a network that drops.
+    online: tokio::sync::watch::Sender<bool>,
 }
 
 impl Watched {
@@ -91,14 +93,35 @@ impl Watched {
         let url = format!("http://{}", listener.local_addr().expect("the local address"));
         let conflicts = Arc::new(AtomicUsize::new(0));
         let counted = conflicts.clone();
+        let (online, watch) = tokio::sync::watch::channel(true);
         tokio::spawn(async move {
             while let Ok((client, _)) = listener.accept().await {
+                if !*watch.borrow() {
+                    continue;
+                }
                 if let Ok(server) = TcpStream::connect(&target).await {
-                    tokio::spawn(forward(client, server, counted.clone()));
+                    let mut until = watch.clone();
+                    let path = forward(client, server, counted.clone());
+                    tokio::spawn(async move {
+                        tokio::select! {
+                            () = path => {}
+                            _ = until.wait_for(|online| !online) => {}
+                        }
+                    });
                 }
             }
         });
-        Self { url, conflicts }
+        Self { url, conflicts, online }
+    }
+
+    /// Drops the network: open connections end and new ones are refused.
+    pub fn cut(&self) {
+        let _ = self.online.send(false);
+    }
+
+    /// Brings the network back.
+    pub fn restore(&self) {
+        let _ = self.online.send(true);
     }
 
     pub fn conflicts(&self) -> usize {

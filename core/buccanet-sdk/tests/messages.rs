@@ -154,3 +154,44 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     ada.queue_text(&room, "Sent at last").await.unwrap();
     assert_eq!(ada.room(&room).await.unwrap().draft, None, "sending clears the draft");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn texts_written_while_the_network_is_down_go_out_in_order_once_it_is_back() {
+    let watched = common::Watched::start().await;
+    let (((ada, mut ada_events), _), (bob, mut bob_events)) =
+        (device_at(&watched.url, "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    running(&ada);
+    running(&bob);
+    first(&mut ada_events, |event| matches!(event, ClientEvent::Connection { live: true }).then_some(())).await;
+
+    watched.cut();
+    first(&mut ada_events, |event| matches!(event, ClientEvent::Connection { live: false }).then_some(())).await;
+    let mut queued = Vec::new();
+    for n in 1..=3 {
+        queued.push(ada.queue_text(&room, &format!("Offline {n}")).await.unwrap());
+    }
+    let early = common::within(&mut ada_events, std::time::Duration::from_secs(2), |event| match event {
+        ClientEvent::Outgoing { message } if message.delivery == Some(Delivery::Sent) => Some(()),
+        _ => None,
+    })
+    .await;
+    assert!(early.is_none(), "nothing goes while the network is down");
+    assert_eq!(ada.outbox(&room).await.unwrap().len(), 3, "the texts wait, shown as pending");
+
+    watched.restore();
+    let mut received = Vec::new();
+    while received.len() < 3 {
+        let text = first(&mut bob_events, |event| match event {
+            ClientEvent::Message { message } if message.text.starts_with("Offline") => Some(message.text),
+            _ => None,
+        })
+        .await;
+        received.push(text);
+    }
+    assert_eq!(received, ["Offline 1", "Offline 2", "Offline 3"], "they arrive once each, in the order written");
+    sent(&mut ada_events, &queued[2].id).await;
+    assert!(ada.outbox(&room).await.unwrap().is_empty(), "the outbox empties once the relay took them");
+    assert_eq!(watched.conflicts(), 0);
+}
