@@ -95,6 +95,8 @@ pub struct Client {
     identity: Arc<Identity>,
     /// Held while the wake handles change, so two upkeeps never register and take back at once.
     pub(crate) wakes_lock: Arc<Mutex<()>>,
+    /// Held while outbox messages go out, so they leave once each and in order.
+    pub(crate) outbox_lock: Arc<Mutex<()>>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -159,7 +161,15 @@ impl Client {
     fn assemble(inner: Inner, host: Arc<dyn ClientHost>) -> Self {
         let identity = Arc::new(inner.state.identity.clone());
         let relay = RelayClient::new(&identity.relay_url, Some(identity.token.clone()));
-        Self { inner: Arc::new(Mutex::new(inner)), live: Arc::default(), relay, host, identity, wakes_lock: Arc::default() }
+        Self {
+            inner: Arc::new(Mutex::new(inner)),
+            live: Arc::default(),
+            relay,
+            host,
+            identity,
+            wakes_lock: Arc::default(),
+            outbox_lock: Arc::default(),
+        }
     }
 
     /// Pins the relay's keys and takes the device's certificate, for a device that has neither,
@@ -233,18 +243,24 @@ impl Client {
         self.persist(&inner);
     }
 
+    /// The rooms, the most recently active first.
     pub async fn rooms(&self) -> Vec<RoomInfo> {
-        self.inner.lock().await.state.rooms.values().map(RoomState::info).collect()
+        let mut rooms: Vec<RoomInfo> = self.inner.lock().await.state.rooms.values().map(RoomState::info).collect();
+        rooms.sort_by(|a, b| b.last_activity_ms.cmp(&a.last_activity_ms).then_with(|| a.room_id.cmp(&b.room_id)));
+        rooms
     }
 
     pub async fn room(&self, room_id: &str) -> Result<RoomInfo, SdkError> {
         Ok(self.inner.lock().await.room(room_id)?.info())
     }
 
-    /// Messages of a room with a seq above `after_seq`, oldest first.
+    /// Messages of a room with a seq above `after_seq`, oldest first, the person's own with how
+    /// far they got. Messages still in the outbox come from `outbox`.
     pub async fn messages(&self, room_id: &str, after_seq: u64) -> Result<Vec<ChatMessage>, SdkError> {
         let inner = self.inner.lock().await;
-        Ok(inner.room(room_id)?.messages.iter().filter(|message| message.seq > after_seq).cloned().collect())
+        let room = inner.room(room_id)?;
+        let reached = room.reached();
+        Ok(room.messages.iter().filter(|message| message.seq > after_seq).map(|message| room.with_delivery(message, reached)).collect())
     }
 }
 

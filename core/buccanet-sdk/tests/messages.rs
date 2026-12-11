@@ -1,0 +1,152 @@
+//! Sending and receiving texts on a real relay: the outbox, ids, the person's own texts and the
+//! ticks. Start a local relay, then run
+//! `BUCCANET_TEST_RELAY=http://127.0.0.1:8758 cargo test -p buccanet-sdk --test messages -- --ignored`.
+
+mod common;
+
+use buccanet_sdk::{Client, ClientEvent, Delivery, DeviceKind, RoomPolicy};
+use futures::channel::mpsc::UnboundedReceiver;
+
+use common::{device, device_at, events, first, running};
+
+/// Bob in a room Ada created.
+async fn shared_room(ada: &Client, bob: &Client) -> String {
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = bob.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    room
+}
+
+/// The message of `id` once the outbox let it go.
+async fn sent(events: &mut UnboundedReceiver<ClientEvent>, id: &str) -> buccanet_sdk::ChatMessage {
+    first(events, |event| match event {
+        ClientEvent::Outgoing { message } if message.id == id && message.delivery == Some(Delivery::Sent) => Some(message),
+        _ => None,
+    })
+    .await
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_text_from_another_device_of_the_person_is_its_own() {
+    let ((laptop, mut laptop_events), (phone, mut phone_events)) =
+        (device("Ada laptop", DeviceKind::Human).await, device("Ada phone", DeviceKind::Human).await);
+    let (laptop_run, phone_run) = (running(&laptop), running(&phone));
+    let code = phone.join_as_device(&laptop.link_device().await.unwrap()).await.unwrap();
+    let request = first(&mut laptop_events, |event| match event {
+        ClientEvent::JoinRequested { request } if request.code.as_deref() == Some(code.as_str()) => Some(request),
+        _ => None,
+    })
+    .await;
+    laptop.approve(&request.room_id, &request.request_id).await.unwrap();
+    first(&mut phone_events, |event| match event {
+        ClientEvent::DevicesUpdated { devices } => (devices.len() == 2).then_some(()),
+        _ => None,
+    })
+    .await;
+
+    phone.send_text(&request.room_id, "Written on the phone").await.unwrap();
+    let message = first(&mut laptop_events, |event| match event {
+        ClientEvent::Message { message } if message.text == "Written on the phone" => Some(message),
+        _ => None,
+    })
+    .await;
+    assert!(message.own, "the laptop shows the phone's text as the person's own");
+    assert_eq!(laptop.room(&request.room_id).await.unwrap().unread, 0, "the person's own text is never unread");
+    laptop_run.abort();
+    phone_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_id() {
+    let (((ada, _), ada_host), (bob, mut bob_events)) =
+        (device_at(&common::relay(), "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    let bob_run = running(&bob);
+
+    let queued = ada.queue_text(&room, "  Written offline  ").await.unwrap();
+    assert_eq!((queued.seq, queued.delivery, queued.text.as_str()), (0, Some(Delivery::Pending), "Written offline"));
+    assert_eq!(ada.room(&room).await.unwrap().last_message.unwrap().id, queued.id, "the room list shows it at once");
+
+    let saved = ada_host.saved.lock().unwrap().clone();
+    drop(ada);
+    let (host, mut ada_events) = events();
+    let ada = Client::restore(&saved, host).unwrap();
+    assert_eq!(ada.outbox(&room).await.unwrap()[0].id, queued.id, "the outbox survives the restart");
+    let ada_run = running(&ada);
+
+    let message = sent(&mut ada_events, &queued.id).await;
+    assert!(message.seq > 0 && ada.outbox(&room).await.unwrap().is_empty());
+    let received = first(&mut bob_events, |event| match event {
+        ClientEvent::Message { message } if message.text == "Written offline" => Some(message),
+        _ => None,
+    })
+    .await;
+    assert_eq!((received.id, received.seq), (queued.id, message.seq), "Bob knows the text by the id Ada drew");
+    ada_run.abort();
+    bob_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_text_shows_delivered_once_received_and_read_once_read() {
+    let ((ada, mut ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+
+    let queued = ada.queue_text(&room, "Did you get this?").await.unwrap();
+    let seq = sent(&mut ada_events, &queued.id).await.seq;
+    first(&mut bob_events, |event| matches!(event, ClientEvent::Message { message } if message.seq == seq).then_some(())).await;
+    first(&mut ada_events, |event| match event {
+        ClientEvent::Delivery { room_id, delivered_seq, .. } if room_id == room && delivered_seq >= seq => Some(()),
+        _ => None,
+    })
+    .await;
+    let shown = ada.messages(&room, 0).await.unwrap().into_iter().find(|message| message.seq == seq).unwrap();
+    assert_eq!(shown.delivery, Some(Delivery::Delivered));
+
+    bob.mark_read(&room, seq).await.unwrap();
+    first(&mut ada_events, |event| match event {
+        ClientEvent::Delivery { room_id, read_seq, .. } if room_id == room && read_seq >= seq => Some(()),
+        _ => None,
+    })
+    .await;
+    let shown = ada.messages(&room, 0).await.unwrap().into_iter().find(|message| message.seq == seq).unwrap();
+    assert_eq!(shown.delivery, Some(Delivery::Read));
+    ada_run.abort();
+    bob_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
+    let (((ada, _), ada_host), (bob, _bob_events)) =
+        (device_at(&common::relay(), "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    bob.sync().await.unwrap();
+    for n in 1..=5 {
+        bob.send_text(&room, &format!("Line {n}")).await.unwrap();
+    }
+    ada.sync().await.unwrap();
+    ada.set_draft(&room, "Half written,\n  with a second line").await.unwrap();
+
+    let saved = ada_host.saved.lock().unwrap().clone();
+    drop(ada);
+    let (host, _ada_events) = events();
+    let ada = Client::restore(&saved, host).unwrap();
+    let info = ada.room(&room).await.unwrap();
+    assert_eq!(info.draft.as_deref(), Some("Half written,\n  with a second line"), "the draft comes back as written");
+
+    let newest = ada.messages_page(&room, None, 2).await.unwrap();
+    assert_eq!(newest.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 4", "Line 5"]);
+    assert!(newest.more_before);
+    let older = ada.messages_page(&room, Some(newest.messages[0].seq), 10).await.unwrap();
+    assert_eq!(older.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
+    assert!(!older.more_before);
+    let around = ada.message_window(&room, &older.messages[1].id, 1).await.unwrap().unwrap();
+    assert_eq!(around.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
+
+    ada.queue_text(&room, "Sent at last").await.unwrap();
+    assert_eq!(ada.room(&room).await.unwrap().draft, None, "sending clears the draft");
+}

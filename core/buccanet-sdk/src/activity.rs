@@ -106,7 +106,8 @@ impl Activities {
             }
             // A step that is not one line of `STEP_MAX_CHARS` at most is dropped, as a sender refuses it.
             SignalBody::Step { text } => heard.step = text.filter(|text| step_text(text).as_ref() == Some(text)),
-            SignalBody::Unknown => return None,
+            // A received position moves the sender's ticks, kept with the room, not its activity.
+            SignalBody::Received { .. } | SignalBody::Unknown => return None,
         }
         let activity = heard.view(device_id, now);
         self.announce(room_id, activity).map(|activity| Heeded { activity, returned })

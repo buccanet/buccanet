@@ -181,6 +181,7 @@ mod tests {
             person_id: person_id.map(str::to_string),
             photo: None,
             silenced: false,
+            own: false,
         }
     }
 

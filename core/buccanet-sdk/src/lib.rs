@@ -6,12 +6,15 @@
 
 mod activity;
 mod admins;
+mod browsing;
 mod client;
 mod commits;
 mod contacts;
 mod deletion;
+mod delivery;
 mod devices;
 mod direct;
+mod drafts;
 mod envelopes;
 mod error;
 mod events;
@@ -28,6 +31,7 @@ mod mentions;
 mod messaging;
 mod mls;
 mod notifying;
+mod outbox;
 mod persons;
 mod photo_sharing;
 mod photos;
@@ -38,6 +42,7 @@ mod reading;
 mod relay;
 mod reports;
 mod requests;
+mod room_messages;
 mod room_state;
 mod rooms;
 mod rules;
@@ -52,6 +57,7 @@ mod trust;
 mod wakes;
 mod wallet;
 
+pub use browsing::MessagePage;
 pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPolicy};
 pub use buccanet_protocol::envelope::RoomRules;
 pub use buccanet_protocol::report::ReportReason;
@@ -59,7 +65,9 @@ pub use buccanet_protocol::wake::{NotificationLevel, Platform};
 pub use client::{Client, ClientHost, JoinPending};
 pub use devices::device_code;
 pub use error::{ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
-pub use events::{Activity, ChatMessage, ClientEvent, Contact, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, RoomInfo};
+pub use events::{
+    Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, RoomInfo,
+};
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};
 pub use mentions::mentioned;

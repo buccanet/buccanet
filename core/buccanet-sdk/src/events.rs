@@ -26,6 +26,9 @@ pub struct MemberInfo {
     /// The person silenced this member in the room: its messages notify nobody here.
     #[serde(default)]
     pub silenced: bool,
+    /// A device of this person: this one or another on its roster.
+    #[serde(default)]
+    pub own: bool,
 }
 
 impl MemberInfo {
@@ -40,6 +43,7 @@ impl MemberInfo {
             person_id: None,
             photo: None,
             silenced: false,
+            own: false,
         }
     }
 }
@@ -74,6 +78,17 @@ pub struct RoomInfo {
     /// How often the room wakes this device and notifies the person.
     #[serde(default)]
     pub notifications: NotificationLevel,
+    /// When the room last had a message, or was created or joined, in milliseconds since the
+    /// epoch. `rooms()` lists the most recent first.
+    #[serde(default)]
+    pub last_activity_ms: u64,
+    /// The newest message, for the room list's preview.
+    #[serde(default)]
+    pub last_message: Option<ChatMessage>,
+    /// What the person started writing here and has not sent; the room list shows it in place
+    /// of the newest message.
+    #[serde(default)]
+    pub draft: Option<String>,
 }
 
 impl RoomInfo {
@@ -91,13 +106,18 @@ impl RoomInfo {
 #[serde(rename_all = "camelCase")]
 pub struct ChatMessage {
     pub room_id: String,
+    /// Names the message in its room: the id its sender drew, or `seq-<seq>` for a text without
+    /// one. Apps key their lists by it, since a message waiting in the outbox has no seq yet.
+    #[serde(default)]
+    pub id: String,
+    /// The message's place in the room's log; 0 while it waits in the outbox.
     pub seq: u64,
     pub sender_device_id: String,
     pub author_name: String,
     pub author_kind: DeviceKind,
     pub text: String,
     pub at: String,
-    /// Sent by this device.
+    /// Written by this person, from this device or another device on its roster.
     pub own: bool,
     /// Imported from a history share made by another member.
     pub shared: bool,
@@ -107,6 +127,29 @@ pub struct ChatMessage {
     /// This device could not decrypt the message: `text` says so in place of its content.
     #[serde(default)]
     pub unreadable: bool,
+    /// How far a message of this person got; none for the messages of others.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery: Option<Delivery>,
+    /// Why the relay refused a message of this person, which then waits to be retried or
+    /// discarded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure: Option<String>,
+}
+
+/// How far a message of this person got.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Delivery {
+    /// Kept on this device, not taken by the relay yet.
+    Pending,
+    /// The relay refused it; it waits for the person.
+    Failed,
+    /// The relay took it.
+    Sent,
+    /// Every other member received it.
+    Delivered,
+    /// Every other member read it.
+    Read,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -161,6 +204,14 @@ pub enum ClientEvent {
     /// What a member of a room does now: online, away or working, typing, how far it read.
     #[serde(rename_all = "camelCase")]
     Activity { room_id: String, activity: Activity },
+    /// A message of this person moved through the outbox: the relay took it, refused it, or it
+    /// was retried. Apps replace the message of the same id.
+    #[serde(rename_all = "camelCase")]
+    Outgoing { message: ChatMessage },
+    /// How far the other members of a room received and read: every message of this person up to
+    /// `delivered_seq` shows delivered, up to `read_seq` read.
+    #[serde(rename_all = "camelCase")]
+    Delivery { room_id: String, delivered_seq: u64, read_seq: u64 },
     #[serde(rename_all = "camelCase")]
     Error { message: String },
 }

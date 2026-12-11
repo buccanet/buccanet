@@ -87,6 +87,7 @@ mod tests {
     fn message(text: &str, mentions: &[&str], own: bool) -> ChatMessage {
         ChatMessage {
             room_id: "r".into(),
+            id: String::new(),
             seq: 1,
             sender_device_id: if own { "me".into() } else { "ada".into() },
             author_name: "Ada".into(),
@@ -97,6 +98,8 @@ mod tests {
             shared: false,
             mentions: mentions.iter().map(|id| id.to_string()).collect(),
             unreadable: false,
+            delivery: None,
+            failure: None,
         }
     }
 

@@ -61,6 +61,7 @@ impl From<ChatMessage> for sdk::ChatMessage {
     fn from(m: ChatMessage) -> Self {
         Self {
             room_id: m.room_id,
+            id: m.id,
             seq: m.seq,
             sender_device_id: m.sender_device_id,
             author_name: m.author_name,
@@ -71,6 +72,8 @@ impl From<ChatMessage> for sdk::ChatMessage {
             shared: m.shared,
             mentions: m.mentions,
             unreadable: m.unreadable,
+            delivery: m.delivery.map(Into::into),
+            failure: m.failure,
         }
     }
 }

@@ -13,6 +13,7 @@ pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
         .rev()
         .take(HISTORY_SHARE_MAX_MESSAGES)
         .map(|message| SharedMessage {
+            id: Some(message.id.clone()),
             seq: message.seq,
             sender_device_id: message.sender_device_id.clone(),
             author: Author { name: message.author_name.clone(), kind: message.author_kind },

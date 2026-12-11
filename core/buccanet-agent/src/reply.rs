@@ -110,6 +110,7 @@ mod tests {
     fn message(seq: u64, text: &str, own: bool, mentions: &[&str]) -> ChatMessage {
         ChatMessage {
             room_id: "r".into(),
+            id: String::new(),
             seq,
             sender_device_id: if own { "me".into() } else { "ada".into() },
             author_name: if own { "Petrel".into() } else { "Ada".into() },
@@ -120,6 +121,8 @@ mod tests {
             shared: false,
             mentions: mentions.iter().map(|id| id.to_string()).collect(),
             unreadable: false,
+            delivery: None,
+            failure: None,
         }
     }
 

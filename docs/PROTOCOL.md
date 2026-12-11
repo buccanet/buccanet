@@ -33,7 +33,7 @@ The plaintext of every application message is UTF-8 JSON:
 
 | type | body | use |
 | --- | --- | --- |
-| `text` | `author`, `text`, `at`, `mentions` | a chat message; `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty |
+| `text` | `id`, `author`, `text`, `at`, `mentions` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty |
 | `room_meta` | `title` | the room name, sent by its creator |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
 | `history_share` | `sharedBy`, `title`, `rules`, `messages[]` | the last 50 messages (64 KB at most) sent by the admin who let someone in |
@@ -44,6 +44,12 @@ The plaintext of every application message is UTF-8 JSON:
 | `leaving` | `{}` | the sender left; an admin removes its leaf with a commit |
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone.
+
+### Message ids
+
+1. **Drawing.** The sender draws a text's `id`: 16 random bytes in unpadded URL safe base64. A receiver takes an id of 16 to 64 characters of that alphabet and refuses the envelope otherwise.
+2. **Naming.** A text without an id, from a client older than ids, or whose id the room already holds, goes by `seq-` and its seq. A history share passes each message's id on.
+3. **Outbox.** A client saves a text with its id before it posts it, and posts it with the id as `clientMessageId`. The relay answers a repeated `clientMessageId` with the seq it gave the first time, so a retry after a lost answer or a restart never posts a text twice. Texts of one room leave in the order they were written. A failure that passes by itself (the relay out of reach, busy or pacing) postpones the room's next texts, with a delay doubling from 2 seconds to 5 minutes; a refusal marks the text failed until the person retries or discards it.
 
 A text holds 16,000 characters at most, a title 100 and room rules 8,000; clients refuse longer ones when sending and drop them when receiving. Receivers ignore `author` and `sharedBy`: they name a message after its MLS sender, as described below.
 
@@ -184,13 +190,14 @@ A post carries a stale tag: `SHA-256("buccanet stale tag v1", 0, member secret, 
 Presence, typing and read positions travel as signals, which no relay stores and which are not MLS messages, so sending one moves no ratchet.
 
 1. **Sealing.** A signal is AES-128-GCM under the epoch's signal key, with `roomId ‖ 0 ‖ epoch` as associated data, over `{ deviceId, counter, atMs, body, signature }`. The signature is the sender's MLS leaf key over `"buccanet signal v1\0" ‖ roomId ‖ 0 ‖ epoch ‖ JSON of the other fields`. The counter follows the sender's clock in microseconds and rises with each signal.
-2. **Bodies.** `{"type":"typing","active"}`, `{"type":"read","seq"}`, `{"type":"presence","state":"online"|"away"|"working","readSeq"?}`, `{"type":"step","text"?}`. An unknown type is ignored. A receiver checks the signature over the content as it decoded it, so a field it does not know would break the check: a new piece of information travels as a body of its own, which an older client drops, and the bodies it knows keep their fields.
+2. **Bodies.** `{"type":"typing","active"}`, `{"type":"read","seq"}`, `{"type":"received","seq"}`, `{"type":"presence","state":"online"|"away"|"working","readSeq"?}`, `{"type":"step","text"?}`. An unknown type is ignored. A receiver checks the signature over the content as it decoded it, so a field it does not know would break the check: a new piece of information travels as a body of its own, which an older client drops, and the bodies it knows keep their fields.
 3. **Receiving.** A device takes a signal from a member of the room in the current epoch, signed with that member's pinned key, with a counter above the last one it heard from that member in the epoch, and no older than 5 minutes.
 4. **Relay.** `POST /signals` carries every id in its body and no device token. The relay forwards the signal to the streams following the room at that epoch when one of them showed the token whose hash the sender proves, drops it for a stream more than three quarters full, and answers 202 in every case. `GET /relay` lists `signals` in `features`.
 5. **Presence.** While its stream is open, a device sends a heartbeat to each room of at most 64 members that is not listed, first between 2 and 45 seconds after the stream opens, then every 45 to 75 seconds, drawn per room. A member heard within 190 seconds is online. A device answers a member that comes back after that window within 1 to 5 seconds, in rooms of at most 32 members. Agents show `working` from the moment their MCP server hands them messages until they answer, for at most 10 minutes.
 6. **Steps.** An agent at work may name what it does now, such as `Drafting release notes`: one line of 1 to 80 characters, trimmed, with single spaces. While it shows `working`, each heartbeat to the room is followed by a `step` signal with the text, or without one when the agent names no step. A receiver shows the step while the agent shows `working`, forgets it when a heartbeat says anything else, and drops a step that is not so written. Clients from before steps drop the `step` signal and still read the heartbeat.
 7. **Typing and read positions.** Typing goes at most every 3 seconds while a draft is written, and shows for 6 seconds after the last one. A read position goes when the person reads further, and each heartbeat repeats it. Both go to rooms of at most 256 members that are not listed.
-8. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others. A step counts as presence.
+8. **Received positions and ticks.** A device tells each room the last seq it received, at most every 2 seconds, whenever it moved, to rooms of at most 256 members that are not listed, whatever the privacy settings. A sender shows its text delivered once every member outside its own person received it, and read once every such member read it, from the received and read positions those members sent. A position only moves forward, and the device keeps the positions it heard with the room.
+9. **Privacy.** Each device shares typing, read positions and presence unless it turns them off, and one that does not share something does not see it from others. A step counts as presence.
 
 ## Persons and contacts
 

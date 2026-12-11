@@ -6,7 +6,7 @@ use buccanet_protocol::log::{LogEntry, StreamRecord};
 use buccanet_protocol::mailbox::WatchMailbox;
 use futures::StreamExt;
 use futures::channel::mpsc;
-use futures::future::{Either, select};
+use futures::future::{Either, join, select};
 
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
@@ -16,6 +16,8 @@ use crate::time::sleep_ms;
 
 const RECONNECT_MIN_MS: u64 = 1_000;
 const RECONNECT_MAX_MS: u64 = 15_000;
+/// The outbox loop looks again at least this often.
+const OUTBOX_LOOK_AGAIN_MS: u64 = 30_000;
 
 impl Client {
     /// Follows the device's rooms forever, reconnecting with backoff. Spawn it once per device.
@@ -63,14 +65,32 @@ impl Client {
         let response = self.relay.stream(&opened_with).await?;
         self.host.on_event(ClientEvent::Connection { live: true });
         let (wake, woken) = mpsc::unbounded();
-        self.live.lock().expect("the live state lock").wake = Some(wake);
+        let (outbox, outbox_woken) = mpsc::unbounded();
+        {
+            let mut live = self.live.lock().expect("the live state lock");
+            (live.wake, live.outbox) = (Some(wake), Some(outbox));
+        }
         let records = Box::pin(self.read_stream(response, &opened_with));
-        let outcome = match select(records, Box::pin(self.keep_presence(woken))).await {
+        let background = Box::pin(join(self.keep_presence(woken), self.keep_outbox(outbox_woken)));
+        let outcome = match select(records, background).await {
             Either::Left((outcome, _)) => outcome,
-            Either::Right(((), records)) => records.await,
+            Either::Right((_, records)) => records.await,
         };
         self.live.lock().expect("the live state lock").stream_closed();
         outcome
+    }
+
+    /// Sends the outbox while the stream is open: at once, whenever a message waits, and when a
+    /// postponed one is due. Ends when the stream closes and drops its waker.
+    async fn keep_outbox(&self, mut wake: mpsc::UnboundedReceiver<()>) {
+        loop {
+            self.flush_outbox().await;
+            let now = crate::time::now_ms();
+            let wait = self.next_retry_ms().await.map_or(OUTBOX_LOOK_AGAIN_MS, |at| at.saturating_sub(now)).clamp(50, OUTBOX_LOOK_AGAIN_MS);
+            if let Either::Right((None, _)) = select(Box::pin(sleep_ms(wait)), wake.next()).await {
+                return;
+            }
+        }
     }
 
     async fn read_stream(&self, response: reqwest::Response, opened_with: &Subscribe) -> Result<(), SdkError> {
@@ -123,6 +143,7 @@ impl Client {
             return self.sync().await;
         }
         self.ingest(room_id, vec![entry]).await;
+        self.live.lock().expect("the live state lock").poke();
         Ok(())
     }
 

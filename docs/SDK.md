@@ -114,6 +114,16 @@ _ = Task.Run(() => client.Run());
 
 `activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `step`, what an agent at work says it does while it shows `working`, `typing`, and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 
+## Messages in an app
+
+Apps that show a conversation use the outbox and read history a page at a time. The same calls exist in every binding, in the binding's own naming.
+
+1. **Sending.** `queue_text(room, text)` saves the text with a message id and returns it at once with `delivery: pending`. The open stream sends it in the order written; an `Outgoing` event replaces the message of the same id once the relay took it (`sent`, with its seq) or refused it (`failed`, with `failure`). `retry_message` and `discard_message` act on a failed one, and `outbox(room)` lists what still waits, for instance after a restart. `send_text` waits for the relay and leaves nothing in the outbox when it fails, for agents and scripts.
+2. **Ids and ticks.** Every message has an `id`; lists key by it, since an outbox message has no seq yet. A message of this person carries `delivery`: `pending`, `failed`, `sent`, `delivered` once every other member received it, `read` once every other member read it. A `Delivery { room, deliveredSeq, readSeq }` event moves the ticks of every own message up to those seqs. `own` is true for every device of the person, and `MemberInfo.own` marks those devices among the members.
+3. **History.** `messages_page(room, before_seq, limit)` returns a page oldest first with `more_before`: no `before_seq` for the newest page, the seq of the oldest message shown for the page before. `message_window(room, message_id, radius)` returns the page around one message, to jump to it.
+4. **Room list.** `rooms()` lists the most recently active room first, by `last_activity_ms`. `last_message` is the newest message, from the outbox first, for the preview, and `draft` what the person started writing.
+5. **Drafts.** `set_draft(room, text)` keeps the draft as written, line breaks included, at a measured pace while the person types; a blank one clears it, and sending clears it.
+
 ## Notifications and push
 
 1. `notifies(message)` says whether a message calls for a notification now. It is false for the person's own messages, from this device or another of theirs, for the devices room, for a room set to off, and for a member the person silenced there; a room set to a cadence notifies once per interval. Apps ask it before each notification they show.

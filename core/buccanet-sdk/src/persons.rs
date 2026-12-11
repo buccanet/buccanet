@@ -37,6 +37,21 @@ pub struct OwnPerson {
     pub certificates: Vec<DeviceCertificate>,
 }
 
+impl OwnPerson {
+    /// The devices on this person's roster. The chain was checked before it was stored, so this
+    /// replays its changes without checking the signatures again.
+    pub fn device_ids(&self) -> BTreeSet<String> {
+        let mut devices = BTreeSet::new();
+        for link in &self.chain {
+            match &link.change {
+                RosterChange::Add { device } => devices.insert(device.device_id.clone()),
+                RosterChange::Remove { device_id } => devices.remove(device_id),
+            };
+        }
+        devices
+    }
+}
+
 /// A mailbox's id and the secret that follows and empties it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,6 +64,13 @@ pub struct OwnMailbox {
 
 fn crypto_error(error: impl std::fmt::Display) -> SdkError {
     SdkError::State(format!("crypto: {error}"))
+}
+
+/// Which person each known device belongs to, this person's devices included, and which devices
+/// are this person's.
+pub struct KnownPersons {
+    pub by_device: BTreeMap<String, String>,
+    pub own: BTreeSet<String>,
 }
 
 /// Which person each device of `cards` belongs to.
@@ -108,6 +130,23 @@ impl Inner {
         let mut certificates: Vec<DeviceCertificate> = person.certificates.iter().filter(listed).cloned().collect();
         certificates.push(certificate);
         Ok(PersonCard { chain: person.chain.clone(), about, certificates })
+    }
+
+    /// Which person each device belongs to, among the cards held and this person's own devices.
+    pub(crate) fn known_persons(&self) -> KnownPersons {
+        let mut by_device = persons_of_devices(&self.state.cards);
+        let own = self.own_devices();
+        if let Some(person_id) = self.own_person_id() {
+            by_device.extend(own.iter().map(|device_id| (device_id.clone(), person_id.clone())));
+        }
+        KnownPersons { by_device, own }
+    }
+
+    /// This device and the other devices of its person.
+    pub(crate) fn own_devices(&self) -> BTreeSet<String> {
+        let mut devices = self.state.person.as_ref().map(OwnPerson::device_ids).unwrap_or_default();
+        devices.insert(self.state.identity.device_id.clone());
+        devices
     }
 
     pub(crate) fn own_person_id(&self) -> Option<String> {

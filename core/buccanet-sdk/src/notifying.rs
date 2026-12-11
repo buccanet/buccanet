@@ -98,6 +98,7 @@ mod tests {
     fn message(sender: &str) -> ChatMessage {
         ChatMessage {
             room_id: "r".into(),
+            id: String::new(),
             seq: 1,
             sender_device_id: sender.into(),
             author_name: sender.into(),
@@ -108,6 +109,8 @@ mod tests {
             shared: false,
             mentions: Vec::new(),
             unreadable: false,
+            delivery: None,
+            failure: None,
         }
     }
 

@@ -10,7 +10,6 @@ use crate::commits::own_commit;
 use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::mls::{Incoming, ReviewedCommit};
-use crate::persons::persons_of_devices;
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
@@ -136,6 +135,7 @@ fn unreadable(inner: &mut Inner, sealed: &Sealed, error: String) -> Outcome {
     }
     let message = ChatMessage {
         room_id: sealed.room_id.into(),
+        id: buccanet_protocol::message::log_message_id(sealed.seq),
         seq: sealed.seq,
         sender_device_id: String::new(),
         author_name: "Unknown member".into(),
@@ -146,6 +146,8 @@ fn unreadable(inner: &mut Inner, sealed: &Sealed, error: String) -> Outcome {
         shared: false,
         mentions: Vec::new(),
         unreadable: true,
+        delivery: None,
+        failure: None,
     };
     room.store_message(message.clone());
     outcome.events.push(ClientEvent::Message { message });
@@ -248,11 +250,12 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     };
     let me = inner.state.identity.device_id.clone();
     let own_person = inner.own_person_id();
+    let persons = inner.known_persons();
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
     room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
-    room.reconcile_members(&leaves, &state.profiles, &persons_of_devices(&state.cards), &state.photos);
+    room.reconcile_members(&leaves, &state.profiles, &persons, &state.photos);
     let info = room.info();
     inner.forget_departed();
     Outcome::event(ClientEvent::RoomUpdated { room: info })

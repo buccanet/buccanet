@@ -76,11 +76,12 @@ impl Client {
         let SignalContent { device_id, counter, body, .. } = signal.content;
         let Some(body) = reciprocal(body, &privacy) else { return };
         let now = now_ms();
+        if !self.live.lock().expect("the live state lock").fresh(room_id, epoch, &device_id, counter) {
+            return;
+        }
+        self.heed_position(room_id, &device_id, &body).await;
         let heeded = {
             let mut live = self.live.lock().expect("the live state lock");
-            if !live.fresh(room_id, epoch, &device_id, counter) {
-                return;
-            }
             let heeded = live.activities.heed(room_id, &device_id, body, now);
             if heeded.as_ref().is_some_and(|heeded| heeded.returned) && small && privacy.share_presence {
                 live.answer_soon(room_id, now);
@@ -90,6 +91,26 @@ impl Client {
         if let Some(heeded) = heeded {
             self.host.on_event(ClientEvent::Activity { room_id: room_id.to_string(), activity: heeded.activity });
         }
+    }
+
+    /// Moves a member's received and read positions from its signal. When what every other member
+    /// reached moved, the room is saved and the app hears the new ticks.
+    async fn heed_position(&self, room_id: &str, device_id: &str, body: &SignalBody) {
+        let (received, read) = match body {
+            SignalBody::Received { seq } => (*seq, 0),
+            SignalBody::Read { seq } | SignalBody::Presence { read_seq: Some(seq), .. } => (0, *seq),
+            _ => return,
+        };
+        let mut inner = self.inner.lock().await;
+        let Some(room) = inner.state.rooms.get_mut(room_id) else { return };
+        let before = room.reached();
+        if !room.heed_position(device_id, received, read) {
+            return;
+        }
+        let Some(reached) = room.reached().filter(|reached| Some(*reached) != before) else { return };
+        self.persist(&inner);
+        let (delivered_seq, read_seq) = (reached.delivered_seq, reached.read_seq);
+        self.host.on_event(ClientEvent::Delivery { room_id: room_id.to_string(), delivered_seq, read_seq });
     }
 }
 

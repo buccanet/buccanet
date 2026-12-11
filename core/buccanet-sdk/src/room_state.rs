@@ -13,13 +13,13 @@ use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
 use crate::commits::PendingCommit;
+use crate::delivery::Position;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
 use crate::mls::Leaf;
+use crate::outbox::Outgoing;
+use crate::persons::KnownPersons;
 use crate::photos::Photos;
 use crate::profiles::Profiles;
-
-/// Messages kept per room on the device for display and history sharing.
-const MESSAGES_KEPT: usize = 1000;
 
 /// This device's pseudonymous admin keys for one room.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,6 +130,19 @@ pub struct RoomState {
     /// Members the person silenced here: person ids, or device ids for members with no card.
     #[serde(default)]
     pub silenced: BTreeSet<String>,
+    /// When the room last had a message, or was created or joined, in milliseconds since the
+    /// epoch. The room list sorts by it.
+    #[serde(default)]
+    pub activity_ms: u64,
+    /// What the person sent here and the relay has not taken yet, in the order it was written.
+    #[serde(default)]
+    pub outbox: Vec<Outgoing>,
+    /// How far each other member received and read, as their signals said.
+    #[serde(default)]
+    pub positions: BTreeMap<String, Position>,
+    /// What the person started writing here and has not sent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draft: Option<String>,
 }
 
 impl RoomState {
@@ -148,6 +161,9 @@ impl RoomState {
             devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
             unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
             notifications: self.notifications,
+            last_activity_ms: self.last_activity_ms(),
+            last_message: self.last_message(),
+            draft: self.draft.clone(),
         }
     }
 
@@ -243,17 +259,17 @@ impl RoomState {
     /// Rebuilds the member list from the MLS tree. Names and kinds come from the members'
     /// signed profiles, photos from their signed photos; a member without a profile yet shows
     /// as unverified.
-    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles, persons: &BTreeMap<String, String>, photos: &Photos) {
+    pub fn reconcile_members(&mut self, leaves: &[Leaf], profiles: &Profiles, persons: &KnownPersons, photos: &Photos) {
         let members: Vec<MemberInfo> = leaves
             .iter()
             .map(|leaf| {
                 let device_id = leaf.device_id.clone();
-                let (admin, person_id, photo) = (self.is_admin(&device_id), persons.get(&device_id).cloned(), photos.id_of(&device_id));
+                let (admin, photo, own) = (self.is_admin(&device_id), photos.id_of(&device_id), persons.own.contains(&device_id));
+                let person_id = persons.by_device.get(&device_id).cloned();
+                let unverified = MemberInfo { admin, person_id, photo, own, ..MemberInfo::unverified(&device_id) };
                 match profiles.get(&device_id) {
-                    Some(profile) => {
-                        MemberInfo { device_id, name: profile.name.clone(), kind: profile.kind, admin, person_id, photo, silenced: false }
-                    }
-                    None => MemberInfo { admin, person_id, photo, ..MemberInfo::unverified(&device_id) },
+                    Some(profile) => MemberInfo { name: profile.name.clone(), kind: profile.kind, ..unverified },
+                    None => unverified,
                 }
             })
             .collect();
@@ -282,18 +298,6 @@ impl RoomState {
     /// True when an agent of this device may send now without going past the burst.
     pub fn agent_may_send(&self) -> bool {
         self.listed || self.agent_run < self.policy.agent_burst
-    }
-
-    /// Inserts in seq order, ignoring a seq already present.
-    pub fn store_message(&mut self, message: ChatMessage) {
-        if self.messages.iter().any(|existing| existing.seq == message.seq) {
-            return;
-        }
-        let at = self.messages.partition_point(|existing| existing.seq < message.seq);
-        self.messages.insert(at, message);
-        if self.messages.len() > MESSAGES_KEPT {
-            self.messages.remove(0);
-        }
     }
 }
 
@@ -339,32 +343,11 @@ pub mod tests {
             pending_commit: None,
             notifications: NotificationLevel::Every,
             silenced: BTreeSet::new(),
+            activity_ms: 0,
+            outbox: Vec::new(),
+            positions: BTreeMap::new(),
+            draft: None,
         }
-    }
-
-    fn message(seq: u64) -> ChatMessage {
-        ChatMessage {
-            room_id: "r".into(),
-            seq,
-            sender_device_id: "d".into(),
-            author_name: "Ada".into(),
-            author_kind: DeviceKind::Agent,
-            text: format!("m{seq}"),
-            at: "2026-11-23T00:00:00Z".into(),
-            own: false,
-            shared: false,
-            mentions: vec![],
-            unreadable: false,
-        }
-    }
-
-    #[test]
-    fn messages_stay_ordered_and_unique() {
-        let mut room = room();
-        for seq in [3, 1, 2, 3] {
-            room.store_message(message(seq));
-        }
-        assert_eq!(room.messages.iter().map(|m| m.seq).collect::<Vec<_>>(), vec![1, 2, 3]);
     }
 
     #[test]

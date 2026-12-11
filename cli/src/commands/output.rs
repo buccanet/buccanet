@@ -71,6 +71,11 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         ),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
         ClientEvent::DeviceUnknown => "error: the relay no longer knows this device; create a new profile".to_string(),
-        ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } => return None,
+        ClientEvent::Outgoing { message } if message.failure.is_some() => {
+            format!("[{}] not sent: {}", short(&message.room_id), text::line(message.failure.as_deref().unwrap_or_default()))
+        }
+        ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } | ClientEvent::Outgoing { .. } | ClientEvent::Delivery { .. } => {
+            return None;
+        }
     })
 }

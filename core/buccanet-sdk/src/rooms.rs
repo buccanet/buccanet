@@ -311,5 +311,9 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         pending_commit: None,
         notifications: Default::default(),
         silenced: Default::default(),
+        activity_ms: crate::time::now_ms(),
+        outbox: Vec::new(),
+        positions: Default::default(),
+        draft: None,
     })
 }

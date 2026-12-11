@@ -1,5 +1,5 @@
 //! Sending: encrypt, post with the epoch's access token and anonymous credential
-//! presentations, and on a stale epoch catch up and encrypt again.
+//! presentations, and on a stale epoch catch up and encrypt again. Texts go through the outbox.
 
 use buccanet_credentials::context;
 use buccanet_protocol::access::stale_tag;
@@ -8,15 +8,13 @@ use buccanet_protocol::envelope::Envelope;
 
 use crate::client::Client;
 use crate::error::SdkError;
-use crate::events::ChatMessage;
-use crate::mentions::mentioned;
 use crate::secrets::key_shaped;
-use crate::time::{now_iso, now_secs};
+use crate::time::now_secs;
 
 const SEND_ATTEMPTS: usize = 3;
 
 /// What an agent may not send: a text shaped like a key. People send what they choose.
-fn check_sendable(kind: DeviceKind, text: &str) -> Result<(), SdkError> {
+pub(crate) fn check_sendable(kind: DeviceKind, text: &str) -> Result<(), SdkError> {
     if text.is_empty() {
         return Err(SdkError::Invalid("a message needs text".into()));
     }
@@ -27,50 +25,17 @@ fn check_sendable(kind: DeviceKind, text: &str) -> Result<(), SdkError> {
 }
 
 impl Client {
-    /// Encrypts and posts a text. An agent device refuses a text shaped like a key here, before
-    /// encryption, whatever app calls it.
-    pub async fn send_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        let text = text.trim();
-        check_sendable(self.kind(), text)?;
-        let (me, mentions) = {
-            let inner = self.inner.lock().await;
-            let room = inner.room(room_id)?;
-            if self.kind() == DeviceKind::Agent && !room.agent_may_send() {
-                return Err(SdkError::AgentBurst);
-            }
-            (inner.me(), mentioned(text, &room.members, &self.device_id()))
-        };
-        let at = now_iso();
-        let envelope = Envelope::Text { author: me.clone(), text: text.to_string(), at: at.clone(), mentions: mentions.clone() };
-        let accepted = self.send_envelope(room_id, &envelope).await?;
-        let message = ChatMessage {
-            room_id: room_id.to_string(),
-            seq: accepted.seq,
-            sender_device_id: self.device_id(),
-            author_name: me.name,
-            author_kind: me.kind,
-            text: text.to_string(),
-            at,
-            own: true,
-            shared: false,
-            mentions,
-            unreadable: false,
-        };
-        let mut inner = self.inner.lock().await;
-        let room = inner.room_mut(room_id)?;
-        room.within_burst(me.kind);
-        room.store_message(message.clone());
-        room.read_seq = room.read_seq.max(accepted.seq);
-        self.persist(&inner);
-        Ok(message)
+    pub(crate) async fn send_envelope(&self, room_id: &str, envelope: &Envelope) -> Result<Accepted, SdkError> {
+        self.send_envelope_as(room_id, envelope, &uuid::Uuid::new_v4().to_string()).await
     }
 
-    pub(crate) async fn send_envelope(&self, room_id: &str, envelope: &Envelope) -> Result<Accepted, SdkError> {
+    /// Posts an envelope under the id the relay deduplicates on, so a retry of a message the
+    /// relay already took answers with its seq.
+    pub(crate) async fn send_envelope_as(&self, room_id: &str, envelope: &Envelope, client_message_id: &str) -> Result<Accepted, SdkError> {
         let plaintext = envelope.encode().map_err(|error| SdkError::Invalid(error.to_string()))?;
-        let client_message_id = uuid::Uuid::new_v4().to_string();
         let mut attempt = 1;
         loop {
-            let body = PostMessage { quiet: !envelope.wakes(), ..self.seal(room_id, &plaintext, &client_message_id).await? };
+            let body = PostMessage { quiet: !envelope.wakes(), ..self.seal(room_id, &plaintext, client_message_id).await? };
             match self.relay.post_message(room_id, &body).await {
                 Err(error) if error.is_stale_epoch() && attempt < SEND_ATTEMPTS => {
                     attempt += 1;

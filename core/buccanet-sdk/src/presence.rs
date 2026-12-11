@@ -19,6 +19,8 @@ use crate::time::{now_ms, sleep_ms};
 /// Heartbeats go to rooms of at most this many members that are not listed: in a large public
 /// room, presence would cost each member far more than it tells.
 const PRESENCE_ROOM_MAX: usize = 64;
+/// Rooms up to this size hear how far each device received, so senders show delivered.
+const RECEIVED_ROOM_MAX: usize = 256;
 /// The loop looks at the rooms again at least this often, to take the rooms joined meanwhile.
 const LOOK_AGAIN_MS: u64 = 30_000;
 
@@ -28,8 +30,12 @@ impl Client {
         loop {
             let now = now_ms();
             self.beat_due_rooms(now).await;
+            let positions = self.tell_received(now).await;
             self.announce_expired(now);
-            let next = self.live.lock().expect("the live state lock").next_moment(now).unwrap_or(u64::MAX);
+            let next = {
+                let live = self.live.lock().expect("the live state lock");
+                live.next_moment(now).into_iter().chain(live.next_received(&positions)).min().unwrap_or(u64::MAX)
+            };
             let wait = next.saturating_sub(now).clamp(50, LOOK_AGAIN_MS);
             if let Either::Right((None, _)) = select(Box::pin(sleep_ms(wait)), wake.next()).await {
                 return;
@@ -52,6 +58,27 @@ impl Client {
                 self.host.on_event(ClientEvent::Error { message: format!("presence in room {room_id}: {error}") });
             }
         }
+    }
+
+    /// Tells each room how far this device received, when that moved. Returns every room's
+    /// position, for the loop's wait.
+    async fn tell_received(&self, now: u64) -> Vec<(String, u64)> {
+        let positions: Vec<(String, u64)> = {
+            let inner = self.inner.lock().await;
+            let eligible = inner.state.rooms.values().filter(|room| {
+                !room.listed && room.members.len() <= RECEIVED_ROOM_MAX && !matches!(room.kind, Some(RoomKind::Devices { .. }))
+            });
+            eligible.filter(|room| room.last_seq > 0).map(|room| (room.room_id.clone(), room.last_seq)).collect()
+        };
+        for (room_id, seq) in &positions {
+            if !self.live.lock().expect("the live state lock").received_to_send(room_id, *seq, now) {
+                continue;
+            }
+            if let Err(error) = self.send_signal(room_id, SignalBody::Received { seq: *seq }).await {
+                tracing::warn!("received in room {room_id}: {error}");
+            }
+        }
+        positions
     }
 
     /// The heartbeat of a room: the presence, then while working the step, which a client from

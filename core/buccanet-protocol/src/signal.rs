@@ -39,6 +39,11 @@ pub enum SignalBody {
     Read {
         seq: u64,
     },
+    /// The last seq of the room's log the sender has received, read or not. Senders show a
+    /// message delivered once every other member received it.
+    Received {
+        seq: u64,
+    },
     /// Repeats the sender's read position, so a member coming online learns it.
     #[serde(rename_all = "camelCase")]
     Presence {

@@ -20,6 +20,8 @@ const FIRST_BEAT_MS: (u64, u64) = (2_000, 45_000);
 const BEAT_MS: (u64, u64) = (45_000, 75_000);
 /// A device typing says so again this often; receivers show it for a little longer.
 const TYPING_EVERY_MS: u64 = 3_000;
+/// A room hears this device's received position at most this often.
+const RECEIVED_EVERY_MS: u64 = 2_000;
 /// Delay of the answer to a member that came back online, so it learns this device's presence.
 const ANSWER_MS: (u64, u64) = (1_000, 5_000);
 
@@ -46,6 +48,10 @@ pub struct Live {
     typing: HashMap<String, u64>,
     /// Wakes the heartbeat loop of the open stream when a heartbeat moves earlier.
     pub wake: Option<UnboundedSender<()>>,
+    /// Wakes the outbox loop of the open stream when a message waits.
+    pub outbox: Option<UnboundedSender<()>>,
+    /// The received position last told to each room, and when.
+    received: HashMap<String, (u64, u64)>,
     /// When each room last notified the person, for rooms set to a cadence.
     notified: HashMap<String, u64>,
 }
@@ -159,9 +165,7 @@ impl Live {
         if let Some(at) = self.due.get_mut(room_id) {
             *at = (*at).min(soon);
         }
-        if let Some(wake) = &self.wake {
-            let _ = wake.unbounded_send(());
-        }
+        self.poke();
     }
 
     /// The next heartbeat or change of activity, whichever comes first.
@@ -173,6 +177,41 @@ impl Live {
     pub fn stream_closed(&mut self) {
         self.due.clear();
         self.wake = None;
+        self.outbox = None;
+        self.received.clear();
+    }
+
+    /// Wakes the outbox loop, when the stream is open.
+    pub fn poke_outbox(&self) {
+        if let Some(outbox) = &self.outbox {
+            let _ = outbox.unbounded_send(());
+        }
+    }
+
+    /// Wakes the heartbeat loop, as when a room received new messages to tell.
+    pub fn poke(&self) {
+        if let Some(wake) = &self.wake {
+            let _ = wake.unbounded_send(());
+        }
+    }
+
+    /// True when a room's received position `seq` should be told now: it moved, and the room
+    /// heard none for `RECEIVED_EVERY_MS`. The position then counts as told.
+    pub fn received_to_send(&mut self, room_id: &str, seq: u64, now: u64) -> bool {
+        let told = self.received.get(room_id).copied();
+        let due = told.is_none_or(|(told_seq, at)| seq > told_seq && now >= at + RECEIVED_EVERY_MS);
+        if due {
+            self.received.insert(room_id.to_string(), (seq, now));
+        }
+        due
+    }
+
+    /// When a room whose position moved may tell it next, for the heartbeat loop's wait.
+    pub fn next_received(&self, positions: &[(String, u64)]) -> Option<u64> {
+        positions
+            .iter()
+            .filter_map(|(room_id, seq)| self.received.get(room_id).filter(|(told, _)| seq > told).map(|(_, at)| at + RECEIVED_EVERY_MS))
+            .min()
     }
 }
 

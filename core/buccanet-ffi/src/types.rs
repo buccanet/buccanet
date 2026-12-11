@@ -2,6 +2,8 @@
 
 use buccanet_sdk as sdk;
 
+use crate::people::{Contact, DeviceInfo, Invitation};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum DeviceKind {
     Human,
@@ -57,6 +59,8 @@ pub struct MemberInfo {
     pub photo: Option<String>,
     /// The person silenced this member in the room.
     pub silenced: bool,
+    /// A device of this person: this one or another on its roster.
+    pub own: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -79,11 +83,34 @@ pub struct RoomInfo {
     pub devices: bool,
     /// How often the room wakes this device and notifies the person.
     pub notifications: crate::notifications::NotificationLevel,
+    /// When the room last had a message, or was created or joined, in milliseconds since the
+    /// epoch. `rooms()` lists the most recent first.
+    pub last_activity_ms: u64,
+    /// The newest message, for the room list's preview.
+    pub last_message: Option<ChatMessage>,
+    /// What the person started writing here and has not sent.
+    pub draft: Option<String>,
+}
+
+/// A page of a room's history, oldest first, and whether older messages remain before it.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MessagePage {
+    pub messages: Vec<ChatMessage>,
+    pub more_before: bool,
+}
+
+impl From<sdk::MessagePage> for MessagePage {
+    fn from(page: sdk::MessagePage) -> Self {
+        Self { messages: page.messages.into_iter().map(Into::into).collect(), more_before: page.more_before }
+    }
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct ChatMessage {
     pub room_id: String,
+    /// Names the message in its room; lists key by it, since an outbox message has no seq yet.
+    pub id: String,
+    /// The place in the room's log; 0 while the message waits in the outbox.
     pub seq: u64,
     pub sender_device_id: String,
     pub author_name: String,
@@ -96,6 +123,44 @@ pub struct ChatMessage {
     pub mentions: Vec<String>,
     /// This device could not decrypt the message: `text` says so in place of its content.
     pub unreadable: bool,
+    /// How far a message of this person got; none for the messages of others.
+    pub delivery: Option<Delivery>,
+    /// Why the relay refused a message of this person.
+    pub failure: Option<String>,
+}
+
+/// How far a message of this person got.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Delivery {
+    Pending,
+    Failed,
+    Sent,
+    Delivered,
+    Read,
+}
+
+impl From<Delivery> for sdk::Delivery {
+    fn from(d: Delivery) -> Self {
+        match d {
+            Delivery::Pending => sdk::Delivery::Pending,
+            Delivery::Failed => sdk::Delivery::Failed,
+            Delivery::Sent => sdk::Delivery::Sent,
+            Delivery::Delivered => sdk::Delivery::Delivered,
+            Delivery::Read => sdk::Delivery::Read,
+        }
+    }
+}
+
+impl From<sdk::Delivery> for Delivery {
+    fn from(d: sdk::Delivery) -> Self {
+        match d {
+            sdk::Delivery::Pending => Delivery::Pending,
+            sdk::Delivery::Failed => Delivery::Failed,
+            sdk::Delivery::Sent => Delivery::Sent,
+            sdk::Delivery::Delivered => Delivery::Delivered,
+            sdk::Delivery::Read => Delivery::Read,
+        }
+    }
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -154,6 +219,16 @@ pub enum ClientEvent {
         room_id: String,
         activity: Activity,
     },
+    /// A message of this person moved through the outbox; replace the message of the same id.
+    Outgoing {
+        message: ChatMessage,
+    },
+    /// Every message of this person up to `delivered_seq` shows delivered, up to `read_seq` read.
+    Delivery {
+        room_id: String,
+        delivered_seq: u64,
+        read_seq: u64,
+    },
     ContactsUpdated {
         contacts: Vec<Contact>,
     },
@@ -187,127 +262,6 @@ pub struct Activity {
     pub step: Option<String>,
 }
 
-/// A friend name this person left on the relay, such as `@funnyMonkey`, for its first claim.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Handle {
-    pub name: String,
-    /// When the relay deletes it unclaimed, RFC 3339.
-    pub expires_at: String,
-}
-
-impl From<sdk::Handle> for Handle {
-    fn from(h: sdk::Handle) -> Self {
-        Self { name: h.name, expires_at: h.expires_at }
-    }
-}
-
-/// Why a person is reported.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum ReportReason {
-    Spam,
-    Harassment,
-    SexualContent,
-    Violence,
-    IllegalContent,
-    Other,
-}
-
-impl From<ReportReason> for sdk::ReportReason {
-    fn from(reason: ReportReason) -> Self {
-        match reason {
-            ReportReason::Spam => sdk::ReportReason::Spam,
-            ReportReason::Harassment => sdk::ReportReason::Harassment,
-            ReportReason::SexualContent => sdk::ReportReason::SexualContent,
-            ReportReason::Violence => sdk::ReportReason::Violence,
-            ReportReason::IllegalContent => sdk::ReportReason::IllegalContent,
-            ReportReason::Other => sdk::ReportReason::Other,
-        }
-    }
-}
-
-/// A report of a person: `subject` is a person id, or the device id of a member of `room_id`;
-/// `message_seqs` are the seqs of the messages of `room_id` to quote.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Report {
-    pub room_id: Option<String>,
-    pub subject: String,
-    pub reason: ReportReason,
-    pub details: Option<String>,
-    pub message_seqs: Vec<u64>,
-}
-
-impl From<Report> for sdk::Report {
-    fn from(r: Report) -> Self {
-        Self { room_id: r.room_id, subject: r.subject, reason: r.reason.into(), details: r.details, message_seqs: r.message_seqs }
-    }
-}
-
-/// A device of this person.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct DeviceInfo {
-    pub device_id: String,
-    pub name: String,
-    pub this_device: bool,
-}
-
-impl From<sdk::DeviceInfo> for DeviceInfo {
-    fn from(d: sdk::DeviceInfo) -> Self {
-        Self { device_id: d.device_id, name: d.name, this_device: d.this_device }
-    }
-}
-
-/// A person chosen as a contact.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Contact {
-    pub person_id: String,
-    pub name: String,
-    pub kind: DeviceKind,
-    pub devices: Vec<String>,
-    pub blocked: bool,
-    /// The photo id of the first of the person's devices that has one.
-    pub photo: Option<String>,
-}
-
-impl From<sdk::Contact> for Contact {
-    fn from(c: sdk::Contact) -> Self {
-        Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked, photo: c.photo }
-    }
-}
-
-/// An invitation from a person who is not a contact, waiting for an answer.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct Invitation {
-    pub letter_id: String,
-    pub person_id: String,
-    pub name: String,
-    pub kind: DeviceKind,
-    pub room_id: String,
-    pub direct: bool,
-    pub title: Option<String>,
-}
-
-impl From<sdk::Invitation> for Invitation {
-    fn from(i: sdk::Invitation) -> Self {
-        Self {
-            letter_id: i.letter_id,
-            person_id: i.person_id,
-            name: i.name,
-            kind: i.kind.into(),
-            room_id: i.room_id,
-            direct: i.direct,
-            title: i.title,
-        }
-    }
-}
-
-/// What this device shares; each is reciprocal.
-#[derive(Debug, Clone, Copy, uniffi::Record)]
-pub struct Privacy {
-    pub share_typing: bool,
-    pub share_read: bool,
-    pub share_presence: bool,
-}
-
 impl From<sdk::Activity> for Activity {
     fn from(a: sdk::Activity) -> Self {
         let presence = match a.presence {
@@ -317,18 +271,6 @@ impl From<sdk::Activity> for Activity {
             sdk::Presence::Offline => Presence::Offline,
         };
         Self { device_id: a.device_id, presence, typing: a.typing, read_seq: a.read_seq, step: a.step }
-    }
-}
-
-impl From<sdk::Privacy> for Privacy {
-    fn from(p: sdk::Privacy) -> Self {
-        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
-    }
-}
-
-impl From<Privacy> for sdk::Privacy {
-    fn from(p: Privacy) -> Self {
-        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
     }
 }
 
@@ -342,6 +284,7 @@ impl From<sdk::MemberInfo> for MemberInfo {
             person_id: m.person_id,
             photo: m.photo,
             silenced: m.silenced,
+            own: m.own,
         }
     }
 }
@@ -362,6 +305,9 @@ impl From<sdk::RoomInfo> for RoomInfo {
             peer: r.peer,
             devices: r.devices,
             notifications: r.notifications.into(),
+            last_activity_ms: r.last_activity_ms,
+            last_message: r.last_message.map(Into::into),
+            draft: r.draft,
         }
     }
 }
@@ -370,6 +316,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
     fn from(m: sdk::ChatMessage) -> Self {
         Self {
             room_id: m.room_id,
+            id: m.id,
             seq: m.seq,
             sender_device_id: m.sender_device_id,
             author_name: m.author_name,
@@ -380,6 +327,8 @@ impl From<sdk::ChatMessage> for ChatMessage {
             shared: m.shared,
             mentions: m.mentions,
             unreadable: m.unreadable,
+            delivery: m.delivery.map(Into::into),
+            failure: m.failure,
         }
     }
 }
@@ -404,6 +353,8 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
             sdk::ClientEvent::DeviceUnknown => ClientEvent::DeviceUnknown,
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
+            sdk::ClientEvent::Outgoing { message } => ClientEvent::Outgoing { message: message.into() },
+            sdk::ClientEvent::Delivery { room_id, delivered_seq, read_seq } => ClientEvent::Delivery { room_id, delivered_seq, read_seq },
             sdk::ClientEvent::Invited { invitation } => ClientEvent::Invited { invitation: invitation.into() },
             sdk::ClientEvent::DevicesUpdated { devices } => {
                 ClientEvent::DevicesUpdated { devices: devices.into_iter().map(Into::into).collect() }

@@ -241,7 +241,7 @@ impl App {
 
     pub async fn on_event(&mut self, event: ClientEvent) {
         match event {
-            ClientEvent::Message { .. } => self.reload().await,
+            ClientEvent::Message { .. } | ClientEvent::Outgoing { .. } | ClientEvent::Delivery { .. } => self.reload().await,
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
             ClientEvent::DevicesUpdated { devices } => self.status.notice(format!("You have {} devices.", devices.len())),

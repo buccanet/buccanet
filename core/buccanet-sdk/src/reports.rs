@@ -132,6 +132,7 @@ mod tests {
     fn message(seq: u64, text: &str) -> ChatMessage {
         ChatMessage {
             room_id: "r".into(),
+            id: String::new(),
             seq,
             sender_device_id: "eve-phone".into(),
             author_name: "Eve".into(),
@@ -142,6 +143,8 @@ mod tests {
             shared: false,
             mentions: Vec::new(),
             unreadable: false,
+            delivery: None,
+            failure: None,
         }
     }
 
@@ -157,6 +160,7 @@ mod tests {
             person_id: None,
             photo: None,
             silenced: false,
+            own: false,
         };
         room.members = vec![eve];
         room.messages = vec![message(3, "first"), message(4, "second"), ChatMessage { unreadable: true, ..message(5, "") }];

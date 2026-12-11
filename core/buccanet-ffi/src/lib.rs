@@ -1,12 +1,14 @@
 //! The Buccanet SDK for Swift, Kotlin and C#. Same Rust core as the CLI and the web app.
 
 mod notifications;
+mod people;
 mod types;
 
 use std::sync::Arc;
 
 use buccanet_sdk as sdk;
 pub use notifications::{NotificationLevel, Platform};
+use people::*;
 use types::*;
 
 uniffi::setup_scaffolding!();
@@ -96,6 +98,21 @@ impl BuccanetClient {
         Ok(self.client.messages(&room_id, after_seq).await?.into_iter().map(Into::into).collect())
     }
 
+    /// Up to `limit` messages before `before_seq`, or the newest when it is none, oldest first.
+    pub async fn messages_page(&self, room_id: String, before_seq: Option<u64>, limit: u32) -> Result<MessagePage, BuccanetError> {
+        Ok(self.client.messages_page(&room_id, before_seq, limit).await?.into())
+    }
+
+    /// The message of `message_id` with up to `radius` messages on each side, to jump to it.
+    pub async fn message_window(&self, room_id: String, message_id: String, radius: u32) -> Result<Option<MessagePage>, BuccanetError> {
+        Ok(self.client.message_window(&room_id, &message_id, radius).await?.map(Into::into))
+    }
+
+    /// Keeps the room's draft as written; a blank one clears it. Call it at a measured pace.
+    pub async fn set_draft(&self, room_id: String, text: String) -> Result<(), BuccanetError> {
+        Ok(self.client.set_draft(&room_id, &text).await?)
+    }
+
     pub async fn create_room(&self, title: Option<String>, policy: RoomPolicy) -> Result<RoomInfo, BuccanetError> {
         Ok(self.client.create_room(title, policy.into()).await?.into())
     }
@@ -143,6 +160,26 @@ impl BuccanetClient {
 
     pub async fn send_text(&self, room_id: String, text: String) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.send_text(&room_id, &text).await?.into())
+    }
+
+    /// Puts a text in the outbox and returns it at once as pending; `Outgoing` events follow it.
+    pub async fn queue_text(&self, room_id: String, text: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.queue_text(&room_id, &text).await?.into())
+    }
+
+    /// The pending and failed messages of a room, in the order they were written.
+    pub async fn outbox(&self, room_id: String) -> Result<Vec<ChatMessage>, BuccanetError> {
+        Ok(self.client.outbox(&room_id).await?.into_iter().map(Into::into).collect())
+    }
+
+    /// Sends a failed or postponed message again, now.
+    pub async fn retry_message(&self, room_id: String, message_id: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.retry_message(&room_id, &message_id).await?.into())
+    }
+
+    /// Takes a message out of the outbox without sending it.
+    pub async fn discard_message(&self, room_id: String, message_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.discard_message(&room_id, &message_id).await?)
     }
 
     /// Records that the person read a room up to `seq`.

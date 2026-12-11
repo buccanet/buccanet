@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 mod notifications;
+mod texts;
 
 use buccanet_agent::reply::{ReplyTurn, is_silent, reply_prompt};
 use buccanet_agent::{secrets, wakes};
@@ -224,24 +225,6 @@ impl BuccanetClient {
     #[wasm_bindgen(js_name = removeMember)]
     pub async fn remove_member(&self, room_id: String, device_id: String) -> JsResult<()> {
         self.client.remove_member(&room_id, &device_id).await.map_err(sdk_error)
-    }
-
-    /// Sends a text. A device registered as an agent throws on a text shaped like a key.
-    #[wasm_bindgen(js_name = sendText)]
-    pub async fn send_text(&self, room_id: String, text: String) -> JsResult<JsValue> {
-        to_js(&self.client.send_text(&room_id, &text).await.map_err(sdk_error)?)
-    }
-
-    /// Records that the person read a room up to `seq`; returns the room with its unread count.
-    #[wasm_bindgen(js_name = markRead)]
-    pub async fn mark_read(&self, room_id: String, seq: f64) -> JsResult<JsValue> {
-        to_js(&self.client.mark_read(&room_id, seq as u64).await.map_err(sdk_error)?)
-    }
-
-    /// Call on each change of the draft: true while the person types, false once sent or cleared.
-    #[wasm_bindgen(js_name = setTyping)]
-    pub async fn set_typing(&self, room_id: String, active: bool) -> JsResult<()> {
-        self.client.set_typing(&room_id, active).await.map_err(sdk_error)
     }
 
     /// Away while the page is hidden; the rooms hear it with their next heartbeat.

@@ -255,6 +255,7 @@ mod tests {
             person_id: None,
             photo: None,
             silenced: false,
+            own: false,
         };
         RoomState {
             admin: admins.contains(&"ada"),

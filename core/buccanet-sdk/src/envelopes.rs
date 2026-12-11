@@ -1,8 +1,11 @@
 //! What a decrypted envelope changes in a room: texts, the admins' title and rules, the history
 //! a new member receives, profiles, photos, admin keys, a handed admin key and members leaving.
 
+use std::collections::BTreeSet;
+
 use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
+use buccanet_protocol::message::TextMessage;
 use buccanet_protocol::person::PersonCard;
 use buccanet_protocol::profile::Profile;
 
@@ -24,7 +27,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Cards(cards) => on_cards(inner, room_id, cards),
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
         Envelope::Photo(photo) => inner.on_photo(room_id, photo),
-        Envelope::Text { text, at, mentions, .. } => on_text(inner, Posted { room_id, seq, sender }, text, at, mentions),
+        Envelope::Text(text) => on_text(inner, Posted { room_id, seq, sender }, text),
         other => on_room_content(inner, room_id, sender, other),
     }
 }
@@ -37,25 +40,29 @@ struct Posted<'a> {
 }
 
 /// A text from another member, within the room's agent burst.
-fn on_text(inner: &mut Inner, posted: Posted, text: String, at: String, mentions: Vec<String>) -> Outcome {
+fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
     let author = author(inner, posted.room_id, &posted.sender);
+    let own = inner.own_devices().contains(&posted.sender);
     let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
     if !room.within_burst(author.kind) {
         return Outcome::default();
     }
-    let mentions = mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
+    let mentions = text.mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
     let message = ChatMessage {
         room_id: posted.room_id.into(),
+        id: room.free_message_id(text.id, posted.seq),
         seq: posted.seq,
         sender_device_id: posted.sender,
         author_name: author.name,
         author_kind: author.kind,
-        text,
-        at,
-        own: false,
+        text: text.text,
+        at: text.at,
+        own,
         shared: false,
         mentions,
         unreadable: false,
+        delivery: None,
+        failure: None,
     };
     room.store_message(message.clone());
     Outcome::event(ClientEvent::Message { message })
@@ -65,6 +72,7 @@ fn on_text(inner: &mut Inner, posted: Posted, text: String, at: String, mentions
 fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: Envelope) -> Outcome {
     let me = inner.state.identity.device_id.clone();
     let author = author(inner, room_id, &sender);
+    let own = inner.own_devices();
     let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
     match envelope {
         Envelope::RoomMeta { title } if room.is_admin(&sender) => {
@@ -76,7 +84,7 @@ fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: E
             Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
         }
         Envelope::HistoryShare { title, rules, messages, .. } if sender != me && sender == room.admin_id && !room.history_imported => {
-            import_history(room, &author.name, SharedHistory { title, rules, messages })
+            import_history(room, &author.name, &own, SharedHistory { title, rules, messages })
         }
         _ => Outcome::default(),
     }
@@ -120,7 +128,7 @@ struct SharedHistory {
     messages: Vec<SharedMessage>,
 }
 
-fn import_history(room: &mut RoomState, shared_by: &str, share: SharedHistory) -> Outcome {
+fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>, share: SharedHistory) -> Outcome {
     if let Some(rules) = share.rules.filter(|rules| rules::replaces(room.rules.as_ref(), rules)) {
         room.rules = Some(rules);
     }
@@ -130,15 +138,18 @@ fn import_history(room: &mut RoomState, shared_by: &str, share: SharedHistory) -
         room.store_message(ChatMessage {
             room_id: room.room_id.clone(),
             seq: shared.seq,
+            id: room.free_message_id(shared.id, shared.seq),
+            own: own.contains(&shared.sender_device_id),
             sender_device_id: shared.sender_device_id,
             author_name: shared.author.name,
             author_kind: shared.author.kind,
             text: shared.text,
             at: shared.at,
-            own: false,
             shared: true,
             mentions: Vec::new(),
             unreadable: false,
+            delivery: None,
+            failure: None,
         });
     }
     room.history_imported = true;

@@ -185,6 +185,18 @@ fn carry_read_positions(value: &mut Value) {
     }
 }
 
+/// Names each message saved before messages had ids by its place in the log.
+fn name_messages(value: &mut Value) {
+    let Some(rooms) = value.get_mut("rooms").and_then(Value::as_object_mut) else { return };
+    let messages = rooms.values_mut().filter_map(|room| room.get_mut("messages")).filter_map(Value::as_array_mut).flatten();
+    for message in messages.filter_map(Value::as_object_mut) {
+        if !message.contains_key("id") {
+            let seq = message.get("seq").and_then(Value::as_u64).unwrap_or(0);
+            message.insert("id".into(), Value::from(buccanet_protocol::message::log_message_id(seq)));
+        }
+    }
+}
+
 impl Persisted {
     pub fn new(identity: Identity) -> Self {
         Self {
@@ -226,6 +238,7 @@ impl Persisted {
             Some(2) => {
                 let mut value = value;
                 carry_read_positions(&mut value);
+                name_messages(&mut value);
                 let mut persisted: Persisted = serde_json::from_value(value).map_err(|error| SdkError::State(error.to_string()))?;
                 let snapshot = snapshot_of(std::mem::take(&mut persisted.mls))?;
                 Ok(Decoded::Current(Box::new(persisted), snapshot))

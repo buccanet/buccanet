@@ -7,6 +7,7 @@ use serde_json::Value;
 use crate::api::{AdminKey, DeviceKind};
 use crate::devices::DevicesMessage;
 use crate::handover::AdminHandover;
+use crate::message::{TextMessage, is_message_id};
 use crate::person::PersonCard;
 use crate::photo::{self, Photo};
 use crate::profile::{PROFILES_MAX, Profile};
@@ -44,6 +45,9 @@ pub struct Author {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SharedMessage {
+    /// The message's id in the room, so a reply or reaction to it still finds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub seq: u64,
     pub sender_device_id: String,
     pub author: Author,
@@ -62,13 +66,7 @@ pub struct RoomRules {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Envelope {
-    /// `mentions` holds the device ids of the members the text names with `@`.
-    Text {
-        author: Author,
-        text: String,
-        at: String,
-        mentions: Vec<String>,
-    },
+    Text(TextMessage),
     RoomMeta {
         title: String,
     },
@@ -101,15 +99,6 @@ pub enum Envelope {
     Unknown {
         kind: String,
     },
-}
-
-#[derive(Serialize, Deserialize)]
-struct TextBody {
-    author: Author,
-    text: String,
-    at: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    mentions: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -152,14 +141,17 @@ impl Envelope {
     /// True for what a person reads, a text, which wakes the room's closed apps. Profiles, cards,
     /// photos, keys, rules and history travel quietly.
     pub fn wakes(&self) -> bool {
-        matches!(self, Envelope::Text { .. })
+        matches!(self, Envelope::Text(_))
     }
 
     /// Bounds every field a member writes, on both sides of the wire.
     fn validate(&self) -> Result<(), EnvelopeError> {
         match self {
-            Envelope::Text { mentions, .. } if mentions.len() > MENTIONS_MAX => Err(EnvelopeError::TooLong("mentions")),
-            Envelope::Text { text, .. } => within(text, TEXT_MAX_CHARS, "text"),
+            Envelope::Text(message) if message.mentions.len() > MENTIONS_MAX => Err(EnvelopeError::TooLong("mentions")),
+            Envelope::Text(message) if message.id.as_deref().is_some_and(|id| !is_message_id(id)) => {
+                Err(EnvelopeError::Invalid("message id"))
+            }
+            Envelope::Text(message) => within(&message.text, TEXT_MAX_CHARS, "text"),
             Envelope::RoomMeta { title } => within(title, TITLE_MAX_CHARS, "title"),
             Envelope::RoomRules(rules) => within(&rules.text, RULES_MAX_CHARS, "rules"),
             Envelope::HistoryShare { title, rules, messages, .. } => {
@@ -189,10 +181,7 @@ impl Envelope {
     pub fn encode(&self) -> Result<Vec<u8>, EnvelopeError> {
         self.validate()?;
         let (kind, body) = match self {
-            Envelope::Text { author, text, at, mentions } => (
-                "text",
-                serde_json::to_value(TextBody { author: author.clone(), text: text.clone(), at: at.clone(), mentions: mentions.clone() })?,
-            ),
+            Envelope::Text(message) => ("text", serde_json::to_value(message)?),
             Envelope::RoomMeta { title } => ("room_meta", serde_json::to_value(RoomMetaBody { title: title.clone() })?),
             Envelope::RoomRules(rules) => ("room_rules", serde_json::to_value(rules)?),
             Envelope::HistoryShare { shared_by, title, rules, messages } => (
@@ -238,10 +227,7 @@ impl Envelope {
 
     fn from_raw(raw: RawEnvelope) -> Result<Envelope, EnvelopeError> {
         Ok(match raw.kind.as_str() {
-            "text" => {
-                let body: TextBody = serde_json::from_value(raw.body)?;
-                Envelope::Text { author: body.author, text: body.text, at: body.at, mentions: body.mentions }
-            }
+            "text" => Envelope::Text(serde_json::from_value(raw.body)?),
             "room_meta" => Envelope::RoomMeta { title: serde_json::from_value::<RoomMetaBody>(raw.body)?.title },
             "room_rules" => Envelope::RoomRules(serde_json::from_value(raw.body)?),
             "history_share" => {
@@ -265,13 +251,19 @@ mod tests {
     use super::*;
     use crate::photo::{PHOTO_MAX_BYTES, PHOTO_PAD_BUCKET, PHOTO_PAD_RESERVE};
 
+    fn text(text: &str, mentions: Vec<String>) -> TextMessage {
+        let author = Author { name: "Ada".into(), kind: DeviceKind::Agent };
+        TextMessage { id: Some("Qk3x_9-aZ0bC1dE2fG3hI4".into()), author, text: text.into(), at: "2026-11-23T00:00:00Z".into(), mentions }
+    }
+
     #[test]
     fn text_round_trips_and_unknown_types_are_tolerated() {
-        let author = Author { name: "Ada".into(), kind: DeviceKind::Agent };
-        let text = Envelope::Text { author, text: "hi @Bob".into(), at: "2026-11-23T00:00:00Z".into(), mentions: vec!["bob".into()] };
+        let text = Envelope::Text(text("hi @Bob", vec!["bob".into()]));
         assert_eq!(Envelope::decode(&text.encode().unwrap()).unwrap(), text);
         let older = br#"{"v":1,"type":"text","body":{"author":{"name":"A","kind":"human"},"text":"hi","at":"x"}}"#;
-        assert!(matches!(Envelope::decode(older).unwrap(), Envelope::Text { mentions, .. } if mentions.is_empty()));
+        assert!(matches!(Envelope::decode(older).unwrap(), Envelope::Text(message) if message.mentions.is_empty() && message.id.is_none()));
+        let bad_id = br#"{"v":1,"type":"text","body":{"id":"x y","author":{"name":"A","kind":"human"},"text":"hi","at":"x"}}"#;
+        assert!(matches!(Envelope::decode(bad_id), Err(EnvelopeError::Invalid("message id"))));
         let future = br#"{"v":1,"type":"reaction","body":{"emoji":"+1"}}"#;
         assert_eq!(Envelope::decode(future).unwrap(), Envelope::Unknown { kind: "reaction".into() });
         assert!(Envelope::decode(br#"{"v":2,"type":"text","body":{}}"#).is_err());
@@ -337,8 +329,7 @@ mod tests {
 
     #[test]
     fn oversized_fields_are_refused() {
-        let author = Author { name: "Ada".into(), kind: DeviceKind::Agent };
-        let long = Envelope::Text { author, text: "x".repeat(TEXT_MAX_CHARS + 1), at: String::new(), mentions: vec![] };
+        let long = Envelope::Text(text(&"x".repeat(TEXT_MAX_CHARS + 1), vec![]));
         assert!(long.encode().is_err());
         let raw = format!(r#"{{"v":1,"type":"room_meta","body":{{"title":"{}"}}}}"#, "t".repeat(TITLE_MAX_CHARS + 1));
         assert!(Envelope::decode(raw.as_bytes()).is_err());
