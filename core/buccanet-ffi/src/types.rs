@@ -65,6 +65,8 @@ pub struct MemberInfo {
     pub own: bool,
     /// Checked by its safety number.
     pub verified: bool,
+    /// Another person with a mailbox, whom this device can invite into a new room.
+    pub invitable: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -280,6 +282,7 @@ impl From<sdk::MemberInfo> for MemberInfo {
             silenced: m.silenced,
             own: m.own,
             verified: m.verified,
+            invitable: m.invitable,
         }
     }
 }

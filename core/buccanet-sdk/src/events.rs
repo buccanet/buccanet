@@ -34,6 +34,9 @@ pub struct MemberInfo {
     /// The person checked this device by its safety number.
     #[serde(default)]
     pub verified: bool,
+    /// Another person with a mailbox, whom this device can invite into a new room.
+    #[serde(default)]
+    pub invitable: bool,
 }
 
 impl MemberInfo {
@@ -50,6 +53,7 @@ impl MemberInfo {
             silenced: false,
             own: false,
             verified: false,
+            invitable: false,
         }
     }
 }

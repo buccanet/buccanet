@@ -1051,15 +1051,15 @@
  },
  {
   "id": "201",
-  "status": "partial",
-  "proof": "",
-  "note": "A room is created in one dialog with name, approval and size; members join by invite or Add people afterwards."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/group-details.png",
+  "note": "New room goes in three steps: people, then name, square photo under 64 KB and description, then approval, member limit, who writes, disappearing messages and history, with defaults. Back keeps every choice and Create calls createGroup, which checks the group before it exists, then opens it; invited members see its name, description and photo."
  },
  {
   "id": "202",
-  "status": "partial",
-  "proof": "",
-  "note": "Add people picks contacts for an existing room; no picker inside room creation."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/group-people.png",
+  "note": "Contacts and people the person shares a room with, searchable; the chosen stay above the search as removable chips, so clearing the search keeps them."
  },
  {
   "id": "203",

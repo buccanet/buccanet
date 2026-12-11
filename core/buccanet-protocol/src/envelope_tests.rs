@@ -133,3 +133,9 @@ fn oversized_fields_are_refused() {
     let raw = format!(r#"{{"v":1,"type":"room_meta","body":{{"title":"{}"}}}}"#, "t".repeat(TITLE_MAX_CHARS + 1));
     assert!(Envelope::decode(raw.as_bytes()).is_err());
 }
+
+#[test]
+fn a_room_policy_sets_only_what_it_names() {
+    let policy: crate::api::RoomPolicy = serde_json::from_str(r#"{"approval":false}"#).unwrap();
+    assert_eq!(policy, crate::api::RoomPolicy { approval: false, ..crate::api::RoomPolicy::default() });
+}

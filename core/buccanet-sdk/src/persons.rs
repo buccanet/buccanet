@@ -73,6 +73,8 @@ pub struct KnownPersons {
     pub own: BTreeSet<String>,
     /// Devices the person checked by their safety number.
     pub verified: BTreeSet<String>,
+    /// Persons with a mailbox, whom this device can invite into a room.
+    pub invitable: BTreeSet<String>,
 }
 
 /// Which person each device of `cards` belongs to.
@@ -141,7 +143,10 @@ impl Inner {
         if let Some(person_id) = self.own_person_id() {
             by_device.extend(own.iter().map(|device_id| (device_id.clone(), person_id.clone())));
         }
-        KnownPersons { by_device, own, verified: self.state.prefs.verified() }
+        let with_mailbox =
+            self.state.cards.iter().chain(self.state.contacts.entries.iter().map(|(person_id, entry)| (person_id, &entry.card)));
+        let invitable = with_mailbox.filter(|(_, card)| card.about.mailbox_id.is_some()).map(|(person_id, _)| person_id.clone()).collect();
+        KnownPersons { by_device, own, verified: self.state.prefs.verified(), invitable }
     }
 
     /// This device and the other devices of its person.

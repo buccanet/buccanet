@@ -251,7 +251,8 @@ impl RoomState {
                 let (admin, photo, own) = (self.is_admin(&device_id), photos.id_of(&device_id), persons.own.contains(&device_id));
                 let person_id = persons.by_device.get(&device_id).cloned();
                 let verified = persons.verified.contains(&device_id);
-                let unverified = MemberInfo { admin, person_id, photo, own, verified, ..MemberInfo::unverified(&device_id) };
+                let invitable = !own && person_id.as_ref().is_some_and(|person| persons.invitable.contains(person));
+                let unverified = MemberInfo { admin, person_id, photo, own, verified, invitable, ..MemberInfo::unverified(&device_id) };
                 match profiles.get(&device_id) {
                     Some(profile) => MemberInfo { name: profile.name.clone(), kind: profile.kind, ..unverified },
                     None => unverified,

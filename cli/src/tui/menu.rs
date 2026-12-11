@@ -212,6 +212,7 @@ mod tests {
             silenced: false,
             own: false,
             verified: false,
+            invitable: false,
         }
     }
 

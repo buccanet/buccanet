@@ -75,13 +75,33 @@
     "id": "013",
     "status": "partial",
     "proof": "",
-    "note": "App wide preset only; no per conversation wallpaper or bubble colour."
+    "note": "App wide preset only; no per conversation wallpaper or bubble colour.",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-14-wallpaper.png",
+      "note": "Per room"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "WallpaperSheet.swift",
+      "note": "Not shot"
+    }
   },
   {
     "id": "014",
     "status": "partial",
     "proof": "",
-    "note": "No custom wallpapers exist yet."
+    "note": "No custom wallpapers exist yet.",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-15-dark.png",
+      "note": "Plates, read tick per colour"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "RoomLook.swift",
+      "note": ""
+    }
   },
   {
     "id": "015",
@@ -153,25 +173,156 @@
     "id": "030",
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
-    "note": ""
+    "note": "",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/01-list.png",
+      "note": "Unread badge unchanged; a marked room shows a dot."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "031",
+    "ios": {
+      "status": "done",
+      "proof": "W3LookUITests (marked-unread), OrganizingUITests",
+      "note": "set_marked_unread only; Mark as read reads up to lastSeq."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": "Dot seen after Mark as unread."
+    }
   },
   {
     "id": "032",
     "status": "done",
     "proof": "Shared/Views/RoomListView.swift",
-    "note": "Order from rooms() by lastActivityMs, reordering animated by room id."
+    "note": "Order from rooms() by lastActivityMs, reordering animated by room id.",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/01-list.png",
+      "note": "Core order, animated by room id."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "033",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/01-list.png",
+      "note": "Pinned rooms on top with a pin icon."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "034",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/07-archive.png",
+      "note": "Archived entry with count, Keep chats archived."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "OrganizingUITests (built, not run)",
+      "note": "Archive entry appeared in the Mac run; archive screen not shot."
+    }
+  },
+  {
+    "id": "035",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/03-swipe-trailing.png",
+      "note": "Muted icon per level; unread count kept."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "036",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/05-filter-unread.png",
+      "note": "All, Unread, Groups, lists; local only."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m01-room-menu.png",
+      "note": "Chips render; switching not exercised on Mac."
+    }
+  },
+  {
+    "id": "037",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/06-filter-list.png",
+      "note": "Create from chips, add from menu, rename and delete from the chip menu."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Built, not exercised."
+    }
   },
   {
     "id": "038",
     "status": "done",
     "proof": "UITests/ConversationUITests/testRapidSendsKeepTheirOrderAndADraftStaysWithItsRoom",
-    "note": "Draft: lead in the error colour replaces the preview; restored with line breaks."
+    "note": "Draft: lead in the error colour replaces the preview; restored with line breaks.",
+    "ios": {
+      "status": "done",
+      "proof": "",
+      "note": "Wave 1, unchanged."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "",
+      "note": "Wave 1, unchanged."
+    }
+  },
+  {
+    "id": "039",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/04-room-menu.png",
+      "note": "Swipes and menu; Lock in its own group."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m01-room-menu.png",
+      "note": "Context menu."
+    }
   },
   {
     "id": "040",
     "status": "done",
     "proof": "",
-    "note": "The native list keeps its offset while a room is open on the iPhone; the Mac sidebar stays on screen."
+    "note": "The native list keeps its offset while a room is open on the iPhone; the Mac sidebar stays on screen.",
+    "ios": {
+      "status": "done",
+      "proof": "",
+      "note": "Wave 1, unchanged."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "",
+      "note": "Wave 1, unchanged."
+    }
   },
   {
     "id": "044",
@@ -207,7 +358,17 @@
     "id": "054",
     "status": "missing",
     "proof": "",
-    "note": "The core has no system events in the timeline yet."
+    "note": "The core has no system events in the timeline yet.",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
+      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
+    }
   },
   {
     "id": "055",
@@ -306,16 +467,88 @@
     "note": "set_draft after a 400 ms pause, kept on leaving; one view per room on the Mac."
   },
   {
+    "id": "071",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testMarkersStyleWholeWordsAndDropTheMarkers",
+      "note": "MessageFormatting: *bold*, _italic_, ~strike~ and `code` at word edges only; literal markers stay."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/01-formatting.png",
+      "note": "MessageFormatting: *bold*, _italic_, ~strike~ and `code` at word edges only; literal markers stay."
+    }
+  },
+  {
     "id": "072",
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-05-menu.png",
-    "note": "Copy in the message menu on both platforms (simulator clipboard read back); text stays selectable."
+    "note": "Copy in the message menu on both platforms (simulator clipboard read back); text stays selectable.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageSheets.swift",
+      "note": "Select text in the actions opens the text with the system selection (handles and loupe on the iPhone), so a long press and a secondary click stay with the message actions."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageSheets.swift",
+      "note": "Select text in the actions opens the text with the system selection (handles and loupe on the iPhone), so a long press and a secondary click stay with the message actions."
+    }
   },
   {
     "id": "073",
     "status": "done",
     "proof": "MacTests/MessagesTests/testLinksLeaveSentencePunctuationOut",
-    "note": "URLs, emails and phone numbers underlined in the text colour."
+    "note": "URLs, emails and phone numbers underlined in the text colour.",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testAMentionLinksToItsMemberAndLinksStayLinks",
+      "note": "Links, emails and phones as links, trailing punctuation outside."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/01-formatting.png",
+      "note": "Links, emails and phones as links, trailing punctuation outside."
+    }
+  },
+  {
+    "id": "074",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/core/light-normal/04-preview-composer.png",
+      "note": "With Link previews on in Privacy, LinkPresentation fetches the first link on the sending device (cancellable, removable above the composer); queueWithPreview carries title, site and an 8 KB picture; others never fetch."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Core/LinkPreviews.swift",
+      "note": "Same code on the Mac; checked on the iPhone."
+    }
+  },
+  {
+    "id": "075",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/12a-picker.png",
+      "note": "Typing @ in a group opens the member picker above the composer; the name replaces the typed query at the end of the draft."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Typing @ in a group opens the member picker above the composer; the name replaces the typed query at the end of the draft. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "076",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testAMentionLinksToItsMemberAndLinksStayLinks",
+      "note": "Mentions come from ChatMessage.mentions (device ids) and open the member sheet."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/12-mention.png",
+      "note": "Mentions come from ChatMessage.mentions (device ids) and open the member sheet."
+    }
   },
   {
     "id": "077",
@@ -375,7 +608,17 @@
     "id": "086",
     "status": "missing",
     "proof": "",
-    "note": "No message info view."
+    "note": "No message info view.",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/08-info.png",
+      "note": "Info lists read, delivered and not yet from receipts(), read again when the ticks move."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/08-info.png",
+      "note": "Info lists read, delivered and not yet from receipts(), read again when the ticks move."
+    }
   },
   {
     "id": "087",
@@ -402,10 +645,1723 @@
     "note": "The core retries with backoff; the text written offline went out once the relay came back."
   },
   {
+    "id": "091",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/06a-editing.png",
+      "note": "Edit puts the text in the composer under an Editing banner with Cancel; the draft waits meanwhile."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06a-editing.png",
+      "note": "Edit puts the text in the composer under an Editing banner with Cancel; the draft waits meanwhile."
+    }
+  },
+  {
+    "id": "092",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/06-edited.png",
+      "note": "edit_message updates the bubble in place by id; MessageUpdated keeps its place."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06-edited.png",
+      "note": "edit_message updates the bubble in place by id; MessageUpdated keeps its place."
+    }
+  },
+  {
+    "id": "093",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/06-edited.png",
+      "note": "\"Edited\" sits in the meta before the time and never covers the ticks; the core holds the 15 minute window."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06-edited.png",
+      "note": "\"Edited\" sits in the meta before the time and never covers the ticks; the core holds the 15 minute window."
+    }
+  },
+  {
+    "id": "094",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Messages.swift",
+      "note": "ChangeRefused with text puts the edit back in the composer in editing mode and says why."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Messages.swift",
+      "note": "ChangeRefused with text puts the edit back in the composer in editing mode and says why."
+    }
+  },
+  {
+    "id": "095",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/09-undo.png",
+      "note": "Delete asks: Delete for me hides it on every device of the person."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/09-undo.png",
+      "note": "Delete asks: Delete for me hides it on every device of the person."
+    }
+  },
+  {
+    "id": "096",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/10-deleted.png",
+      "note": "Delete for everyone, offered only when message_actions allows it, shows \"This message was deleted\"."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Delete for everyone, offered only when message_actions allows it, shows \"This message was deleted\". Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "097",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/09-undo.png",
+      "note": "Undo for 5 seconds calls undo_delete_for_me and the message returns at its seq."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/09-undo.png",
+      "note": "Undo for 5 seconds calls undo_delete_for_me and the message returns at its seq."
+    }
+  },
+  {
+    "id": "098",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/TimelineEntries.swift",
+      "note": "The core holds early changes; the app replaces by id and never adds a message from a change."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/TimelineEntries.swift",
+      "note": "The core holds early changes; the app replaces by id and never adds a message from a change."
+    }
+  },
+  {
+    "id": "099",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Quotes.swift",
+      "note": "A quote of a deleted message says so and does not jump; one not available says it is no longer on the device."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Quotes.swift",
+      "note": "A quote of a deleted message says so and does not jump; one not available says it is no longer on the device."
+    }
+  },
+  {
     "id": "100",
     "status": "done",
     "proof": "Shared/Views/Conversation/TimelineEntries.swift",
-    "note": "Delivery from the core's own field."
+    "note": "Delivery from the core's own field.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/BubbleMeta.swift",
+      "note": "Delivery, edited, deleted, reactions, star, pin and expiry are separate fields of the core message."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/BubbleMeta.swift",
+      "note": "Delivery, edited, deleted, reactions, star, pin and expiry are separate fields of the core message."
+    }
+  },
+  {
+    "id": "101",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/02-actions.png",
+      "note": "iPhone: a 0.4 s long press above the links opens the actions; Mac: a secondary click opens the menu with the quick reactions on top, and a hover button opens the same panel as the iPhone; the Mac run drove the menu."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "iPhone: a 0.4 s long press above the links opens the actions; Mac: a secondary click opens the menu with the quick reactions on top, and a hover button opens the same panel as the iPhone; the Mac run drove the menu."
+    }
+  },
+  {
+    "id": "102",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageMenu.swift",
+      "note": "Double tap reacts with the first quick emoji."
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": "No double tap reaction on the Mac; the hover button opens the bar."
+    }
+  },
+  {
+    "id": "103",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/02-actions.png",
+      "note": "The bar scales in beside the bubble, which stays in place while the rest dims."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "The bar scales in beside the bubble, which stays in place while the rest dims."
+    }
+  },
+  {
+    "id": "104",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testTheReactionBarStaysOnScreen",
+      "note": "Placement puts the bar above or below and clamps it inside the visible area, above the keyboard."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testTheReactionBarStaysOnScreen",
+      "note": "Placement puts the bar above or below and clamps it inside the visible area, above the keyboard."
+    }
+  },
+  {
+    "id": "105",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/02-actions.png",
+      "note": "Six quick emoji at 44 pt and More."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "Six quick emoji at 44 pt and More."
+    }
+  },
+  {
+    "id": "106",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testTheQuickReactionsComeFirstAndEveryEmojiCanBeFound",
+      "note": "More opens every emoji by category with a search by name; closing chooses nothing."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testTheQuickReactionsComeFirstAndEveryEmojiCanBeFound",
+      "note": "More opens every emoji by category with a search by name; closing chooses nothing."
+    }
+  },
+  {
+    "id": "107",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "The chosen emoji grows with a selection haptic before the bar closes."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "The chosen emoji grows with a selection haptic before the bar closes."
+    }
+  },
+  {
+    "id": "108",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/03-reactions.png",
+      "note": "Pills scale in from 0.85 under the bubble, their space reserved."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "Pills scale in from 0.85 under the bubble, their space reserved."
+    }
+  },
+  {
+    "id": "109",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/03-reactions.png",
+      "note": "Counts come aggregated from the core; the number animates in place."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "Counts come aggregated from the core; the number animates in place."
+    }
+  },
+  {
+    "id": "110",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/03-reactions.png",
+      "note": "A new emoji gets its own pill with its own transition."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "A new emoji gets its own pill with its own transition."
+    }
+  },
+  {
+    "id": "111",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Order of first appearance from the core, keyed by emoji."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Order of first appearance from the core, keyed by emoji."
+    }
+  },
+  {
+    "id": "112",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/04-reaction-details.png",
+      "note": "Counts are the core aggregate, never incremented by the app."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "note": "Counts are the core aggregate, never incremented by the app."
+    }
+  },
+  {
+    "id": "113",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Tabular digits; pills grow without pushing the bubble."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Tabular digits; pills grow without pushing the bubble."
+    }
+  },
+  {
+    "id": "114",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Five emoji then a +N pill with the exact rest."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionPills.swift",
+      "note": "Five emoji then a +N pill with the exact rest."
+    }
+  },
+  {
+    "id": "115",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/04-reaction-details.png",
+      "note": "A tap opens who reacted with a tab per emoji."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "note": "A tap opens who reacted with a tab per emoji."
+    }
+  },
+  {
+    "id": "116",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
+      "note": "The sheet reads reactions() again when the message changes, keeping its tab."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
+      "note": "The sheet reads reactions() again when the message changes, keeping its tab."
+    }
+  },
+  {
+    "id": "117",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "Another emoji replaces the person's own in one react call."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "Another emoji replaces the person's own in one react call."
+    }
+  },
+  {
+    "id": "118",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/04-reaction-details.png",
+      "note": "The same emoji again, or Remove in the sheet, calls react with an empty emoji."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "note": "The same emoji again, or Remove in the sheet, calls react with an empty emoji."
+    }
+  },
+  {
+    "id": "119",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "The core keys reactions by message and person and converges across devices."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "The core keys reactions by message and person and converges across devices."
+    }
+  },
+  {
+    "id": "120",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/03-reactions.png",
+      "note": "No message in the timeline; ReactionReceived shows as a notification. A reaction shows at once from react; the offline case was not run."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "No message in the timeline; ReactionReceived shows as a notification. A reaction shows at once from react; the offline case was not run."
+    }
+  },
+  {
+    "id": "121",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/02-actions.png",
+      "note": "The pressed bubble keeps its size and place in a hole of the dimmed layer."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "The pressed bubble keeps its size and place in a hole of the dimmed layer."
+    }
+  },
+  {
+    "id": "122",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageActionItems.swift",
+      "note": "Only what message_actions allows, plus Info for own messages and Report for others."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageActionItems.swift",
+      "note": "Only what message_actions allows, plus Info for own messages and Report for others."
+    }
+  },
+  {
+    "id": "123",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/02-actions.png",
+      "note": "A tap outside or Escape closes; nothing behind receives the tap."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "note": "A tap outside or Escape closes; nothing behind receives the tap."
+    }
+  },
+  {
+    "id": "124",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/05-reply.png",
+      "note": "Swipe right: the bubble follows with resistance, an arrow appears, it springs back."
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": "Reply comes from the actions and the R key on the Mac."
+    }
+  },
+  {
+    "id": "125",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/SwipeToReply.swift",
+      "note": "The direction decides after 16 pt; mostly vertical stays a scroll."
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": "No swipe on the Mac."
+    }
+  },
+  {
+    "id": "126",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/SwipeToReply.swift",
+      "note": "56 pt threshold, one light haptic, going back cancels."
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": "No swipe on the Mac."
+    }
+  },
+  {
+    "id": "127",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/05-reply.png",
+      "note": "A quote card with author and excerpt above the composer, removable without clearing the text."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/05-reply.png",
+      "note": "A quote card with author and excerpt above the composer, removable without clearing the text."
+    }
+  },
+  {
+    "id": "128",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/05-reply.png",
+      "note": "The quote sits in the bubble, two lines at most, media by its kind."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/05-reply.png",
+      "note": "The quote sits in the bubble, two lines at most, media by its kind."
+    }
+  },
+  {
+    "id": "129",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Timeline.swift",
+      "note": "A tap jumps with message_window when needed and highlights the target."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Timeline.swift",
+      "note": "A tap jumps with message_window when needed and highlights the target."
+    }
+  },
+  {
+    "id": "130",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Quotes.swift",
+      "note": "Quotes carry the core message id."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Quotes.swift",
+      "note": "Quotes carry the core message id."
+    }
+  },
+  {
+    "id": "131",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/11-selection.png",
+      "note": "Select: a count in the header, taps select, system lines are left out."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Select: a count in the header, taps select, system lines are left out. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "132",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Selection.swift",
+      "note": "Each action applies to the messages that allow it; Delete for everyone only when all allow it."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Selection.swift",
+      "note": "Each action applies to the messages that allow it; Delete for everyone only when all allow it."
+    }
+  },
+  {
+    "id": "133",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/11-selection.png",
+      "note": "Forward opens rooms with a search and multiple choice; Send names how many rooms."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Forward opens rooms with a search and multiple choice; Send names how many rooms. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "134",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "A small Forwarded label in the bubble."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "A small Forwarded label in the bubble."
+    }
+  },
+  {
+    "id": "135",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "forward_message passes the caption and attachments together."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session+Changes.swift",
+      "note": "forward_message passes the caption and attachments together."
+    }
+  },
+  {
+    "id": "136",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testCopyingSeveralMessagesPutsThemOldestFirstWithoutIds",
+      "note": "Oldest first with author and time, line breaks kept, no ids."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MacTests/ChangesTests/testCopyingSeveralMessagesPutsThemOldestFirstWithoutIds",
+      "note": "Oldest first with author and time, line breaks kept, no ids."
+    }
+  },
+  {
+    "id": "137",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/08-info.png",
+      "note": "Star toggles set_starred; a star sits in the meta."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/08-info.png",
+      "note": "Star toggles set_starred; a star sits in the meta."
+    }
+  },
+  {
+    "id": "138",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/14-starred.png",
+      "note": "Starred messages in Profile and in the room details; a tap opens the room at the message."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Starred messages in Profile and in the room details; a tap opens the room at the message. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "139",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/07-pinned.png",
+      "note": "Pin asks 24 hours, 7 days or 30 days; the pinned bar sits under the header."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/07-pinned.png",
+      "note": "Pin asks 24 hours, 7 days or 30 days; the pinned bar sits under the header."
+    }
+  },
+  {
+    "id": "140",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/07-pinned.png",
+      "note": "The bar cycles through pins and jumps to each; expired or deleted pins leave with RoomInfo.pinned."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/07-pinned.png",
+      "note": "The bar cycles through pins and jumps to each; expired or deleted pins leave with RoomInfo.pinned."
+    }
+  },
+  {
+    "id": "141",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-09-voice-locked.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": "Not run live"
+    }
+  },
+  {
+    "id": "142",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": "Denial explains where to allow"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "143",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-09-voice-locked.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordingRow.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "144",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceRecorder.swift",
+      "note": "Metering; silent on simulator"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecorder.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "145",
+    "ios": {
+      "status": "done",
+      "proof": "MediaUITests",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "146",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-09-voice-locked.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "147",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordButton.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "148",
+    "ios": {
+      "status": "done",
+      "proof": "MediaCaptureUITests run",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordingRow.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "149",
+    "ios": {
+      "status": "done",
+      "proof": "MediaCaptureUITests run",
+      "note": "Same file appended"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecorder.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "150",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-09b-voice-preview.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceRecordingRow.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "151",
+    "ios": {
+      "status": "missing",
+      "proof": "",
+      "note": "No voice draft kept"
+    },
+    "mac": {
+      "status": "missing",
+      "proof": "",
+      "note": ""
+    }
+  },
+  {
+    "id": "152",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceRecorder.swift",
+      "note": "Interruption pauses and locks"
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "No interruption API"
+    }
+  },
+  {
+    "id": "153",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-15-dark.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-01-received.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "154",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-11-voice-playing.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-02-voice-playing.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "155",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceBubble.swift",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceBubble.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "156",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-11-voice-playing.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-02-voice-playing.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "157",
+    "ios": {
+      "status": "done",
+      "proof": "VoiceBubble.swift",
+      "note": "Consecutive run"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "VoiceBubble.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "158",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-12-mini-player.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-02-voice-playing.png",
+      "note": "Sidebar"
+    }
+  },
+  {
+    "id": "159",
+    "ios": {
+      "status": "done",
+      "proof": "VoicePlayer+Route.swift",
+      "note": "Not testable on simulator"
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": ""
+    }
+  },
+  {
+    "id": "160",
+    "ios": {
+      "status": "missing",
+      "proof": "",
+      "note": "Core has none"
+    },
+    "mac": {
+      "status": "missing",
+      "proof": "",
+      "note": ""
+    }
+  },
+  {
+    "id": "161",
+    "ios": {
+      "status": "done",
+      "proof": "AttachmentButton.swift",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "AttachmentButton.swift",
+      "note": "No camera"
+    }
+  },
+  {
+    "id": "162",
+    "ios": {
+      "status": "done",
+      "proof": "",
+      "note": "System menu"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "",
+      "note": ""
+    }
+  },
+  {
+    "id": "163",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-02-picker.png",
+      "note": "PhotosPicker"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "",
+      "note": "PhotosPicker"
+    }
+  },
+  {
+    "id": "164",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-03-picker-numbered.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "PreviewStrip.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "165",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-04-preview.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-05-paste-preview.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "166",
+    "ios": {
+      "status": "done",
+      "proof": "MediaTests",
+      "note": "Several captions split messages"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MediaTests",
+      "note": ""
+    }
+  },
+  {
+    "id": "167",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-05-crop.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "ImageEditorStage.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "168",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-06-draw.png",
+      "note": "No text tool"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "ImageEditorStage.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "169",
+    "ios": {
+      "status": "done",
+      "proof": "VideoTrimmer.swift",
+      "note": "System trimmer"
+    },
+    "mac": {
+      "status": "missing",
+      "proof": "",
+      "note": ""
+    }
+  },
+  {
+    "id": "170",
+    "ios": {
+      "status": "done",
+      "proof": "MediaTests",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MediaTests",
+      "note": ""
+    }
+  },
+  {
+    "id": "171",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-08a-preparing.png",
+      "note": "Serial queue"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MediaQueue.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "172",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-07-album.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-01-received.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "173",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-08a-preparing.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "TransferViews.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "174",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/Media/TransferViews.swift",
+      "note": "A tap on the ring stops an upload of the person's own photo or video (cancelUpload) and Resume carries on (resumeUpload); Retry for a refused message. Built on core dc6893c, not exercised live, and files and voice keep Retry only."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/Media/TransferViews.swift",
+      "note": "A tap on the ring stops an upload of the person's own photo or video (cancelUpload) and Resume carries on (resumeUpload); Retry for a refused message. Built on core dc6893c, not exercised live, and files and voice keep Retry only."
+    }
+  },
+  {
+    "id": "175",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-07-album.png",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-01-received.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "176",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-10-viewer.png",
+      "note": "No zoom transition"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-03-viewer.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "177",
+    "ios": {
+      "status": "done",
+      "proof": "ViewerPage.swift",
+      "note": ""
+    },
+    "mac": {
+      "status": "done",
+      "proof": "ViewerPage.swift",
+      "note": "Arrows page"
+    }
+  },
+  {
+    "id": "178",
+    "ios": {
+      "status": "done",
+      "proof": "MediaCaptureUITests run",
+      "note": ""
+    },
+    "mac": {
+      "status": "na_platform",
+      "proof": "",
+      "note": "Escape closes"
+    }
+  },
+  {
+    "id": "179",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/ios-08-video.png",
+      "note": "System player"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave4/mac-01-received.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "180",
+    "ios": {
+      "status": "done",
+      "proof": "FileAttachmentRow.swift",
+      "note": "Quick Look; not run live"
+    },
+    "mac": {
+      "status": "done",
+      "proof": "FileAttachmentRow.swift",
+      "note": ""
+    }
+  },
+  {
+    "id": "194",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/03-poll-composer.png",
+      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/03-poll-composer.png",
+      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
+    }
+  },
+  {
+    "id": "195",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/04-poll.png",
+      "note": "Single or multiple choice; a single vote replaces the previous in one call."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
+      "note": "Single or multiple choice; a single vote replaces the previous in one call."
+    }
+  },
+  {
+    "id": "196",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/04-poll.png",
+      "note": "Bars and counts animate to the values the core aggregates."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
+      "note": "Bars and counts animate to the values the core aggregates."
+    }
+  },
+  {
+    "id": "197",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Gatherings/PollCard.swift",
+      "note": "View votes lists the voters of each option; polls are public in this protocol."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Gatherings/PollCard.swift",
+      "note": "View votes lists the voters of each option; polls are public in this protocol."
+    }
+  },
+  {
+    "id": "198",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Gatherings/PollCard.swift",
+      "note": "The author closes a poll; closed polls keep their results with options disabled. The protocol has no deadline or question edit."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Gatherings/PollCard.swift",
+      "note": "The author closes a poll; closed polls keep their results with options disabled. The protocol has no deadline or question edit."
+    }
+  },
+  {
+    "id": "199",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/06-event.png",
+      "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/06-event.png",
+      "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card."
+    }
+  },
+  {
+    "id": "200",
+    "ios": {
+      "status": "done",
+      "proof": "MacTests/RoomsTests/testAnEventKeepsItsInstantAndReadsInThePersonsZone",
+      "note": "Going, Maybe, Can't go; a local reminder 30 minutes before, keyed by the event id, moved or removed on change."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "MacTests/RoomsTests/testAnEventKeepsItsInstantAndReadsInThePersonsZone",
+      "note": "Going, Maybe, Can't go; a local reminder 30 minutes before, keyed by the event id, moved or removed on change."
+    }
+  },
+  {
+    "id": "201",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/group/light-normal/04-back-keeps.png",
+      "note": "New group in steps: people, then name, photo and description, then settings; Back keeps every choice; Create calls createGroup (core 9b70da4) and opens the room."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "UITests/GroupUITests.swift",
+      "note": "Same steps on the Mac; GroupUITests is written for both platforms and ran on the iPhone."
+    }
+  },
+  {
+    "id": "202",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/group/light-normal/01-people.png",
+      "note": "The chosen sit as removable chips above a search whose results stay apart from the choice."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
+      "note": "Same view on the Mac; not run live there."
+    }
+  },
+  {
+    "id": "203",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
+      "note": "Faces, name and a line under it; the timer shows when messages disappear."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Faces, name and a line under it; the timer shows when messages disappear."
+    }
+  },
+  {
+    "id": "204",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationModel.swift",
+      "note": "The first message of a run names its author; a system line breaks the run."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationModel.swift",
+      "note": "The first message of a run names its author; a system line breaks the run."
+    }
+  },
+  {
+    "id": "205",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/08-safety-number.png",
+      "note": "An avatar, a mention or a member row opens the member: private chat or contact, safety number, admin actions, Report, Block."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "An avatar, a mention or a member row opens the member: private chat or contact, safety number, admin actions, Report, Block. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "206",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/01-details.png",
+      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
+      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
+    }
+  },
+  {
+    "id": "207",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/08-safety-number.png",
+      "note": "Admin badge; admin actions show only to admins, the core checks again."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Admin badge; admin actions show only to admins, the core checks again. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "208",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
+      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
+    }
+  },
+  {
+    "id": "209",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/10-read-only.png",
+      "note": "\"Only admins can send messages\" replaces the composer when mayWrite is false; reactions and votes still work."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "\"Only admins can send messages\" replaces the composer when mayWrite is false; reactions and votes still work. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "210",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/JoinView.swift",
+      "note": "Invite links and join requests from earlier waves; no preview of the room before joining."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/JoinView.swift",
+      "note": "Invite links and join requests from earlier waves; no preview of the room before joining."
+    }
+  },
+  {
+    "id": "211",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/JoinRequestRow.swift",
+      "note": "Waiting requests with approve and decline from earlier waves; the core closes a request decided elsewhere."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/JoinRequestRow.swift",
+      "note": "Waiting requests with approve and decline from earlier waves; the core closes a request decided elsewhere."
+    }
+  },
+  {
+    "id": "212",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/01-details.png",
+      "note": "History for new members is an explicit admin setting."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
+      "note": "History for new members is an explicit admin setting."
+    }
+  },
+  {
+    "id": "213",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/07-everyone.png",
+      "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/07-everyone.png",
+      "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set."
+    }
+  },
+  {
+    "id": "214",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/RoomNotificationsSection.swift",
+      "note": "A Mentions and replies only level; the core decides with notifies."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomNotificationsSection.swift",
+      "note": "A Mentions and replies only level; the core decides with notifies."
+    }
+  },
+  {
+    "id": "215",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/core/light-normal/01-mention-badge.png",
+      "note": "An @ badge on the room row from unreadMentions; the room opens at its first unread message, and an @ button over the list jumps to firstUnreadMention when it is out of view."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomRow.swift",
+      "note": "Same views on the Mac; checked on the iPhone."
+    }
+  },
+  {
+    "id": "218",
+    "ios": {
+      "status": "partial",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/10-read-only.png",
+      "note": "An admins only room serves as an announcement group; no separate announcement type."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "An admins only room serves as an announcement group; no separate announcement type. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "219",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/11-leave.png",
+      "note": "Leave asks first and says what happens; the room leaves the list."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Leave asks first and says what happens; the room leaves the list. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "261",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/08-search.png",
+      "note": "Searches as you type after a 120 ms pause."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Sidebar field built, not exercised."
+    }
+  },
+  {
+    "id": "262",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/08-search.png",
+      "note": "Chats, Contacts, Messages sections."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same view, not exercised."
+    }
+  },
+  {
+    "id": "263",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/08-search.png, OrganizingTests",
+      "note": "UTF-16 ranges mapped and unit tested."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "OrganizingTests",
+      "note": "Logic tested; view not shot."
+    }
+  },
+  {
+    "id": "264",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/core/light-normal/06-shared-links.png",
+      "note": "Media, Files, Voice, Links and Polls from sharedInRoom in the room details, with a search inside the kind; the global search keeps rooms, contacts and messages."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomDetails/RoomContentSection.swift",
+      "note": "Same view on the Mac; checked on the iPhone."
+    }
+  },
+  {
+    "id": "265",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/10-room-search.png",
+      "note": "Older and newer steps with 2 of 3."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Command F built, not exercised."
+    }
+  },
+  {
+    "id": "266",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/09-search-opened.png",
+      "note": "Opens at the message through Timeline.jump."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same code, not exercised."
+    }
+  },
+  {
+    "id": "267",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/11-date-jump.png",
+      "note": "Graphical date sheet and message_near."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Built, not exercised."
+    }
+  },
+  {
+    "id": "268",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/core/light-normal/06-shared-links.png",
+      "note": "Room details list the room's media, files, voice, links and polls; a tap opens the message in the conversation."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomDetails/RoomContentSection.swift",
+      "note": "Same view on the Mac; checked on the iPhone."
+    }
+  },
+  {
+    "id": "269",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/16-notification.png",
+      "note": "One notification per room, replaced with the latest lines."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same Alerts code; Notification Center not driven."
+    }
+  },
+  {
+    "id": "270",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/18-notification-reply.png",
+      "note": "Reply sends through queueText; Claire received it; refusal keeps a draft or failed message."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same code, not driven."
+    }
+  },
+  {
+    "id": "271",
+    "ios": {
+      "status": "done",
+      "proof": "Session+Alerts.swift",
+      "note": "RoomUpdated with unread 0 clears the room's notifications; not shown across two devices."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Session+Alerts.swift",
+      "note": "Same."
+    }
+  },
+  {
+    "id": "272",
+    "ios": {
+      "status": "partial",
+      "proof": "",
+      "note": "Five levels per room; no per-category settings."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
+      "note": ""
+    }
+  },
+  {
+    "id": "273",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/12-locked-row.png",
+      "note": "Locked in list, search and notifications; cover when the app leaves the front."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Built, not exercised."
+    }
+  },
+  {
+    "id": "274",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wave3/13-unlocked.png",
+      "note": "deviceOwnerAuthentication; locks again in the background."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Touch ID or password; the system prompt cannot be answered by UI tests."
+    }
+  },
+  {
+    "id": "275",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
+      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
+    }
+  },
+  {
+    "id": "277",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/People/PrivacySection.swift",
+      "note": "Typing, read receipts and presence in Privacy, applied by the core to what is sent."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/People/PrivacySection.swift",
+      "note": "Typing, read receipts and presence in Privacy, applied by the core to what is sent."
+    }
+  },
+  {
+    "id": "278",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/09-block-confirmation.png",
+      "note": "Report and Block are separate in the member sheet, each asking first and saying what happens."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Report and Block are separate in the member sheet, each asking first and saying what happens. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "280",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/08-safety-number.png",
+      "note": "60 digits in 12 groups, a QR code and a scanner on the iPhone, Mark as verified on every device of the person."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "60 digits in 12 groups and Mark as verified; no QR on the Mac. Built on the Mac from the same views; not run live there."
+    }
   },
   {
     "id": "282",
@@ -436,5 +2392,18 @@
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-09-dark-xl-fr-older.png",
     "note": "Localizable.xcstrings and InfoPlist.xcstrings in English and French, plurals included."
+  },
+  {
+    "id": "298",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "unsupported messages show their fallback text and \"Update Buccanet to see this message\"."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "unsupported messages show their fallback text and \"Update Buccanet to see this message\"."
+    }
   }
 ]

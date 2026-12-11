@@ -20,8 +20,9 @@ mod relay;
 pub use errors::{ErrorBody, codes};
 pub use relay::*;
 
+/// A field left out takes its default value, so a client sets only what it changes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct RoomPolicy {
     /// Joins wait for an admin decision. When false, admin clients approve automatically.
     pub approval: bool,

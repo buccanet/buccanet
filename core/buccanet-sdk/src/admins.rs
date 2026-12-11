@@ -253,6 +253,7 @@ mod tests {
             silenced: false,
             own: false,
             verified: false,
+            invitable: false,
         };
         RoomState {
             admin: admins.contains(&"ada"),

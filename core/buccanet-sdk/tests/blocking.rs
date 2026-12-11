@@ -98,6 +98,12 @@ async fn a_group_made_in_one_go_reaches_its_persons_with_its_name_description_an
     })
     .await;
     assert_eq!(seen.title.as_deref(), Some("Release crew"));
+    let members = ada.room(&group.room_id).await.unwrap().members;
+    assert!(
+        members.iter().any(|member| member.name == "Bob" && member.invitable),
+        "a member with a mailbox can be picked for the next group"
+    );
+    assert!(members.iter().all(|member| !(member.own && member.invitable)), "the person never picks itself");
     assert_eq!((seen.description.as_deref(), seen.disappearing_secs), (Some("Ship 2.0 together"), 86_400));
     ada_run.abort();
     bob_run.abort();
