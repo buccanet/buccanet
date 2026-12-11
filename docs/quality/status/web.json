@@ -367,9 +367,9 @@
  },
  {
   "id": "074",
-  "status": "missing",
-  "proof": "",
-  "note": "No link previews: the core carries none and the web fetches nothing on its own."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "Received previews show as a card with picture, title, words and site, from linkPreview. The web loads no linked page, so it sends texts without a preview, as the Privacy dialog says."
  },
  {
   "id": "075",
@@ -829,9 +829,9 @@
  },
  {
   "id": "151",
-  "status": "missing",
-  "proof": "",
-  "note": "A voice draft does not survive leaving the room."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "A recording left in a room is kept per room in IndexedDB and comes back for review until it is sent or discarded."
  },
  {
   "id": "152",
@@ -919,9 +919,9 @@
  },
  {
   "id": "166",
-  "status": "partial",
-  "proof": "",
-  "note": "One caption for the message; the core carries one text per message."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "Each item has its own caption; items with different captions go as their own messages, while a caption on the first item alone keeps the album."
  },
  {
   "id": "167",
@@ -949,9 +949,9 @@
  },
  {
   "id": "171",
-  "status": "partial",
-  "proof": "",
-  "note": "Photos and thumbnails are prepared in a worker; a video over 16 MB is encoded again with the browser's H.264 encoder in real time on the page."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/video.mjs",
+  "note": "Photos and thumbnails are prepared in a worker, and a video over 16 MB is decoded, encoded to H.264 and AAC and muxed to MP4 in a worker through WebCodecs."
  },
  {
   "id": "172",
@@ -967,9 +967,9 @@
  },
  {
   "id": "174",
-  "status": "partial",
-  "proof": "",
-  "note": "A failed own message offers Retry; the core resumes transfers by itself; no cancel of a transfer."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/upload.mjs",
+  "note": "The ring of an upload has a cross that stops it with cancelUpload, and Resume sends on from the first chunk not sent with resumeUpload."
  },
  {
   "id": "175",
@@ -1135,9 +1135,9 @@
  },
  {
   "id": "215",
-  "status": "missing",
-  "proof": "",
-  "note": "No jump to unread mentions yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "Rows show @ while unread mentions wait; in the room a button goes to the first unread mention, then to each next one."
  },
  {
   "id": "218",
@@ -1171,9 +1171,9 @@
  },
  {
   "id": "264",
-  "status": "missing",
-  "proof": "",
-  "note": "No filter by content type in search yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/gaps-search-kind.png",
+  "note": "Chips narrow search results to photos and videos, files, links, voice or polls and keep the query."
  },
  {
   "id": "265",
@@ -1196,8 +1196,8 @@
  {
   "id": "268",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/shots/w5-info-dark.png",
-  "note": "Room info lists shared media, links and files."
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "Room info tabs Media, Files, Links and Voice from sharedInRoom across the room's whole history."
  },
  {
   "id": "269",
@@ -1207,9 +1207,9 @@
  },
  {
   "id": "270",
-  "status": "partial",
-  "proof": "",
-  "note": "A tap opens the room; the web has no inline reply from a notification without a service worker."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/gaps.mjs",
+  "note": "Notifications go through a service worker with a reply field where the browser offers one; the reply is sent by the page, and a tap opens the room."
  },
  {
   "id": "271",
