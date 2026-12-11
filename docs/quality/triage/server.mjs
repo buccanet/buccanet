@@ -1,6 +1,6 @@
 // Serves the triage page for docs/quality/SPECS.md and records each verdict in decisions.json.
 import { createServer } from 'node:http';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +40,33 @@ async function readSpecs() {
   return specs.map((spec) => ({ ...spec, body: spec.body.join('\n').trim() }));
 }
 
+const PLATFORMS = ['web', 'ios', 'mac', 'android', 'linux', 'windows'];
+
+/** Per platform and spec id, the latest word: the status the app agents wrote, else the audit. */
+async function readProgress() {
+  const progress = Object.fromEntries(PLATFORMS.map((platform) => [platform, {}]));
+  for (const folder of ['audit', 'status']) {
+    const names = await readdir(join(QUALITY, folder)).catch(() => []);
+    for (const name of names.filter((file) => file.endsWith('.json'))) {
+      const entries = await readJson(join(QUALITY, folder, name), []);
+      for (const entry of entries) {
+        for (const [platform, status] of platformStatuses(name.replace('.json', ''), entry)) {
+          progress[platform][entry.id] = { status, note: entry.note ?? entry.gap ?? '', proof: entry.proof ?? '', source: folder };
+        }
+      }
+    }
+  }
+  return progress;
+}
+
+/** An entry's status per platform: Apple files hold `ios` and `mac`, the others `status`. */
+function platformStatuses(file, entry) {
+  if (file === 'apple') {
+    return [['ios', entry.ios ?? entry.status], ['mac', entry.mac ?? entry.status]].filter(([, status]) => status);
+  }
+  return PLATFORMS.includes(file) && entry.status ? [[file, entry.status]] : [];
+}
+
 async function writeDecisions(decisions) {
   const partial = `${DECISIONS}.partial`;
   await writeFile(partial, `${JSON.stringify(decisions, null, 2)}\n`);
@@ -65,14 +92,14 @@ async function readBody(request) {
 }
 
 async function route(request) {
-  if (request.method === 'GET' && request.url === '/') {
+  if (request.method === 'GET' && (request.url === '/' || request.url === '/progress')) {
     return { status: 200, type: 'text/html', raw: await readFile(join(HERE, 'index.html')) };
   }
   if (request.method === 'GET' && request.url === '/api/data') {
-    const [specs, candidates, decisions] = await Promise.all([
-      readSpecs(), readJson(CANDIDATES, []), readJson(DECISIONS, {}),
+    const [specs, candidates, decisions, progress] = await Promise.all([
+      readSpecs(), readJson(CANDIDATES, []), readJson(DECISIONS, {}), readProgress(),
     ]);
-    return { status: 200, body: { specs, candidates, decisions } };
+    return { status: 200, body: { specs, candidates, decisions, progress, platforms: PLATFORMS } };
   }
   if (request.method === 'POST' && request.url === '/api/decide') {
     return decide(await readBody(request));
