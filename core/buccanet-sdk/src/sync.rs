@@ -54,6 +54,7 @@ impl Client {
             self.persist(&inner);
         }
         self.deliver(outcome).await;
+        self.write_cold_pages().await;
     }
 
     /// Hands events to the host, then runs the actions they call for.

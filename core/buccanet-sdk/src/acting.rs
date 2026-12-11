@@ -135,15 +135,27 @@ impl Client {
 
     /// Every starred message this device holds, newest first.
     pub async fn starred_messages(&self) -> Vec<ChatMessage> {
-        let inner = self.inner.lock().await;
-        let mut starred: Vec<ChatMessage> = inner
-            .state
-            .rooms
-            .values()
-            .flat_map(|room| {
-                room.visible().filter(|message| room.marks.starred.contains(&message.id)).map(|message| room.view(message, room.reached()))
-            })
-            .collect();
+        let (mut starred, older) = {
+            let inner = self.inner.lock().await;
+            let rooms = inner.state.rooms.values();
+            let hot: Vec<ChatMessage> = rooms
+                .clone()
+                .flat_map(|room| {
+                    room.visible()
+                        .filter(|message| room.marks.starred.contains(&message.id))
+                        .map(|message| room.view(message, room.reached()))
+                })
+                .collect();
+            let older: Vec<_> = rooms
+                .filter(|room| !room.marks.starred.is_empty() && !room.cold.pages.is_empty())
+                .map(|room| (room.room_id.clone(), room.cold.pages.clone(), room.marks.starred.clone()))
+                .collect();
+            (hot, older)
+        };
+        for (room_id, pages, stars) in older {
+            let messages = self.all_cold_messages(&pages).await.into_iter().filter(|message| stars.contains(&message.id)).collect();
+            starred.extend(self.shown(&room_id, messages).await.unwrap_or_default());
+        }
         starred.sort_by(|a, b| b.at.cmp(&a.at));
         starred
     }

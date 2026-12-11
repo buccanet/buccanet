@@ -9,6 +9,7 @@ use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 
 use crate::changes::time_ms;
 use crate::client::Client;
+use crate::cold::ColdPage;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, Contact, RoomInfo};
 use crate::room_state::RoomState;
@@ -108,6 +109,17 @@ impl Client {
         let rooms = inner.state.rooms.values().map(RoomState::info).filter(|room| !room.devices && named(&room.name())).collect();
         let contacts = inner.contact_list().into_iter().filter(|contact| matches(&contact.name, &terms).is_some()).collect();
         let mut messages: Vec<SearchHit> = inner.state.rooms.values().flat_map(|room| room_hits(room, &terms)).collect();
+        let older: Vec<(String, Vec<ColdPage>)> = inner
+            .state
+            .rooms
+            .values()
+            .filter(|room| !room.cold.pages.is_empty())
+            .map(|room| (room.room_id.clone(), room.cold.pages.clone()))
+            .collect();
+        drop(inner);
+        for (room_id, pages) in older {
+            messages.extend(self.cold_hits(&room_id, &pages, &terms).await);
+        }
         messages.sort_by(|a, b| b.message.at.cmp(&a.message.at));
         messages.truncate(HITS_MAX);
         SearchResults { rooms, contacts, messages }
@@ -116,12 +128,30 @@ impl Client {
     /// The messages of one room that match `query`, oldest first, to step through them.
     pub async fn search_room(&self, room_id: &str, query: &str) -> Result<Vec<SearchHit>, SdkError> {
         let terms = terms(query);
-        let inner = self.inner.lock().await;
-        let room = inner.room(room_id)?;
-        if terms.is_empty() {
-            return Ok(Vec::new());
-        }
-        Ok(room_hits(room, &terms))
+        let (hot, pages) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            if terms.is_empty() {
+                return Ok(Vec::new());
+            }
+            (room_hits(room, &terms), room.cold.pages.clone())
+        };
+        let mut hits = self.cold_hits(room_id, &pages, &terms).await;
+        hits.extend(hot);
+        Ok(hits)
+    }
+
+    /// The messages of a room's older pages that match, oldest first.
+    async fn cold_hits(&self, room_id: &str, pages: &[ColdPage], terms: &[Vec<char>]) -> Vec<SearchHit> {
+        let older = self.all_cold_messages(pages).await;
+        let matching: Vec<(ChatMessage, Vec<TextRange>)> = older
+            .into_iter()
+            .filter(|message| !message.deleted && !message.unreadable)
+            .filter_map(|message| matches(&message.text, terms).map(|ranges| (message, ranges)))
+            .collect();
+        let (messages, ranges): (Vec<ChatMessage>, Vec<Vec<TextRange>>) = matching.into_iter().unzip();
+        let shown = self.shown(room_id, messages).await.unwrap_or_default();
+        shown.into_iter().zip(ranges).map(|(message, ranges)| SearchHit { message, ranges }).collect()
     }
 
     /// The id of the first message written at or after `at_ms`, else the last one before it, to

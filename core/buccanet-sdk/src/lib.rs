@@ -11,6 +11,7 @@ mod browsing;
 mod change_queue;
 mod changes;
 mod client;
+mod cold;
 mod commits;
 mod composing;
 mod contacts;

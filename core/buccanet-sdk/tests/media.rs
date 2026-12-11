@@ -84,3 +84,49 @@ async fn a_photo_reaches_the_room_in_chunks_and_leaves_every_device_when_deleted
     }
     assert_eq!(bob.media(&attachment.id).await, None, "a deleted photo leaves the device");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_long_history_pages_back_to_its_first_message_from_the_store() {
+    let (ada, _ada_events) = device("Ada", DeviceKind::Human).await;
+    ada.set_media_store(store("reader"));
+    let room = ada.create_room(Some("Long".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let mut writers = Vec::new();
+    for name in ["Bob", "Cy", "Dee", "Eve", "Fay"] {
+        let (writer, _events) = device(name, DeviceKind::Human).await;
+        let pending = writer.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+        ada.approve(&room, &pending.request_id).await.unwrap();
+        writer.sync().await.unwrap();
+        writers.push(writer);
+    }
+    let sends = writers.iter().enumerate().map(|(lane, writer)| {
+        let room = room.clone();
+        async move {
+            // 90 each stays under a device's pace of 120 posts a minute in a room.
+            for n in 0..90 {
+                writer.send_text(&room, &format!("note {}", lane * 90 + n)).await.unwrap();
+            }
+        }
+    });
+    futures::future::join_all(sends).await;
+    ada.sync().await.unwrap();
+
+    let mut texts = Vec::new();
+    let mut before = None;
+    loop {
+        let page = ada.messages_page(&room, before, 120).await.unwrap();
+        before = page.messages.first().map(|message| message.seq);
+        let mut older: Vec<String> = page.messages.iter().filter(|m| m.system.is_none()).map(|m| m.text.clone()).collect();
+        older.append(&mut texts);
+        texts = older;
+        if !page.more_before {
+            break;
+        }
+    }
+    assert_eq!(texts.len(), 450, "every message is there, the oldest from the store");
+    let found = ada.search_room(&room, "note 3").await.unwrap();
+    assert!(found.iter().any(|hit| hit.message.text == "note 3"), "search reaches the oldest page");
+    let oldest = &found.iter().find(|hit| hit.message.text == "note 3").unwrap().message;
+    let around = ada.message_window(&room, &oldest.id, 2).await.unwrap().unwrap();
+    assert!(around.messages.iter().any(|message| message.id == oldest.id), "a jump reaches an old message");
+}

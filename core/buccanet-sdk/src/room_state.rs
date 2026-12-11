@@ -13,6 +13,7 @@ use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
 use crate::change_queue::OutgoingChange;
+use crate::cold::ColdHistory;
 use crate::commits::PendingCommit;
 use crate::delivery::Position;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin};
@@ -164,6 +165,9 @@ pub struct RoomState {
     /// The description, photo and settings its admins set.
     #[serde(default)]
     pub details: RoomDetails,
+    /// Older messages, in pages in the media store.
+    #[serde(default)]
+    pub cold: ColdHistory,
 }
 
 impl RoomState {
@@ -335,6 +339,7 @@ pub mod tests {
             prefs: RoomPrefs::default(),
             media: MediaState::default(),
             details: RoomDetails::default(),
+            cold: ColdHistory::default(),
         }
     }
 

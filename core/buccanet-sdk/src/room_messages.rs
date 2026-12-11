@@ -6,9 +6,6 @@ use crate::events::{ChatMessage, Quote};
 use crate::room_state::RoomState;
 use crate::time::now_ms;
 
-/// Messages kept per room on the device for display and history sharing.
-const MESSAGES_KEPT: usize = 1000;
-
 /// When a message says it was written, in milliseconds since the epoch, never later than now: a
 /// sender's clock set ahead cannot keep its room at the top of the list.
 fn written_ms(message: &ChatMessage, now: u64) -> u64 {
@@ -26,9 +23,7 @@ impl RoomState {
         self.activity_ms = self.activity_ms.max(written_ms(&message, now_ms()));
         let at = self.messages.partition_point(|existing| existing.seq <= message.seq);
         self.messages.insert(at, message);
-        if self.messages.len() > MESSAGES_KEPT {
-            self.messages.remove(0);
-        }
+        self.cool();
     }
 
     /// The id a received message goes by: the one its sender drew, unless the room already holds

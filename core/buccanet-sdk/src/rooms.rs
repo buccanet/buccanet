@@ -326,5 +326,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         prefs: Default::default(),
         media: Default::default(),
         details: Default::default(),
+        cold: Default::default(),
     })
 }

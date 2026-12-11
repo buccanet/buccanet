@@ -190,13 +190,16 @@ impl RoomState {
         }
     }
 
-    /// The messages apps list: all but those this person deleted for itself and those past their
-    /// time in a room where messages disappear.
+    /// True for a message apps list: not deleted for this person, and not past its time in a
+    /// room where messages disappear.
+    pub fn shows(&self, message: &ChatMessage, now: u64) -> bool {
+        !self.marks.hidden.contains(&message.id) && message.expires_at_ms.is_none_or(|at| at > now)
+    }
+
+    /// The messages of the saved state that apps list.
     pub fn visible(&self) -> impl DoubleEndedIterator<Item = &ChatMessage> {
         let now = now_ms();
-        self.messages
-            .iter()
-            .filter(move |message| !self.marks.hidden.contains(&message.id) && message.expires_at_ms.is_none_or(|at| at > now))
+        self.messages.iter().filter(move |message| self.shows(message, now))
     }
 }
 
