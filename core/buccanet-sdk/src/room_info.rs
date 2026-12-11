@@ -3,12 +3,13 @@
 
 use buccanet_protocol::kind::RoomKind;
 
-use crate::events::{MemberInfo, RoomInfo};
+use crate::events::{ChatMessage, MemberInfo, RoomInfo};
 use crate::room_state::RoomState;
 
 impl RoomState {
     pub fn info(&self) -> RoomInfo {
         let last_activity_ms = self.last_activity_ms();
+        let mentions = self.unread_mentions();
         RoomInfo {
             room_id: self.room_id.clone(),
             title: self.title.clone(),
@@ -38,7 +39,23 @@ impl RoomState {
             disappearing_secs: self.details.disappearing_secs,
             share_history: self.details.share_history,
             may_write: self.admin || !self.details.admins_only,
+            unread_mentions: mentions.len() as u32,
+            first_unread_mention: mentions.first().cloned(),
         }
+    }
+
+    /// The unread messages that name the person, name everyone or answer one of its messages,
+    /// oldest first, by id.
+    pub fn unread_mentions(&self) -> Vec<String> {
+        let own: Vec<&str> = self.members.iter().filter(|member| member.own).map(|member| member.device_id.as_str()).collect();
+        let answers_own = |message: &ChatMessage| {
+            message.reply_to.as_ref().is_some_and(|quote| self.messages.iter().any(|held| held.id == quote.id && held.own))
+        };
+        self.visible()
+            .filter(|message| message.seq > self.read_seq && !message.own)
+            .filter(|message| message.mentions_all || message.mentions.iter().any(|id| own.contains(&id.as_str())) || answers_own(message))
+            .map(|message| message.id.clone())
+            .collect()
     }
 
     /// What names a member among the silenced: its person, or its device when no card is known.

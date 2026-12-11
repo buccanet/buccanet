@@ -24,6 +24,7 @@ mod drafts;
 mod envelopes;
 mod error;
 mod events;
+mod gallery;
 mod gatherings;
 mod handles;
 mod handover;
@@ -91,6 +92,7 @@ pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
     RoomInfo,
 };
+pub use gallery::SharedKind;
 pub use gatherings::{EventView, PollOption, PollView};
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};

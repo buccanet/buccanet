@@ -134,6 +134,12 @@ pub struct RoomInfo {
     /// This device may write here.
     #[serde(default)]
     pub may_write: bool,
+    /// Unread messages that name the person, name everyone or answer it, and the first of them
+    /// to jump to.
+    #[serde(default)]
+    pub unread_mentions: u32,
+    #[serde(default)]
+    pub first_unread_mention: Option<String>,
 }
 
 impl RoomInfo {

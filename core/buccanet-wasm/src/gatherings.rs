@@ -73,6 +73,13 @@ impl BuccanetClient {
         self.client.set_verified(&device_id, verified).await.map_err(sdk_error)
     }
 
+    /// The messages of a room that hold `kind` (`media`, `files`, `voice`, `links`, `polls`),
+    /// newest first, for its details screen.
+    #[wasm_bindgen(js_name = sharedInRoom)]
+    pub async fn shared_in_room(&self, room_id: String, kind: JsValue) -> JsResult<JsValue> {
+        to_js(&self.client.shared_in_room(&room_id, from_js(kind)?).await.map_err(sdk_error)?)
+    }
+
     #[wasm_bindgen(js_name = keepArchived)]
     pub async fn keep_archived(&self) -> bool {
         self.client.keep_archived().await

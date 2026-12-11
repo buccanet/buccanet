@@ -115,6 +115,9 @@ pub struct RoomInfo {
     pub disappearing_secs: u32,
     pub share_history: bool,
     pub may_write: bool,
+    /// Unread messages that name the person, name everyone or answer it, and the first to jump to.
+    pub unread_mentions: u32,
+    pub first_unread_mention: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -312,6 +315,8 @@ impl From<sdk::RoomInfo> for RoomInfo {
             disappearing_secs: r.disappearing_secs,
             share_history: r.share_history,
             may_write: r.may_write,
+            unread_mentions: r.unread_mentions,
+            first_unread_mention: r.first_unread_mention,
         }
     }
 }

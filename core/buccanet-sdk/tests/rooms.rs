@@ -118,7 +118,11 @@ async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_name
     let plain = ada.send_text(&room, "Lunch is ready").await.unwrap();
     let plain = message_where(&mut bob_events, |message| message.id == plain.id).await;
     assert!(!bob.notifies(&plain).await, "a room set to mentions stays quiet for other messages");
-    let all = ada.send_text(&room, "@all the build is green").await.unwrap();
+    let all = ada.send_text(&room, "@all the build is green, see https://buccanet.com").await.unwrap();
     let all = message_where(&mut bob_events, |message| message.id == all.id).await;
     assert!(all.mentions_all && bob.notifies(&all).await, "an admin naming everyone reaches a room set to mentions");
+    let info = bob.room(&room).await.unwrap();
+    assert_eq!((info.unread_mentions, info.first_unread_mention), (1, Some(all.id.clone())), "the mention waits to be jumped to");
+    let links = bob.shared_in_room(&room, buccanet_sdk::SharedKind::Links).await.unwrap();
+    assert_eq!(links.iter().map(|message| message.id.clone()).collect::<Vec<_>>(), vec![all.id], "the room's links gather the message");
 }

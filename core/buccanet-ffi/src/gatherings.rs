@@ -67,6 +67,28 @@ pub enum SystemEvent {
     HistorySharing { on: bool },
 }
 
+/// What a room's details gather: photos and videos, files, voice messages, links or polls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SharedKind {
+    Media,
+    Files,
+    Voice,
+    Links,
+    Polls,
+}
+
+impl From<SharedKind> for sdk::SharedKind {
+    fn from(kind: SharedKind) -> Self {
+        match kind {
+            SharedKind::Media => sdk::SharedKind::Media,
+            SharedKind::Files => sdk::SharedKind::Files,
+            SharedKind::Voice => sdk::SharedKind::Voice,
+            SharedKind::Links => sdk::SharedKind::Links,
+            SharedKind::Polls => sdk::SharedKind::Polls,
+        }
+    }
+}
+
 /// What an admin changes of a room's settings; none leaves a setting as it is.
 #[derive(Debug, Clone, Copy, uniffi::Record)]
 pub struct SettingsEdit {
@@ -253,6 +275,11 @@ impl BuccanetClient {
 
     pub async fn set_verified(&self, device_id: String, verified: bool) -> Result<(), BuccanetError> {
         Ok(self.client.set_verified(&device_id, verified).await?)
+    }
+
+    /// The messages of a room that hold `kind`, newest first, for its details screen.
+    pub async fn shared_in_room(&self, room_id: String, kind: SharedKind) -> Result<Vec<ChatMessage>, BuccanetError> {
+        Ok(self.client.shared_in_room(&room_id, kind.into()).await?.into_iter().map(Into::into).collect())
     }
 
     pub async fn keep_archived(&self) -> bool {
