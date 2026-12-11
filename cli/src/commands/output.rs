@@ -41,6 +41,7 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         ClientEvent::Message { .. }
         | ClientEvent::MessagesRemoved { .. }
         | ClientEvent::Transfer { .. }
+        | ClientEvent::ReactionReceived { .. }
         | ClientEvent::Outgoing { .. }
         | ClientEvent::MessageUpdated { .. }
         | ClientEvent::ChangeRefused { .. }
@@ -104,6 +105,9 @@ fn describe_message(event: &ClientEvent) -> Option<String> {
         ClientEvent::MessageUpdated { message } if message.deleted => format!("[{}] {} deleted", short(&message.room_id), message.id),
         ClientEvent::MessageUpdated { message } if message.edited_at.is_some() => {
             format!("[{}] {} edited: {}", short(&message.room_id), message.id, text::indented(&message.text))
+        }
+        ClientEvent::ReactionReceived { room_id, emoji, name, excerpt, .. } => {
+            format!("[{}] {} reacted {emoji} to: {}", short(room_id), text::line(name), text::line(excerpt))
         }
         ClientEvent::ChangeRefused { room_id, change, reason, .. } => {
             format!("[{}] {change} not saved: {}", short(room_id), text::line(reason))

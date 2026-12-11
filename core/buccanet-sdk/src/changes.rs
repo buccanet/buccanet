@@ -211,6 +211,7 @@ impl Inner {
             return Outcome::default();
         }
         let id = change.target().to_string();
+        let notice = reaction_notice(room, target, &sender, &change);
         let forget: Vec<String> = match change {
             Change::Deletion(_) => target.attachments.iter().map(|attachment| attachment.id.clone()).collect(),
             _ => Vec::new(),
@@ -221,6 +222,7 @@ impl Inner {
             room.media.transfers.remove(attachment);
         }
         let mut outcome = updated(room, &id);
+        outcome.events.extend(notice);
         if !forget.is_empty() {
             outcome.actions.push(crate::processing::Action::ForgetMedia { ids: forget });
         }
@@ -240,6 +242,24 @@ impl Inner {
         }
         outcome
     }
+}
+
+/// What tells the person that another member reacted to one of its messages, when the room
+/// notifies it and the member is not silenced there.
+fn reaction_notice(room: &RoomState, target: &ChatMessage, sender: &Sender, change: &Change) -> Option<ClientEvent> {
+    let Change::Reaction(reaction) = change else { return None };
+    let member = room.member(&sender.device_id)?;
+    let quiet = room.notifications == buccanet_protocol::wake::NotificationLevel::Off || room.is_silenced(member);
+    if !target.own || sender.own || reaction.emoji.is_empty() || quiet {
+        return None;
+    }
+    Some(ClientEvent::ReactionReceived {
+        room_id: room.room_id.clone(),
+        message_id: target.id.clone(),
+        emoji: reaction.emoji.clone(),
+        name: member.name.clone(),
+        excerpt: buccanet_protocol::mutation::excerpt(&target.text),
+    })
 }
 
 /// The event that shows a message as it now is.

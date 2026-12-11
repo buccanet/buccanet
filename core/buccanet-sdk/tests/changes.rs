@@ -61,6 +61,14 @@ async fn reactions_count_once_per_person_and_converge() {
     theirs.unwrap();
     let both = |message: &ChatMessage| message.reactions.iter().any(|count| count.emoji == "👍" && count.count == 2);
     updated(&mut ada_events, &sent.id, both).await;
+    // Bob's reaction to Ada's text tells Ada, right after the count.
+    first(&mut ada_events, |event| match event {
+        ClientEvent::ReactionReceived { message_id, emoji, name, .. } if message_id == sent.id => {
+            (emoji == "👍" && name == "Bob").then_some(())
+        }
+        _ => None,
+    })
+    .await;
     updated(&mut bob_events, &sent.id, both).await;
 
     bob.react(&room, &sent.id, "❤️").await.unwrap();

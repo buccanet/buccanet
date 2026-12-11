@@ -195,6 +195,14 @@ pub enum ClientEvent {
         done: u32,
         total: u32,
     },
+    /// Another member reacted to one of this person's messages; show it as a notification.
+    ReactionReceived {
+        room_id: String,
+        message_id: String,
+        emoji: String,
+        name: String,
+        excerpt: String,
+    },
     /// Messages left the room by themselves, as disappearing messages do; drop them.
     MessagesRemoved {
         room_id: String,
@@ -335,6 +343,9 @@ impl From<sdk::ClientEvent> for ClientEvent {
                 ClientEvent::Transfer { room_id, message_id, attachment_id, done, total }
             }
             sdk::ClientEvent::MessagesRemoved { room_id, ids } => ClientEvent::MessagesRemoved { room_id, ids },
+            sdk::ClientEvent::ReactionReceived { room_id, message_id, emoji, name, excerpt } => {
+                ClientEvent::ReactionReceived { room_id, message_id, emoji, name, excerpt }
+            }
             sdk::ClientEvent::ListsUpdated { lists } => ClientEvent::ListsUpdated { lists: lists.into_iter().map(Into::into).collect() },
             sdk::ClientEvent::ChangeRefused { room_id, message_id, change, text, reason } => {
                 ClientEvent::ChangeRefused { room_id, message_id, change, text, reason }

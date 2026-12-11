@@ -366,6 +366,10 @@ pub enum ClientEvent {
     /// An attachment's bytes moved: `done` of `total` chunks sent or received.
     #[serde(rename_all = "camelCase")]
     Transfer { room_id: String, message_id: String, attachment_id: String, done: u32, total: u32 },
+    /// Another member reacted to one of this person's messages, in a room that notifies it: apps
+    /// show it as a notification, such as "Ada reacted 👍 to: Ship it?".
+    #[serde(rename_all = "camelCase")]
+    ReactionReceived { room_id: String, message_id: String, emoji: String, name: String, excerpt: String },
     /// Messages left the room by themselves, as disappearing messages do; apps drop them.
     #[serde(rename_all = "camelCase")]
     MessagesRemoved { room_id: String, ids: Vec<String> },

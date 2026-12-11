@@ -250,7 +250,7 @@ impl App {
                 self.status.notice(format!("Your {change} did not go: {}", text::line(&reason)))
             }
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
-            ClientEvent::ListsUpdated { .. } | ClientEvent::Transfer { .. } => {}
+            ClientEvent::ListsUpdated { .. } | ClientEvent::Transfer { .. } | ClientEvent::ReactionReceived { .. } => {}
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
             ClientEvent::DevicesUpdated { devices } => self.status.notice(format!("You have {} devices.", devices.len())),
             ClientEvent::Invited { .. } | ClientEvent::JoinRequested { .. } => self.on_request(event).await,
