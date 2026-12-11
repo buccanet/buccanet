@@ -95,6 +95,15 @@ impl RoomState {
     }
 }
 
+/// An event's start as people read it, in the time zone its author wrote it in, such as
+/// `Thu 11 Dec 2026, 18:00 (UTC+02:00)`.
+fn readable_start(starts_at: &str) -> String {
+    match chrono::DateTime::parse_from_rfc3339(starts_at) {
+        Ok(at) => format!("{} (UTC{})", at.format("%a %-d %b %Y, %H:%M"), at.format("%:z")),
+        Err(_) => starts_at.to_string(),
+    }
+}
+
 /// True when `choices` answer `poll`: indexes it offers, one at most unless several may be chosen.
 pub fn fits_poll(poll: &PollView, choices: &[u32]) -> bool {
     choices.iter().all(|choice| (*choice as usize) < poll.options.len()) && (poll.multiple || choices.len() <= 1)
@@ -116,7 +125,7 @@ impl Client {
         if !event.valid() {
             return Err(SdkError::Invalid("an event needs a title and a start time".into()));
         }
-        let text = format!("📅 {} ({})", event.title, event.starts_at);
+        let text = format!("📅 {}, {}", event.title, readable_start(&event.starts_at));
         self.queue_composed(room_id, &text, Compose { event: Some(event), ..Compose::default() }).await
     }
 
@@ -141,5 +150,16 @@ impl Client {
             return Err(SdkError::Invalid("an event needs a title and a start time".into()));
         }
         self.queue_change(room_id, Change::EventUpdate(EventUpdate { target: message_id.to_string(), event })).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_event_reads_in_the_time_zone_it_was_written_in() {
+        assert_eq!(readable_start("2026-12-11T18:00:00+02:00"), "Fri 11 Dec 2026, 18:00 (UTC+02:00)");
+        assert_eq!(readable_start("soon"), "soon");
     }
 }
