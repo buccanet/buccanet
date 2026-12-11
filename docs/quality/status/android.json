@@ -1,0 +1,440 @@
+[
+ {
+  "id": "001",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/theme/Palette.kt",
+  "note": "Every colour lives in Palette.kt; the read tick colour joined it as Accents.readMeta."
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/theme/Palette.kt",
+  "note": "Surface levels come from the Material container roles."
+ },
+ {
+  "id": "003",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/Avatar.kt",
+  "note": "Avatar initials and the AI label now take Material type roles; initials keep the avatar's size at every text size."
+ },
+ {
+  "id": "004",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/theme/Spacing.kt",
+  "note": "Spacing scale on the 4 dp grid, used in every file touched in wave 1."
+ },
+ {
+  "id": "005",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/theme/Type.kt",
+  "note": ""
+ },
+ {
+  "id": "006",
+  "status": "done",
+  "proof": "app/src/main/res/drawable",
+  "note": "Error and arrow icons added on the same 24 dp grid."
+ },
+ {
+  "id": "007",
+  "status": "done",
+  "proof": ".tmp/screens/17-message-menu.png",
+  "note": "Copy, Select text and Report sit in the long press menu."
+ },
+ {
+  "id": "008",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt",
+  "note": "48 dp targets."
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "proof": "",
+  "note": "No optical correction on the send arrow or the face stack yet."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "proof": ".tmp/screens/16-unread-separator.png",
+  "note": ""
+ },
+ {
+  "id": "011",
+  "status": "done",
+  "proof": ".tmp/screens/19-dark-conversation.png",
+  "note": ""
+ },
+ {
+  "id": "012",
+  "status": "partial",
+  "proof": "app/src/main/res/values/themes.xml",
+  "note": "The window theme is still the dark platform theme, so a light phone can flash before Compose draws."
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "proof": "",
+  "note": "No per conversation wallpaper or bubble colour."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "proof": "",
+  "note": "No custom backgrounds."
+ },
+ {
+  "id": "015",
+  "status": "partial",
+  "proof": ".tmp/screens/17-message-menu.png",
+  "note": "A held message is tinted while its menu is open; rows ripple. No pressed state token set."
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "proof": "",
+  "note": "Busy and disabled exist on buttons; selected, error and success are not tokens yet."
+ },
+ {
+  "id": "017",
+  "status": "partial",
+  "proof": "",
+  "note": "The jump button fades and scales; no duration tokens."
+ },
+ {
+  "id": "018",
+  "status": "partial",
+  "proof": "",
+  "note": "Material menus and sheets only."
+ },
+ {
+  "id": "019",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt",
+  "note": "A light haptic tick on a message long press."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "proof": ".tmp/screens/14-at-bottom-follow.png",
+  "note": ""
+ },
+ {
+  "id": "025",
+  "status": "done",
+  "proof": ".tmp/screens/03-room-list-unread.png",
+  "note": ""
+ },
+ {
+  "id": "026",
+  "status": "done",
+  "proof": ".tmp/screens/03-room-list-unread.png",
+  "note": ""
+ },
+ {
+  "id": "027",
+  "status": "partial",
+  "proof": ".tmp/screens/03-room-list-unread.png",
+  "note": "Text previews only; media and system previews come with those features."
+ },
+ {
+  "id": "028",
+  "status": "done",
+  "proof": ".tmp/screens/03-room-list-unread.png",
+  "note": "\"You: \" for own texts, the author's first name in groups, localised."
+ },
+ {
+  "id": "029",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/MessageTime.kt",
+  "note": "Clock, Yesterday, weekday within a week, short date; localised; today moves at midnight."
+ },
+ {
+  "id": "030",
+  "status": "done",
+  "proof": ".tmp/screens/03-room-list-unread.png",
+  "note": ""
+ },
+ {
+  "id": "032",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/Session.kt",
+  "note": "Order from rooms(); a burst of events folds into one read of the list."
+ },
+ {
+  "id": "038",
+  "status": "done",
+  "proof": ".tmp/screens/10-draft-in-list.png",
+  "note": "Draft: in the error colour replaces the preview; survives a force stop."
+ },
+ {
+  "id": "040",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt",
+  "note": "The list state lives above Home and finds its row by room id; a list read from the top stays at the top."
+ },
+ {
+  "id": "044",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt",
+  "note": "setTyping follows the draft (seen in bucca tail); others typing show under the room name, so messages never move."
+ },
+ {
+  "id": "049",
+  "status": "done",
+  "proof": ".tmp/screens/04-open-first-unread.png",
+  "note": ""
+ },
+ {
+  "id": "051",
+  "status": "done",
+  "proof": ".tmp/screens/09-read.png",
+  "note": ""
+ },
+ {
+  "id": "052",
+  "status": "done",
+  "proof": ".tmp/screens/09-read.png",
+  "note": "The time shares the last line when the measured line leaves room."
+ },
+ {
+  "id": "053",
+  "status": "done",
+  "proof": ".tmp/screens/23-oldest-page.png",
+  "note": ""
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "proof": "",
+  "note": "Room events are not timeline items in the core yet."
+ },
+ {
+  "id": "055",
+  "status": "done",
+  "proof": ".tmp/screens/16-unread-separator.png",
+  "note": ""
+ },
+ {
+  "id": "056",
+  "status": "partial",
+  "proof": ".tmp/screens/16-unread-separator.png",
+  "note": "Opens at the first unread or at the newest; no search target exists yet."
+ },
+ {
+  "id": "057",
+  "status": "done",
+  "proof": ".tmp/screens/13-reading-older-new-count.png",
+  "note": ""
+ },
+ {
+  "id": "058",
+  "status": "done",
+  "proof": ".tmp/screens/13-reading-older-new-count.png",
+  "note": "Three new messages counted on the button while reading older ones, no scroll."
+ },
+ {
+  "id": "059",
+  "status": "done",
+  "proof": ".tmp/screens/23-oldest-page.png",
+  "note": "Pages of 50 load as the reader nears the top, oldest reached after 16 flings."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "proof": "",
+  "note": "No quote or search to jump from yet."
+ },
+ {
+  "id": "061",
+  "status": "done",
+  "proof": ".tmp/screens/07-sent.png",
+  "note": ""
+ },
+ {
+  "id": "062",
+  "status": "done",
+  "proof": ".tmp/screens/07-sent.png",
+  "note": ""
+ },
+ {
+  "id": "063",
+  "status": "partial",
+  "proof": "",
+  "note": "No voice action; the send button greys out on a blank draft."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "proof": "ConversationUiTest",
+  "note": "Blank drafts cannot be sent; core 1ebb42d still trims the edges of a text."
+ },
+ {
+  "id": "065",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt",
+  "note": ""
+ },
+ {
+  "id": "066",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt",
+  "note": "The field is never rewritten after an update or a failure."
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "proof": "",
+  "note": ""
+ },
+ {
+  "id": "068",
+  "status": "done",
+  "proof": "",
+  "note": ""
+ },
+ {
+  "id": "069",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt",
+  "note": "Hardware Enter sends, Shift+Enter breaks a line, a composing word never sends."
+ },
+ {
+  "id": "070",
+  "status": "done",
+  "proof": "ConversationUiTest#aDraftStaysWithItsRoom",
+  "note": "set_draft after 400 ms of pause and on leaving; restored after a force stop."
+ },
+ {
+  "id": "072",
+  "status": "done",
+  "proof": ".tmp/screens/18-select-text.png",
+  "note": "Copy and Select text with native handles."
+ },
+ {
+  "id": "073",
+  "status": "done",
+  "proof": "LinksTest",
+  "note": ""
+ },
+ {
+  "id": "077",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": ""
+ },
+ {
+  "id": "078",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": ""
+ },
+ {
+  "id": "079",
+  "status": "done",
+  "proof": "ConversationUiTest#textsSentInARowKeepTheirOrder",
+  "note": "Three offline texts reached the relay as #114, #115, #116 in order."
+ },
+ {
+  "id": "080",
+  "status": "done",
+  "proof": "TimelineTest",
+  "note": "Ids come from the core outbox."
+ },
+ {
+  "id": "081",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": ""
+ },
+ {
+  "id": "082",
+  "status": "done",
+  "proof": ".tmp/screens/07-sent.png",
+  "note": ""
+ },
+ {
+  "id": "083",
+  "status": "done",
+  "proof": ".tmp/screens/08-ticks.png",
+  "note": "Delivered once bucca tail received."
+ },
+ {
+  "id": "084",
+  "status": "done",
+  "proof": ".tmp/screens/09-read.png",
+  "note": "Read in Accents.readMeta."
+ },
+ {
+  "id": "085",
+  "status": "done",
+  "proof": "TimelineTest",
+  "note": ""
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "proof": "",
+  "note": "No message info view yet."
+ },
+ {
+  "id": "087",
+  "status": "partial",
+  "proof": "",
+  "note": "The core shares read, typing and presence choices; no settings screen yet."
+ },
+ {
+  "id": "088",
+  "status": "done",
+  "proof": "TimelineTest#ticksMoveForwardOnly",
+  "note": ""
+ },
+ {
+  "id": "089",
+  "status": "done",
+  "proof": "FailedTextUiTest",
+  "note": "Retry and Discard on the bubble; a relay refusal could not be provoked on the emulator."
+ },
+ {
+  "id": "090",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": "Pending texts drained in order within 10 s of the network returning."
+ },
+ {
+  "id": "100",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Ticks.kt",
+  "note": "Delivery is its own dimension of a message."
+ },
+ {
+  "id": "282",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": "History and the room list read from the phone; a failed first sync no longer stops the startup."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "proof": ".tmp/screens/12-offline-pending.png",
+  "note": "Waiting for network and Connecting under the title; catches up by itself."
+ },
+ {
+  "id": "289",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/Conversations.kt",
+  "note": "Only the open room's pages are held."
+ },
+ {
+  "id": "290",
+  "status": "done",
+  "proof": ".tmp/screens/13-reading-older-new-count.png",
+  "note": "Rows keyed by message id; new rows below do not move the reader."
+ },
+ {
+  "id": "295",
+  "status": "done",
+  "proof": ".tmp/screens/21-dark-fr-large-list.png",
+  "note": "English and French catalogues for every screen, plurals included."
+ }
+]

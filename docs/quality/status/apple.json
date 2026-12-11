@@ -1,0 +1,440 @@
+[
+  {
+    "id": "001",
+    "status": "done",
+    "proof": "Shared/Theme/Palette.swift",
+    "note": "Every colour is a role in Palette.swift; the read tick blue was added as readTick."
+  },
+  {
+    "id": "002",
+    "status": "done",
+    "proof": "Shared/Theme/Metrics.swift",
+    "note": "Surfaces keep their palette roles; shadows are the Elevation tokens (pinned, floating), Terminal draws outlines."
+  },
+  {
+    "id": "003",
+    "status": "done",
+    "proof": "Shared/Theme/Theme.swift",
+    "note": "TextLevel: display, title, heading, body, secondary, meta, small, all Dynamic Type styles; touched views use theme.level."
+  },
+  {
+    "id": "004",
+    "status": "done",
+    "proof": "Shared/Theme/Metrics.swift",
+    "note": "Space scale 4, 8, 12, 16, 24, 32; ad hoc paddings and spacings replaced across Shared."
+  },
+  {
+    "id": "005",
+    "status": "done",
+    "proof": "Shared/Theme/Metrics.swift",
+    "note": "Radius scale (terminal, tail, card, bubble); pills and avatars use Capsule and Circle."
+  },
+  {
+    "id": "006",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "007",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-05-menu.png",
+    "note": "Copy, Retry, Discard and Report live in the message menu."
+  },
+  {
+    "id": "008",
+    "status": "done",
+    "proof": "",
+    "note": "44 pt targets through Size.touch."
+  },
+  {
+    "id": "009",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "010",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "011",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-09-dark-xl-fr-older.png",
+    "note": "Dark palettes checked on the iPhone."
+  },
+  {
+    "id": "012",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "013",
+    "status": "partial",
+    "proof": "",
+    "note": "App wide preset only; no per conversation wallpaper or bubble colour."
+  },
+  {
+    "id": "014",
+    "status": "partial",
+    "proof": "",
+    "note": "No custom wallpapers exist yet."
+  },
+  {
+    "id": "015",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "016",
+    "status": "partial",
+    "proof": "Shared/Theme/Controls.swift",
+    "note": "Busy and disabled states exist; no shared selected, error and success model."
+  },
+  {
+    "id": "017",
+    "status": "partial",
+    "proof": "Shared/Theme/Metrics.swift",
+    "note": "Motion tokens (micro, context, screen) drive the jump button, ticks, send button and list reordering; message insertion is not animated."
+  },
+  {
+    "id": "018",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "019",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MessageList.swift",
+    "note": "A light impact on each send on the iPhone; na on the Mac."
+  },
+  {
+    "id": "020",
+    "status": "done",
+    "proof": "",
+    "note": "Unchanged from the audit."
+  },
+  {
+    "id": "025",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
+    "note": ""
+  },
+  {
+    "id": "026",
+    "status": "partial",
+    "proof": "",
+    "note": "Photo cache is still memory only."
+  },
+  {
+    "id": "027",
+    "status": "partial",
+    "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
+    "note": "Text previews come from RoomInfo.lastMessage; no media or system message types exist yet."
+  },
+  {
+    "id": "028",
+    "status": "done",
+    "proof": "MacTests/MessagesTests/testPreviewNamesTheAuthorAndShowsTheDraft",
+    "note": "You: for every device of the person, the author's first name in groups."
+  },
+  {
+    "id": "029",
+    "status": "done",
+    "proof": "MacTests/MessagesTests/testListTimesFollowTheDay",
+    "note": "Time today, Yesterday, weekday, short date; the list moves its clock on NSCalendarDayChanged."
+  },
+  {
+    "id": "030",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
+    "note": ""
+  },
+  {
+    "id": "032",
+    "status": "done",
+    "proof": "Shared/Views/RoomListView.swift",
+    "note": "Order from rooms() by lastActivityMs, reordering animated by room id."
+  },
+  {
+    "id": "038",
+    "status": "done",
+    "proof": "UITests/ConversationUITests/testRapidSendsKeepTheirOrderAndADraftStaysWithItsRoom",
+    "note": "Draft: lead in the error colour replaces the preview; restored with line breaks."
+  },
+  {
+    "id": "040",
+    "status": "done",
+    "proof": "",
+    "note": "The native list keeps its offset while a room is open on the iPhone; the Mac sidebar stays on screen."
+  },
+  {
+    "id": "044",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
+    "note": "setTyping on each draft change (seen by bucca as typing); others typing shows in the line under the title, so messages never move."
+  },
+  {
+    "id": "049",
+    "status": "done",
+    "proof": "MacTests/MessagesTests/testRunsBreakAtTheUnreadSeparator",
+    "note": "Runs by person, broken by day and by the unread separator."
+  },
+  {
+    "id": "051",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
+    "note": "Time and ticks inside the bubble."
+  },
+  {
+    "id": "052",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
+    "note": "BubbleMetaLayout puts the time on the last line when the text keeps its line count beside it, from measured text."
+  },
+  {
+    "id": "053",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-08-older.png",
+    "note": "One day separator after pages merge."
+  },
+  {
+    "id": "054",
+    "status": "missing",
+    "proof": "",
+    "note": "The core has no system events in the timeline yet."
+  },
+  {
+    "id": "055",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-03-room.png",
+    "note": "Unread separator computed when the room opens, kept while it stays open."
+  },
+  {
+    "id": "056",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-06-room.png",
+    "note": "Opens at the first unread message, else at the newest; search anchoring waits for search."
+  },
+  {
+    "id": "057",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-06-room.png",
+    "note": "Jump to latest button, faded in and out."
+  },
+  {
+    "id": "058",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-07-older-later.png",
+    "note": "New messages while reading older ones leave the view still and count on the button."
+  },
+  {
+    "id": "059",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-08-older.png",
+    "note": "messages_page, pages read near the top until the oldest; the bottom anchor holds the rows on iOS 18 and macOS 15."
+  },
+  {
+    "id": "060",
+    "status": "missing",
+    "proof": "",
+    "note": "No jump to a message exists yet (no quotes or search)."
+  },
+  {
+    "id": "061",
+    "status": "done",
+    "proof": "",
+    "note": ""
+  },
+  {
+    "id": "062",
+    "status": "done",
+    "proof": "",
+    "note": ""
+  },
+  {
+    "id": "063",
+    "status": "partial",
+    "proof": "",
+    "note": "No voice action yet."
+  },
+  {
+    "id": "064",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/Composer.swift",
+    "note": "Blank text cannot be sent."
+  },
+  {
+    "id": "065",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MacComposerField.swift",
+    "note": "Up to six lines then scrolls, on both platforms."
+  },
+  {
+    "id": "066",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MacComposerField.swift",
+    "note": "Outside updates replace the text only when it differs and no input method composes."
+  },
+  {
+    "id": "067",
+    "status": "done",
+    "proof": "",
+    "note": ""
+  },
+  {
+    "id": "068",
+    "status": "partial",
+    "proof": "Shared/Views/Conversation/MessageList.swift",
+    "note": "Bottom anchor on size changes needs iOS 18 and macOS 15."
+  },
+  {
+    "id": "069",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MacComposerField.swift",
+    "note": "Return while an input method composes never sends."
+  },
+  {
+    "id": "070",
+    "status": "done",
+    "proof": "UITests/ConversationUITests/testRapidSendsKeepTheirOrderAndADraftStaysWithItsRoom",
+    "note": "set_draft after a 400 ms pause, kept on leaving; one view per room on the Mac."
+  },
+  {
+    "id": "072",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-05-menu.png",
+    "note": "Copy in the message menu on both platforms (simulator clipboard read back); text stays selectable."
+  },
+  {
+    "id": "073",
+    "status": "done",
+    "proof": "MacTests/MessagesTests/testLinksLeaveSentencePunctuationOut",
+    "note": "URLs, emails and phone numbers underlined in the text colour."
+  },
+  {
+    "id": "077",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sending.png",
+    "note": "queue_text shows the bubble at once with a clock."
+  },
+  {
+    "id": "078",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/ConversationView.swift",
+    "note": "Field empties at once; a text the core refuses comes back only into an empty field."
+  },
+  {
+    "id": "079",
+    "status": "done",
+    "proof": "UITests/ConversationUITests/testRapidSendsKeepTheirOrderAndADraftStaysWithItsRoom",
+    "note": "Sends chained in order; the core keeps the outbox order."
+  },
+  {
+    "id": "080",
+    "status": "done",
+    "proof": "",
+    "note": "Message ids from the core."
+  },
+  {
+    "id": "081",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-14-offline-sent.png",
+    "note": ""
+  },
+  {
+    "id": "082",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
+    "note": "Tick slot keeps the width of two ticks."
+  },
+  {
+    "id": "083",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
+    "note": "Delivered from the core's received positions."
+  },
+  {
+    "id": "084",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-12-sent.png",
+    "note": "Read in the accent blue on the iPhone and Read on the Mac, once every other member read."
+  },
+  {
+    "id": "085",
+    "status": "done",
+    "proof": "",
+    "note": ""
+  },
+  {
+    "id": "086",
+    "status": "missing",
+    "proof": "",
+    "note": "No message info view."
+  },
+  {
+    "id": "087",
+    "status": "done",
+    "proof": "Shared/Views/People/PrivacySection.swift",
+    "note": "Read receipts, typing and online status toggles in Profile through setPrivacy."
+  },
+  {
+    "id": "088",
+    "status": "done",
+    "proof": "MacTests/MessagesTests/testTicksOnlyMoveUp",
+    "note": ""
+  },
+  {
+    "id": "089",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MessageMenu.swift",
+    "note": "Failed mark beside the bubble with Retry and Discard; not provoked live, since the local relay refuses nothing a person sends."
+  },
+  {
+    "id": "090",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-15-back-room.png",
+    "note": "The core retries with backoff; the text written offline went out once the relay came back."
+  },
+  {
+    "id": "100",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/TimelineEntries.swift",
+    "note": "Delivery from the core's own field."
+  },
+  {
+    "id": "282",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-13-offline-list.png",
+    "note": "Opens on saved state with the relay away and shows Connecting; the Mac shows it in the window subtitle."
+  },
+  {
+    "id": "288",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-15-back-room.png",
+    "note": ""
+  },
+  {
+    "id": "289",
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MessageList.swift",
+    "note": "Lazy rows over loaded pages only."
+  },
+  {
+    "id": "290",
+    "status": "partial",
+    "proof": "Shared/Views/Conversation/MessageList.swift",
+    "note": "Anchoring through defaultScrollAnchor for size changes on iOS 18 and macOS 15; iOS 17 and macOS 14 keep the offset only."
+  },
+  {
+    "id": "295",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/ios-09-dark-xl-fr-older.png",
+    "note": "Localizable.xcstrings and InfoPlist.xcstrings in English and French, plurals included."
+  }
+]
