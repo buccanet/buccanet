@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+mod changes;
 mod notifications;
 mod texts;
 

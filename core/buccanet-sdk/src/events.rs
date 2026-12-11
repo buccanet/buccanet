@@ -89,6 +89,9 @@ pub struct RoomInfo {
     /// of the newest message.
     #[serde(default)]
     pub draft: Option<String>,
+    /// The messages pinned for the room's members, oldest pin first.
+    #[serde(default)]
+    pub pinned: Vec<Quote>,
 }
 
 impl RoomInfo {
@@ -134,6 +137,79 @@ pub struct ChatMessage {
     /// discarded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure: Option<String>,
+    /// The message this one answers, as this device knows it now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Quote>,
+    /// Forwarded from another room.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub forwarded: bool,
+    /// When its author last edited it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edited_at: Option<String>,
+    /// Deleted for everyone: `text` is empty, and apps say so in its place.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub deleted: bool,
+    /// The reactions by emoji, in the order each emoji first appeared.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reactions: Vec<ReactionCount>,
+    /// Pinned for the room's members.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pinned: bool,
+    /// Starred by this person.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub starred: bool,
+}
+
+impl Default for ChatMessage {
+    fn default() -> Self {
+        Self {
+            room_id: String::new(),
+            id: String::new(),
+            seq: 0,
+            sender_device_id: String::new(),
+            author_name: String::new(),
+            author_kind: DeviceKind::Human,
+            text: String::new(),
+            at: String::new(),
+            own: false,
+            shared: false,
+            mentions: Vec::new(),
+            unreadable: false,
+            delivery: None,
+            failure: None,
+            reply_to: None,
+            forwarded: false,
+            edited_at: None,
+            deleted: false,
+            reactions: Vec::new(),
+            pinned: false,
+            starred: false,
+        }
+    }
+}
+
+/// What a reply shows of the message it answers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Quote {
+    pub id: String,
+    pub author_name: String,
+    /// The start of its text on one line; empty when it was deleted.
+    pub excerpt: String,
+    /// This device holds the message, so a tap can jump to it.
+    #[serde(default)]
+    pub available: bool,
+    #[serde(default)]
+    pub deleted: bool,
+}
+
+/// How many members reacted to a message with one emoji, and whether this person is one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReactionCount {
+    pub emoji: String,
+    pub count: u32,
+    pub mine: bool,
 }
 
 /// How far a message of this person got.
@@ -212,6 +288,14 @@ pub enum ClientEvent {
     /// `delivered_seq` shows delivered, up to `read_seq` read.
     #[serde(rename_all = "camelCase")]
     Delivery { room_id: String, delivered_seq: u64, read_seq: u64 },
+    /// A message changed: edited, deleted, reacted to, pinned or starred, here or by another
+    /// member. Apps replace the message of the same id.
+    #[serde(rename_all = "camelCase")]
+    MessageUpdated { message: ChatMessage },
+    /// The relay refused a change this person made to a message; the message shows as before.
+    /// `text` holds an edit's text, so the person keeps what they wrote.
+    #[serde(rename_all = "camelCase")]
+    ChangeRefused { room_id: String, message_id: String, change: String, text: Option<String>, reason: String },
     #[serde(rename_all = "camelCase")]
     Error { message: String },
 }

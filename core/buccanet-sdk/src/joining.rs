@@ -258,6 +258,8 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         outbox: Vec::new(),
         positions: Default::default(),
         draft: None,
+        changes: Vec::new(),
+        marks: Default::default(),
     })
 }
 

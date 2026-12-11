@@ -37,6 +37,25 @@ fn activity_line(activity: &Activity) -> String {
 }
 
 pub fn describe(event: &ClientEvent) -> Option<String> {
+    match event {
+        ClientEvent::Message { .. }
+        | ClientEvent::Outgoing { .. }
+        | ClientEvent::MessageUpdated { .. }
+        | ClientEvent::ChangeRefused { .. }
+        | ClientEvent::Delivery { .. } => describe_message(event),
+        ClientEvent::JoinedRoom { .. }
+        | ClientEvent::JoinRequested { .. }
+        | ClientEvent::JoinRejected { .. }
+        | ClientEvent::JoinClosed { .. }
+        | ClientEvent::LeftRoom { .. }
+        | ClientEvent::HistoryImported { .. }
+        | ClientEvent::RoomUpdated { .. } => describe_room(event),
+        _ => describe_device(event),
+    }
+}
+
+/// Texts and what happens to them.
+fn describe_message(event: &ClientEvent) -> Option<String> {
     Some(match event {
         ClientEvent::Message { message } => format!(
             "[{}] #{} {} ({}): {}",
@@ -46,6 +65,23 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
             kind_label(message.author_kind),
             text::indented(&message.text)
         ),
+        ClientEvent::Outgoing { message } if message.failure.is_some() => {
+            format!("[{}] not sent: {}", short(&message.room_id), text::line(message.failure.as_deref().unwrap_or_default()))
+        }
+        ClientEvent::MessageUpdated { message } if message.deleted => format!("[{}] {} deleted", short(&message.room_id), message.id),
+        ClientEvent::MessageUpdated { message } if message.edited_at.is_some() => {
+            format!("[{}] {} edited: {}", short(&message.room_id), message.id, text::indented(&message.text))
+        }
+        ClientEvent::ChangeRefused { room_id, change, reason, .. } => {
+            format!("[{}] {change} not saved: {}", short(room_id), text::line(reason))
+        }
+        _ => return None,
+    })
+}
+
+/// Joining, leaving and the requests of a room.
+fn describe_room(event: &ClientEvent) -> Option<String> {
+    Some(match event {
         ClientEvent::JoinedRoom { room } => format!("[{}] joined", short(&room.room_id)),
         ClientEvent::JoinRequested { request } => format!(
             "[{}] join request {} from {} ({})",
@@ -60,6 +96,13 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         ClientEvent::HistoryImported { room_id, count, shared_by } => {
             format!("[{}] {count} earlier messages shared by {}", short(room_id), text::line(shared_by))
         }
+        _ => return None,
+    })
+}
+
+/// The device, its person, its contacts and what members do.
+fn describe_device(event: &ClientEvent) -> Option<String> {
+    Some(match event {
         ClientEvent::Activity { room_id, activity } => format!("[{}] {}", short(room_id), activity_line(activity)),
         ClientEvent::ContactsUpdated { contacts } => format!("contacts: {}", contacts.len()),
         ClientEvent::DevicesUpdated { devices } => format!("devices: {}", devices.len()),
@@ -71,11 +114,6 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
         ),
         ClientEvent::Error { message } => format!("error: {}", text::line(message)),
         ClientEvent::DeviceUnknown => "error: the relay no longer knows this device; create a new profile".to_string(),
-        ClientEvent::Outgoing { message } if message.failure.is_some() => {
-            format!("[{}] not sent: {}", short(&message.room_id), text::line(message.failure.as_deref().unwrap_or_default()))
-        }
-        ClientEvent::RoomUpdated { .. } | ClientEvent::Connection { .. } | ClientEvent::Outgoing { .. } | ClientEvent::Delivery { .. } => {
-            return None;
-        }
+        _ => return None,
     })
 }

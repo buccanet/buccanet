@@ -2,8 +2,6 @@
 
 use buccanet_sdk as sdk;
 
-use crate::types::ChatMessage;
-
 /// The push service an app received its token from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum Platform {
@@ -52,28 +50,6 @@ impl From<NotificationLevel> for sdk::NotificationLevel {
             NotificationLevel::TenMinutes => sdk::NotificationLevel::TenMinutes,
             NotificationLevel::Hourly => sdk::NotificationLevel::Hourly,
             NotificationLevel::Off => sdk::NotificationLevel::Off,
-        }
-    }
-}
-
-/// A message an app hands back to ask whether it notifies.
-impl From<ChatMessage> for sdk::ChatMessage {
-    fn from(m: ChatMessage) -> Self {
-        Self {
-            room_id: m.room_id,
-            id: m.id,
-            seq: m.seq,
-            sender_device_id: m.sender_device_id,
-            author_name: m.author_name,
-            author_kind: m.author_kind.into(),
-            text: m.text,
-            at: m.at,
-            own: m.own,
-            shared: m.shared,
-            mentions: m.mentions,
-            unreadable: m.unreadable,
-            delivery: m.delivery.map(Into::into),
-            failure: m.failure,
         }
     }
 }

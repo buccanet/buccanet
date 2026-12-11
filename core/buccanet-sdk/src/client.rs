@@ -260,7 +260,7 @@ impl Client {
         let inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         let reached = room.reached();
-        Ok(room.messages.iter().filter(|message| message.seq > after_seq).map(|message| room.with_delivery(message, reached)).collect())
+        Ok(room.visible().filter(|message| message.seq > after_seq).map(|message| room.view(message, reached)).collect())
     }
 }
 

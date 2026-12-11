@@ -241,10 +241,37 @@ impl App {
 
     pub async fn on_event(&mut self, event: ClientEvent) {
         match event {
-            ClientEvent::Message { .. } | ClientEvent::Outgoing { .. } | ClientEvent::Delivery { .. } => self.reload().await,
+            ClientEvent::Message { .. }
+            | ClientEvent::Outgoing { .. }
+            | ClientEvent::Delivery { .. }
+            | ClientEvent::MessageUpdated { .. } => self.reload().await,
+            ClientEvent::ChangeRefused { change, reason, .. } => {
+                self.status.notice(format!("Your {change} did not go: {}", text::line(&reason)))
+            }
             ClientEvent::Activity { room_id, activity } => self.on_activity(room_id, activity),
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
             ClientEvent::DevicesUpdated { devices } => self.status.notice(format!("You have {} devices.", devices.len())),
+            ClientEvent::Invited { .. } | ClientEvent::JoinRequested { .. } => self.on_request(event).await,
+            ClientEvent::JoinedRoom { .. } | ClientEvent::RoomUpdated { .. } | ClientEvent::LeftRoom { .. } => {
+                self.local_agents = local_agents();
+                self.reload().await;
+                self.refresh_pending().await;
+            }
+            ClientEvent::HistoryImported { count, shared_by, .. } => {
+                self.status.notice(format!("{} shared {count} earlier messages.", text::line(&shared_by)));
+                self.reload().await;
+            }
+            ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
+            ClientEvent::JoinClosed { request_id, .. } => self.pending.retain(|pending| pending.request_id != request_id),
+            ClientEvent::Connection { live } => self.connection_changed(live),
+            ClientEvent::Error { message } => self.status.error(text::line(&message)),
+            ClientEvent::DeviceUnknown => self.status.error("The relay no longer knows this device: create a new profile."),
+        }
+    }
+
+    /// An invitation, a device asking to join this person, or a member asking to join a room.
+    async fn on_request(&mut self, event: ClientEvent) {
+        match event {
             ClientEvent::Invited { invitation } => {
                 let what = if invitation.direct { "a direct chat" } else { "a room" };
                 self.status.notice(format!("{} invites you to {what}. /accept or /decline to answer.", text::line(&invitation.name)));
@@ -263,20 +290,7 @@ impl App {
                     self.status.notice(format!("{} asks to join {room}. /approve or /reject to decide.", text::line(&request.name)));
                 }
             }
-            ClientEvent::JoinedRoom { .. } | ClientEvent::RoomUpdated { .. } | ClientEvent::LeftRoom { .. } => {
-                self.local_agents = local_agents();
-                self.reload().await;
-                self.refresh_pending().await;
-            }
-            ClientEvent::HistoryImported { count, shared_by, .. } => {
-                self.status.notice(format!("{} shared {count} earlier messages.", text::line(&shared_by)));
-                self.reload().await;
-            }
-            ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
-            ClientEvent::JoinClosed { request_id, .. } => self.pending.retain(|pending| pending.request_id != request_id),
-            ClientEvent::Connection { live } => self.connection_changed(live),
-            ClientEvent::Error { message } => self.status.error(text::line(&message)),
-            ClientEvent::DeviceUnknown => self.status.error("The relay no longer knows this device: create a new profile."),
+            _ => {}
         }
     }
 

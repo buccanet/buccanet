@@ -146,8 +146,7 @@ fn unreadable(inner: &mut Inner, sealed: &Sealed, error: String) -> Outcome {
         shared: false,
         mentions: Vec::new(),
         unreadable: true,
-        delivery: None,
-        failure: None,
+        ..ChatMessage::default()
     };
     room.store_message(message.clone());
     outcome.events.push(ClientEvent::Message { message });

@@ -24,6 +24,7 @@ pub mod listing;
 pub mod log;
 pub mod mailbox;
 pub mod message;
+pub mod mutation;
 pub mod person;
 pub mod photo;
 pub mod profile;

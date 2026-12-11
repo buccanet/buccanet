@@ -2,6 +2,8 @@
 
 use buccanet_sdk as sdk;
 
+pub use crate::messages::{ChatMessage, Quote};
+
 use crate::people::{Contact, DeviceInfo, Invitation};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -90,77 +92,8 @@ pub struct RoomInfo {
     pub last_message: Option<ChatMessage>,
     /// What the person started writing here and has not sent.
     pub draft: Option<String>,
-}
-
-/// A page of a room's history, oldest first, and whether older messages remain before it.
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct MessagePage {
-    pub messages: Vec<ChatMessage>,
-    pub more_before: bool,
-}
-
-impl From<sdk::MessagePage> for MessagePage {
-    fn from(page: sdk::MessagePage) -> Self {
-        Self { messages: page.messages.into_iter().map(Into::into).collect(), more_before: page.more_before }
-    }
-}
-
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct ChatMessage {
-    pub room_id: String,
-    /// Names the message in its room; lists key by it, since an outbox message has no seq yet.
-    pub id: String,
-    /// The place in the room's log; 0 while the message waits in the outbox.
-    pub seq: u64,
-    pub sender_device_id: String,
-    pub author_name: String,
-    pub author_kind: DeviceKind,
-    pub text: String,
-    pub at: String,
-    pub own: bool,
-    pub shared: bool,
-    /// The members the text names with `@`, by device id.
-    pub mentions: Vec<String>,
-    /// This device could not decrypt the message: `text` says so in place of its content.
-    pub unreadable: bool,
-    /// How far a message of this person got; none for the messages of others.
-    pub delivery: Option<Delivery>,
-    /// Why the relay refused a message of this person.
-    pub failure: Option<String>,
-}
-
-/// How far a message of this person got.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum Delivery {
-    Pending,
-    Failed,
-    Sent,
-    Delivered,
-    Read,
-}
-
-impl From<Delivery> for sdk::Delivery {
-    fn from(d: Delivery) -> Self {
-        match d {
-            Delivery::Pending => sdk::Delivery::Pending,
-            Delivery::Failed => sdk::Delivery::Failed,
-            Delivery::Sent => sdk::Delivery::Sent,
-            Delivery::Delivered => sdk::Delivery::Delivered,
-            Delivery::Read => sdk::Delivery::Read,
-        }
-    }
-}
-
-impl From<sdk::Delivery> for Delivery {
-    fn from(d: sdk::Delivery) -> Self {
-        match d {
-            sdk::Delivery::Pending => Delivery::Pending,
-            sdk::Delivery::Failed => Delivery::Failed,
-            sdk::Delivery::Sent => Delivery::Sent,
-            sdk::Delivery::Delivered => Delivery::Delivered,
-            sdk::Delivery::Read => Delivery::Read,
-        }
-    }
+    /// The messages pinned for the room's members, oldest pin first.
+    pub pinned: Vec<Quote>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -228,6 +161,18 @@ pub enum ClientEvent {
         room_id: String,
         delivered_seq: u64,
         read_seq: u64,
+    },
+    /// A message changed: edited, deleted, reacted to, pinned or starred. Replace it by id.
+    MessageUpdated {
+        message: ChatMessage,
+    },
+    /// The relay refused a change of this person; `text` holds an edit's text.
+    ChangeRefused {
+        room_id: String,
+        message_id: String,
+        change: String,
+        text: Option<String>,
+        reason: String,
     },
     ContactsUpdated {
         contacts: Vec<Contact>,
@@ -308,27 +253,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,
-        }
-    }
-}
-
-impl From<sdk::ChatMessage> for ChatMessage {
-    fn from(m: sdk::ChatMessage) -> Self {
-        Self {
-            room_id: m.room_id,
-            id: m.id,
-            seq: m.seq,
-            sender_device_id: m.sender_device_id,
-            author_name: m.author_name,
-            author_kind: m.author_kind.into(),
-            text: m.text,
-            at: m.at,
-            own: m.own,
-            shared: m.shared,
-            mentions: m.mentions,
-            unreadable: m.unreadable,
-            delivery: m.delivery.map(Into::into),
-            failure: m.failure,
+            pinned: r.pinned.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -355,6 +280,10 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Activity { room_id, activity } => ClientEvent::Activity { room_id, activity: activity.into() },
             sdk::ClientEvent::Outgoing { message } => ClientEvent::Outgoing { message: message.into() },
             sdk::ClientEvent::Delivery { room_id, delivered_seq, read_seq } => ClientEvent::Delivery { room_id, delivered_seq, read_seq },
+            sdk::ClientEvent::MessageUpdated { message } => ClientEvent::MessageUpdated { message: message.into() },
+            sdk::ClientEvent::ChangeRefused { room_id, message_id, change, text, reason } => {
+                ClientEvent::ChangeRefused { room_id, message_id, change, text, reason }
+            }
             sdk::ClientEvent::Invited { invitation } => ClientEvent::Invited { invitation: invitation.into() },
             sdk::ClientEvent::DevicesUpdated { devices } => {
                 ClientEvent::DevicesUpdated { devices: devices.into_iter().map(Into::into).collect() }

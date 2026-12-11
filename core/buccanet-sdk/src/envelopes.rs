@@ -9,8 +9,9 @@ use buccanet_protocol::message::TextMessage;
 use buccanet_protocol::person::PersonCard;
 use buccanet_protocol::profile::Profile;
 
+use crate::changes::Change;
 use crate::client::Inner;
-use crate::events::{ChatMessage, ClientEvent};
+use crate::events::{ChatMessage, ClientEvent, Quote};
 use crate::handover::on_handover;
 use crate::processing::{Action, Outcome, author, on_leaving, reconcile};
 use crate::profiles;
@@ -28,6 +29,9 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
         Envelope::Photo(photo) => inner.on_photo(room_id, photo),
         Envelope::Text(text) => on_text(inner, Posted { room_id, seq, sender }, text),
+        Envelope::Edit(_) | Envelope::Deletion(_) | Envelope::Reaction(_) | Envelope::Pin(_) => {
+            on_change(inner, Posted { room_id, seq, sender }, envelope)
+        }
         other => on_room_content(inner, room_id, sender, other),
     }
 }
@@ -48,6 +52,13 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         return Outcome::default();
     }
     let mentions = text.mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
+    let reply_to = text.reply_to.map(|reply| Quote {
+        id: reply.id,
+        author_name: reply.author_name,
+        excerpt: reply.excerpt,
+        available: false,
+        deleted: false,
+    });
     let message = ChatMessage {
         room_id: posted.room_id.into(),
         id: room.free_message_id(text.id, posted.seq),
@@ -58,14 +69,30 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         text: text.text,
         at: text.at,
         own,
-        shared: false,
         mentions,
-        unreadable: false,
-        delivery: None,
-        failure: None,
+        reply_to,
+        forwarded: text.forwarded,
+        ..ChatMessage::default()
     };
     room.store_message(message.clone());
-    Outcome::event(ClientEvent::Message { message })
+    let shown = room.view(&message, room.reached());
+    let mut outcome = Outcome::event(ClientEvent::Message { message: shown });
+    outcome.events.extend(inner.adopt_orphans(posted.room_id, &message.id).events);
+    outcome
+}
+
+/// An edit, deletion, reaction or pin from a member (`changes.rs`).
+fn on_change(inner: &mut Inner, posted: Posted, envelope: Envelope) -> Outcome {
+    let Some(change) = Change::from_envelope(envelope) else { return Outcome::default() };
+    let pin = matches!(change, Change::Pin(_));
+    let mut outcome = inner.on_change(posted.room_id, posted.seq, &posted.sender, change);
+    if pin
+        && !outcome.events.is_empty()
+        && let Some(room) = inner.state.rooms.get(posted.room_id)
+    {
+        outcome.events.push(ClientEvent::RoomUpdated { room: room.info() });
+    }
+    outcome
 }
 
 /// The room's title and rules from an admin, and the history the admin who let this device in shares.
@@ -146,10 +173,7 @@ fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>,
             text: shared.text,
             at: shared.at,
             shared: true,
-            mentions: Vec::new(),
-            unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         });
     }
     room.history_imported = true;

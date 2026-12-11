@@ -21,10 +21,11 @@ impl Client {
     pub async fn messages_page(&self, room_id: &str, before_seq: Option<u64>, limit: u32) -> Result<MessagePage, SdkError> {
         let inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
-        let end = before_seq.map_or(room.messages.len(), |seq| room.messages.partition_point(|message| message.seq < seq));
+        let visible: Vec<&ChatMessage> = room.visible().collect();
+        let end = before_seq.map_or(visible.len(), |seq| visible.partition_point(|message| message.seq < seq));
         let start = end.saturating_sub((limit as usize).clamp(1, PAGE_MAX));
         let reached = room.reached();
-        let messages = room.messages[start..end].iter().map(|message| room.with_delivery(message, reached)).collect();
+        let messages = visible[start..end].iter().map(|message| room.view(message, reached)).collect();
         Ok(MessagePage { messages, more_before: start > 0 })
     }
 
@@ -33,11 +34,12 @@ impl Client {
     pub async fn message_window(&self, room_id: &str, message_id: &str, radius: u32) -> Result<Option<MessagePage>, SdkError> {
         let inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
-        let Some(at) = room.messages.iter().position(|message| message.id == message_id) else { return Ok(None) };
+        let visible: Vec<&ChatMessage> = room.visible().collect();
+        let Some(at) = visible.iter().position(|message| message.id == message_id) else { return Ok(None) };
         let radius = (radius as usize).min(PAGE_MAX / 2);
-        let (start, end) = (at.saturating_sub(radius), (at + radius + 1).min(room.messages.len()));
+        let (start, end) = (at.saturating_sub(radius), (at + radius + 1).min(visible.len()));
         let reached = room.reached();
-        let messages = room.messages[start..end].iter().map(|message| room.with_delivery(message, reached)).collect();
+        let messages = visible[start..end].iter().map(|message| room.view(message, reached)).collect();
         Ok(Some(MessagePage { messages, more_before: start > 0 }))
     }
 }

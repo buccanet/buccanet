@@ -1,0 +1,129 @@
+//! What the person does to a message, and the details behind it, as foreign languages call them:
+//! reply, edit, delete, react, pin, star, forward, the actions a message allows, who reacted and
+//! how far each member got.
+
+use buccanet_sdk as sdk;
+
+use crate::messages::ChatMessage;
+use crate::{BuccanetClient, BuccanetError};
+
+/// What the person may do on a message now.
+#[derive(Debug, Clone, Copy, uniffi::Record)]
+pub struct MessageActions {
+    pub reply: bool,
+    pub copy: bool,
+    pub react: bool,
+    pub forward: bool,
+    pub edit: bool,
+    pub delete_for_everyone: bool,
+    pub pin: bool,
+}
+
+/// One member's reaction to a message.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ReactionDetail {
+    pub emoji: String,
+    pub device_id: String,
+    pub name: String,
+    pub own: bool,
+}
+
+/// How far one other member got with a message of this person.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Receipt {
+    pub device_id: String,
+    pub name: String,
+    pub received: bool,
+    pub read: bool,
+}
+
+impl From<sdk::MessageActions> for MessageActions {
+    fn from(a: sdk::MessageActions) -> Self {
+        Self {
+            reply: a.reply,
+            copy: a.copy,
+            react: a.react,
+            forward: a.forward,
+            edit: a.edit,
+            delete_for_everyone: a.delete_for_everyone,
+            pin: a.pin,
+        }
+    }
+}
+
+fn messages(messages: Vec<sdk::ChatMessage>) -> Vec<ChatMessage> {
+    messages.into_iter().map(Into::into).collect()
+}
+
+#[uniffi::export(async_runtime = "tokio")]
+impl BuccanetClient {
+    /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
+    pub async fn queue_reply(&self, room_id: String, text: String, reply_to: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.queue_reply(&room_id, &text, &reply_to).await?.into())
+    }
+
+    /// Gives a message of this person a new text, within 15 minutes of writing it.
+    pub async fn edit_message(&self, room_id: String, message_id: String, text: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.edit_message(&room_id, &message_id, &text).await?.into())
+    }
+
+    /// Deletes a message for every member: one of this person's within two days, or any as admin.
+    pub async fn delete_for_everyone(&self, room_id: String, message_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.delete_for_everyone(&room_id, &message_id).await?)
+    }
+
+    /// Hides a message on this person's devices; `undo_delete_for_me` brings it back.
+    pub async fn delete_for_me(&self, room_id: String, message_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.delete_for_me(&room_id, &message_id).await?)
+    }
+
+    pub async fn undo_delete_for_me(&self, room_id: String, message_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.undo_delete_for_me(&room_id, &message_id).await?)
+    }
+
+    /// Reacts with an emoji, replacing this person's reaction; an empty emoji takes it back.
+    pub async fn react(&self, room_id: String, message_id: String, emoji: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.react(&room_id, &message_id, &emoji).await?.into())
+    }
+
+    /// Pins a message for every member for `duration_ms`, at most 30 days; 0 unpins it.
+    pub async fn pin_message(&self, room_id: String, message_id: String, duration_ms: u64) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.pin_message(&room_id, &message_id, duration_ms).await?.into())
+    }
+
+    pub async fn set_starred(&self, room_id: String, message_id: String, starred: bool) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.set_starred(&room_id, &message_id, starred).await?.into())
+    }
+
+    /// Every starred message this device holds, newest first.
+    pub async fn starred_messages(&self) -> Vec<ChatMessage> {
+        messages(self.client.starred_messages().await)
+    }
+
+    /// Sends a copy of a message to other rooms, marked forwarded.
+    pub async fn forward_message(
+        &self,
+        room_id: String,
+        message_id: String,
+        to_rooms: Vec<String>,
+    ) -> Result<Vec<ChatMessage>, BuccanetError> {
+        Ok(messages(self.client.forward_message(&room_id, &message_id, &to_rooms).await?))
+    }
+
+    /// What the person may do on a message now.
+    pub async fn message_actions(&self, room_id: String, message_id: String) -> Result<MessageActions, BuccanetError> {
+        Ok(self.client.message_actions(&room_id, &message_id).await?.into())
+    }
+
+    /// Who reacted to a message and with what, in the order they reacted.
+    pub async fn reactions(&self, room_id: String, message_id: String) -> Result<Vec<ReactionDetail>, BuccanetError> {
+        let details = self.client.reactions(&room_id, &message_id).await?;
+        Ok(details.into_iter().map(|d| ReactionDetail { emoji: d.emoji, device_id: d.device_id, name: d.name, own: d.own }).collect())
+    }
+
+    /// How far each other member got with a message of this person.
+    pub async fn receipts(&self, room_id: String, message_id: String) -> Result<Vec<Receipt>, BuccanetError> {
+        let receipts = self.client.receipts(&room_id, &message_id).await?;
+        Ok(receipts.into_iter().map(|r| Receipt { device_id: r.device_id, name: r.name, received: r.received, read: r.read }).collect())
+    }
+}

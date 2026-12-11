@@ -8,6 +8,7 @@ use crate::api::{AdminKey, DeviceKind};
 use crate::devices::DevicesMessage;
 use crate::handover::AdminHandover;
 use crate::message::{TextMessage, is_message_id};
+use crate::mutation::{Deletion, Edit, Pin, Reaction, check_target, is_reaction};
 use crate::person::PersonCard;
 use crate::photo::{self, Photo};
 use crate::profile::{PROFILES_MAX, Profile};
@@ -96,6 +97,14 @@ pub enum Envelope {
     Devices(DevicesMessage),
     /// The sender left the room; an admin removes its leaf with a commit.
     Leaving,
+    /// A message's new text, from its author's person (`mutation.rs`).
+    Edit(Edit),
+    /// A message deleted for every member, by its author's person or a room admin.
+    Deletion(Deletion),
+    /// A member's reaction to a message, or its removal.
+    Reaction(Reaction),
+    /// A message pinned or unpinned for every member.
+    Pin(Pin),
     Unknown {
         kind: String,
     },
@@ -144,14 +153,23 @@ impl Envelope {
         matches!(self, Envelope::Text(_))
     }
 
+    /// Checks a change to a message: its target and what it carries.
+    fn validate_change(&self) -> Result<(), EnvelopeError> {
+        let (valid, what) = match self {
+            Envelope::Edit(edit) => (edit.valid(), "edit"),
+            Envelope::Deletion(deletion) => (check_target(&deletion.target), "deletion"),
+            Envelope::Reaction(reaction) => (check_target(&reaction.target) && is_reaction(&reaction.emoji), "reaction"),
+            Envelope::Pin(pin) => (check_target(&pin.target), "pin"),
+            _ => (true, ""),
+        };
+        if valid { Ok(()) } else { Err(EnvelopeError::Invalid(what)) }
+    }
+
     /// Bounds every field a member writes, on both sides of the wire.
     fn validate(&self) -> Result<(), EnvelopeError> {
         match self {
-            Envelope::Text(message) if message.mentions.len() > MENTIONS_MAX => Err(EnvelopeError::TooLong("mentions")),
-            Envelope::Text(message) if message.id.as_deref().is_some_and(|id| !is_message_id(id)) => {
-                Err(EnvelopeError::Invalid("message id"))
-            }
-            Envelope::Text(message) => within(&message.text, TEXT_MAX_CHARS, "text"),
+            Envelope::Text(message) => validate_text(message),
+            Envelope::Edit(_) | Envelope::Deletion(_) | Envelope::Reaction(_) | Envelope::Pin(_) => self.validate_change(),
             Envelope::RoomMeta { title } => within(title, TITLE_MAX_CHARS, "title"),
             Envelope::RoomRules(rules) => within(&rules.text, RULES_MAX_CHARS, "rules"),
             Envelope::HistoryShare { title, rules, messages, .. } => {
@@ -200,6 +218,10 @@ impl Envelope {
             Envelope::Devices(message) => ("devices", serde_json::to_value(message)?),
             Envelope::Photo(photo) => return Self::encode_padded("photo", serde_json::to_value(photo)?),
             Envelope::Leaving => ("leaving", serde_json::json!({})),
+            Envelope::Edit(edit) => ("edit", serde_json::to_value(edit)?),
+            Envelope::Deletion(deletion) => ("deletion", serde_json::to_value(deletion)?),
+            Envelope::Reaction(reaction) => ("reaction", serde_json::to_value(reaction)?),
+            Envelope::Pin(pin) => ("pin", serde_json::to_value(pin)?),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
         let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
@@ -241,9 +263,27 @@ impl Envelope {
             "devices" => Envelope::Devices(serde_json::from_value(raw.body)?),
             "photo" => Envelope::Photo(serde_json::from_value(raw.body)?),
             "leaving" => Envelope::Leaving,
+            "edit" => Envelope::Edit(serde_json::from_value(raw.body)?),
+            "deletion" => Envelope::Deletion(serde_json::from_value(raw.body)?),
+            "reaction" => Envelope::Reaction(serde_json::from_value(raw.body)?),
+            "pin" => Envelope::Pin(serde_json::from_value(raw.body)?),
             _ => Envelope::Unknown { kind: raw.kind },
         })
     }
+}
+
+/// Bounds a text's mentions, id, reply and length.
+fn validate_text(message: &TextMessage) -> Result<(), EnvelopeError> {
+    if message.mentions.len() > MENTIONS_MAX {
+        return Err(EnvelopeError::TooLong("mentions"));
+    }
+    if message.id.as_deref().is_some_and(|id| !is_message_id(id)) {
+        return Err(EnvelopeError::Invalid("message id"));
+    }
+    if message.reply_to.as_ref().is_some_and(|reply| !reply.valid()) {
+        return Err(EnvelopeError::Invalid("reply"));
+    }
+    within(&message.text, TEXT_MAX_CHARS, "text")
 }
 
 #[cfg(test)]
@@ -253,7 +293,8 @@ mod tests {
 
     fn text(text: &str, mentions: Vec<String>) -> TextMessage {
         let author = Author { name: "Ada".into(), kind: DeviceKind::Agent };
-        TextMessage { id: Some("Qk3x_9-aZ0bC1dE2fG3hI4".into()), author, text: text.into(), at: "2026-11-23T00:00:00Z".into(), mentions }
+        let id = Some("Qk3x_9-aZ0bC1dE2fG3hI4".into());
+        TextMessage { id, author, text: text.into(), at: "2026-11-23T00:00:00Z".into(), mentions, reply_to: None, forwarded: false }
     }
 
     #[test]
@@ -264,9 +305,26 @@ mod tests {
         assert!(matches!(Envelope::decode(older).unwrap(), Envelope::Text(message) if message.mentions.is_empty() && message.id.is_none()));
         let bad_id = br#"{"v":1,"type":"text","body":{"id":"x y","author":{"name":"A","kind":"human"},"text":"hi","at":"x"}}"#;
         assert!(matches!(Envelope::decode(bad_id), Err(EnvelopeError::Invalid("message id"))));
-        let future = br#"{"v":1,"type":"reaction","body":{"emoji":"+1"}}"#;
-        assert_eq!(Envelope::decode(future).unwrap(), Envelope::Unknown { kind: "reaction".into() });
+        let future = br#"{"v":1,"type":"sticker","body":{"pack":"x"}}"#;
+        assert_eq!(Envelope::decode(future).unwrap(), Envelope::Unknown { kind: "sticker".into() });
         assert!(Envelope::decode(br#"{"v":2,"type":"text","body":{}}"#).is_err());
+    }
+
+    #[test]
+    fn changes_to_a_message_round_trip_and_bound_their_fields() {
+        let target = "Qk3x_9-aZ0bC1dE2fG3hI4".to_string();
+        let edit = Envelope::Edit(Edit { target: target.clone(), text: "fixed".into(), at: "x".into(), mentions: vec![] });
+        let deletion = Envelope::Deletion(Deletion { target: target.clone(), at: "x".into() });
+        let reaction = Envelope::Reaction(Reaction { target: target.clone(), emoji: "👍".into() });
+        let pin = Envelope::Pin(Pin { target: target.clone(), until_ms: 9 });
+        for envelope in [edit, deletion, reaction, pin] {
+            assert_eq!(Envelope::decode(&envelope.encode().unwrap()).unwrap(), envelope);
+        }
+        assert!(Envelope::Reaction(Reaction { target: target.clone(), emoji: "lol".into() }).encode().is_err());
+        assert!(Envelope::Edit(Edit { target, text: " ".into(), at: "x".into(), mentions: vec![] }).encode().is_err());
+        let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Bob".into(), excerpt: "Earlier".into() };
+        let answer = Envelope::Text(TextMessage { reply_to: Some(reply), forwarded: true, ..text("Yes", vec![]) });
+        assert_eq!(Envelope::decode(&answer.encode().unwrap()).unwrap(), answer);
     }
 
     #[test]

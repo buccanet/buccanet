@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::envelope::Author;
+use crate::mutation::ReplyTo;
 
 /// Shortest and longest message id a receiver takes.
 pub const MESSAGE_ID_MIN_CHARS: usize = 16;
@@ -20,6 +21,12 @@ pub struct TextMessage {
     pub at: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mentions: Vec<String>,
+    /// The message this text answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<ReplyTo>,
+    /// The text was forwarded from another room.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub forwarded: bool,
 }
 
 /// True for an id a sender may draw: 16 to 64 characters of the URL safe base64 alphabet.

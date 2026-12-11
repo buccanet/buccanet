@@ -6,15 +6,24 @@
 use buccanet_protocol::api::Accepted;
 use buccanet_protocol::envelope::{Author, Envelope};
 use buccanet_protocol::message::TextMessage;
+use buccanet_protocol::mutation::ReplyTo;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
 use crate::error::SdkError;
-use crate::events::{ChatMessage, ClientEvent, Delivery};
+use crate::events::{ChatMessage, ClientEvent, Delivery, Quote};
 use crate::mentions::mentioned;
 use crate::messaging::check_sendable;
 use crate::time::{now_iso, now_ms};
+
+/// What a new text carries besides its words.
+#[derive(Debug, Clone, Default)]
+pub struct Compose {
+    /// The id of the message it answers.
+    pub reply_to: Option<String>,
+    pub forwarded: bool,
+}
 
 /// The first retry after a passing failure, doubled after each one up to the longest.
 const RETRY_FIRST_MS: u64 = 2_000;
@@ -39,12 +48,19 @@ impl Outgoing {
 
     fn text(&self) -> Envelope {
         let message = &self.message;
+        let reply_to = message.reply_to.as_ref().map(|quote| ReplyTo {
+            id: quote.id.clone(),
+            author_name: quote.author_name.clone(),
+            excerpt: quote.excerpt.clone(),
+        });
         Envelope::Text(TextMessage {
             id: Some(message.id.clone()),
             author: Author { name: message.author_name.clone(), kind: message.author_kind },
             text: message.text.clone(),
             at: message.at.clone(),
             mentions: message.mentions.clone(),
+            reply_to,
+            forwarded: message.forwarded,
         })
     }
 }
@@ -57,14 +73,14 @@ pub fn new_message_id() -> String {
 
 /// The wait before the next attempt, drawn between half and all of the doubled delay so devices
 /// that lost the relay together do not come back together.
-fn retry_delay(attempts: u32) -> u64 {
+pub(crate) fn retry_delay(attempts: u32) -> u64 {
     let full = RETRY_FIRST_MS.saturating_mul(1 << attempts.min(8)).min(RETRY_LONGEST_MS);
     rand::thread_rng().gen_range(full / 2..=full)
 }
 
 /// True for a failure that passes by itself: the relay out of reach or busy, the device paced.
 /// Anything else is a refusal the person has to look at.
-fn passing(error: &SdkError) -> bool {
+pub(crate) fn passing(error: &SdkError) -> bool {
     match error {
         SdkError::Network(_) | SdkError::Edge { .. } | SdkError::Paced(_) => true,
         SdkError::Relay { status, .. } => *status >= 500 || matches!(status, 401 | 409 | 429),
@@ -76,13 +92,22 @@ impl Client {
     /// Puts a text in the room's outbox and returns it at once as pending. The open stream sends
     /// it; `Outgoing` events tell the app when the relay took it or refused it.
     pub async fn queue_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        let message = self.outgoing(room_id, text).await?;
+        self.queue_composed(room_id, text, Compose::default()).await
+    }
+
+    /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
+    pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
+        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), forwarded: false }).await
+    }
+
+    pub(crate) async fn queue_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
+        let message = self.outgoing(room_id, text, compose).await?;
         self.live.lock().expect("the live state lock").poke_outbox();
         Ok(message)
     }
 
     /// Saves a new outgoing text and returns it.
-    async fn outgoing(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
+    async fn outgoing(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
         let text = text.trim();
         check_sendable(self.kind(), text)?;
         let mut inner = self.inner.lock().await;
@@ -92,6 +117,7 @@ impl Client {
         if me.kind == buccanet_protocol::api::DeviceKind::Agent && !room.agent_may_send() {
             return Err(SdkError::AgentBurst);
         }
+        let reply_to = compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?;
         let message = ChatMessage {
             room_id: room_id.to_string(),
             id: new_message_id(),
@@ -106,7 +132,9 @@ impl Client {
             shared: false,
             unreadable: false,
             delivery: Some(Delivery::Pending),
-            failure: None,
+            reply_to,
+            forwarded: compose.forwarded,
+            ..ChatMessage::default()
         };
         room.outbox.push(Outgoing { message: message.clone(), attempts: 0, retry_at_ms: 0 });
         room.draft = None;
@@ -117,7 +145,7 @@ impl Client {
     /// Encrypts and posts a text, and returns it once the relay took it. For agents and the
     /// command line, which wait for the answer: a text the relay did not take leaves the outbox.
     pub async fn send_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        let message = self.outgoing(room_id, text).await?;
+        let message = self.outgoing(room_id, text, Compose::default()).await?;
         let _sending = self.outbox_lock.lock().await;
         let outgoing = Outgoing { message: message.clone(), attempts: 0, retry_at_ms: 0 };
         let posted = self.post_outgoing(room_id, &outgoing).await;
@@ -136,27 +164,48 @@ impl Client {
     /// the rest of its room for later; a refusal marks the message failed and moves on.
     pub async fn flush_outbox(&self) {
         let _sending = self.outbox_lock.lock().await;
-        let rooms: Vec<String> =
-            self.inner.lock().await.state.rooms.values().filter(|room| !room.outbox.is_empty()).map(|room| room.room_id.clone()).collect();
+        let rooms: Vec<String> = self
+            .inner
+            .lock()
+            .await
+            .state
+            .rooms
+            .values()
+            .filter(|room| !room.outbox.is_empty() || !room.changes.is_empty())
+            .map(|room| room.room_id.clone())
+            .collect();
         for room_id in rooms {
-            while let Some(next) = self.due_outgoing(&room_id).await {
-                match self.post_outgoing(&room_id, &next).await {
-                    Ok(_) => {}
-                    Err(error) if passing(&error) => {
-                        self.postpone(&room_id, &next.message.id).await;
-                        break;
-                    }
-                    Err(error) => self.refuse(&room_id, &next.message.id, &error).await,
-                }
+            if self.flush_texts(&room_id).await {
+                self.flush_changes(&room_id).await;
             }
         }
+    }
+
+    /// Sends a room's due texts in order. False when a passing failure postponed the rest.
+    async fn flush_texts(&self, room_id: &str) -> bool {
+        while let Some(next) = self.due_outgoing(room_id).await {
+            match self.post_outgoing(room_id, &next).await {
+                Ok(_) => {}
+                Err(error) if passing(&error) => {
+                    self.postpone(room_id, &next.message.id).await;
+                    return false;
+                }
+                Err(error) => self.refuse(room_id, &next.message.id, &error).await,
+            }
+        }
+        true
     }
 
     /// When the next postponed message may go, if one waits.
     pub(crate) async fn next_retry_ms(&self) -> Option<u64> {
         let inner = self.inner.lock().await;
-        let firsts = inner.state.rooms.values().filter_map(|room| room.outbox.iter().find(|outgoing| !outgoing.failed()));
-        firsts.map(|outgoing| outgoing.retry_at_ms).min()
+        let texts = inner
+            .state
+            .rooms
+            .values()
+            .filter_map(|room| room.outbox.iter().find(|outgoing| !outgoing.failed()).map(|outgoing| outgoing.retry_at_ms));
+        let changes = inner.state.rooms.values().filter_map(Self::change_retry_ms);
+        texts.chain(changes).min()
     }
 
     /// Sends a failed or postponed message again, now.
@@ -205,7 +254,7 @@ impl Client {
         room.within_burst(stored.author_kind);
         room.store_message(stored.clone());
         room.read_seq = room.read_seq.max(accepted.seq);
-        let message = room.with_delivery(&stored, room.reached());
+        let message = room.view(&stored, room.reached());
         self.persist(&inner);
         self.host.on_event(ClientEvent::Outgoing { message: message.clone() });
         Ok(message)
@@ -228,6 +277,14 @@ impl Client {
         self.persist(&inner);
         self.host.on_event(ClientEvent::Outgoing { message });
     }
+}
+
+/// The quote of a message the room holds, for a reply to it.
+fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
+    let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
+    let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
+    let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
+    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false })
 }
 
 fn find<'a>(room: &'a mut crate::room_state::RoomState, message_id: &str) -> Result<&'a mut Outgoing, SdkError> {

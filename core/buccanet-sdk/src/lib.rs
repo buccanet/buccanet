@@ -4,9 +4,12 @@
 //! the logs of its rooms into [`ClientEvent`]s. The host persists the opaque state blob
 //! it receives through [`ClientHost::save_state`] and hands it back to [`Client::restore`].
 
+mod acting;
 mod activity;
 mod admins;
 mod browsing;
+mod change_queue;
+mod changes;
 mod client;
 mod commits;
 mod contacts;
@@ -27,6 +30,7 @@ mod joining;
 mod listings;
 mod live;
 mod mailbox;
+mod marks;
 mod mentions;
 mod messaging;
 mod mls;
@@ -57,6 +61,7 @@ mod trust;
 mod wakes;
 mod wallet;
 
+pub use acting::{MessageActions, ReactionDetail, Receipt};
 pub use browsing::MessagePage;
 pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPolicy};
 pub use buccanet_protocol::envelope::RoomRules;
@@ -66,7 +71,8 @@ pub use client::{Client, ClientHost, JoinPending};
 pub use devices::device_code;
 pub use error::{ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{
-    Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, RoomInfo,
+    Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
+    RoomInfo,
 };
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};

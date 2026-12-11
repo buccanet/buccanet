@@ -33,7 +33,7 @@ The plaintext of every application message is UTF-8 JSON:
 
 | type | body | use |
 | --- | --- | --- |
-| `text` | `id`, `author`, `text`, `at`, `mentions` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty |
+| `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
 | `room_meta` | `title` | the room name, sent by its creator |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
 | `history_share` | `sharedBy`, `title`, `rules`, `messages[]` | the last 50 messages (64 KB at most) sent by the admin who let someone in |
@@ -42,6 +42,10 @@ The plaintext of every application message is UTF-8 JSON:
 | `admin_keys` | `key`, `requestKey` | an admin's pseudonymous keys for the room; counts only from a member the admin list names, and the other admins register it with the relay |
 | `admin_handover` | `deviceId`, `sealed {kemOutput, ciphertext}` | an admin key a leaving admin made for the member it named, sealed to that member's person (below) |
 | `leaving` | `{}` | the sender left; an admin removes its leaf with a commit |
+| `edit` | `target`, `text`, `at`, `mentions` | a new text for a message of the sender's person (below) |
+| `deletion` | `target`, `at` | a message deleted for every member |
+| `reaction` | `target`, `emoji` | the sender's reaction to a message; an empty `emoji` takes it back |
+| `pin` | `target`, `untilMs` | a message pinned for every member until `untilMs`, or unpinned by 0 |
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone.
 
@@ -52,6 +56,18 @@ Clients ignore types they do not know. Integrators add types (files, reactions, 
 3. **Outbox.** A client saves a text with its id before it posts it, and posts it with the id as `clientMessageId`. The relay answers a repeated `clientMessageId` with the seq it gave the first time, so a retry after a lost answer or a restart never posts a text twice. Texts of one room leave in the order they were written. A failure that passes by itself (the relay out of reach, busy or pacing) postpones the room's next texts, with a delay doubling from 2 seconds to 5 minutes; a refusal marks the text failed until the person retries or discards it.
 
 A text holds 16,000 characters at most, a title 100 and room rules 8,000; clients refuse longer ones when sending and drop them when receiving. Receivers ignore `author` and `sharedBy`: they name a message after its MLS sender, as described below.
+
+### Changes to a message
+
+An `edit`, `deletion`, `reaction` or `pin` names its message by id in `target`. A receiver decides from the MLS sender alone whether it counts, with the same rules for a change from another member, from another device of its own person, and from itself once the relay took it, so every device of the room ends with the same messages (`changes.rs`).
+
+1. **Edit.** From a device of the person that wrote the message, within 15 minutes of its `at` plus one minute of grace, and never on a message shared by history or deleted. The text, its mentions and `editedAt` change in place.
+2. **Deletion.** From a device of the author's person within two days, or from a room admin, or from either person of a direct chat, at any time. The message keeps its id and seq and loses its text, mentions, quote, reactions and pin; apps show that it was deleted.
+3. **Reaction.** From any member. Each person keeps one reaction per message, a member without a card one per device; the reaction latest in the log wins and an empty one takes it back. Apps count reactions by emoji, in the order each emoji first appeared in the log.
+4. **Pin.** From a room admin, or either person of a direct chat. A pin lasts 30 days at most; a room keeps 3 live pins, dropping the oldest. The pin latest in the log wins.
+5. **Order.** A change that arrives before its message, as for a message older than what the device holds, waits for it, 256 changes at most per room.
+6. **Replies.** A reply shows its quote as the receiver holds the message now, edited or deleted, and from `replyTo` when the receiver does not hold it.
+7. **Outbox.** A device keeps its own changes in the outbox with an id of their own as `clientMessageId`, shows them on their message at once, sends them after the room's texts, and drops one the relay refuses, the message then showing as before. Stars and messages deleted for one person stay on the device.
 
 ### Photos
 

@@ -2,7 +2,7 @@
 
 use buccanet_protocol::message::{is_message_id, log_message_id};
 
-use crate::events::ChatMessage;
+use crate::events::{ChatMessage, Quote};
 use crate::room_state::RoomState;
 use crate::time::now_ms;
 
@@ -46,7 +46,24 @@ impl RoomState {
         if let Some(outgoing) = self.outbox.last() {
             return Some(outgoing.message.clone());
         }
-        self.messages.last().map(|message| self.with_delivery(message, self.reached()))
+        self.visible().last().map(|message| self.view(message, self.reached()))
+    }
+
+    /// The live pinned messages, oldest pin first, as the room's header shows them.
+    pub fn pinned(&self) -> Vec<Quote> {
+        let now = crate::time::now_ms();
+        let held = |id: &str| self.messages.iter().find(|message| message.id == id && !message.deleted);
+        self.marks
+            .live_pins(now)
+            .filter_map(|pin| held(&pin.message_id))
+            .map(|message| Quote {
+                id: message.id.clone(),
+                author_name: message.author_name.clone(),
+                excerpt: buccanet_protocol::mutation::excerpt(&message.text),
+                available: true,
+                deleted: false,
+            })
+            .collect()
     }
 
     /// When the room last had a message. A room saved before activity was kept reads it from its
@@ -78,8 +95,7 @@ mod tests {
             shared: false,
             mentions: vec![],
             unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         }
     }
 

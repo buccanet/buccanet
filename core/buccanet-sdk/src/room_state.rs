@@ -12,9 +12,11 @@ use buccanet_protocol::person::PersonDevice;
 use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
+use crate::change_queue::OutgoingChange;
 use crate::commits::PendingCommit;
 use crate::delivery::Position;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
+use crate::marks::Marks;
 use crate::mls::Leaf;
 use crate::outbox::Outgoing;
 use crate::persons::KnownPersons;
@@ -143,6 +145,12 @@ pub struct RoomState {
     /// What the person started writing here and has not sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draft: Option<String>,
+    /// This person's changes to messages, waiting for the relay.
+    #[serde(default)]
+    pub changes: Vec<OutgoingChange>,
+    /// Reactions, pins, stars and hidden messages.
+    #[serde(default)]
+    pub marks: Marks,
 }
 
 impl RoomState {
@@ -164,6 +172,7 @@ impl RoomState {
             last_activity_ms: self.last_activity_ms(),
             last_message: self.last_message(),
             draft: self.draft.clone(),
+            pinned: self.pinned(),
         }
     }
 
@@ -347,6 +356,8 @@ pub mod tests {
             outbox: Vec::new(),
             positions: BTreeMap::new(),
             draft: None,
+            changes: Vec::new(),
+            marks: Marks::default(),
         }
     }
 

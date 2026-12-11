@@ -143,8 +143,7 @@ mod tests {
             shared: false,
             mentions: Vec::new(),
             unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         }
     }
 

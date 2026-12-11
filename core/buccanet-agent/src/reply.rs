@@ -121,8 +121,7 @@ mod tests {
             shared: false,
             mentions: mentions.iter().map(|id| id.to_string()).collect(),
             unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         }
     }
 

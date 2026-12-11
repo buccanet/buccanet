@@ -99,8 +99,7 @@ mod tests {
             shared: false,
             mentions: vec![],
             unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         }
     }
 

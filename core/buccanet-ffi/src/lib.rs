@@ -1,5 +1,7 @@
 //! The Buccanet SDK for Swift, Kotlin and C#. Same Rust core as the CLI and the web app.
 
+mod changes;
+mod messages;
 mod notifications;
 mod people;
 mod types;
@@ -7,6 +9,7 @@ mod types;
 use std::sync::Arc;
 
 use buccanet_sdk as sdk;
+use messages::*;
 pub use notifications::{NotificationLevel, Platform};
 use people::*;
 use types::*;

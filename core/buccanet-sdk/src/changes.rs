@@ -1,0 +1,193 @@
+//! Changes to a message after it was sent: an edit or a deletion by its author's person, a
+//! deletion or a pin by a room admin, a reaction by any member. The same rules take a change from
+//! another member, from another device of this person, and from this device once the relay took
+//! it, so every device of the room ends with the same messages. A change that arrives before its
+//! message waits for it.
+
+use buccanet_protocol::envelope::Envelope;
+use buccanet_protocol::kind::RoomKind;
+use buccanet_protocol::mutation::{DELETE_WINDOW_MS, Deletion, EDIT_WINDOW_MS, Edit, PIN_MAX_MS, PINS_MAX, Pin, Reaction, WINDOW_GRACE_MS};
+use serde::{Deserialize, Serialize};
+
+use crate::client::Inner;
+use crate::events::{ChatMessage, ClientEvent};
+use crate::marks::{Orphan, PinMark, ReactionMark};
+use crate::processing::Outcome;
+use crate::room_state::RoomState;
+use crate::time::now_ms;
+
+/// A change to a message, as it travels and as it waits in the outbox.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum Change {
+    Edit(Edit),
+    Deletion(Deletion),
+    Reaction(Reaction),
+    Pin(Pin),
+}
+
+impl Change {
+    pub fn from_envelope(envelope: Envelope) -> Option<Change> {
+        match envelope {
+            Envelope::Edit(edit) => Some(Change::Edit(edit)),
+            Envelope::Deletion(deletion) => Some(Change::Deletion(deletion)),
+            Envelope::Reaction(reaction) => Some(Change::Reaction(reaction)),
+            Envelope::Pin(pin) => Some(Change::Pin(pin)),
+            _ => None,
+        }
+    }
+
+    pub fn envelope(&self) -> Envelope {
+        match self.clone() {
+            Change::Edit(edit) => Envelope::Edit(edit),
+            Change::Deletion(deletion) => Envelope::Deletion(deletion),
+            Change::Reaction(reaction) => Envelope::Reaction(reaction),
+            Change::Pin(pin) => Envelope::Pin(pin),
+        }
+    }
+
+    pub fn target(&self) -> &str {
+        match self {
+            Change::Edit(edit) => &edit.target,
+            Change::Deletion(deletion) => &deletion.target,
+            Change::Reaction(reaction) => &reaction.target,
+            Change::Pin(pin) => &pin.target,
+        }
+    }
+
+    /// The change's name, as `ChangeRefused` gives it.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Change::Edit(_) => "edit",
+            Change::Deletion(_) => "deletion",
+            Change::Reaction(_) => "reaction",
+            Change::Pin(_) => "pin",
+        }
+    }
+}
+
+/// Milliseconds since the epoch of an RFC 3339 time, if it reads.
+pub fn time_ms(at: &str) -> Option<u64> {
+    chrono::DateTime::parse_from_rfc3339(at).ok().map(|at| at.timestamp_millis().max(0) as u64)
+}
+
+/// True when `later` came at most `window` after `earlier`, with a grace for clocks apart.
+pub fn within_window(earlier: &str, later: &str, window: u64) -> bool {
+    match (time_ms(earlier), time_ms(later)) {
+        (Some(earlier), Some(later)) => later <= earlier + window + WINDOW_GRACE_MS,
+        _ => false,
+    }
+}
+
+/// Who sent a change, as the rules need it.
+pub struct Sender {
+    pub device_id: String,
+    /// The sender's person, or its device when no card is known.
+    pub key: String,
+    /// A device of this person.
+    pub own: bool,
+}
+
+/// What the rules decide of a change to `target` in `room`.
+pub fn allowed(room: &RoomState, target: &ChatMessage, sender: &Sender, author_key: &str, change: &Change) -> bool {
+    let author = sender.key == author_key;
+    let moderator = room.is_admin(&sender.device_id) || matches!(room.kind, Some(RoomKind::Direct { .. }));
+    match change {
+        _ if target.deleted || target.unreadable => false,
+        Change::Edit(edit) => author && !target.shared && within_window(&target.at, &edit.at, EDIT_WINDOW_MS),
+        Change::Deletion(deletion) => (author && within_window(&target.at, &deletion.at, DELETE_WINDOW_MS)) || moderator,
+        Change::Reaction(_) => room.member(&sender.device_id).is_some(),
+        Change::Pin(_) => moderator,
+    }
+}
+
+impl RoomState {
+    /// Applies a change the rules allowed to its message, which the room holds.
+    pub fn apply(&mut self, seq: u64, sender: &Sender, change: Change) {
+        let now = now_ms();
+        let target = change.target().to_string();
+        match change {
+            Change::Edit(edit) => {
+                let mentions: Vec<String> = edit.mentions.into_iter().filter(|id| self.member(id).is_some()).collect();
+                if let Some(message) = self.message_mut(&target) {
+                    (message.text, message.mentions, message.edited_at) = (edit.text, mentions, Some(edit.at));
+                }
+            }
+            Change::Deletion(_) => self.delete_content(&target),
+            Change::Reaction(reaction) => {
+                let mark = ReactionMark { emoji: reaction.emoji, seq, device_id: sender.device_id.clone(), own: sender.own };
+                self.marks.react(&target, &sender.key, mark);
+            }
+            Change::Pin(pin) => {
+                let until_ms = if pin.until_ms == 0 { 0 } else { pin.until_ms.min(now + PIN_MAX_MS) };
+                self.marks.pin(PinMark { message_id: target, until_ms, seq }, PINS_MAX, now);
+            }
+        }
+    }
+
+    fn message_mut(&mut self, id: &str) -> Option<&mut ChatMessage> {
+        self.messages.iter_mut().find(|message| message.id == id)
+    }
+
+    /// Deletes a message's content for everyone: its text, mentions, quote, reactions and pin.
+    fn delete_content(&mut self, id: &str) {
+        if let Some(message) = self.message_mut(id) {
+            (message.text, message.deleted) = (String::new(), true);
+            (message.mentions, message.reply_to, message.edited_at) = (Vec::new(), None, None);
+        }
+        self.marks.forget(id);
+    }
+}
+
+impl Inner {
+    /// Who sent a change, as the rules of `changes` read it.
+    pub(crate) fn sender(&self, device_id: &str) -> Sender {
+        let persons = self.known_persons();
+        let key = persons.by_device.get(device_id).cloned().unwrap_or_else(|| device_id.to_string());
+        Sender { device_id: device_id.to_string(), key, own: persons.own.contains(device_id) }
+    }
+
+    /// Takes a change from the room's log, or from this device once the relay took it. A change
+    /// to a message the room does not hold yet waits for it.
+    pub(crate) fn on_change(&mut self, room_id: &str, seq: u64, sender_device: &str, change: Change) -> Outcome {
+        let sender = self.sender(sender_device);
+        let Some(room) = self.state.rooms.get(room_id) else { return Outcome::default() };
+        let Some(target) = room.messages.iter().find(|message| message.id == change.target()) else {
+            let orphan = Orphan { seq, sender: sender_device.to_string(), change };
+            if let Some(room) = self.state.rooms.get_mut(room_id) {
+                room.marks.keep_orphan(orphan);
+            }
+            return Outcome::default();
+        };
+        let author_key = self.sender(&target.sender_device_id).key;
+        if !allowed(room, target, &sender, &author_key, &change) {
+            return Outcome::default();
+        }
+        let id = change.target().to_string();
+        let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
+        room.apply(seq, &sender, change);
+        updated(room, &id)
+    }
+
+    /// Applies the changes that waited for a message that just arrived.
+    pub(crate) fn adopt_orphans(&mut self, room_id: &str, message_id: &str) -> Outcome {
+        let orphans = match self.state.rooms.get_mut(room_id) {
+            Some(room) => room.marks.take_orphans(message_id),
+            None => return Outcome::default(),
+        };
+        let mut outcome = Outcome::default();
+        for orphan in orphans {
+            let applied = self.on_change(room_id, orphan.seq, &orphan.sender, orphan.change);
+            outcome.events.extend(applied.events);
+        }
+        outcome
+    }
+}
+
+/// The event that shows a message as it now is.
+pub fn updated(room: &RoomState, id: &str) -> Outcome {
+    match room.messages.iter().find(|message| message.id == id) {
+        Some(message) => Outcome::event(ClientEvent::MessageUpdated { message: room.view(message, room.reached()) }),
+        None => Outcome::default(),
+    }
+}

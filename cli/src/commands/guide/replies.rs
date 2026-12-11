@@ -119,8 +119,7 @@ mod tests {
             shared,
             mentions: Vec::new(),
             unreadable: false,
-            delivery: None,
-            failure: None,
+            ..ChatMessage::default()
         }
     }
 
