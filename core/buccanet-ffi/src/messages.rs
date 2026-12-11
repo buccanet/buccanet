@@ -4,6 +4,7 @@
 
 use buccanet_sdk as sdk;
 
+use crate::media::AttachmentView;
 use crate::types::DeviceKind;
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -39,6 +40,8 @@ pub struct ChatMessage {
     pub reactions: Vec<ReactionCount>,
     pub pinned: bool,
     pub starred: bool,
+    /// Photos, videos, voice messages or files; `text` is then their caption.
+    pub attachments: Vec<AttachmentView>,
 }
 
 /// How far a message of this person got.
@@ -155,6 +158,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
             reactions: m.reactions.into_iter().map(Into::into).collect(),
             pinned: m.pinned,
             starred: m.starred,
+            attachments: m.attachments.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -184,6 +188,7 @@ impl From<ChatMessage> for sdk::ChatMessage {
             reactions: m.reactions.into_iter().map(Into::into).collect(),
             pinned: m.pinned,
             starred: m.starred,
+            attachments: m.attachments.into_iter().map(Into::into).collect(),
         }
     }
 }

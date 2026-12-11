@@ -33,7 +33,7 @@ The plaintext of every application message is UTF-8 JSON:
 
 | type | body | use |
 | --- | --- | --- |
-| `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
+| `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded`, `attachments` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
 | `room_meta` | `title` | the room name, sent by its creator |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
 | `history_share` | `sharedBy`, `title`, `rules`, `messages[]` | the last 50 messages (64 KB at most) sent by the admin who let someone in |
@@ -46,6 +46,7 @@ The plaintext of every application message is UTF-8 JSON:
 | `deletion` | `target`, `at` | a message deleted for every member |
 | `reaction` | `target`, `emoji` | the sender's reaction to a message; an empty `emoji` takes it back |
 | `pin` | `target`, `untilMs` | a message pinned for every member until `untilMs`, or unpinned by 0 |
+| `chunk` | `attachment`, `index`, `bytes` | a piece of an attachment's bytes, from the member that sent it (below) |
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone.
 
@@ -68,6 +69,14 @@ An `edit`, `deletion`, `reaction` or `pin` names its message by id in `target`. 
 5. **Order.** A change that arrives before its message, as for a message older than what the device holds, waits for it, 256 changes at most per room.
 6. **Replies.** A reply shows its quote as the receiver holds the message now, edited or deleted, and from `replyTo` when the receiver does not hold it.
 7. **Outbox.** A device keeps its own changes in the outbox with an id of their own as `clientMessageId`, shows them on their message at once, sends them after the room's texts, and drops one the relay refuses, the message then showing as before. Stars and messages deleted for one person stay on the device.
+
+### Attachments
+
+Photos, videos, voice messages and files travel in the room's log like text, so the relay holds them sealed no longer than the log and they live afterwards only on the members' devices (`media.rs`).
+
+1. **Description.** A text's `attachments` (10 at most) each carry `id` (drawn as a message id), `kind` (`image`, `video`, `voice`, `audio` or `file`), `mime`, `name`, `size` (1 byte to 16 MB), `sha256`, and as they apply `width`, `height`, `durationMs`, a `waveform` of 64 points at most and a `thumbnail`, a JPEG, PNG or WebP of 8 KB at most. The text is the caption and may be empty.
+2. **Chunks.** After the text, its sender posts each attachment's bytes in order as `chunk` envelopes of 64 KB at most, with `clientMessageId` `<attachment>.<index>`, so a retry never posts a chunk twice. Chunks are quiet: they wake nobody.
+3. **Receiving.** A receiver takes a chunk only from the device that sent the attachment's description, once per index, joins the chunks once all arrived, and keeps the attachment when its size and SHA-256 match the description. A deletion for everyone drops the attachment's bytes on every device.
 
 ### Photos
 

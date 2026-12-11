@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::envelope::Author;
+use crate::media::Attachment;
 use crate::mutation::ReplyTo;
 
 /// Shortest and longest message id a receiver takes.
@@ -27,6 +28,9 @@ pub struct TextMessage {
     /// The text was forwarded from another room.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub forwarded: bool,
+    /// Photos, videos, voice messages or files; `text` is then their caption, and may be empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<Attachment>,
 }
 
 /// True for an id a sender may draw: 16 to 64 characters of the URL safe base64 alphabet.

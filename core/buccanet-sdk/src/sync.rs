@@ -99,6 +99,9 @@ impl Client {
             Action::Follow { room_id } => self.follow_room(room_id).await,
             Action::Admitted { room_id, certificate } => self.admitted(room_id, Some(certificate.clone())).await,
             Action::Devices { room_id, sender, message } => self.on_devices_message(room_id, sender, message.clone()).await,
+            Action::StoreChunk(received) => self.store_chunk(received).await,
+            Action::KeepThumbnail { id, bytes } => self.keep_thumbnail(id, bytes).await,
+            Action::ForgetMedia { ids } => self.forget_media(ids).await,
         };
         if let Err(error) = result {
             self.host.on_event(ClientEvent::Error { message: format!("{action:?} failed: {error}") });

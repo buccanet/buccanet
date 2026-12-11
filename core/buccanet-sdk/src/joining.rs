@@ -261,6 +261,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         changes: Vec::new(),
         marks: Default::default(),
         prefs: Default::default(),
+        media: Default::default(),
     })
 }
 

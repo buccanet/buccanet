@@ -17,6 +17,7 @@ use crate::commits::PendingCommit;
 use crate::delivery::Position;
 use crate::events::{ChatMessage, MemberInfo, PendingJoin};
 use crate::marks::Marks;
+use crate::media::MediaState;
 use crate::mls::Leaf;
 use crate::organizing::RoomPrefs;
 use crate::outbox::Outgoing;
@@ -155,6 +156,9 @@ pub struct RoomState {
     /// What the person's settings say of the room: pinned, archived, marked unread, locked, lists.
     #[serde(default)]
     pub prefs: RoomPrefs,
+    /// How the bytes of the room's attachments move.
+    #[serde(default)]
+    pub media: MediaState,
 }
 
 impl RoomState {
@@ -327,6 +331,7 @@ pub mod tests {
             changes: Vec::new(),
             marks: Marks::default(),
             prefs: RoomPrefs::default(),
+            media: MediaState::default(),
         }
     }
 

@@ -65,8 +65,9 @@ async fn a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_i
     let room = shared_room(&ada, &bob).await;
     let bob_run = running(&bob);
 
-    let queued = ada.queue_text(&room, "  Written offline  ").await.unwrap();
-    assert_eq!((queued.seq, queued.delivery, queued.text.as_str()), (0, Some(Delivery::Pending), "Written offline"));
+    let written = "Written offline,\n  indented as typed";
+    let queued = ada.queue_text(&room, written).await.unwrap();
+    assert_eq!((queued.seq, queued.delivery, queued.text.as_str()), (0, Some(Delivery::Pending), written), "the text goes as written");
     assert_eq!(ada.room(&room).await.unwrap().last_message.unwrap().id, queued.id, "the room list shows it at once");
 
     let saved = ada_host.saved.lock().unwrap().clone();
@@ -79,7 +80,7 @@ async fn a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_i
     let message = sent(&mut ada_events, &queued.id).await;
     assert!(message.seq > 0 && ada.outbox(&room).await.unwrap().is_empty());
     let received = first(&mut bob_events, |event| match event {
-        ClientEvent::Message { message } if message.text == "Written offline" => Some(message),
+        ClientEvent::Message { message } if message.text == written => Some(message),
         _ => None,
     })
     .await;

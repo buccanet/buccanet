@@ -97,6 +97,8 @@ pub struct Client {
     pub(crate) wakes_lock: Arc<Mutex<()>>,
     /// Held while outbox messages go out, so they leave once each and in order.
     pub(crate) outbox_lock: Arc<Mutex<()>>,
+    /// Where the bytes of attachments live on this device, once the app set it.
+    pub(crate) media: Arc<std::sync::RwLock<Option<Arc<dyn crate::media_store::MediaStore>>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -169,6 +171,7 @@ impl Client {
             identity,
             wakes_lock: Arc::default(),
             outbox_lock: Arc::default(),
+            media: Arc::default(),
         }
     }
 

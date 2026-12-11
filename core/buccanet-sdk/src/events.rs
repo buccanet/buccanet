@@ -9,6 +9,7 @@ pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
 pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
+pub use crate::media::AttachmentView;
 pub use crate::organizing::ChatList;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -175,6 +176,9 @@ pub struct ChatMessage {
     /// Starred by this person.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub starred: bool,
+    /// Photos, videos, voice messages or files; `text` is then their caption.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<AttachmentView>,
 }
 
 impl Default for ChatMessage {
@@ -201,6 +205,7 @@ impl Default for ChatMessage {
             reactions: Vec::new(),
             pinned: false,
             starred: false,
+            attachments: Vec::new(),
         }
     }
 }
@@ -309,6 +314,9 @@ pub enum ClientEvent {
     /// member. Apps replace the message of the same id.
     #[serde(rename_all = "camelCase")]
     MessageUpdated { message: ChatMessage },
+    /// An attachment's bytes moved: `done` of `total` chunks sent or received.
+    #[serde(rename_all = "camelCase")]
+    Transfer { room_id: String, message_id: String, attachment_id: String, done: u32, total: u32 },
     /// The person's lists changed, here or on another of its devices.
     #[serde(rename_all = "camelCase")]
     ListsUpdated { lists: Vec<ChatList> },

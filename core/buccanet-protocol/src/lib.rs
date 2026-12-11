@@ -23,6 +23,7 @@ pub mod letter;
 pub mod listing;
 pub mod log;
 pub mod mailbox;
+pub mod media;
 pub mod message;
 pub mod mutation;
 pub mod person;

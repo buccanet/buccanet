@@ -176,6 +176,14 @@ pub enum ClientEvent {
     MessageUpdated {
         message: ChatMessage,
     },
+    /// An attachment's bytes moved: `done` of `total` chunks sent or received.
+    Transfer {
+        room_id: String,
+        message_id: String,
+        attachment_id: String,
+        done: u32,
+        total: u32,
+    },
     /// The person's lists changed, here or on another of its devices.
     ListsUpdated {
         lists: Vec<crate::organizing::ChatList>,
@@ -300,6 +308,9 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Outgoing { message } => ClientEvent::Outgoing { message: message.into() },
             sdk::ClientEvent::Delivery { room_id, delivered_seq, read_seq } => ClientEvent::Delivery { room_id, delivered_seq, read_seq },
             sdk::ClientEvent::MessageUpdated { message } => ClientEvent::MessageUpdated { message: message.into() },
+            sdk::ClientEvent::Transfer { room_id, message_id, attachment_id, done, total } => {
+                ClientEvent::Transfer { room_id, message_id, attachment_id, done, total }
+            }
             sdk::ClientEvent::ListsUpdated { lists } => ClientEvent::ListsUpdated { lists: lists.into_iter().map(Into::into).collect() },
             sdk::ClientEvent::ChangeRefused { room_id, message_id, change, text, reason } => {
                 ClientEvent::ChangeRefused { room_id, message_id, change, text, reason }

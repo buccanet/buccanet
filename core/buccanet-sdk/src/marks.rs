@@ -149,6 +149,8 @@ impl RoomState {
         view.reactions = if view.deleted { Vec::new() } else { counts(reactions.into_iter()) };
         view.starred = self.marks.starred.contains(&view.id);
         view.reply_to = view.reply_to.take().map(|quote| self.quote(quote));
+        view.attachments =
+            if view.deleted { Vec::new() } else { view.attachments.iter().map(|attachment| self.media.view(attachment)).collect() };
         view
     }
 

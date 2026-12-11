@@ -133,6 +133,7 @@ impl RoomState {
     fn delete_content(&mut self, id: &str) {
         if let Some(message) = self.message_mut(id) {
             (message.text, message.deleted) = (String::new(), true);
+            message.attachments.clear();
             (message.mentions, message.reply_to, message.edited_at) = (Vec::new(), None, None);
         }
         self.marks.forget(id);
@@ -164,9 +165,20 @@ impl Inner {
             return Outcome::default();
         }
         let id = change.target().to_string();
+        let forget: Vec<String> = match change {
+            Change::Deletion(_) => target.attachments.iter().map(|attachment| attachment.id.clone()).collect(),
+            _ => Vec::new(),
+        };
         let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
         room.apply(seq, &sender, change);
-        updated(room, &id)
+        for attachment in &forget {
+            room.media.transfers.remove(attachment);
+        }
+        let mut outcome = updated(room, &id);
+        if !forget.is_empty() {
+            outcome.actions.push(crate::processing::Action::ForgetMedia { ids: forget });
+        }
+        outcome
     }
 
     /// Applies the changes that waited for a message that just arrived.

@@ -5,6 +5,7 @@
 
 use buccanet_protocol::api::Accepted;
 use buccanet_protocol::envelope::{Author, Envelope};
+use buccanet_protocol::media::Attachment;
 use buccanet_protocol::message::TextMessage;
 use buccanet_protocol::mutation::ReplyTo;
 use rand::Rng;
@@ -13,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::client::Client;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent, Delivery, Quote};
+use crate::media::{AttachmentView, Transfer, TransferState};
 use crate::mentions::mentioned;
 use crate::messaging::check_sendable;
 use crate::time::{now_iso, now_ms};
@@ -23,6 +25,8 @@ pub struct Compose {
     /// The id of the message it answers.
     pub reply_to: Option<String>,
     pub forwarded: bool,
+    /// Attachments already in the media store.
+    pub attachments: Vec<Attachment>,
 }
 
 /// The first retry after a passing failure, doubled after each one up to the longest.
@@ -34,6 +38,9 @@ const RETRY_LONGEST_MS: u64 = 300_000;
 #[serde(rename_all = "camelCase")]
 pub struct Outgoing {
     pub message: ChatMessage,
+    /// The descriptions of the message's attachments, as they travel.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<Attachment>,
     /// Passing failures so far, and when the next attempt may start, in ms since the epoch.
     #[serde(default)]
     pub attempts: u32,
@@ -61,6 +68,7 @@ impl Outgoing {
             mentions: message.mentions.clone(),
             reply_to,
             forwarded: message.forwarded,
+            attachments: self.attachments.clone(),
         })
     }
 }
@@ -97,7 +105,7 @@ impl Client {
 
     /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
     pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
-        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), forwarded: false }).await
+        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
     }
 
     pub(crate) async fn queue_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
@@ -108,8 +116,7 @@ impl Client {
 
     /// Saves a new outgoing text and returns it.
     async fn outgoing(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
-        let text = text.trim();
-        check_sendable(self.kind(), text)?;
+        check_sendable(self.kind(), text, !compose.attachments.is_empty())?;
         let mut inner = self.inner.lock().await;
         let me = inner.me();
         let device_id = self.device_id();
@@ -134,9 +141,13 @@ impl Client {
             delivery: Some(Delivery::Pending),
             reply_to,
             forwarded: compose.forwarded,
+            attachments: compose.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Uploading)).collect(),
             ..ChatMessage::default()
         };
-        room.outbox.push(Outgoing { message: message.clone(), attempts: 0, retry_at_ms: 0 });
+        for attachment in &compose.attachments {
+            room.media.transfers.insert(attachment.id.clone(), uploading(&message, attachment));
+        }
+        room.outbox.push(Outgoing { message: message.clone(), attachments: compose.attachments, attempts: 0, retry_at_ms: 0 });
         room.draft = None;
         self.persist(&inner);
         Ok(message)
@@ -147,7 +158,7 @@ impl Client {
     pub async fn send_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
         let message = self.outgoing(room_id, text, Compose::default()).await?;
         let _sending = self.outbox_lock.lock().await;
-        let outgoing = Outgoing { message: message.clone(), attempts: 0, retry_at_ms: 0 };
+        let outgoing = Outgoing { message: message.clone(), attachments: Vec::new(), attempts: 0, retry_at_ms: 0 };
         let posted = self.post_outgoing(room_id, &outgoing).await;
         if posted.is_err() {
             self.discard_message(room_id, &message.id).await?;
@@ -164,18 +175,10 @@ impl Client {
     /// the rest of its room for later; a refusal marks the message failed and moves on.
     pub async fn flush_outbox(&self) {
         let _sending = self.outbox_lock.lock().await;
-        let rooms: Vec<String> = self
-            .inner
-            .lock()
-            .await
-            .state
-            .rooms
-            .values()
-            .filter(|room| !room.outbox.is_empty() || !room.changes.is_empty())
-            .map(|room| room.room_id.clone())
-            .collect();
+        let rooms: Vec<String> =
+            self.inner.lock().await.state.rooms.values().filter(|room| room.has_outgoing()).map(|room| room.room_id.clone()).collect();
         for room_id in rooms {
-            if self.flush_texts(&room_id).await {
+            if self.flush_texts(&room_id).await && self.flush_uploads(&room_id).await {
                 self.flush_changes(&room_id).await;
             }
         }
@@ -205,7 +208,13 @@ impl Client {
             .values()
             .filter_map(|room| room.outbox.iter().find(|outgoing| !outgoing.failed()).map(|outgoing| outgoing.retry_at_ms));
         let changes = inner.state.rooms.values().filter_map(Self::change_retry_ms);
-        texts.chain(changes).min()
+        let uploads = inner
+            .state
+            .rooms
+            .values()
+            .flat_map(|room| room.media.transfers.values())
+            .filter(|transfer| transfer.state == TransferState::Uploading);
+        texts.chain(changes).chain(uploads.map(|transfer| transfer.retry_at_ms)).min()
     }
 
     /// Sends a failed or postponed message again, now.
@@ -227,7 +236,9 @@ impl Client {
     /// Takes a message out of the outbox without sending it.
     pub async fn discard_message(&self, room_id: &str, message_id: &str) -> Result<(), SdkError> {
         let mut inner = self.inner.lock().await;
-        inner.room_mut(room_id)?.outbox.retain(|outgoing| outgoing.message.id != message_id);
+        let room = inner.room_mut(room_id)?;
+        room.outbox.retain(|outgoing| outgoing.message.id != message_id);
+        room.media.transfers.retain(|_, transfer| transfer.message_id != message_id);
         self.persist(&inner);
         Ok(())
     }
@@ -276,6 +287,30 @@ impl Client {
         let message = outgoing.message.clone();
         self.persist(&inner);
         self.host.on_event(ClientEvent::Outgoing { message });
+    }
+}
+
+/// An attachment of this person on its way out, from its first chunk.
+fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
+    Transfer {
+        message_id: message.id.clone(),
+        sender: message.sender_device_id.clone(),
+        total: attachment.chunks(),
+        done: Default::default(),
+        state: TransferState::Uploading,
+        sha256: attachment.sha256.clone(),
+        size: attachment.size,
+        attempts: 0,
+        retry_at_ms: 0,
+    }
+}
+
+impl crate::room_state::RoomState {
+    /// True when texts, chunks or changes of this person wait to go here.
+    pub fn has_outgoing(&self) -> bool {
+        !self.outbox.is_empty()
+            || !self.changes.is_empty()
+            || self.media.transfers.values().any(|transfer| transfer.state == TransferState::Uploading)
     }
 }
 

@@ -63,6 +63,11 @@ pub fn format_of(bytes: &[u8]) -> Option<PhotoFormat> {
     webp.then_some(PhotoFormat::Webp)
 }
 
+/// True for a JPEG, PNG or WebP image, read from its first bytes.
+pub fn is_image(bytes: &[u8]) -> bool {
+    format_of(bytes).is_some()
+}
+
 /// Bounds the image of a photo: empty for a removal, else a JPEG, PNG or WebP of 64 KB at most.
 pub fn check_image(bytes: &[u8]) -> Result<(), PhotoError> {
     if bytes.len() > PHOTO_MAX_BYTES {

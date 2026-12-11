@@ -14,8 +14,10 @@ use crate::time::now_secs;
 const SEND_ATTEMPTS: usize = 3;
 
 /// What an agent may not send: a text shaped like a key. People send what they choose.
-pub(crate) fn check_sendable(kind: DeviceKind, text: &str) -> Result<(), SdkError> {
-    if text.is_empty() {
+/// A message needs text unless it carries attachments, whose caption may be empty. Blank text
+/// counts as none; text with words goes as written, spaces and line breaks included.
+pub(crate) fn check_sendable(kind: DeviceKind, text: &str, attachments: bool) -> Result<(), SdkError> {
+    if text.trim().is_empty() && !attachments {
         return Err(SdkError::Invalid("a message needs text".into()));
     }
     match (kind, key_shaped(text)) {
@@ -90,9 +92,11 @@ mod tests {
     #[test]
     fn an_agent_cannot_send_a_key_even_split_by_a_zero_width_space() {
         let split = "here ghp_8RtZq2Lk3Vb\u{200B}N9wXyP4mC7dJ1sF6hG0aTuE5o";
-        assert!(matches!(check_sendable(DeviceKind::Agent, split), Err(SdkError::SecretShaped(rule)) if rule == "github-pat"));
-        assert!(check_sendable(DeviceKind::Human, split).is_ok());
-        assert!(check_sendable(DeviceKind::Agent, "The OCR pass is done.").is_ok());
-        assert!(check_sendable(DeviceKind::Agent, "").is_err());
+        assert!(matches!(check_sendable(DeviceKind::Agent, split, false), Err(SdkError::SecretShaped(rule)) if rule == "github-pat"));
+        assert!(check_sendable(DeviceKind::Human, split, false).is_ok());
+        assert!(check_sendable(DeviceKind::Agent, "The OCR pass is done.", false).is_ok());
+        assert!(check_sendable(DeviceKind::Agent, "", false).is_err());
+        assert!(check_sendable(DeviceKind::Human, " \n ", false).is_err(), "blank text is no text");
+        assert!(check_sendable(DeviceKind::Human, "", true).is_ok(), "a photo needs no caption");
     }
 }

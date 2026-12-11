@@ -9,11 +9,23 @@ use crate::client::Inner;
 use crate::commits::own_commit;
 use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
+use crate::media_receive::ReceivedChunk;
 use crate::mls::{Incoming, ReviewedCommit};
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
 pub enum Action {
+    /// Keeps a received chunk in the media store (`media_receive.rs`).
+    StoreChunk(ReceivedChunk),
+    /// Keeps the thumbnail a received attachment carried.
+    KeepThumbnail {
+        id: String,
+        bytes: Vec<u8>,
+    },
+    /// Drops the bytes of attachments deleted for everyone.
+    ForgetMedia {
+        ids: Vec<String>,
+    },
     Approve {
         room_id: String,
         request_id: String,

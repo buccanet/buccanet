@@ -13,6 +13,7 @@ use crate::changes::Change;
 use crate::client::Inner;
 use crate::events::{ChatMessage, ClientEvent, Quote};
 use crate::handover::on_handover;
+use crate::media::{AttachmentView, TransferState};
 use crate::processing::{Action, Outcome, author, on_leaving, reconcile};
 use crate::profiles;
 use crate::room_state::RoomState;
@@ -29,6 +30,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
         Envelope::Photo(photo) => inner.on_photo(room_id, photo),
         Envelope::Text(text) => on_text(inner, Posted { room_id, seq, sender }, text),
+        Envelope::Chunk(chunk) => inner.on_chunk(room_id, &sender, chunk),
         Envelope::Edit(_) | Envelope::Deletion(_) | Envelope::Reaction(_) | Envelope::Pin(_) => {
             on_change(inner, Posted { room_id, seq, sender }, envelope)
         }
@@ -59,6 +61,7 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         available: false,
         deleted: false,
     });
+    let attachments = text.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Downloading)).collect();
     let message = ChatMessage {
         room_id: posted.room_id.into(),
         id: room.free_message_id(text.id, posted.seq),
@@ -72,11 +75,14 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         mentions,
         reply_to,
         forwarded: text.forwarded,
+        attachments,
         ..ChatMessage::default()
     };
     room.store_message(message.clone());
+    let actions = inner.expect_attachments(posted.room_id, &message.id, &message.sender_device_id, &text.attachments);
+    let Some(room) = inner.state.rooms.get(posted.room_id) else { return Outcome::default() };
     let shown = room.view(&message, room.reached());
-    let mut outcome = Outcome::event(ClientEvent::Message { message: shown });
+    let mut outcome = Outcome { events: vec![ClientEvent::Message { message: shown }], actions };
     outcome.events.extend(inner.adopt_orphans(posted.room_id, &message.id).events);
     outcome
 }

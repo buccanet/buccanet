@@ -318,5 +318,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         changes: Vec::new(),
         marks: Default::default(),
         prefs: Default::default(),
+        media: Default::default(),
     })
 }

@@ -51,8 +51,7 @@ impl Client {
     /// Gives a message of this person a new text, within 15 minutes of writing it. A text still in
     /// the outbox changes in place.
     pub async fn edit_message(&self, room_id: &str, message_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        let text = text.trim();
-        if text.is_empty() {
+        if text.trim().is_empty() {
             return Err(SdkError::Invalid("an edit needs text".into()));
         }
         if let Some(message) = self.edit_waiting(room_id, message_id, text).await? {
@@ -159,7 +158,7 @@ impl Client {
         };
         let mut sent = Vec::new();
         for to in to_rooms {
-            sent.push(self.queue_composed(to, &text, Compose { reply_to: None, forwarded: true }).await?);
+            sent.push(self.queue_composed(to, &text, Compose { forwarded: true, ..Compose::default() }).await?);
         }
         Ok(sent)
     }
