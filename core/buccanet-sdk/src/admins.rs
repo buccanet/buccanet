@@ -13,6 +13,7 @@ use crate::commits::PendingCommit;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
 use crate::processing::Outcome;
+use crate::room_details::SettingsEdit;
 use crate::room_state::{OwnAdminKey, RoomState};
 
 fn crypto_error(error: impl std::fmt::Display) -> SdkError {
@@ -159,19 +160,19 @@ impl Client {
 
     /// Writes a room's policy and `listed` into its MLS group, its admins unchanged. The relay
     /// orders the commit as it orders a change of admins.
-    pub(crate) async fn commit_settings(&self, room_id: &str, listed: bool) -> Result<(), SdkError> {
-        let merged = self.retrying(|| self.commit_control(room_id, listed)).await?;
+    pub(crate) async fn commit_settings(&self, room_id: &str, edit: SettingsEdit) -> Result<(), SdkError> {
+        let merged = self.retrying(|| self.commit_control(room_id, edit)).await?;
         self.deliver(merged).await;
         self.follow_room(room_id).await
     }
 
-    async fn commit_control(&self, room_id: &str, listed: bool) -> Result<Outcome, SdkError> {
+    async fn commit_control(&self, room_id: &str, edit: SettingsEdit) -> Result<Outcome, SdkError> {
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         if !room.admin {
             return Err(SdkError::Invalid("only a room admin can change its settings".into()));
         }
-        let settings = room.settings_to_commit(listed);
+        let settings = room.settings_to_commit(edit);
         let (group_id, admins) = (room.group_id.clone(), room.admins.clone());
         let commit = inner.mls.set_control(&group_id, &admins, settings)?;
         let next_access_hash = access_hash(&inner.mls.pending_access(&group_id)?);
@@ -199,15 +200,10 @@ impl Client {
     async fn commit_owed_settings(&self, room_id: &str) -> Result<(), SdkError> {
         let merged = self
             .retrying(|| async {
-                let listed = {
-                    let inner = self.inner.lock().await;
-                    let room = inner.room(room_id)?;
-                    if !room.owes_settings() {
-                        return Ok(Outcome::default());
-                    }
-                    room.listed
-                };
-                self.commit_control(room_id, listed).await
+                if !self.inner.lock().await.room(room_id)?.owes_settings() {
+                    return Ok(Outcome::default());
+                }
+                self.commit_control(room_id, SettingsEdit::default()).await
             })
             .await?;
         self.deliver(merged).await;
@@ -256,6 +252,7 @@ mod tests {
             photo: None,
             silenced: false,
             own: false,
+            verified: false,
         };
         RoomState {
             admin: admins.contains(&"ada"),

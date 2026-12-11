@@ -12,6 +12,36 @@ use crate::api::RoomPolicy;
 pub struct RoomSettings {
     pub policy: RoomPolicy,
     pub listed: bool,
+    /// Only the room's admins write; members still react, vote and answer events.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub admins_only: bool,
+    /// Messages written while it is set disappear this many seconds after they were received;
+    /// 0 keeps them.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub disappearing_secs: u32,
+    /// The admin who lets someone in shares the room's latest messages with them; true unless an
+    /// admin turned it off.
+    #[serde(default = "shared", skip_serializing_if = "is_shared")]
+    pub share_history: bool,
+}
+
+fn is_zero(secs: &u32) -> bool {
+    *secs == 0
+}
+
+fn shared() -> bool {
+    true
+}
+
+fn is_shared(share: &bool) -> bool {
+    *share
+}
+
+impl RoomSettings {
+    /// A room's settings with nothing beyond its policy and listing.
+    pub fn new(policy: RoomPolicy, listed: bool) -> Self {
+        Self { policy, listed, admins_only: false, disappearing_secs: 0, share_history: true }
+    }
 }
 
 /// The extension's content. Groups made before the settings moved into MLS carry the admin list
@@ -53,7 +83,7 @@ mod tests {
     use super::*;
 
     fn settings() -> RoomSettings {
-        RoomSettings { policy: RoomPolicy { approval: false, max_members: 8, agent_burst: 3 }, listed: true }
+        RoomSettings::new(RoomPolicy { approval: false, max_members: 8, agent_burst: 3 }, true)
     }
 
     #[test]
@@ -65,6 +95,15 @@ mod tests {
             RoomControl::decode(&bytes).unwrap(),
             RoomControl { admins: vec!["ada".into(), "bob".into()], settings: Some(settings()) }
         );
+    }
+
+    #[test]
+    fn newer_settings_travel_only_when_set_and_older_forms_keep_their_defaults() {
+        let set = RoomSettings { admins_only: true, disappearing_secs: 86_400, share_history: false, ..settings() };
+        let bytes = RoomControl::encode(&["ada".into()], set).unwrap();
+        assert_eq!(RoomControl::decode(&bytes).unwrap().settings, Some(set));
+        let older = br#"{"admins":["ada"],"policy":{"approval":false,"maxMembers":8,"agentBurst":3},"listed":true}"#;
+        assert_eq!(RoomControl::decode(older).unwrap().settings, Some(settings()), "history is shared unless turned off");
     }
 
     #[test]

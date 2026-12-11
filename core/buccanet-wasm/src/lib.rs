@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 mod changes;
+mod gatherings;
 // The media store awaits browser promises, which exist only in WebAssembly.
 #[cfg(target_arch = "wasm32")]
 mod media;

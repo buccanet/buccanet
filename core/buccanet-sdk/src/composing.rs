@@ -1,0 +1,126 @@
+//! Writing a message: a text, a reply, a forward, attachments, a poll or an event, checked
+//! against the room's rules and saved in the outbox, which shows it at once and sends it.
+
+use buccanet_protocol::gathering::{EventInfo, Poll};
+use buccanet_protocol::media::Attachment;
+
+use crate::client::Client;
+use crate::error::SdkError;
+use crate::events::{ChatMessage, Delivery, Quote};
+use crate::gatherings::{EventView, PollView};
+use crate::media::{AttachmentView, Transfer, TransferState};
+use crate::mentions::mentioned;
+use crate::messaging::check_sendable;
+use crate::outbox::{Outgoing, new_message_id};
+use crate::time::now_iso;
+
+/// What a new text carries besides its words.
+#[derive(Debug, Clone, Default)]
+pub struct Compose {
+    /// The id of the message it answers.
+    pub reply_to: Option<String>,
+    pub forwarded: bool,
+    /// Attachments already in the media store.
+    pub attachments: Vec<Attachment>,
+    /// The text names every member; for room admins.
+    pub mentions_all: bool,
+    pub poll: Option<Poll>,
+    pub event: Option<EventInfo>,
+}
+
+impl Client {
+    /// Puts a text in the room's outbox and returns it at once as pending. The open stream sends
+    /// it; `Outgoing` events tell the app when the relay took it or refused it.
+    pub async fn queue_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
+        self.queue_composed(room_id, text, Compose::default()).await
+    }
+
+    /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
+    pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
+        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
+    }
+
+    pub(crate) async fn queue_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
+        let message = self.outgoing(room_id, text, compose).await?;
+        self.live.lock().expect("the live state lock").poke_outbox();
+        Ok(message)
+    }
+
+    /// Saves a new outgoing text and returns it.
+    pub(crate) async fn outgoing(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
+        check_sendable(self.kind(), text, !compose.attachments.is_empty())?;
+        let mut inner = self.inner.lock().await;
+        let me = inner.me();
+        let device_id = self.device_id();
+        let room = inner.room_mut(room_id)?;
+        if me.kind == buccanet_protocol::api::DeviceKind::Agent && !room.agent_may_send() {
+            return Err(SdkError::AgentBurst);
+        }
+        if !room.may_write(&device_id) {
+            return Err(SdkError::Invalid("only the room's admins write here".into()));
+        }
+        let mentions_all = (compose.mentions_all || names_everyone(text)) && room.is_admin(&device_id);
+        let reply_to = compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?;
+        let expires_at_ms = room.expiry_from(crate::time::now_ms());
+        let message = ChatMessage {
+            room_id: room_id.to_string(),
+            id: new_message_id(),
+            seq: 0,
+            mentions: mentioned(text, &room.members, &device_id),
+            sender_device_id: device_id,
+            author_name: me.name,
+            author_kind: me.kind,
+            text: text.to_string(),
+            at: now_iso(),
+            own: true,
+            shared: false,
+            unreadable: false,
+            delivery: Some(Delivery::Pending),
+            reply_to,
+            forwarded: compose.forwarded,
+            attachments: compose.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Uploading)).collect(),
+            mentions_all,
+            poll: compose.poll.as_ref().map(PollView::of),
+            event: compose.event.as_ref().map(EventView::of),
+            expires_at_ms,
+            ..ChatMessage::default()
+        };
+        for attachment in &compose.attachments {
+            room.media.transfers.insert(attachment.id.clone(), uploading(&message, attachment));
+        }
+        let (attachments, poll, event) = (compose.attachments, compose.poll, compose.event);
+        room.outbox.push(Outgoing { message: message.clone(), attachments, poll, event, attempts: 0, retry_at_ms: 0 });
+        room.draft = None;
+        self.persist(&inner);
+        Ok(message)
+    }
+}
+
+/// True when a text names everyone with `@all` or `@everyone`, as a word of its own.
+fn names_everyone(text: &str) -> bool {
+    text.split(|c: char| c.is_whitespace() || matches!(c, ',' | '.' | '!' | '?' | ':' | ';'))
+        .any(|word| word.eq_ignore_ascii_case("@all") || word.eq_ignore_ascii_case("@everyone"))
+}
+
+/// An attachment of this person on its way out, from its first chunk.
+fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
+    Transfer {
+        message_id: message.id.clone(),
+        sender: message.sender_device_id.clone(),
+        total: attachment.chunks(),
+        done: Default::default(),
+        state: TransferState::Uploading,
+        sha256: attachment.sha256.clone(),
+        size: attachment.size,
+        attempts: 0,
+        retry_at_ms: 0,
+    }
+}
+
+/// The quote of a message the room holds, for a reply to it.
+fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
+    let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
+    let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
+    let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
+    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false })
+}

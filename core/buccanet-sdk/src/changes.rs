@@ -5,12 +5,14 @@
 //! message waits for it.
 
 use buccanet_protocol::envelope::Envelope;
+use buccanet_protocol::gathering::{EventUpdate, PollClose, Rsvp, Vote};
 use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::mutation::{DELETE_WINDOW_MS, Deletion, EDIT_WINDOW_MS, Edit, PIN_MAX_MS, PINS_MAX, Pin, Reaction, WINDOW_GRACE_MS};
 use serde::{Deserialize, Serialize};
 
 use crate::client::Inner;
 use crate::events::{ChatMessage, ClientEvent};
+use crate::gatherings::{AnswerMark, fits_poll};
 use crate::marks::{Orphan, PinMark, ReactionMark};
 use crate::processing::Outcome;
 use crate::room_state::RoomState;
@@ -24,6 +26,10 @@ pub enum Change {
     Deletion(Deletion),
     Reaction(Reaction),
     Pin(Pin),
+    Vote(Vote),
+    PollClose(PollClose),
+    Rsvp(Rsvp),
+    EventUpdate(EventUpdate),
 }
 
 impl Change {
@@ -33,6 +39,10 @@ impl Change {
             Envelope::Deletion(deletion) => Some(Change::Deletion(deletion)),
             Envelope::Reaction(reaction) => Some(Change::Reaction(reaction)),
             Envelope::Pin(pin) => Some(Change::Pin(pin)),
+            Envelope::Vote(vote) => Some(Change::Vote(vote)),
+            Envelope::PollClose(close) => Some(Change::PollClose(close)),
+            Envelope::Rsvp(rsvp) => Some(Change::Rsvp(rsvp)),
+            Envelope::EventUpdate(update) => Some(Change::EventUpdate(update)),
             _ => None,
         }
     }
@@ -43,6 +53,10 @@ impl Change {
             Change::Deletion(deletion) => Envelope::Deletion(deletion),
             Change::Reaction(reaction) => Envelope::Reaction(reaction),
             Change::Pin(pin) => Envelope::Pin(pin),
+            Change::Vote(vote) => Envelope::Vote(vote),
+            Change::PollClose(close) => Envelope::PollClose(close),
+            Change::Rsvp(rsvp) => Envelope::Rsvp(rsvp),
+            Change::EventUpdate(update) => Envelope::EventUpdate(update),
         }
     }
 
@@ -52,6 +66,10 @@ impl Change {
             Change::Deletion(deletion) => &deletion.target,
             Change::Reaction(reaction) => &reaction.target,
             Change::Pin(pin) => &pin.target,
+            Change::Vote(vote) => &vote.target,
+            Change::PollClose(close) => &close.target,
+            Change::Rsvp(rsvp) => &rsvp.target,
+            Change::EventUpdate(update) => &update.target,
         }
     }
 
@@ -62,6 +80,10 @@ impl Change {
             Change::Deletion(_) => "deletion",
             Change::Reaction(_) => "reaction",
             Change::Pin(_) => "pin",
+            Change::Vote(_) => "vote",
+            Change::PollClose(_) => "poll close",
+            Change::Rsvp(_) => "answer",
+            Change::EventUpdate(_) => "event change",
         }
     }
 }
@@ -98,6 +120,13 @@ pub fn allowed(room: &RoomState, target: &ChatMessage, sender: &Sender, author_k
         Change::Deletion(deletion) => (author && within_window(&target.at, &deletion.at, DELETE_WINDOW_MS)) || moderator,
         Change::Reaction(_) => room.member(&sender.device_id).is_some(),
         Change::Pin(_) => moderator,
+        Change::Vote(vote) => {
+            let open = !room.marks.closed.contains(&target.id);
+            room.member(&sender.device_id).is_some() && open && target.poll.as_ref().is_some_and(|poll| fits_poll(poll, &vote.choices))
+        }
+        Change::PollClose(_) => author && target.poll.is_some(),
+        Change::Rsvp(_) => room.member(&sender.device_id).is_some() && target.event.is_some(),
+        Change::EventUpdate(_) => author && target.event.is_some(),
     }
 }
 
@@ -121,6 +150,23 @@ impl RoomState {
             Change::Pin(pin) => {
                 let until_ms = if pin.until_ms == 0 { 0 } else { pin.until_ms.min(now + PIN_MAX_MS) };
                 self.marks.pin(PinMark { message_id: target, until_ms, seq }, PINS_MAX, now);
+            }
+            Change::Vote(vote) => {
+                let mark = AnswerMark { choices: vote.choices, rsvp: None, seq, device_id: sender.device_id.clone(), own: sender.own };
+                self.marks.answer(&target, &sender.key, mark);
+            }
+            Change::Rsvp(rsvp) => {
+                let mark =
+                    AnswerMark { choices: Vec::new(), rsvp: Some(rsvp.answer), seq, device_id: sender.device_id.clone(), own: sender.own };
+                self.marks.answer(&target, &sender.key, mark);
+            }
+            Change::PollClose(_) => {
+                self.marks.closed.insert(target);
+            }
+            Change::EventUpdate(update) => {
+                if let Some(event) = self.message_mut(&target).and_then(|message| message.event.as_mut()) {
+                    event.info = update.event;
+                }
             }
         }
     }

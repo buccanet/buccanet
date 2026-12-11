@@ -15,6 +15,7 @@ pub mod crypto;
 pub mod devices;
 pub mod envelope;
 pub mod framing;
+pub mod gathering;
 pub mod handle;
 pub mod handover;
 pub mod join_seal;

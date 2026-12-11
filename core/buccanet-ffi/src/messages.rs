@@ -4,6 +4,7 @@
 
 use buccanet_sdk as sdk;
 
+use crate::gatherings::{EventView, PollView, SystemEvent};
 use crate::media::AttachmentView;
 use crate::types::DeviceKind;
 
@@ -42,6 +43,16 @@ pub struct ChatMessage {
     pub starred: bool,
     /// Photos, videos, voice messages or files; `text` is then their caption.
     pub attachments: Vec<AttachmentView>,
+    /// The text names every member.
+    pub mentions_all: bool,
+    pub poll: Option<PollView>,
+    pub event: Option<EventView>,
+    /// What happened to the room; such a message has no author.
+    pub system: Option<SystemEvent>,
+    /// When the message disappears, in milliseconds since the epoch.
+    pub expires_at_ms: Option<u64>,
+    /// A kind of message this version does not show; `text` holds its fallback.
+    pub unsupported: bool,
 }
 
 /// How far a message of this person got.
@@ -159,6 +170,12 @@ impl From<sdk::ChatMessage> for ChatMessage {
             pinned: m.pinned,
             starred: m.starred,
             attachments: m.attachments.into_iter().map(Into::into).collect(),
+            mentions_all: m.mentions_all,
+            poll: m.poll.map(Into::into),
+            event: m.event.map(Into::into),
+            system: m.system.map(Into::into),
+            expires_at_ms: m.expires_at_ms,
+            unsupported: m.unsupported,
         }
     }
 }
@@ -189,6 +206,12 @@ impl From<ChatMessage> for sdk::ChatMessage {
             pinned: m.pinned,
             starred: m.starred,
             attachments: m.attachments.into_iter().map(Into::into).collect(),
+            mentions_all: m.mentions_all,
+            poll: m.poll.map(Into::into),
+            event: m.event.map(Into::into),
+            system: m.system.map(Into::into),
+            expires_at_ms: m.expires_at_ms,
+            unsupported: m.unsupported,
         }
     }
 }

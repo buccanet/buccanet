@@ -262,6 +262,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         marks: Default::default(),
         prefs: Default::default(),
         media: Default::default(),
+        details: Default::default(),
     })
 }
 
@@ -287,7 +288,7 @@ mod tests {
     /// Bob makes a room of `kind` and lets Ada in; returns Bob's device and what Ada's Welcome brings her.
     fn let_in(ada: &mut Inner, kind: Option<&RoomKind>) -> (Inner, Outcome) {
         let bob = device("bob");
-        let settings = RoomSettings { policy: crate::room_state::tests::room().policy, listed: false };
+        let settings = RoomSettings::new(crate::room_state::tests::room().policy, false);
         bob.mls.create_group(GROUP, settings, kind).unwrap();
         let package = ada.mls.key_package().unwrap();
         let (_, welcome) = bob.mls.add_member(GROUP, &package, ExpectedJoiner { device_id: "ada", pinned_key: None }).unwrap();
@@ -324,7 +325,7 @@ mod tests {
         let (bob, joined) = let_in(&mut ada, Some(&kind));
         assert!(matches!(joined.events.as_slice(), [ClientEvent::JoinedRoom { .. }]));
         assert!(!introduces(&joined), "a message sealed in the Welcome's epoch would meet the promotion commit at the relay");
-        let settings = RoomSettings { policy: crate::room_state::tests::room().policy, listed: false };
+        let settings = RoomSettings::new(crate::room_state::tests::room().policy, false);
         let promotion = bob.mls.set_control(GROUP, &["bob".into(), "ada".into()], settings).unwrap();
         let body = LogBody::Message { kind: MessageKind::Commit, mls_message: promotion, next_access_hash: None };
         let promoted = apply_entry(&mut ada, "r", LogEntry { seq: 4, epoch: 1, body });

@@ -139,13 +139,16 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     let info = ada.room(&room).await.unwrap();
     assert_eq!(info.draft.as_deref(), Some("Half written,\n  with a second line"), "the draft comes back as written");
 
+    // What happened to the room shows among the messages: Bob joining comes first.
+    let texts =
+        |page: &buccanet_sdk::MessagePage| page.messages.iter().filter(|m| m.system.is_none()).map(|m| m.text.clone()).collect::<Vec<_>>();
     let newest = ada.messages_page(&room, None, 2).await.unwrap();
-    assert_eq!(newest.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 4", "Line 5"]);
+    assert_eq!(texts(&newest), ["Line 4", "Line 5"]);
     assert!(newest.more_before);
     let older = ada.messages_page(&room, Some(newest.messages[0].seq), 10).await.unwrap();
-    assert_eq!(older.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
-    assert!(!older.more_before);
-    let around = ada.message_window(&room, &older.messages[1].id, 1).await.unwrap().unwrap();
+    assert_eq!(texts(&older), ["Line 1", "Line 2", "Line 3"]);
+    assert!(older.messages[0].system.is_some() && !older.more_before, "Bob's arrival opens the history");
+    let around = ada.message_window(&room, &older.messages[2].id, 1).await.unwrap().unwrap();
     assert_eq!(around.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
 
     ada.queue_text(&room, "Sent at last").await.unwrap();

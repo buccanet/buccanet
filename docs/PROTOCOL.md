@@ -34,7 +34,7 @@ The plaintext of every application message is UTF-8 JSON:
 | type | body | use |
 | --- | --- | --- |
 | `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded`, `attachments` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
-| `room_meta` | `title` | the room name, sent by its creator |
+| `room_meta` | `title`, `description` | the room name and what it is for, from an admin |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
 | `history_share` | `sharedBy`, `title`, `rules`, `messages[]` | the last 50 messages (64 KB at most) sent by the admin who let someone in |
 | `profiles` | an array of `deviceId`, `name`, `kind`, `version`, `signature` | members' names and kinds, each signed by its own device: a member sends its own when it joins, and the admin who lets someone in passes every member's on |
@@ -47,8 +47,13 @@ The plaintext of every application message is UTF-8 JSON:
 | `reaction` | `target`, `emoji` | the sender's reaction to a message; an empty `emoji` takes it back |
 | `pin` | `target`, `untilMs` | a message pinned for every member until `untilMs`, or unpinned by 0 |
 | `chunk` | `attachment`, `index`, `bytes` | a piece of an attachment's bytes, from the member that sent it (below) |
+| `room_photo` | `bytes` | the room's photo from an admin, a JPEG, PNG or WebP of 64 KB at most; empty removes it |
+| `vote`, `poll_close` | `target`, `choices` / `target` | a member's answer to a poll, one per person and the latest winning; the poll closed by its author |
+| `rsvp`, `event_update` | `target`, `answer` / `target`, `event` | a member's answer to an event (`going`, `maybe`, `declined`, `none`); the event changed or cancelled by its author |
 
-Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone.
+Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone; a type people read carries `fallbackText` in its body, which clients that do not know the type show in its place, marked as needing a newer version.
+
+A text may carry `mentionsAll` (it names everyone, as `@all`; only a room admin's counts), a `poll` (`question`, 2 to 12 `options`, `multiple`) or an `event` (`title`, `startsAt`, `endsAt`, `location`, `description`, `cancelled`, instants in RFC 3339); its `text` then describes them for older clients.
 
 ### Message ids
 
@@ -77,6 +82,12 @@ Photos, videos, voice messages and files travel in the room's log like text, so 
 1. **Description.** A text's `attachments` (10 at most) each carry `id` (drawn as a message id), `kind` (`image`, `video`, `voice`, `audio` or `file`), `mime`, `name`, `size` (1 byte to 16 MB), `sha256`, and as they apply `width`, `height`, `durationMs`, a `waveform` of 64 points at most and a `thumbnail`, a JPEG, PNG or WebP of 8 KB at most. The text is the caption and may be empty.
 2. **Chunks.** After the text, its sender posts each attachment's bytes in order as `chunk` envelopes of 64 KB at most, with `clientMessageId` `<attachment>.<index>`, so a retry never posts a chunk twice. Chunks are quiet: they wake nobody.
 3. **Receiving.** A receiver takes a chunk only from the device that sent the attachment's description, once per index, joins the chunks once all arrived, and keeps the attachment when its size and SHA-256 match the description. A deletion for everyone drops the attachment's bytes on every device.
+
+### Room settings and what happened
+
+1. **Settings.** Beside the policy and listing, the group's control extension carries `adminsOnly` (only admins write; a receiver drops a text from another member), `disappearingSecs` (each message written while it is set leaves every device that long after the device received it; 0 keeps them) and `shareHistory` (false: the admin who lets someone in shares the title and rules alone). Each is written only when it differs from its default, so older clients read the same group.
+2. **What happened.** Clients show, among the messages and at their place in the log, the members who joined or left, admins added or removed, and changes of title, description, photo and settings, read from the group and from admins' envelopes. These notes are local, never sent, never unread and never shared with new members.
+3. **Safety numbers.** Two members compare 60 digits computed from the two devices' signing keys, the same on both sides; the person's devices share which members it checked as the `verified/<device>` setting.
 
 ### Photos
 

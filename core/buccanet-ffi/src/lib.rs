@@ -1,6 +1,7 @@
 //! The Buccanet SDK for Swift, Kotlin and C#. Same Rust core as the CLI and the web app.
 
 mod changes;
+mod gatherings;
 mod media;
 mod messages;
 mod notifications;

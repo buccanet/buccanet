@@ -48,7 +48,7 @@ mod tests {
     #[test]
     fn members_of_an_epoch_share_its_token_and_a_commit_announces_the_next_one() {
         let (ada, bob) = (engine("ada"), engine("bob"));
-        ada.create_group(b"room", RoomSettings { policy: RoomPolicy::default(), listed: false }, None).unwrap();
+        ada.create_group(b"room", RoomSettings::new(RoomPolicy::default(), false), None).unwrap();
         let first = ada.access(b"room").unwrap();
         let expected = ExpectedJoiner { device_id: "bob", pinned_key: None };
         let (_, welcome) = ada.add_member(b"room", &bob.key_package().unwrap(), expected).unwrap();

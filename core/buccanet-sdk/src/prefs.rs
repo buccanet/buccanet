@@ -35,6 +35,8 @@ pub enum Pref {
         message_id: String,
     },
     KeepArchived,
+    /// A member's device the person checked by its safety number.
+    Verified(String),
 }
 
 impl Pref {
@@ -50,6 +52,7 @@ impl Pref {
             Pref::Star { room_id, message_id } => format!("star/{room_id}/{message_id}"),
             Pref::Hidden { room_id, message_id } => format!("hidden/{room_id}/{message_id}"),
             Pref::KeepArchived => "setting/keepArchived".into(),
+            Pref::Verified(device) => format!("verified/{device}"),
         }
     }
 
@@ -67,6 +70,7 @@ impl Pref {
             ["star", room, message] => Pref::Star { room_id: owned(room), message_id: owned(message) },
             ["hidden", room, message] => Pref::Hidden { room_id: owned(room), message_id: owned(message) },
             ["setting", "keepArchived"] => Pref::KeepArchived,
+            ["verified", device] => Pref::Verified(owned(device)),
             _ => return None,
         })
     }
@@ -75,7 +79,12 @@ impl Pref {
     pub fn accepts(&self, value: &Value) -> bool {
         match self {
             Pref::RoomPinned(_) | Pref::RoomArchived(_) => value.is_null() || value.is_u64(),
-            Pref::RoomUnread(_) | Pref::RoomLocked(_) | Pref::Star { .. } | Pref::Hidden { .. } | Pref::KeepArchived => value.is_boolean(),
+            Pref::RoomUnread(_)
+            | Pref::RoomLocked(_)
+            | Pref::Star { .. }
+            | Pref::Hidden { .. }
+            | Pref::KeepArchived
+            | Pref::Verified(_) => value.is_boolean(),
             Pref::RoomLists(_) => value.as_array().is_some_and(|ids| ids.len() <= 64 && ids.iter().all(Value::is_string)),
             Pref::RoomNotifications(_) => serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
             Pref::List(_) => value.is_null() || value.as_str().is_some_and(|name| (1..=40).contains(&name.chars().count())),
@@ -122,6 +131,23 @@ impl Prefs {
     #[cfg(test)]
     pub fn value(&self, pref: &Pref) -> Option<&Value> {
         self.entries.get(&pref.key()).map(|entry| &entry.value)
+    }
+
+    /// The member devices the person checked.
+    pub fn verified(&self) -> BTreeSet<String> {
+        self.entries
+            .values()
+            .filter(|entry| entry.value.as_bool() == Some(true))
+            .filter_map(|entry| match Pref::parse(&entry.key) {
+                Some(Pref::Verified(device)) => Some(device),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Whether archived rooms stay archived when a message arrives.
+    pub fn keep_archived(&self) -> bool {
+        self.entries.get(&Pref::KeepArchived.key()).and_then(|entry| entry.value.as_bool()).unwrap_or(false)
     }
 
     /// The lists, by id, that are not deleted.

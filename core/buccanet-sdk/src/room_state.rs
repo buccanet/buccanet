@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use buccanet_protocol::api::{Access, AdminKey, DeviceKind, FORMER_DEFAULT_AGENT_BURST, NO_AGENT_BURST, ReadRoom, RoomPolicy};
-use buccanet_protocol::control::{RoomControl, RoomSettings};
+use buccanet_protocol::api::{Access, AdminKey, DeviceKind, ReadRoom, RoomPolicy};
+use buccanet_protocol::control::RoomControl;
 use buccanet_protocol::envelope::RoomRules;
 use buccanet_protocol::join_seal::JoinPayload;
 use buccanet_protocol::kind::RoomKind;
@@ -24,6 +24,8 @@ use crate::outbox::Outgoing;
 use crate::persons::KnownPersons;
 use crate::photos::Photos;
 use crate::profiles::Profiles;
+use crate::room_details::{RoomDetails, SettingsEdit};
+use crate::system::SystemEvent;
 
 /// This device's pseudonymous admin keys for one room.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,6 +161,9 @@ pub struct RoomState {
     /// How the bytes of the room's attachments move.
     #[serde(default)]
     pub media: MediaState,
+    /// The description, photo and settings its admins set.
+    #[serde(default)]
+    pub details: RoomDetails,
 }
 
 impl RoomState {
@@ -197,36 +202,29 @@ impl RoomState {
         self.kind = kind;
     }
 
-    pub fn settings(&self) -> RoomSettings {
-        RoomSettings { policy: self.policy, listed: self.listed }
-    }
-
-    /// The settings an admin commits with `listed`. A room still holding the agent burst every
-    /// room had by default until 10 December 2026 gets no limit, the default since.
-    pub fn settings_to_commit(&self, listed: bool) -> RoomSettings {
-        let lifted = self.policy.agent_burst == FORMER_DEFAULT_AGENT_BURST;
-        let agent_burst = if lifted { NO_AGENT_BURST } else { self.policy.agent_burst };
-        RoomSettings { policy: RoomPolicy { agent_burst, ..self.policy }, listed }
-    }
-
     /// True when this device administers the room and its group lacks the settings it would
     /// commit: a room made before the settings moved into the group, or one whose agent burst
     /// is the former default.
     pub fn owes_settings(&self) -> bool {
-        self.admin && (!self.settings_in_group || self.settings_to_commit(self.listed) != self.settings())
+        self.admin && (!self.settings_in_group || self.settings_to_commit(SettingsEdit::default()) != self.settings())
     }
 
     /// Takes the admins and settings the MLS group carries. A group made before the control has
     /// one admin, its creator, and keeps the relay's settings until an admin commits them.
-    pub fn adopt_control(&mut self, control: Option<RoomControl>, me: &str) {
+    /// Takes the admins and settings the group carries; returns the setting changes members see.
+    pub fn adopt_control(&mut self, control: Option<RoomControl>, me: &str) -> Vec<SystemEvent> {
         let (admins, settings) = match control {
             Some(control) => (control.admins, control.settings),
             None => (vec![self.admin_id.clone()], None),
         };
-        if let Some(settings) = settings {
-            self.policy = settings.policy;
-            self.listed = settings.listed;
-        }
+        let changes = match settings {
+            Some(settings) if self.settings_in_group => self.adopt_settings(settings),
+            Some(settings) => {
+                self.adopt_settings(settings);
+                Vec::new()
+            }
+            None => Vec::new(),
+        };
         self.settings_in_group = settings.is_some();
         self.admins = admins;
         self.admin = self.is_admin(me);
@@ -235,6 +233,7 @@ impl RoomState {
             self.admin_key = None;
             self.admin_key_unregistered = false;
         }
+        changes
     }
 
     /// Rebuilds the member list from the MLS tree. Names and kinds come from the members'
@@ -247,7 +246,8 @@ impl RoomState {
                 let device_id = leaf.device_id.clone();
                 let (admin, photo, own) = (self.is_admin(&device_id), photos.id_of(&device_id), persons.own.contains(&device_id));
                 let person_id = persons.by_device.get(&device_id).cloned();
-                let unverified = MemberInfo { admin, person_id, photo, own, ..MemberInfo::unverified(&device_id) };
+                let verified = persons.verified.contains(&device_id);
+                let unverified = MemberInfo { admin, person_id, photo, own, verified, ..MemberInfo::unverified(&device_id) };
                 match profiles.get(&device_id) {
                     Some(profile) => MemberInfo { name: profile.name.clone(), kind: profile.kind, ..unverified },
                     None => unverified,
@@ -284,6 +284,8 @@ impl RoomState {
 
 #[cfg(test)]
 pub mod tests {
+    use buccanet_protocol::api::{FORMER_DEFAULT_AGENT_BURST, NO_AGENT_BURST};
+
     use super::*;
 
     pub fn room() -> RoomState {
@@ -332,6 +334,7 @@ pub mod tests {
             marks: Marks::default(),
             prefs: RoomPrefs::default(),
             media: MediaState::default(),
+            details: RoomDetails::default(),
         }
     }
 
@@ -353,10 +356,10 @@ pub mod tests {
         room.settings_in_group = true;
         room.policy.agent_burst = FORMER_DEFAULT_AGENT_BURST;
         assert!(room.owes_settings());
-        assert_eq!(room.settings_to_commit(false).policy.agent_burst, NO_AGENT_BURST);
+        assert_eq!(room.settings_to_commit(SettingsEdit::default()).policy.agent_burst, NO_AGENT_BURST);
         room.policy.agent_burst = 12;
         assert!(!room.owes_settings());
-        assert_eq!(room.settings_to_commit(true).policy.agent_burst, 12);
+        assert_eq!(room.settings_to_commit(SettingsEdit { listed: Some(true), ..SettingsEdit::default() }).policy.agent_burst, 12);
         room.admin = false;
         room.policy.agent_burst = FORMER_DEFAULT_AGENT_BURST;
         assert!(!room.owes_settings());

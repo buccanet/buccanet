@@ -12,10 +12,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::client::Client;
+use crate::composing::Compose;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent};
 use crate::media_store::{MediaStore, media_key, part_key};
-use crate::outbox::{Compose, new_message_id, passing, retry_delay};
+use crate::outbox::{new_message_id, passing, retry_delay};
 use crate::time::now_ms;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,7 +192,7 @@ impl Client {
             }
             attachments.push(attachment);
         }
-        let compose = Compose { reply_to, forwarded: false, attachments };
+        let compose = Compose { reply_to, attachments, ..Compose::default() };
         self.queue_composed(room_id, caption, compose).await
     }
 

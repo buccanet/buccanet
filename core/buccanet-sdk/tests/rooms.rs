@@ -1,0 +1,124 @@
+//! What rooms hold beyond texts, on a real relay: settings only admins change, messages that
+//! disappear, polls and events, what happened shown among the messages, safety numbers and
+//! mentions of everyone. Start a local relay, then run
+//! `BUCCANET_TEST_RELAY=http://127.0.0.1:8758 cargo test -p buccanet-sdk --test rooms -- --ignored`.
+
+mod common;
+
+use buccanet_sdk::{
+    ChatMessage, Client, ClientEvent, DeviceKind, EventInfo, NotificationLevel, RoomPolicy, RsvpAnswer, SettingsEdit, SystemEvent,
+};
+use futures::channel::mpsc::UnboundedReceiver;
+
+use common::{device, first, running};
+
+async fn crew() -> (Client, UnboundedReceiver<ClientEvent>, Client, UnboundedReceiver<ClientEvent>, String) {
+    let ((ada, ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = bob.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    running(&ada);
+    running(&bob);
+    first(&mut bob_events, |event| matches!(event, ClientEvent::JoinedRoom { .. }).then_some(())).await;
+    (ada, ada_events, bob, bob_events, room)
+}
+
+async fn message_where(events: &mut UnboundedReceiver<ClientEvent>, check: impl Fn(&ChatMessage) -> bool) -> ChatMessage {
+    first(events, |event| match event {
+        ClientEvent::Message { message } | ClientEvent::MessageUpdated { message } | ClientEvent::Outgoing { message }
+            if check(&message) =>
+        {
+            Some(message)
+        }
+        _ => None,
+    })
+    .await
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn admins_set_who_writes_and_how_long_messages_last() {
+    let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
+    let edit = SettingsEdit { admins_only: Some(true), ..SettingsEdit::default() };
+    ada.set_room_settings(&room, edit).await.unwrap();
+    message_where(&mut bob_events, |message| message.system == Some(SystemEvent::AdminsOnly { on: true })).await;
+    assert!(!bob.room(&room).await.unwrap().may_write);
+    assert!(bob.queue_text(&room, "May I?").await.is_err(), "a member who is not an admin cannot write");
+
+    let edit = SettingsEdit { admins_only: Some(false), disappearing_secs: Some(2), ..SettingsEdit::default() };
+    ada.set_room_settings(&room, edit).await.unwrap();
+    message_where(&mut bob_events, |message| message.system == Some(SystemEvent::Disappearing { secs: 2 })).await;
+    let sent = ada.send_text(&room, "Gone soon").await.unwrap();
+    let held = message_where(&mut bob_events, |message| message.id == sent.id).await;
+    assert!(held.expires_at_ms.is_some(), "the message says when it disappears");
+    first(&mut bob_events, |event| match event {
+        ClientEvent::MessagesRemoved { ids, .. } if ids.contains(&sent.id) => Some(()),
+        _ => None,
+    })
+    .await;
+    assert!(bob.messages_page(&room, None, 50).await.unwrap().messages.iter().all(|message| message.id != sent.id));
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn polls_and_events_gather_one_answer_per_person() {
+    let (ada, mut ada_events, bob, mut bob_events, room) = crew().await;
+    let poll = ada.queue_poll(&room, "Which day?", vec!["Tuesday".into(), "Wednesday".into()], false).await.unwrap();
+    message_where(&mut bob_events, |message| message.id == poll.id && message.poll.is_some()).await;
+    bob.vote(&room, &poll.id, vec![1]).await.unwrap();
+    let counted =
+        message_where(&mut ada_events, |message| message.id == poll.id && message.poll.as_ref().is_some_and(|p| p.voters == 1)).await;
+    let options = counted.poll.unwrap().options;
+    assert_eq!((options[1].votes, options[1].voters.clone()), (1, vec!["Bob".to_string()]));
+    assert!(bob.vote(&room, &poll.id, vec![0, 1]).await.is_err(), "a poll of one answer takes one");
+    ada.close_poll(&room, &poll.id).await.unwrap();
+    message_where(&mut bob_events, |message| message.id == poll.id && message.poll.as_ref().is_some_and(|p| p.closed)).await;
+    assert!(bob.vote(&room, &poll.id, vec![0]).await.is_err(), "a closed poll takes no answer");
+
+    let info = EventInfo {
+        title: "Release party".into(),
+        starts_at: "2026-12-24T19:00:00Z".into(),
+        ends_at: None,
+        location: Some("Rooftop".into()),
+        description: None,
+        cancelled: false,
+    };
+    let event = ada.queue_event(&room, info).await.unwrap();
+    message_where(&mut bob_events, |message| message.id == event.id).await;
+    bob.rsvp(&room, &event.id, RsvpAnswer::Going).await.unwrap();
+    let answered =
+        message_where(&mut ada_events, |message| message.id == event.id && message.event.as_ref().is_some_and(|e| !e.going.is_empty()))
+            .await;
+    assert_eq!(answered.event.unwrap().going, vec!["Bob".to_string()]);
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_named() {
+    let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
+    ada.set_room_description(&room, "Weekly sync of the crew").await.unwrap();
+    message_where(&mut bob_events, |message| message.system == Some(SystemEvent::DescriptionChanged)).await;
+    assert_eq!(bob.room(&room).await.unwrap().description.as_deref(), Some("Weekly sync of the crew"));
+
+    let (eve, _eve_events) = device("Eve", DeviceKind::Human).await;
+    let pending = eve.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    message_where(
+        &mut bob_events,
+        |message| matches!(&message.system, Some(SystemEvent::MemberJoined { device_id, .. }) if *device_id == eve.device_id()),
+    )
+    .await;
+
+    let (ada_side, bob_side) = (ada.safety_number(&bob.device_id()).await.unwrap(), bob.safety_number(&ada.device_id()).await.unwrap());
+    assert_eq!(ada_side, bob_side, "both sides read the same number");
+    ada.set_verified(&bob.device_id(), true).await.unwrap();
+    assert!(ada.room(&room).await.unwrap().members.iter().any(|member| member.device_id == bob.device_id() && member.verified));
+
+    bob.set_room_notifications(&room, NotificationLevel::Mentions).await.unwrap();
+    let plain = ada.send_text(&room, "Lunch is ready").await.unwrap();
+    let plain = message_where(&mut bob_events, |message| message.id == plain.id).await;
+    assert!(!bob.notifies(&plain).await, "a room set to mentions stays quiet for other messages");
+    let all = ada.send_text(&room, "@all the build is green").await.unwrap();
+    let all = message_where(&mut bob_events, |message| message.id == all.id).await;
+    assert!(all.mentions_all && bob.notifies(&all).await, "an admin naming everyone reaches a room set to mentions");
+}

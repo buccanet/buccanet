@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::envelope::Author;
+use crate::gathering::{EventInfo, Poll};
 use crate::media::Attachment;
 use crate::mutation::ReplyTo;
 
@@ -31,6 +32,15 @@ pub struct TextMessage {
     /// Photos, videos, voice messages or files; `text` is then their caption, and may be empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<Attachment>,
+    /// The text names every member, as `@all`; only a room admin's counts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mentions_all: bool,
+    /// A poll the text asks; `text` repeats its question for older clients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub poll: Option<Poll>,
+    /// An event the text proposes; `text` describes it for older clients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<EventInfo>,
 }
 
 /// True for an id a sender may draw: 16 to 64 characters of the URL safe base64 alphabet.

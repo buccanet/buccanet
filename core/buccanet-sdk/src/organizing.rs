@@ -69,10 +69,13 @@ impl Inner {
         if let Pref::List(_) = pref {
             return Outcome::event(ClientEvent::ListsUpdated { lists: self.lists() });
         }
+        if let Pref::Verified(device) = &pref {
+            return self.mark_verified(device, value.as_bool().unwrap_or(false));
+        }
         let room_id = match &pref {
             Pref::RoomPinned(id) | Pref::RoomArchived(id) | Pref::RoomUnread(id) | Pref::RoomLocked(id) | Pref::RoomLists(id) => id,
             Pref::RoomNotifications(id) | Pref::Star { room_id: id, .. } | Pref::Hidden { room_id: id, .. } => id,
-            Pref::KeepArchived | Pref::List(_) => return Outcome::default(),
+            Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => return Outcome::default(),
         };
         let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
         match pref {
@@ -84,9 +87,21 @@ impl Inner {
             Pref::RoomNotifications(_) => room.notifications = serde_json::from_value(value.clone()).unwrap_or_default(),
             Pref::Star { message_id, .. } => return mark_star(room, &message_id, value.as_bool().unwrap_or(false)),
             Pref::Hidden { message_id, .. } => toggle(&mut room.marks.hidden, &message_id, value.as_bool().unwrap_or(false)),
-            Pref::KeepArchived | Pref::List(_) => {}
+            Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => {}
         }
         Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
+    }
+
+    /// Shows a member's device as checked, or not, in every room it is in.
+    fn mark_verified(&mut self, device: &str, verified: bool) -> Outcome {
+        let mut events = Vec::new();
+        for room in self.state.rooms.values_mut() {
+            if let Some(member) = room.members.iter_mut().find(|member| member.device_id == device) {
+                member.verified = verified;
+                events.push(ClientEvent::RoomUpdated { room: room.info() });
+            }
+        }
+        Outcome { events, actions: Vec::new() }
     }
 
     /// The person's lists, by name.
@@ -215,6 +230,11 @@ impl Client {
     /// Deletes a list; its rooms stay, out of it.
     pub async fn delete_list(&self, id: &str) -> Result<(), SdkError> {
         self.set_pref(Pref::List(id.into()), Value::Null).await
+    }
+
+    /// Whether archived rooms stay archived when a message arrives.
+    pub async fn keep_archived(&self) -> bool {
+        self.inner.lock().await.state.prefs.keep_archived()
     }
 
     pub async fn lists(&self) -> Vec<ChatList> {

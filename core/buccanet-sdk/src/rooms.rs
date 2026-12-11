@@ -18,6 +18,7 @@ use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
 use crate::history::build_share;
 use crate::processing::reconcile;
+use crate::room_details::SettingsEdit;
 use crate::room_state::{OwnAdminKey, RoomState};
 use crate::rules;
 use crate::time::now_secs;
@@ -46,7 +47,7 @@ impl Client {
         let info = self.register_room(title.clone(), policy, kind.as_ref(), presentation).await?;
         self.follow_room(&info.room_id).await?;
         if let Some(title) = &title {
-            self.send_envelope(&info.room_id, &Envelope::RoomMeta { title: title.clone() }).await?;
+            self.send_envelope(&info.room_id, &Envelope::RoomMeta { title: title.clone(), description: None }).await?;
         }
         self.announce_profile(&info.room_id).await?;
         self.announce_card(&info.room_id).await?;
@@ -71,7 +72,7 @@ impl Client {
         let mut group_id = vec![0u8; 16];
         rand::thread_rng().fill_bytes(&mut group_id);
         let mut inner = self.inner.lock().await;
-        inner.mls.create_group(&group_id, RoomSettings { policy, listed: false }, kind)?;
+        inner.mls.create_group(&group_id, RoomSettings::new(policy, false), kind)?;
         let (access, key) = (inner.mls.access(&group_id)?, new_admin_key()?);
         let body = CreateRoom { group_id: group_id.clone(), policy, admin: key.public(), access_hash: access_hash(&access), presentation };
         let created = self.relay.create_room(&body).await?;
@@ -134,10 +135,15 @@ impl Client {
         if title.is_empty() {
             return Err(SdkError::Invalid("a room needs a title".into()));
         }
-        if !self.inner.lock().await.room(room_id)?.admin {
+        let (admin, description) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            (room.admin, room.details.description.clone())
+        };
+        if !admin {
             return Err(SdkError::Invalid("only a room admin can rename it".into()));
         }
-        self.send_envelope(room_id, &Envelope::RoomMeta { title: title.clone() }).await?;
+        self.send_envelope(room_id, &Envelope::RoomMeta { title: title.clone(), description }).await?;
         self.updated(room_id, |room| room.title = Some(title)).await
     }
 
@@ -253,7 +259,7 @@ impl Client {
             (info, unlisted)
         };
         if unlisted {
-            self.commit_settings(room_id, false).await?;
+            self.commit_settings(room_id, SettingsEdit { listed: Some(false), ..SettingsEdit::default() }).await?;
             return self.room(room_id).await;
         }
         self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
@@ -319,5 +325,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         marks: Default::default(),
         prefs: Default::default(),
         media: Default::default(),
+        details: Default::default(),
     })
 }

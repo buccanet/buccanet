@@ -39,6 +39,7 @@ fn activity_line(activity: &Activity) -> String {
 pub fn describe(event: &ClientEvent) -> Option<String> {
     match event {
         ClientEvent::Message { .. }
+        | ClientEvent::MessagesRemoved { .. }
         | ClientEvent::Transfer { .. }
         | ClientEvent::Outgoing { .. }
         | ClientEvent::MessageUpdated { .. }

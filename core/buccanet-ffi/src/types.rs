@@ -63,6 +63,8 @@ pub struct MemberInfo {
     pub silenced: bool,
     /// A device of this person: this one or another on its roster.
     pub own: bool,
+    /// Checked by its safety number.
+    pub verified: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -104,6 +106,15 @@ pub struct RoomInfo {
     pub locked: bool,
     /// The ids of the person's lists the room belongs to.
     pub lists: Vec<String>,
+    pub description: Option<String>,
+    /// The id of the room's photo; `room_photo` returns its image.
+    pub photo: Option<String>,
+    /// Only admins write; show an explanation in place of the composer when `may_write` is false.
+    pub admins_only: bool,
+    /// Seconds after which new messages disappear; 0 keeps them.
+    pub disappearing_secs: u32,
+    pub share_history: bool,
+    pub may_write: bool,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -184,6 +195,11 @@ pub enum ClientEvent {
         done: u32,
         total: u32,
     },
+    /// Messages left the room by themselves, as disappearing messages do; drop them.
+    MessagesRemoved {
+        room_id: String,
+        ids: Vec<String>,
+    },
     /// The person's lists changed, here or on another of its devices.
     ListsUpdated {
         lists: Vec<crate::organizing::ChatList>,
@@ -252,6 +268,7 @@ impl From<sdk::MemberInfo> for MemberInfo {
             photo: m.photo,
             silenced: m.silenced,
             own: m.own,
+            verified: m.verified,
         }
     }
 }
@@ -281,6 +298,12 @@ impl From<sdk::RoomInfo> for RoomInfo {
             marked_unread: r.marked_unread,
             locked: r.locked,
             lists: r.lists,
+            description: r.description,
+            photo: r.photo,
+            admins_only: r.admins_only,
+            disappearing_secs: r.disappearing_secs,
+            share_history: r.share_history,
+            may_write: r.may_write,
         }
     }
 }
@@ -311,6 +334,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Transfer { room_id, message_id, attachment_id, done, total } => {
                 ClientEvent::Transfer { room_id, message_id, attachment_id, done, total }
             }
+            sdk::ClientEvent::MessagesRemoved { room_id, ids } => ClientEvent::MessagesRemoved { room_id, ids },
             sdk::ClientEvent::ListsUpdated { lists } => ClientEvent::ListsUpdated { lists: lists.into_iter().map(Into::into).collect() },
             sdk::ClientEvent::ChangeRefused { room_id, message_id, change, text, reason } => {
                 ClientEvent::ChangeRefused { room_id, message_id, change, text, reason }

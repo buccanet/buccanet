@@ -200,7 +200,7 @@ pub(crate) mod tests {
     fn admin() -> Inner {
         let mut ada = device("ada");
         let policy = crate::room_state::tests::room().policy;
-        ada.mls.create_group(GROUP, RoomSettings { policy, listed: false }, None).unwrap();
+        ada.mls.create_group(GROUP, RoomSettings::new(policy, false), None).unwrap();
         let room = RoomState {
             group_id: GROUP.to_vec(),
             admin: true,

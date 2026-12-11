@@ -242,6 +242,7 @@ impl App {
     pub async fn on_event(&mut self, event: ClientEvent) {
         match event {
             ClientEvent::Message { .. }
+            | ClientEvent::MessagesRemoved { .. }
             | ClientEvent::Outgoing { .. }
             | ClientEvent::Delivery { .. }
             | ClientEvent::MessageUpdated { .. } => self.reload().await,

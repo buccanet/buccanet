@@ -18,7 +18,7 @@ async fn a_member_reports_another_with_the_message_it_chose() {
     eve.sync().await.unwrap();
     eve.send_text(&room, "an offending text").await.unwrap();
     let seq = first(&mut ada_events, |event| match event {
-        ClientEvent::Message { message } if message.room_id == room => Some(message.seq),
+        ClientEvent::Message { message } if message.room_id == room && message.system.is_none() => Some(message.seq),
         _ => None,
     })
     .await;

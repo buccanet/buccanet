@@ -4,12 +4,17 @@ use buccanet_protocol::envelope::{Author, Envelope, HISTORY_SHARE_MAX_BYTES, HIS
 
 use crate::room_state::RoomState;
 
-/// The latest messages that fit the size cap, oldest first. Shared messages are not re-shared.
+/// The room's title and rules with its latest messages that fit the size cap, oldest first; no
+/// message when the room's admins turned history sharing off. Only members' own words go: shared
+/// messages are not re-shared, and what happened to the room, deleted or unreadable messages and
+/// those past their time stay out.
 pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
+    let share = room.details.share_history;
     let mut messages: Vec<SharedMessage> = room
-        .messages
-        .iter()
-        .filter(|message| !message.shared)
+        .visible()
+        .filter(|message| {
+            share && !message.shared && message.system.is_none() && !message.deleted && !message.unreadable && !message.unsupported
+        })
         .rev()
         .take(HISTORY_SHARE_MAX_MESSAGES)
         .map(|message| SharedMessage {

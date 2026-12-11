@@ -328,7 +328,7 @@ mod tests {
     }
 
     fn settings(listed: bool) -> RoomSettings {
-        RoomSettings { policy: RoomPolicy { approval: true, max_members: 8, agent_burst: 3 }, listed }
+        RoomSettings::new(RoomPolicy { approval: true, max_members: 8, agent_burst: 3 }, listed)
     }
 
     fn control(admins: &[&str], listed: bool) -> Option<RoomControl> {

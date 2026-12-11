@@ -30,6 +30,7 @@ impl Client {
         loop {
             let now = now_ms();
             self.beat_due_rooms(now).await;
+            self.expire_messages().await;
             let positions = self.tell_received(now).await;
             self.announce_expired(now);
             let next = {

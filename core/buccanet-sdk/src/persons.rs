@@ -71,6 +71,8 @@ fn crypto_error(error: impl std::fmt::Display) -> SdkError {
 pub struct KnownPersons {
     pub by_device: BTreeMap<String, String>,
     pub own: BTreeSet<String>,
+    /// Devices the person checked by their safety number.
+    pub verified: BTreeSet<String>,
 }
 
 /// Which person each device of `cards` belongs to.
@@ -139,7 +141,7 @@ impl Inner {
         if let Some(person_id) = self.own_person_id() {
             by_device.extend(own.iter().map(|device_id| (device_id.clone(), person_id.clone())));
         }
-        KnownPersons { by_device, own }
+        KnownPersons { by_device, own, verified: self.state.prefs.verified() }
     }
 
     /// This device and the other devices of its person.

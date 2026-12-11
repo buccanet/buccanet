@@ -182,6 +182,7 @@ mod tests {
             photo: None,
             silenced: false,
             own: false,
+            verified: false,
         }
     }
 

@@ -11,6 +11,7 @@ use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::media_receive::ReceivedChunk;
 use crate::mls::{Incoming, ReviewedCommit};
+use crate::system::member_changes;
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
@@ -264,12 +265,16 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let persons = inner.known_persons();
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
-    room.adopt_control(control, &me);
+    let before = room.members.clone();
+    let mut changes = room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
     room.reconcile_members(&leaves, &state.profiles, &persons, &state.photos);
-    let info = room.info();
+    changes.extend(member_changes(&before, &room.members));
+    let seq = room.last_seq;
+    let mut events: Vec<ClientEvent> = changes.into_iter().map(|change| ClientEvent::Message { message: room.note(seq, change) }).collect();
+    events.push(ClientEvent::RoomUpdated { room: room.info() });
     inner.forget_departed();
-    Outcome::event(ClientEvent::RoomUpdated { room: info })
+    Outcome { events, actions: Vec::new() }
 }
 
 /// A request was decided, by this device or another admin: it leaves the room's waiting list,

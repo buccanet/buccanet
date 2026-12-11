@@ -30,6 +30,8 @@ pub enum NotificationLevel {
     TenMinutes,
     Hourly,
     Off,
+    /// Only messages that name the person, name everyone or answer it.
+    Mentions,
 }
 
 impl From<sdk::NotificationLevel> for NotificationLevel {
@@ -39,6 +41,7 @@ impl From<sdk::NotificationLevel> for NotificationLevel {
             sdk::NotificationLevel::TenMinutes => NotificationLevel::TenMinutes,
             sdk::NotificationLevel::Hourly => NotificationLevel::Hourly,
             sdk::NotificationLevel::Off => NotificationLevel::Off,
+            sdk::NotificationLevel::Mentions => NotificationLevel::Mentions,
         }
     }
 }
@@ -50,6 +53,7 @@ impl From<NotificationLevel> for sdk::NotificationLevel {
             NotificationLevel::TenMinutes => sdk::NotificationLevel::TenMinutes,
             NotificationLevel::Hourly => sdk::NotificationLevel::Hourly,
             NotificationLevel::Off => sdk::NotificationLevel::Off,
+            NotificationLevel::Mentions => sdk::NotificationLevel::Mentions,
         }
     }
 }

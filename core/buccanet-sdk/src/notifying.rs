@@ -1,7 +1,8 @@
 //! Which messages notify the person: the one rule every app asks, so none repeats it. A message
 //! notifies unless this device or another device of the person wrote it, it lands in the
 //! person's devices room, its room is set to off, or the person silenced its author there. A room
-//! set to a cadence notifies at most once per interval. Silencing a member follows the person to
+//! set to a cadence notifies at most once per interval; one set to mentions notifies only for
+//! messages that name the person, name everyone or answer it. Silencing a member follows the person to
 //! all their devices.
 
 use buccanet_protocol::devices::DevicesMessage;
@@ -18,11 +19,14 @@ impl Inner {
     /// The seconds that must pass between two notifications of the message's room, or nothing
     /// when the message notifies nobody.
     fn notification_cadence(&self, message: &ChatMessage) -> Option<u64> {
-        if message.own {
+        if message.own || message.system.is_some() {
             return None;
         }
         let room = self.state.rooms.get(&message.room_id)?;
         if matches!(room.kind, Some(RoomKind::Devices { .. })) {
+            return None;
+        }
+        if room.notifications == NotificationLevel::Mentions && !names_person(room, message, &self.own_devices()) {
             return None;
         }
         let interval = room.notifications.interval()?;
@@ -34,6 +38,12 @@ impl Inner {
         }
         Some(if room.notifications == NotificationLevel::Every { 0 } else { u64::from(interval) })
     }
+}
+
+/// True when a message names the person, names everyone, or answers one of its messages.
+fn names_person(room: &RoomState, message: &ChatMessage, own: &std::collections::BTreeSet<String>) -> bool {
+    let answers_mine = message.reply_to.as_ref().is_some_and(|quote| room.messages.iter().any(|held| held.id == quote.id && held.own));
+    message.mentions_all || message.mentions.iter().any(|device_id| own.contains(device_id)) || answers_mine
 }
 
 /// Adds or removes a member among the silenced of a room.

@@ -12,10 +12,12 @@ use buccanet_protocol::profile::Profile;
 use crate::changes::Change;
 use crate::client::Inner;
 use crate::events::{ChatMessage, ClientEvent, Quote};
+use crate::gatherings::{EventView, PollView};
 use crate::handover::on_handover;
 use crate::media::{AttachmentView, TransferState};
 use crate::processing::{Action, Outcome, author, on_leaving, reconcile};
 use crate::profiles;
+use crate::room_details::on_room_meta;
 use crate::room_state::RoomState;
 use crate::rules;
 
@@ -29,11 +31,21 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Cards(cards) => on_cards(inner, room_id, cards),
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
         Envelope::Photo(photo) => inner.on_photo(room_id, photo),
-        Envelope::Text(text) => on_text(inner, Posted { room_id, seq, sender }, text),
+        Envelope::Text(text) => on_text(inner, Posted { room_id, seq, sender }, *text),
         Envelope::Chunk(chunk) => inner.on_chunk(room_id, &sender, chunk),
-        Envelope::Edit(_) | Envelope::Deletion(_) | Envelope::Reaction(_) | Envelope::Pin(_) => {
-            on_change(inner, Posted { room_id, seq, sender }, envelope)
-        }
+        Envelope::RoomMeta { .. } | Envelope::RoomPhoto { .. } => match inner.state.rooms.get_mut(room_id) {
+            Some(room) if room.is_admin(&sender) => on_room_meta(room, seq, envelope),
+            _ => Outcome::default(),
+        },
+        Envelope::Edit(_)
+        | Envelope::Deletion(_)
+        | Envelope::Reaction(_)
+        | Envelope::Pin(_)
+        | Envelope::Vote(_)
+        | Envelope::PollClose(_)
+        | Envelope::Rsvp(_)
+        | Envelope::EventUpdate(_) => on_change(inner, Posted { room_id, seq, sender }, envelope),
+        Envelope::Unknown { kind, fallback: Some(fallback) } => on_unsupported(inner, Posted { room_id, seq, sender }, &kind, fallback),
         other => on_room_content(inner, room_id, sender, other),
     }
 }
@@ -50,9 +62,11 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
     let author = author(inner, posted.room_id, &posted.sender);
     let own = inner.own_devices().contains(&posted.sender);
     let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
-    if !room.within_burst(author.kind) {
+    if !room.may_write(&posted.sender) || !room.within_burst(author.kind) {
         return Outcome::default();
     }
+    let mentions_all = text.mentions_all && room.is_admin(&posted.sender);
+    let expires_at_ms = room.expiry_from(crate::time::now_ms());
     let mentions = text.mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
     let reply_to = text.reply_to.map(|reply| Quote {
         id: reply.id,
@@ -76,6 +90,10 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         reply_to,
         forwarded: text.forwarded,
         attachments,
+        mentions_all,
+        poll: text.poll.as_ref().map(PollView::of),
+        event: text.event.as_ref().map(EventView::of),
+        expires_at_ms,
         ..ChatMessage::default()
     };
     room.store_message(message.clone());
@@ -85,6 +103,30 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
     let mut outcome = Outcome { events: vec![ClientEvent::Message { message: shown }], actions };
     outcome.events.extend(inner.adopt_orphans(posted.room_id, &message.id).events);
     outcome
+}
+
+/// A kind of message this version does not know, shown by the text its sender wrote for it.
+fn on_unsupported(inner: &mut Inner, posted: Posted, kind: &str, fallback: String) -> Outcome {
+    let author = author(inner, posted.room_id, &posted.sender);
+    let own = inner.own_devices().contains(&posted.sender);
+    let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
+    tracing::debug!("room {}: a {kind} shown by its fallback text", posted.room_id);
+    let message = ChatMessage {
+        room_id: posted.room_id.into(),
+        id: buccanet_protocol::message::log_message_id(posted.seq),
+        seq: posted.seq,
+        sender_device_id: posted.sender,
+        author_name: author.name,
+        author_kind: author.kind,
+        text: fallback,
+        at: crate::time::now_iso(),
+        own,
+        unsupported: true,
+        expires_at_ms: room.expiry_from(crate::time::now_ms()),
+        ..ChatMessage::default()
+    };
+    room.store_message(message.clone());
+    Outcome::event(ClientEvent::Message { message: room.view(&message, room.reached()) })
 }
 
 /// An edit, deletion, reaction or pin from a member (`changes.rs`).
@@ -108,10 +150,6 @@ fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: E
     let own = inner.own_devices();
     let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
     match envelope {
-        Envelope::RoomMeta { title } if room.is_admin(&sender) => {
-            room.title = Some(title);
-            Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
-        }
         Envelope::RoomRules(rules) if room.is_admin(&sender) && rules::replaces(room.rules.as_ref(), &rules) => {
             room.rules = Some(rules);
             Outcome::event(ClientEvent::RoomUpdated { room: room.info() })

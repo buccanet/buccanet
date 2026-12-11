@@ -7,19 +7,31 @@ fn text(text: &str, mentions: Vec<String>) -> TextMessage {
     let author = Author { name: "Ada".into(), kind: DeviceKind::Agent };
     let id = Some("Qk3x_9-aZ0bC1dE2fG3hI4".into());
     let at = "2026-11-23T00:00:00Z".into();
-    TextMessage { id, author, text: text.into(), at, mentions, reply_to: None, forwarded: false, attachments: Vec::new() }
+    TextMessage {
+        id,
+        author,
+        text: text.into(),
+        at,
+        mentions,
+        reply_to: None,
+        forwarded: false,
+        attachments: Vec::new(),
+        mentions_all: false,
+        poll: None,
+        event: None,
+    }
 }
 
 #[test]
 fn text_round_trips_and_unknown_types_are_tolerated() {
-    let text = Envelope::Text(text("hi @Bob", vec!["bob".into()]));
+    let text = Envelope::Text(Box::new(text("hi @Bob", vec!["bob".into()])));
     assert_eq!(Envelope::decode(&text.encode().unwrap()).unwrap(), text);
     let older = br#"{"v":1,"type":"text","body":{"author":{"name":"A","kind":"human"},"text":"hi","at":"x"}}"#;
     assert!(matches!(Envelope::decode(older).unwrap(), Envelope::Text(message) if message.mentions.is_empty() && message.id.is_none()));
     let bad_id = br#"{"v":1,"type":"text","body":{"id":"x y","author":{"name":"A","kind":"human"},"text":"hi","at":"x"}}"#;
     assert!(matches!(Envelope::decode(bad_id), Err(EnvelopeError::Invalid("message id"))));
     let future = br#"{"v":1,"type":"sticker","body":{"pack":"x"}}"#;
-    assert_eq!(Envelope::decode(future).unwrap(), Envelope::Unknown { kind: "sticker".into() });
+    assert_eq!(Envelope::decode(future).unwrap(), Envelope::Unknown { kind: "sticker".into(), fallback: None });
     assert!(Envelope::decode(br#"{"v":2,"type":"text","body":{}}"#).is_err());
 }
 
@@ -36,8 +48,16 @@ fn changes_to_a_message_round_trip_and_bound_their_fields() {
     assert!(Envelope::Reaction(Reaction { target: target.clone(), emoji: "lol".into() }).encode().is_err());
     assert!(Envelope::Edit(Edit { target, text: " ".into(), at: "x".into(), mentions: vec![] }).encode().is_err());
     let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Bob".into(), excerpt: "Earlier".into() };
-    let answer = Envelope::Text(TextMessage { reply_to: Some(reply), forwarded: true, ..text("Yes", vec![]) });
+    let answer = Envelope::Text(Box::new(TextMessage { reply_to: Some(reply), forwarded: true, ..text("Yes", vec![]) }));
     assert_eq!(Envelope::decode(&answer.encode().unwrap()).unwrap(), answer);
+}
+
+#[test]
+fn an_unknown_type_brings_its_fallback_text() {
+    let later = br#"{"v":1,"type":"sticker","body":{"pack":"x","fallbackText":"[sticker]"}}"#;
+    assert_eq!(Envelope::decode(later).unwrap(), Envelope::Unknown { kind: "sticker".into(), fallback: Some("[sticker]".into()) });
+    let meta = Envelope::RoomMeta { title: "Crew".into(), description: Some("Weekly sync".into()) };
+    assert_eq!(Envelope::decode(&meta.encode().unwrap()).unwrap(), meta);
 }
 
 #[test]
@@ -88,7 +108,7 @@ fn a_client_that_does_not_know_photos_skips_them() {
     let encoded = String::from_utf8(Envelope::Photo(photo).encode().unwrap()).unwrap();
     // An older client reads the padded envelope as a type it does not know.
     let older = encoded.replacen(r#""type":"photo""#, r#""type":"portrait""#, 1);
-    assert_eq!(Envelope::decode(older.as_bytes()).unwrap(), Envelope::Unknown { kind: "portrait".into() });
+    assert_eq!(Envelope::decode(older.as_bytes()).unwrap(), Envelope::Unknown { kind: "portrait".into(), fallback: None });
 }
 
 fn photo_of(envelope: &Envelope) -> Photo {
@@ -100,7 +120,7 @@ fn photo_of(envelope: &Envelope) -> Photo {
 
 #[test]
 fn oversized_fields_are_refused() {
-    let long = Envelope::Text(text(&"x".repeat(TEXT_MAX_CHARS + 1), vec![]));
+    let long = Envelope::Text(Box::new(text(&"x".repeat(TEXT_MAX_CHARS + 1), vec![])));
     assert!(long.encode().is_err());
     let raw = format!(r#"{{"v":1,"type":"room_meta","body":{{"title":"{}"}}}}"#, "t".repeat(TITLE_MAX_CHARS + 1));
     assert!(Envelope::decode(raw.as_bytes()).is_err());

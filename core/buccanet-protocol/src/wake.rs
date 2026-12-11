@@ -78,13 +78,16 @@ pub enum NotificationLevel {
     Hourly,
     /// No wake at all: the device keeps no handle in the room.
     Off,
+    /// Only messages that name the person, answer it or name everyone notify. The room still wakes
+    /// for every message so a phone can decrypt and choose; a generic Apple alert cannot.
+    Mentions,
 }
 
 impl NotificationLevel {
     /// The seconds a handle waits between two wakes, or nothing when the room never wakes.
     pub fn interval(self) -> Option<u32> {
         match self {
-            NotificationLevel::Every => Some(MIN_INTERVAL_SECS),
+            NotificationLevel::Every | NotificationLevel::Mentions => Some(MIN_INTERVAL_SECS),
             NotificationLevel::TenMinutes => Some(600),
             NotificationLevel::Hourly => Some(3600),
             NotificationLevel::Off => None,

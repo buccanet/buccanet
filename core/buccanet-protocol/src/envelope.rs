@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::api::{AdminKey, DeviceKind};
 use crate::devices::DevicesMessage;
+use crate::gathering::{EventUpdate, PollClose, Rsvp, Vote};
 use crate::handover::AdminHandover;
 use crate::media::{ATTACHMENTS_MAX, Chunk};
 use crate::message::{TextMessage, is_message_id};
@@ -22,6 +23,8 @@ pub const HISTORY_SHARE_MAX_MESSAGES: usize = 50;
 pub const TEXT_MAX_CHARS: usize = 16_000;
 /// Longest room title, in characters.
 pub const TITLE_MAX_CHARS: usize = 100;
+/// Longest room description, in characters.
+pub const DESCRIPTION_MAX_CHARS: usize = 500;
 /// Longest room rules, in characters.
 pub const RULES_MAX_CHARS: usize = 8_000;
 /// Most members a text names, as many as a room holds.
@@ -68,9 +71,15 @@ pub struct RoomRules {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Envelope {
-    Text(TextMessage),
+    Text(Box<TextMessage>),
+    /// The room's title, and its description when an admin wrote one.
     RoomMeta {
         title: String,
+        description: Option<String>,
+    },
+    /// The room's photo, from an admin; empty bytes remove it.
+    RoomPhoto {
+        bytes: Vec<u8>,
     },
     RoomRules(RoomRules),
     HistoryShare {
@@ -108,14 +117,31 @@ pub enum Envelope {
     Pin(Pin),
     /// A piece of an attachment's bytes, from the member that sent the attachment (`media.rs`).
     Chunk(Chunk),
+    /// A member's answer to a poll, and the poll closed by its author (`gathering.rs`).
+    Vote(Vote),
+    PollClose(PollClose),
+    /// A member's answer to an event, and the event changed by its author.
+    Rsvp(Rsvp),
+    EventUpdate(EventUpdate),
+    /// A type this client does not know; `fallback` is the `fallbackText` its sender wrote for
+    /// clients like this one, shown in its place.
     Unknown {
         kind: String,
+        fallback: Option<String>,
     },
 }
 
 #[derive(Serialize, Deserialize)]
 struct RoomMetaBody {
     title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    description: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct RoomPhotoBody {
+    #[serde(with = "crate::b64")]
+    bytes: Vec<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -164,6 +190,10 @@ impl Envelope {
             Envelope::Reaction(reaction) => (check_target(&reaction.target) && is_reaction(&reaction.emoji), "reaction"),
             Envelope::Pin(pin) => (check_target(&pin.target), "pin"),
             Envelope::Chunk(chunk) => (chunk.valid(), "chunk"),
+            Envelope::Vote(vote) => (vote.valid(), "vote"),
+            Envelope::PollClose(close) => (check_target(&close.target), "poll close"),
+            Envelope::Rsvp(rsvp) => (check_target(&rsvp.target), "rsvp"),
+            Envelope::EventUpdate(update) => (check_target(&update.target) && update.event.valid(), "event update"),
             _ => (true, ""),
         };
         if valid { Ok(()) } else { Err(EnvelopeError::Invalid(what)) }
@@ -173,10 +203,24 @@ impl Envelope {
     fn validate(&self) -> Result<(), EnvelopeError> {
         match self {
             Envelope::Text(message) => validate_text(message),
-            Envelope::Edit(_) | Envelope::Deletion(_) | Envelope::Reaction(_) | Envelope::Pin(_) | Envelope::Chunk(_) => {
-                self.validate_change()
+            Envelope::Edit(_)
+            | Envelope::Deletion(_)
+            | Envelope::Reaction(_)
+            | Envelope::Pin(_)
+            | Envelope::Chunk(_)
+            | Envelope::Vote(_)
+            | Envelope::PollClose(_)
+            | Envelope::Rsvp(_)
+            | Envelope::EventUpdate(_) => self.validate_change(),
+            Envelope::RoomMeta { title, description } => {
+                within(title, TITLE_MAX_CHARS, "title")?;
+                within(description.as_deref().unwrap_or_default(), DESCRIPTION_MAX_CHARS, "description")
             }
-            Envelope::RoomMeta { title } => within(title, TITLE_MAX_CHARS, "title"),
+            Envelope::RoomPhoto { bytes } => match photo::check_image(bytes) {
+                Err(photo::PhotoError::TooLarge) => Err(EnvelopeError::TooLong("photo")),
+                Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
+                Ok(()) => Ok(()),
+            },
             Envelope::RoomRules(rules) => within(&rules.text, RULES_MAX_CHARS, "rules"),
             Envelope::HistoryShare { title, rules, messages, .. } => {
                 within(title.as_deref().unwrap_or_default(), TITLE_MAX_CHARS, "title")?;
@@ -206,7 +250,12 @@ impl Envelope {
         self.validate()?;
         let (kind, body) = match self {
             Envelope::Text(message) => ("text", serde_json::to_value(message)?),
-            Envelope::RoomMeta { title } => ("room_meta", serde_json::to_value(RoomMetaBody { title: title.clone() })?),
+            Envelope::RoomMeta { title, description } => {
+                ("room_meta", serde_json::to_value(RoomMetaBody { title: title.clone(), description: description.clone() })?)
+            }
+            Envelope::RoomPhoto { bytes } => {
+                return Self::encode_padded("room_photo", serde_json::to_value(RoomPhotoBody { bytes: bytes.clone() })?);
+            }
             Envelope::RoomRules(rules) => ("room_rules", serde_json::to_value(rules)?),
             Envelope::HistoryShare { shared_by, title, rules, messages } => (
                 "history_share",
@@ -229,6 +278,10 @@ impl Envelope {
             Envelope::Reaction(reaction) => ("reaction", serde_json::to_value(reaction)?),
             Envelope::Pin(pin) => ("pin", serde_json::to_value(pin)?),
             Envelope::Chunk(chunk) => ("chunk", serde_json::to_value(chunk)?),
+            Envelope::Vote(vote) => ("vote", serde_json::to_value(vote)?),
+            Envelope::PollClose(close) => ("poll_close", serde_json::to_value(close)?),
+            Envelope::Rsvp(rsvp) => ("rsvp", serde_json::to_value(rsvp)?),
+            Envelope::EventUpdate(update) => ("event_update", serde_json::to_value(update)?),
             Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
         };
         let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
@@ -256,8 +309,12 @@ impl Envelope {
 
     fn from_raw(raw: RawEnvelope) -> Result<Envelope, EnvelopeError> {
         Ok(match raw.kind.as_str() {
-            "text" => Envelope::Text(serde_json::from_value(raw.body)?),
-            "room_meta" => Envelope::RoomMeta { title: serde_json::from_value::<RoomMetaBody>(raw.body)?.title },
+            "text" => Envelope::Text(Box::new(serde_json::from_value(raw.body)?)),
+            "room_meta" => {
+                let body: RoomMetaBody = serde_json::from_value(raw.body)?;
+                Envelope::RoomMeta { title: body.title, description: body.description }
+            }
+            "room_photo" => Envelope::RoomPhoto { bytes: serde_json::from_value::<RoomPhotoBody>(raw.body)?.bytes },
             "room_rules" => Envelope::RoomRules(serde_json::from_value(raw.body)?),
             "history_share" => {
                 let body: HistoryBody = serde_json::from_value(raw.body)?;
@@ -275,7 +332,14 @@ impl Envelope {
             "reaction" => Envelope::Reaction(serde_json::from_value(raw.body)?),
             "pin" => Envelope::Pin(serde_json::from_value(raw.body)?),
             "chunk" => Envelope::Chunk(serde_json::from_value(raw.body)?),
-            _ => Envelope::Unknown { kind: raw.kind },
+            "vote" => Envelope::Vote(serde_json::from_value(raw.body)?),
+            "poll_close" => Envelope::PollClose(serde_json::from_value(raw.body)?),
+            "rsvp" => Envelope::Rsvp(serde_json::from_value(raw.body)?),
+            "event_update" => Envelope::EventUpdate(serde_json::from_value(raw.body)?),
+            _ => {
+                let fallback = raw.body.get("fallbackText").and_then(Value::as_str).map(|text| text.chars().take(TEXT_MAX_CHARS).collect());
+                Envelope::Unknown { kind: raw.kind, fallback }
+            }
         })
     }
 }
@@ -296,6 +360,9 @@ fn validate_text(message: &TextMessage) -> Result<(), EnvelopeError> {
     }
     if message.attachments.iter().any(|attachment| !attachment.valid()) {
         return Err(EnvelopeError::Invalid("attachment"));
+    }
+    if message.poll.as_ref().is_some_and(|poll| !poll.valid()) || message.event.as_ref().is_some_and(|event| !event.valid()) {
+        return Err(EnvelopeError::Invalid("poll or event"));
     }
     within(&message.text, TEXT_MAX_CHARS, "text")
 }

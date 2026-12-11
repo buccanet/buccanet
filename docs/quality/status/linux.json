@@ -1,0 +1,440 @@
+[
+ {
+  "id": "001",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Colours come from data/style.css tokens built on libadwaita variables: accent for read ticks, unread badge and separator, error for failure and draft, dim for secondary text; Remove, Unlink and Decline use destructive-action."
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/40-dark-en.png",
+  "note": "Surfaces follow libadwaita (window, view, sidebar, dialogs) with bubble and separator tokens mixed from the view colours, no added shadows."
+ },
+ {
+  "id": "003",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "libadwaita type classes only: heading for names, body for text, caption and caption-heading for times, authors and separators, title-1 for the device code; they follow the system text size."
+ },
+ {
+  "id": "004",
+  "status": "done",
+  "proof": "buccanet-linux/data/style.css",
+  "note": "Spacing tokens --space-1 to --space-6 on the 4 px scale; every margin, padding and box spacing in the app comes from the stylesheet."
+ },
+ {
+  "id": "005",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "Radius tokens: bubbles 18, joined corners 6 inside a group, pill for badges and the jump button, circular avatars and send button."
+ },
+ {
+  "id": "006",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/04-joined.png",
+  "note": "Header actions, send, jump and ticks use symbolic icons with tooltips; Contacts and Devices stay text buttons in the sidebar footer."
+ },
+ {
+  "id": "007",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Messages carry no permanent controls except Retry and Discard on a failed one; People and Invite stay in the header as icon buttons."
+ },
+ {
+  "id": "008",
+  "status": "partial",
+  "proof": "",
+  "note": "libadwaita button sizes, no enlarged hit areas beyond them."
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "proof": "",
+  "note": "Toolkit alignment; the jump icon is centred in its button, no further optical corrections."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Room list without row separators; the unread separator line is low contrast."
+ },
+ {
+  "id": "011",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/40-dark-en.png",
+  "note": "Every token derives from libadwaita's dark palette; bubbles, field, badges and separators have their dark values."
+ },
+ {
+  "id": "012",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
+  "note": "The scheme follows the system through libadwaita for every widget at once."
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "proof": "",
+  "note": "No wallpaper or bubble colour customisation."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "proof": "",
+  "note": "No custom backgrounds."
+ },
+ {
+  "id": "015",
+  "status": "done",
+  "proof": "",
+  "note": "libadwaita pressed and hover states on every button and row."
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/25-failed-actions.png",
+  "note": "Pending, sent, delivered, read and failed are explicit message states; dialog buttons still lack a busy state."
+ },
+ {
+  "id": "017",
+  "status": "partial",
+  "proof": "",
+  "note": "The jump button fades in 150 ms; list insertions are not animated."
+ },
+ {
+  "id": "018",
+  "status": "done",
+  "proof": "",
+  "note": "libadwaita dialogs and revealers reverse from their current state."
+ },
+ {
+  "id": "019",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No haptics on a desktop."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/40-dark-en.png",
+  "note": "Flat surfaces, no gradients or nested cards."
+ },
+ {
+  "id": "025",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "Row: avatar, name, contextual time on the right, one line preview ellipsized, unread badge."
+ },
+ {
+  "id": "026",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "adw::Avatar with initials at a fixed size; a direct chat loads the other person's photo once into a cache and swaps it in without changing the row height."
+ },
+ {
+  "id": "027",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "Text previews on one line; the core carries only text messages, so there is no other type to mark."
+ },
+ {
+  "id": "028",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
+  "note": "Own messages read You: (Vous : in French), groups name the author's first name, direct chats name nobody; the prefix is capped in width."
+ },
+ {
+  "id": "029",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "Time today, Yesterday, weekday within a week, then a short date; rows are bound again at local midnight. Unit tested in src/ui/format.rs."
+ },
+ {
+  "id": "030",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "Badge from RoomInfo.unread, cleared once mark_read runs when the newest message is visible in the active window."
+ },
+ {
+  "id": "032",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
+  "note": "Order from rooms(); rows change in place by room id through a minimal splice, so the selection stays. No reorder animation."
+ },
+ {
+  "id": "038",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/17-multiline.png",
+  "note": "The draft replaces the preview as Draft: in the error colour; restored with its line breaks when the room opens again (19-draft-back.png)."
+ },
+ {
+  "id": "040",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/18-other-room.png",
+  "note": "The room list is a ListView updated in place, so its scroll position and selection survive every event and room change."
+ },
+ {
+  "id": "044",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/w1/ada-tail2.log",
+  "note": "set_typing is sent while the person writes (the other member's CLI logged typing) and others typing replace the header subtitle; I could not make another member type from the CLI, so the shown side is untested live."
+ },
+ {
+  "id": "049",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Consecutive messages of one author group: name once in groups, tighter spacing, joined corner; recomputed from the message list on every change. Unit tested."
+ },
+ {
+  "id": "051",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/08-crop.png",
+  "note": "Time and tick sit at the bubble's bottom end in a custom layout widget, on the last text line when it fits, on their own line otherwise."
+ },
+ {
+  "id": "052",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "The fit is measured on the Pango layout of the rendered text at the bubble's real width."
+ },
+ {
+  "id": "053",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/04-joined.png",
+  "note": "Day separators from local dates, merged across pages since rows are recomputed from the whole list. Unit tested."
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "proof": "",
+  "note": "The core does not put room events in the history, so no system rows exist."
+ },
+ {
+  "id": "055",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Unread separator frozen at the read position the room had when it opened; it goes when the person sends."
+ },
+ {
+  "id": "056",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/04-joined.png",
+  "note": "A room with unread messages opens with the separator at the top, others at the newest message. No search entry yet."
+ },
+ {
+  "id": "057",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/13-jump-count.png",
+  "note": "Floating button fades in when the reader leaves the bottom and takes them back."
+ },
+ {
+  "id": "058",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/13-jump-count.png",
+  "note": "New messages while reading older ones do not move the view and count on the jump button."
+ },
+ {
+  "id": "059",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/15-top.png",
+  "note": "Pages of 50 from messages_page; nearing the top reads the page before and GTK's list anchor keeps the viewport still."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "proof": "",
+  "note": "message_window is not used yet: no quote, search or notification leads to a message."
+ },
+ {
+  "id": "061",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "Composer is the conversation's bottom bar."
+ },
+ {
+  "id": "062",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
+  "note": "Placeholder names the room or the person (Message Wave one, Écrire dans Wave one)."
+ },
+ {
+  "id": "063",
+  "status": "missing",
+  "proof": "",
+  "note": "No voice messages in the core; the send button stays."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "Blank text cannot be sent and the app sends the text as written, but the core's queue_text trims leading and trailing whitespace."
+ },
+ {
+  "id": "065",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/23-restart.png",
+  "note": "TextView in a scrolled window that grows with its text up to 160 px, then scrolls."
+ },
+ {
+  "id": "066",
+  "status": "done",
+  "proof": "",
+  "note": "The field is only written when the room changes or a text leaves; events never refocus or rewrite it."
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "proof": "",
+  "note": "Opening a room on start or by an event does not take the focus; a room the person picks does."
+ },
+ {
+  "id": "068",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No on screen keyboard on the desktop."
+ },
+ {
+  "id": "069",
+  "status": "done",
+  "proof": "",
+  "note": "Enter while an input method has preedit text belongs to the input method."
+ },
+ {
+  "id": "070",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/23-restart.png",
+  "note": "set_draft after a 400 ms pause and on every room switch; the draft came back after the app was killed and restarted."
+ },
+ {
+  "id": "072",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "Bubble text is a selectable label with native copy."
+ },
+ {
+  "id": "073",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
+  "note": "URLs (linkify), emails and phone numbers become links without trailing punctuation. Unit tested in src/ui/conversation/links.rs."
+ },
+ {
+  "id": "077",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/09-offline.png",
+  "note": "queue_text shows the bubble at once with a clock; Outgoing swaps it in place by id."
+ },
+ {
+  "id": "078",
+  "status": "done",
+  "proof": "",
+  "note": "The field empties at once; a text the core cannot queue comes back to the field with a toast."
+ },
+ {
+  "id": "079",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "One ordered queue serves drafts and sends; rapid sends arrived in order."
+ },
+ {
+  "id": "080",
+  "status": "done",
+  "proof": "",
+  "note": "The core's message id makes retries idempotent; Enter on an empty field sends nothing."
+ },
+ {
+  "id": "081",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/09-offline.png",
+  "note": "Clock while pending."
+ },
+ {
+  "id": "082",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
+  "note": "One tick when sent, in a fixed size slot."
+ },
+ {
+  "id": "083",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/10-back-online.png",
+  "note": "Two grey ticks when delivered."
+ },
+ {
+  "id": "084",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/08-crop.png",
+  "note": "Two accent ticks when read, from Delivery events."
+ },
+ {
+  "id": "085",
+  "status": "done",
+  "proof": "",
+  "note": "Each bubble has its own state."
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "proof": "",
+  "note": "No message info view."
+ },
+ {
+  "id": "087",
+  "status": "missing",
+  "proof": "",
+  "note": "No privacy setting for read receipts or typing in the app."
+ },
+ {
+  "id": "088",
+  "status": "done",
+  "proof": "",
+  "note": "Ticks only rise: a late delivery never lowers a read tick. Unit tested."
+ },
+ {
+  "id": "089",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/25-failed-actions.png",
+  "note": "A refused message shows a red outline, Not sent with the reason as tooltip, Retry and Discard; network trouble keeps it pending under Offline."
+ },
+ {
+  "id": "090",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/10-back-online.png",
+  "note": "The core retries with backoff and resumes on reconnect: two messages written offline went out by themselves."
+ },
+ {
+  "id": "100",
+  "status": "done",
+  "proof": "",
+  "note": "delivery and failure are separate fields from the core; the bubble reads them, with no single status field."
+ },
+ {
+  "id": "282",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/09-offline.png",
+  "note": "The window draws rooms and messages from the saved state, then runs the stream; Offline shows under the app name."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/10-back-online.png",
+  "note": "Caught up by itself after the relay came back."
+ },
+ {
+  "id": "289",
+  "status": "done",
+  "proof": "",
+  "note": "Rooms and messages are gtk::ListView with recycled rows emptied and filled on bind."
+ },
+ {
+  "id": "290",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/15-top.png",
+  "note": "Pages added above keep the view through GTK's list anchor; a reader at the bottom stays pinned while rows settle."
+ },
+ {
+  "id": "295",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
+  "note": "gettext with po/fr.po; English is the source; plural forms through ngettext; date and time patterns are translatable."
+ }
+]

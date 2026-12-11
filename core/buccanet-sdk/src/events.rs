@@ -9,8 +9,10 @@ pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
 pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
+pub use crate::gatherings::{EventView, PollView};
 pub use crate::media::AttachmentView;
 pub use crate::organizing::ChatList;
+pub use crate::system::SystemEvent;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -31,6 +33,9 @@ pub struct MemberInfo {
     /// A device of this person: this one or another on its roster.
     #[serde(default)]
     pub own: bool,
+    /// The person checked this device by its safety number.
+    #[serde(default)]
+    pub verified: bool,
 }
 
 impl MemberInfo {
@@ -46,6 +51,7 @@ impl MemberInfo {
             photo: None,
             silenced: false,
             own: false,
+            verified: false,
         }
     }
 }
@@ -110,6 +116,24 @@ pub struct RoomInfo {
     /// The ids of the person's lists the room belongs to.
     #[serde(default)]
     pub lists: Vec<String>,
+    /// What its admins say the room is for.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// The id of the room's photo; `room_photo` returns its image.
+    #[serde(default)]
+    pub photo: Option<String>,
+    /// Only admins write; apps put an explanation in place of the composer when `may_write` is false.
+    #[serde(default)]
+    pub admins_only: bool,
+    /// Seconds after which new messages disappear; 0 keeps them.
+    #[serde(default)]
+    pub disappearing_secs: u32,
+    /// New members receive the latest messages.
+    #[serde(default)]
+    pub share_history: bool,
+    /// This device may write here.
+    #[serde(default)]
+    pub may_write: bool,
 }
 
 impl RoomInfo {
@@ -179,6 +203,25 @@ pub struct ChatMessage {
     /// Photos, videos, voice messages or files; `text` is then their caption.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<AttachmentView>,
+    /// The text names every member; only a room admin's counts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mentions_all: bool,
+    /// A poll, with its answers so far.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub poll: Option<PollView>,
+    /// An event, with its answers so far.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<EventView>,
+    /// What happened to the room, shown among its messages; such a message has no author.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub system: Option<SystemEvent>,
+    /// When the message disappears, in milliseconds since the epoch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_at_ms: Option<u64>,
+    /// A kind of message this version does not show; `text` holds what its sender wrote for
+    /// versions like this one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unsupported: bool,
 }
 
 impl Default for ChatMessage {
@@ -206,6 +249,12 @@ impl Default for ChatMessage {
             pinned: false,
             starred: false,
             attachments: Vec::new(),
+            mentions_all: false,
+            poll: None,
+            event: None,
+            system: None,
+            expires_at_ms: None,
+            unsupported: false,
         }
     }
 }
@@ -317,6 +366,9 @@ pub enum ClientEvent {
     /// An attachment's bytes moved: `done` of `total` chunks sent or received.
     #[serde(rename_all = "camelCase")]
     Transfer { room_id: String, message_id: String, attachment_id: String, done: u32, total: u32 },
+    /// Messages left the room by themselves, as disappearing messages do; apps drop them.
+    #[serde(rename_all = "camelCase")]
+    MessagesRemoved { room_id: String, ids: Vec<String> },
     /// The person's lists changed, here or on another of its devices.
     #[serde(rename_all = "camelCase")]
     ListsUpdated { lists: Vec<ChatList> },

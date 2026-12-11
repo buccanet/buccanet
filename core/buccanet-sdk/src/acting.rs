@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::changes::{Change, allowed};
 use crate::client::Client;
+use crate::composing::Compose;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent};
 use crate::mentions::mentioned;
-use crate::outbox::Compose;
 use crate::prefs::Pref;
 use crate::time::{now_iso, now_ms};
 

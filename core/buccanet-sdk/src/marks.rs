@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::changes::Change;
 use crate::delivery::Reached;
 use crate::events::{ChatMessage, Quote, ReactionCount};
+use crate::gatherings::AnswerMark;
 use crate::room_state::RoomState;
 use crate::time::now_ms;
 
@@ -60,6 +61,12 @@ pub struct Marks {
     pub hidden: BTreeSet<String>,
     #[serde(default)]
     pub orphans: Vec<Orphan>,
+    /// Message id to each person's answer to its poll or event.
+    #[serde(default)]
+    pub answers: BTreeMap<String, BTreeMap<String, AnswerMark>>,
+    /// Polls their authors closed.
+    #[serde(default)]
+    pub closed: BTreeSet<String>,
 }
 
 impl Marks {
@@ -94,9 +101,19 @@ impl Marks {
         self.pins.drain(..excess);
     }
 
+    /// Keeps a person's answer to a poll or event when it is later in the log than the one held.
+    pub fn answer(&mut self, message_id: &str, person: &str, mark: AnswerMark) {
+        let answers = self.answers.entry(message_id.to_string()).or_default();
+        if answers.get(person).is_some_and(|held| held.seq >= mark.seq) {
+            return;
+        }
+        answers.insert(person.to_string(), mark);
+    }
+
     /// Forgets what a deleted message carried.
     pub fn forget(&mut self, message_id: &str) {
         self.reactions.remove(message_id);
+        self.answers.remove(message_id);
         self.pins.retain(|pin| pin.message_id != message_id);
     }
 
@@ -141,11 +158,16 @@ impl RoomState {
             self.changes.iter().map(|outgoing| &outgoing.change).filter(|change| change.target() == view.id).collect();
         let mut reactions: Vec<ReactionMark> =
             self.marks.reactions.get(&view.id).map(|by| by.values().cloned().collect()).unwrap_or_default();
+        let mut answers: Vec<AnswerMark> = self.marks.answers.get(&view.id).map(|by| by.values().cloned().collect()).unwrap_or_default();
+        let mut closed = self.marks.closed.contains(&view.id);
         let now = now_ms();
         view.pinned = self.marks.live_pins(now).any(|pin| pin.message_id == view.id);
         for change in pending {
             overlay(&mut view, &mut reactions, change, now);
+            closed |= matches!(change, Change::PollClose(_));
+            overlay_answer(&mut answers, change);
         }
+        self.gather(&mut view, &answers, closed);
         view.reactions = if view.deleted { Vec::new() } else { counts(reactions.into_iter()) };
         view.starred = self.marks.starred.contains(&view.id);
         view.reply_to = view.reply_to.take().map(|quote| self.quote(quote));
@@ -168,9 +190,13 @@ impl RoomState {
         }
     }
 
-    /// The messages apps list: all but those this person deleted for itself.
-    pub fn visible(&self) -> impl Iterator<Item = &ChatMessage> {
-        self.messages.iter().filter(|message| !self.marks.hidden.contains(&message.id))
+    /// The messages apps list: all but those this person deleted for itself and those past their
+    /// time in a room where messages disappear.
+    pub fn visible(&self) -> impl DoubleEndedIterator<Item = &ChatMessage> {
+        let now = now_ms();
+        self.messages
+            .iter()
+            .filter(move |message| !self.marks.hidden.contains(&message.id) && message.expires_at_ms.is_none_or(|at| at > now))
     }
 }
 
@@ -186,7 +212,26 @@ fn overlay(view: &mut ChatMessage, reactions: &mut Vec<ReactionMark>, change: &C
             }
         }
         Change::Pin(pin) => view.pinned = pin.until_ms > now,
+        Change::EventUpdate(update) => {
+            if let Some(event) = view.event.as_mut() {
+                event.info = update.event.clone();
+            }
+        }
+        Change::Vote(_) | Change::PollClose(_) | Change::Rsvp(_) => {}
     }
+}
+
+/// Shows this person's answer that waits in the outbox in place of the one held.
+fn overlay_answer(answers: &mut Vec<AnswerMark>, change: &Change) {
+    let mine = match change {
+        Change::Vote(vote) => AnswerMark { choices: vote.choices.clone(), rsvp: None, seq: u64::MAX, device_id: String::new(), own: true },
+        Change::Rsvp(rsvp) => {
+            AnswerMark { choices: Vec::new(), rsvp: Some(rsvp.answer), seq: u64::MAX, device_id: String::new(), own: true }
+        }
+        _ => return,
+    };
+    answers.retain(|answer| !answer.own);
+    answers.push(mine);
 }
 
 #[cfg(test)]

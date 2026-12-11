@@ -5,6 +5,7 @@
 
 use buccanet_protocol::api::Accepted;
 use buccanet_protocol::envelope::{Author, Envelope};
+use buccanet_protocol::gathering::{EventInfo, Poll};
 use buccanet_protocol::media::Attachment;
 use buccanet_protocol::message::TextMessage;
 use buccanet_protocol::mutation::ReplyTo;
@@ -12,22 +13,11 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
+use crate::composing::Compose;
 use crate::error::SdkError;
-use crate::events::{ChatMessage, ClientEvent, Delivery, Quote};
-use crate::media::{AttachmentView, Transfer, TransferState};
-use crate::mentions::mentioned;
-use crate::messaging::check_sendable;
-use crate::time::{now_iso, now_ms};
-
-/// What a new text carries besides its words.
-#[derive(Debug, Clone, Default)]
-pub struct Compose {
-    /// The id of the message it answers.
-    pub reply_to: Option<String>,
-    pub forwarded: bool,
-    /// Attachments already in the media store.
-    pub attachments: Vec<Attachment>,
-}
+use crate::events::{ChatMessage, ClientEvent, Delivery};
+use crate::media::TransferState;
+use crate::time::now_ms;
 
 /// The first retry after a passing failure, doubled after each one up to the longest.
 const RETRY_FIRST_MS: u64 = 2_000;
@@ -41,6 +31,11 @@ pub struct Outgoing {
     /// The descriptions of the message's attachments, as they travel.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<Attachment>,
+    /// The poll or event the text carries, as it travels.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub poll: Option<Poll>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<EventInfo>,
     /// Passing failures so far, and when the next attempt may start, in ms since the epoch.
     #[serde(default)]
     pub attempts: u32,
@@ -60,7 +55,7 @@ impl Outgoing {
             author_name: quote.author_name.clone(),
             excerpt: quote.excerpt.clone(),
         });
-        Envelope::Text(TextMessage {
+        Envelope::Text(Box::new(TextMessage {
             id: Some(message.id.clone()),
             author: Author { name: message.author_name.clone(), kind: message.author_kind },
             text: message.text.clone(),
@@ -69,7 +64,10 @@ impl Outgoing {
             reply_to,
             forwarded: message.forwarded,
             attachments: self.attachments.clone(),
-        })
+            mentions_all: message.mentions_all,
+            poll: self.poll.clone(),
+            event: self.event.clone(),
+        }))
     }
 }
 
@@ -97,68 +95,12 @@ pub(crate) fn passing(error: &SdkError) -> bool {
 }
 
 impl Client {
-    /// Puts a text in the room's outbox and returns it at once as pending. The open stream sends
-    /// it; `Outgoing` events tell the app when the relay took it or refused it.
-    pub async fn queue_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        self.queue_composed(room_id, text, Compose::default()).await
-    }
-
-    /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
-    pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
-        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
-    }
-
-    pub(crate) async fn queue_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
-        let message = self.outgoing(room_id, text, compose).await?;
-        self.live.lock().expect("the live state lock").poke_outbox();
-        Ok(message)
-    }
-
-    /// Saves a new outgoing text and returns it.
-    async fn outgoing(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
-        check_sendable(self.kind(), text, !compose.attachments.is_empty())?;
-        let mut inner = self.inner.lock().await;
-        let me = inner.me();
-        let device_id = self.device_id();
-        let room = inner.room_mut(room_id)?;
-        if me.kind == buccanet_protocol::api::DeviceKind::Agent && !room.agent_may_send() {
-            return Err(SdkError::AgentBurst);
-        }
-        let reply_to = compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?;
-        let message = ChatMessage {
-            room_id: room_id.to_string(),
-            id: new_message_id(),
-            seq: 0,
-            mentions: mentioned(text, &room.members, &device_id),
-            sender_device_id: device_id,
-            author_name: me.name,
-            author_kind: me.kind,
-            text: text.to_string(),
-            at: now_iso(),
-            own: true,
-            shared: false,
-            unreadable: false,
-            delivery: Some(Delivery::Pending),
-            reply_to,
-            forwarded: compose.forwarded,
-            attachments: compose.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Uploading)).collect(),
-            ..ChatMessage::default()
-        };
-        for attachment in &compose.attachments {
-            room.media.transfers.insert(attachment.id.clone(), uploading(&message, attachment));
-        }
-        room.outbox.push(Outgoing { message: message.clone(), attachments: compose.attachments, attempts: 0, retry_at_ms: 0 });
-        room.draft = None;
-        self.persist(&inner);
-        Ok(message)
-    }
-
     /// Encrypts and posts a text, and returns it once the relay took it. For agents and the
     /// command line, which wait for the answer: a text the relay did not take leaves the outbox.
     pub async fn send_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
         let message = self.outgoing(room_id, text, Compose::default()).await?;
         let _sending = self.outbox_lock.lock().await;
-        let outgoing = Outgoing { message: message.clone(), attachments: Vec::new(), attempts: 0, retry_at_ms: 0 };
+        let outgoing = Outgoing { message: message.clone(), attachments: Vec::new(), poll: None, event: None, attempts: 0, retry_at_ms: 0 };
         let posted = self.post_outgoing(room_id, &outgoing).await;
         if posted.is_err() {
             self.discard_message(room_id, &message.id).await?;
@@ -290,21 +232,6 @@ impl Client {
     }
 }
 
-/// An attachment of this person on its way out, from its first chunk.
-fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
-    Transfer {
-        message_id: message.id.clone(),
-        sender: message.sender_device_id.clone(),
-        total: attachment.chunks(),
-        done: Default::default(),
-        state: TransferState::Uploading,
-        sha256: attachment.sha256.clone(),
-        size: attachment.size,
-        attempts: 0,
-        retry_at_ms: 0,
-    }
-}
-
 impl crate::room_state::RoomState {
     /// True when texts, chunks or changes of this person wait to go here.
     pub fn has_outgoing(&self) -> bool {
@@ -312,14 +239,6 @@ impl crate::room_state::RoomState {
             || !self.changes.is_empty()
             || self.media.transfers.values().any(|transfer| transfer.state == TransferState::Uploading)
     }
-}
-
-/// The quote of a message the room holds, for a reply to it.
-fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
-    let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
-    let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
-    let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
-    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false })
 }
 
 fn find<'a>(room: &'a mut crate::room_state::RoomState, message_id: &str) -> Result<&'a mut Outgoing, SdkError> {

@@ -84,7 +84,7 @@ impl Inner {
         let found: Vec<ReportedMessage> = room
             .messages
             .iter()
-            .filter(|message| seqs.contains(&message.seq) && !message.unreadable)
+            .filter(|message| seqs.contains(&message.seq) && !message.unreadable && message.system.is_none())
             .map(|message| ReportedMessage {
                 device_id: message.sender_device_id.clone(),
                 author: message.author_name.clone(),
@@ -160,6 +160,7 @@ mod tests {
             photo: None,
             silenced: false,
             own: false,
+            verified: false,
         };
         room.members = vec![eve];
         room.messages = vec![message(3, "first"), message(4, "second"), ChatMessage { unreadable: true, ..message(5, "") }];

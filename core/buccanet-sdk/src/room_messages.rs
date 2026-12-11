@@ -17,14 +17,14 @@ fn written_ms(message: &ChatMessage, now: u64) -> u64 {
 }
 
 impl RoomState {
-    /// Inserts in seq order, ignoring a seq already present. The newest message moves the room's
-    /// activity forward.
+    /// Inserts in seq order, after what holds the same seq, ignoring an id already present. The
+    /// newest message moves the room's activity forward.
     pub fn store_message(&mut self, message: ChatMessage) {
-        if self.messages.iter().any(|existing| existing.seq == message.seq) {
+        if self.messages.iter().any(|existing| existing.id == message.id) {
             return;
         }
         self.activity_ms = self.activity_ms.max(written_ms(&message, now_ms()));
-        let at = self.messages.partition_point(|existing| existing.seq < message.seq);
+        let at = self.messages.partition_point(|existing| existing.seq <= message.seq);
         self.messages.insert(at, message);
         if self.messages.len() > MESSAGES_KEPT {
             self.messages.remove(0);
@@ -105,7 +105,8 @@ mod tests {
         for seq in [3, 1, 2, 3] {
             room.store_message(message(seq, "2026-11-23T00:00:00Z"));
         }
-        assert_eq!(room.messages.iter().map(|m| m.seq).collect::<Vec<_>>(), vec![1, 2, 3]);
+        room.note(2, crate::system::SystemEvent::PhotoChanged);
+        assert_eq!(room.messages.iter().map(|m| m.seq).collect::<Vec<_>>(), vec![1, 2, 2, 3], "what happened at a seq follows its message");
     }
 
     #[test]

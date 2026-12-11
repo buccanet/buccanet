@@ -21,7 +21,7 @@ impl RoomState {
             read_seq: self.read_seq,
             peer: self.peer.clone(),
             devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
-            unread: self.visible().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
+            unread: self.visible().filter(|message| message.seq > self.read_seq && !message.own && message.system.is_none()).count() as u32,
             notifications: self.notifications,
             last_activity_ms,
             last_message: self.last_message(),
@@ -32,6 +32,12 @@ impl RoomState {
             marked_unread: self.prefs.marked_unread,
             locked: self.prefs.locked,
             lists: self.prefs.lists.clone(),
+            description: self.details.description.clone(),
+            photo: (!self.details.photo.is_empty()).then(|| buccanet_protocol::photo::content_id(&self.details.photo)),
+            admins_only: self.details.admins_only,
+            disappearing_secs: self.details.disappearing_secs,
+            share_history: self.details.share_history,
+            may_write: self.admin || !self.details.admins_only,
         }
     }
 
