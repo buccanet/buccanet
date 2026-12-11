@@ -147,6 +147,17 @@ pub fn format_message(message: &ChatMessage) -> String {
         kind_label(message.author_kind),
         text::indented(&message.text)
     );
+    let attached: Vec<String> = message
+        .attachments
+        .iter()
+        .map(|attachment| {
+            format!("{:?}{}", attachment.kind, attachment.name.as_ref().map(|name| format!(" {}", text::line(name))).unwrap_or_default())
+                .to_lowercase()
+        })
+        .collect();
+    if !attached.is_empty() {
+        line.push_str(&format!("\n  attached: {}", attached.join(", ")));
+    }
     if let Some(poll) = &message.poll {
         let options: Vec<String> =
             poll.options.iter().enumerate().map(|(n, option)| format!("{n}: {} ({})", option.text, option.votes)).collect();

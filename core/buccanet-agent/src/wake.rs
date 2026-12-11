@@ -25,6 +25,32 @@ pub struct Wake {
     /// This agent's device sent the message: an earlier answer, or its owner writing as it.
     #[serde(default)]
     pub from_you: bool,
+    /// What the message carries besides its text, such as `photo` or `file report.pdf`, a poll
+    /// or an event, so an agent knows a message with no text is not empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub carries: Vec<String>,
+}
+
+/// What a message carries besides its text, in a few words each.
+fn carried(message: &ChatMessage) -> Vec<String> {
+    let mut carries: Vec<String> = message
+        .attachments
+        .iter()
+        .map(|attachment| {
+            let kind = format!("{:?}", attachment.kind).to_lowercase();
+            match &attachment.name {
+                Some(name) => format!("{kind} {name}"),
+                None => kind,
+            }
+        })
+        .collect();
+    if let Some(poll) = &message.poll {
+        carries.push(format!("poll: {}", poll.question));
+    }
+    if let Some(event) = &message.event {
+        carries.push(format!("event: {} at {}", event.info.title, event.info.starts_at));
+    }
+    carries
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -35,16 +61,17 @@ pub struct Author {
     pub kind: DeviceKind,
 }
 
-/// A readable message from another member, not one shared from earlier history.
+/// A readable message from another member, not one shared from earlier history nor a note of
+/// what happened to the room.
 fn fresh(message: &ChatMessage) -> bool {
-    !message.own && !message.shared && !message.unreadable
+    !message.own && !message.shared && !message.unreadable && message.system.is_none()
 }
 
 /// Whether a message wakes the agent behind device `me`: a readable one from another member,
 /// and when it names members with `@`, only when it names this one. Messages not for it stay
 /// readable.
 pub fn wakes(message: &ChatMessage, me: &str) -> bool {
-    let for_me = message.mentions.is_empty() || message.mentions.iter().any(|id| id == me);
+    let for_me = message.mentions.is_empty() || message.mentions_all || message.mentions.iter().any(|id| id == me);
     fresh(message) && for_me
 }
 
@@ -60,8 +87,9 @@ impl Wake {
             text: Some(message.text.clone()),
             instructions: None,
             rules: None,
-            mentions_you: message.mentions.iter().any(|id| id == me),
+            mentions_you: message.mentions_all || message.mentions.iter().any(|id| id == me),
             from_you: message.own,
+            carries: carried(message),
         }
     }
 
@@ -76,13 +104,40 @@ impl Wake {
             rules: None,
             mentions_you: false,
             from_you: false,
+            carries: Vec::new(),
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use buccanet_sdk::{AttachmentKind, AttachmentView, SystemEvent, TransferState};
+
     use super::*;
+
+    #[test]
+    fn notes_wake_nobody_and_attachments_are_told() {
+        let note = ChatMessage { system: Some(SystemEvent::PhotoChanged), ..message("", &[], false) };
+        assert!(!wakes(&note, "me"), "what happened to the room wakes no agent");
+        let photo = AttachmentView {
+            id: "a".into(),
+            kind: AttachmentKind::Image,
+            mime: "image/jpeg".into(),
+            name: None,
+            size: 10,
+            width: None,
+            height: None,
+            duration_ms: None,
+            waveform: Vec::new(),
+            state: TransferState::Ready,
+            done: 1,
+            total: 1,
+        };
+        let sent = ChatMessage { attachments: vec![photo], mentions_all: true, ..message("", &["bob"], false) };
+        let wake = Wake::message(&sent, None, "me");
+        assert!(wakes(&sent, "me") && wake.mentions_you, "naming everyone names this agent");
+        assert_eq!(wake.carries, ["image"]);
+    }
 
     fn message(text: &str, mentions: &[&str], own: bool) -> ChatMessage {
         ChatMessage {

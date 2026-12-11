@@ -92,6 +92,9 @@ fn record(wake: &Wake, text_cap: usize) -> Value {
         "senderKind": author.kind,
         "text": body,
     });
+    if !wake.carries.is_empty() {
+        value["carries"] = json!(wake.carries.iter().map(|item| text::line(item)).collect::<Vec<_>>());
+    }
     for (flag, set) in [("truncated", truncated), ("mentionsYou", wake.mentions_you), ("fromYou", wake.from_you)] {
         if set {
             value[flag] = json!(true);
