@@ -735,7 +735,7 @@
   "id": "135",
   "status": "done",
   "proof": ".tmp/screens/g12-forwarded-album.png",
-  "note": "Forwarding the captioned album sent both photos with their caption, marked Forwarded, from core 2b44393. A message of another member whose attachments this phone does not hold yet shows Open its photos, videos and files first and holds the send (ForwardTest); the caption itself is forwarded as it stands."
+  "note": "Forwarding the captioned album sent both photos with their caption, marked Forwarded. While MessageActions.forwardNeedsDownload is true, Forward stays offered and the sheet says to open the attachments first and holds the send."
  },
  {
   "id": "136",
