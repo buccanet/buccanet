@@ -184,6 +184,7 @@ The relay counts each device's pace without learning which device acts. Once a d
 | Context | Bytes | Limit |
 | --- | --- | --- |
 | posting | `post`, 0, room id, 0, minute | 12 a minute in a listed room, 120 elsewhere |
+| posting the chunks of attachments | `media`, 0, room id, 0, minute | 960 a minute, in a room that is not listed; a post marked `media` spends here |
 | joining | `join`, 0, room id, 0, day | 3 a day |
 | creating | `create`, 0, day | 20 a day |
 | opening a mailbox | `mailbox`, 0, day | 3 a day |
@@ -191,7 +192,7 @@ The relay counts each device's pace without learning which device acts. Once a d
 | leaving a friend name | `handle`, 0, day | 5 a day |
 | claiming a friend name | `claim`, 0, day | 10 a day |
 
-A sealed message spends one presentation per started 16 KB. The relay accepts the current minute and its neighbours. A presentation for another day answers `401 credential_expired`; one that does not check out, such as one made for a limit the room no longer has, answers `403 presentation_refused`, and the client reads the room again.
+A sealed message spends one presentation per started 16 KB. A chunk of an attachment carries `media: true` and spends in the media context, which the relay publishes as `limits.media`; a relay that publishes none counts chunks in the posting context, and so does a listed room. The relay accepts the current minute and its neighbours. A presentation for another day answers `401 credential_expired`; one that does not check out, such as one made for a limit the room no longer has, answers `403 presentation_refused`, and the client reads the room again.
 
 ## The log
 

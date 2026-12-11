@@ -304,6 +304,7 @@ mod tests {
             letter: 10,
             handle: 5,
             handle_claim: 5,
+            media: 0,
         };
         ada.state.relay = Some(RelayKeys { certificate_key: Vec::new(), credential_key: Vec::new(), limits });
         let own = OwnRequest { room_id: "r".into(), request_id: "q".into(), secret: Vec::new() };

@@ -35,9 +35,10 @@ impl Client {
     /// relay already took answers with its seq.
     pub(crate) async fn send_envelope_as(&self, room_id: &str, envelope: &Envelope, client_message_id: &str) -> Result<Accepted, SdkError> {
         let plaintext = envelope.encode().map_err(|error| SdkError::Invalid(error.to_string()))?;
+        let chunk = matches!(envelope, Envelope::Chunk(_));
         let mut attempt = 1;
         loop {
-            let body = PostMessage { quiet: !envelope.wakes(), ..self.seal(room_id, &plaintext, client_message_id).await? };
+            let body = PostMessage { quiet: !envelope.wakes(), ..self.seal(room_id, &plaintext, client_message_id, chunk).await? };
             match self.relay.post_message(room_id, &body).await {
                 Err(error) if error.is_stale_epoch() && attempt < SEND_ATTEMPTS => {
                     attempt += 1;
@@ -57,22 +58,27 @@ impl Client {
     }
 
     /// Encrypts a plaintext for the room's current epoch, with the stale tag of the count of
-    /// messages this device sealed there and the presentations its size spends.
-    async fn seal(&self, room_id: &str, plaintext: &[u8], client_message_id: &str) -> Result<PostMessage, SdkError> {
-        let (mls_message, access, tag, limit, bytes_per) = {
+    /// messages this device sealed there and the presentations its size spends: in the room's
+    /// media pace for a chunk of an attachment, where the relay keeps one, else its posting pace.
+    async fn seal(&self, room_id: &str, plaintext: &[u8], client_message_id: &str, chunk: bool) -> Result<PostMessage, SdkError> {
+        let (mls_message, access, tag, (limit, media), bytes_per) = {
             let mut inner = self.inner.lock().await;
-            let bytes_per = inner.relay_keys()?.limits.bytes_per_presentation as usize;
+            let limits = inner.relay_keys()?.limits;
+            let bytes_per = limits.bytes_per_presentation as usize;
             let room = inner.room_mut(room_id)?;
             room.sealed += 1;
-            let (group_id, tag, limit) = (room.group_id.clone(), stale_tag(&room.member_secret, room.epoch, room.sealed), room.post_limit);
+            let media = chunk && limits.media > 0 && !room.listed;
+            let pace = if media { (limits.media, true) } else { (room.post_limit, false) };
+            let (group_id, tag) = (room.group_id.clone(), stale_tag(&room.member_secret, room.epoch, room.sealed));
             let access = room.access();
             let sealed = inner.mls.encrypt(&group_id, plaintext)?;
             self.persist(&inner);
-            (sealed, access, tag, limit, bytes_per)
+            (sealed, access, tag, pace, bytes_per)
         };
         let minute = now_secs() / 60;
         let count = mls_message.len().div_ceil(bytes_per).max(1);
-        let presentations = self.present(&context::post(room_id, minute), limit, count).await?;
+        let context = if media { context::media(room_id, minute) } else { context::post(room_id, minute) };
+        let presentations = self.present(&context, limit, count).await?;
         Ok(PostMessage {
             access,
             client_message_id: client_message_id.to_string(),
@@ -81,6 +87,7 @@ impl Client {
             minute,
             presentations,
             quiet: false,
+            media,
         })
     }
 }

@@ -12,6 +12,7 @@ use crate::delivery::Reached;
 use crate::events::{ChatMessage, Quote, ReactionCount};
 use crate::gatherings::AnswerMark;
 use crate::room_state::RoomState;
+use crate::system::SystemEvent;
 use crate::time::now_ms;
 
 /// Changes kept waiting for their message, at most.
@@ -171,9 +172,22 @@ impl RoomState {
         view.reactions = if view.deleted { Vec::new() } else { counts(reactions.into_iter()) };
         view.starred = self.marks.starred.contains(&view.id);
         view.reply_to = view.reply_to.take().map(|quote| self.quote(quote));
+        view.system = view.system.take().map(|event| self.named(event));
         view.attachments =
             if view.deleted { Vec::new() } else { view.attachments.iter().map(|attachment| self.media.view(attachment)).collect() };
         view
+    }
+
+    /// What happened, with each member named as the room knows it now: a note written when a
+    /// member joined, before its profile arrived, still names it once the profile is in.
+    fn named(&self, event: SystemEvent) -> SystemEvent {
+        let current = |device_id: &str, name: String| self.member(device_id).map_or(name, |member| member.name.clone());
+        match event {
+            SystemEvent::MemberJoined { name, device_id } => SystemEvent::MemberJoined { name: current(&device_id, name), device_id },
+            SystemEvent::AdminAdded { name, device_id } => SystemEvent::AdminAdded { name: current(&device_id, name), device_id },
+            SystemEvent::AdminRemoved { name, device_id } => SystemEvent::AdminRemoved { name: current(&device_id, name), device_id },
+            other => other,
+        }
     }
 
     /// A quote as this device knows its message now: edited, deleted, or as the reply carried it.

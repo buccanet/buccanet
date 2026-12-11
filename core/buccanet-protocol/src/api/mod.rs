@@ -139,6 +139,10 @@ pub struct PostMessage {
     /// leave it out.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub quiet: bool,
+    /// A chunk of an attachment: its presentations count in the room's media pace,
+    /// [`crate::api::relay::Limits::media`], in place of the posting pace.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub media: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

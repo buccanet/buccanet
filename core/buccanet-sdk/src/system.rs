@@ -67,6 +67,25 @@ impl RoomState {
     }
 }
 
+impl RoomState {
+    /// The notes about these members, as they show now, for apps to show again once a member's
+    /// name arrived.
+    pub fn notes_about(&self, device_ids: &[String]) -> Vec<ChatMessage> {
+        let about = |event: &SystemEvent| match event {
+            SystemEvent::MemberJoined { device_id, .. }
+            | SystemEvent::AdminAdded { device_id, .. }
+            | SystemEvent::AdminRemoved { device_id, .. } => device_ids.contains(device_id),
+            _ => false,
+        };
+        let reached = self.reached();
+        self.messages
+            .iter()
+            .filter(|message| message.system.as_ref().is_some_and(about))
+            .map(|message| self.view(message, reached))
+            .collect()
+    }
+}
+
 /// What changed between the member lists before and after a commit: who joined, who left, and
 /// whose admin role changed. Nothing when the list before was empty, as when this device joined.
 pub fn member_changes(before: &[MemberInfo], after: &[MemberInfo]) -> Vec<SystemEvent> {

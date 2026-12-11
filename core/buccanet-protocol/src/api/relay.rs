@@ -54,6 +54,10 @@ pub struct Limits {
     /// One time friend names a device claims per day.
     #[serde(default = "default_handle_claims")]
     pub handle_claim: u32,
+    /// Presentations per device and minute for the chunks of attachments in a room that is not
+    /// listed; 0 for a relay without a media pace, where chunks count in the posting pace.
+    #[serde(default)]
+    pub media: u32,
 }
 
 /// The limits of a relay that listed none, before mailboxes.

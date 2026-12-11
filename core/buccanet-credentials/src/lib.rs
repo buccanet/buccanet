@@ -222,6 +222,11 @@ pub mod context {
         format!("post\0{room_id}\0{minute}").into_bytes()
     }
 
+    /// Posting the chunks of attachments in a room during one minute.
+    pub fn media(room_id: &str, minute: u64) -> Vec<u8> {
+        format!("media\0{room_id}\0{minute}").into_bytes()
+    }
+
     /// Asking to join a room during one day.
     pub fn join(room_id: &str, day: u64) -> Vec<u8> {
         format!("join\0{room_id}\0{day}").into_bytes()

@@ -169,10 +169,14 @@ fn on_profiles(inner: &mut Inner, room_id: &str, incoming: Vec<Profile>) -> Outc
         Ok(leaves) => leaves,
         Err(error) => return Outcome::error(format!("room {room_id}: {error}")),
     };
+    let named: Vec<String> = incoming.iter().map(|profile| profile.device_id.clone()).collect();
     if !profiles::adopt(&inner.mls, &mut inner.state.profiles, &leaves, incoming) {
         return Outcome::default();
     }
     let mut outcome = reconcile(inner, room_id);
+    if let Some(room) = inner.state.rooms.get(room_id) {
+        outcome.events.extend(room.notes_about(&named).into_iter().map(|message| ClientEvent::MessageUpdated { message }));
+    }
     // The person's devices are named by the profiles they share in their devices room.
     if inner.devices_room().as_deref() == Some(room_id) {
         outcome.events.push(ClientEvent::DevicesUpdated { devices: inner.device_list() });
