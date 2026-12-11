@@ -1,8 +1,30 @@
 //! The history share a member sends after letting someone in (WhatsApp's model).
 
-use buccanet_protocol::envelope::{Author, Envelope, HISTORY_SHARE_MAX_BYTES, HISTORY_SHARE_MAX_MESSAGES, SharedMessage};
+use buccanet_protocol::envelope::{Author, Envelope, HISTORY_SHARE_MAX_BYTES, HISTORY_SHARE_MAX_MESSAGES, SharedMessage, TEXT_MAX_CHARS};
+use buccanet_protocol::media::AttachmentKind;
 
+use crate::events::ChatMessage;
+use crate::media::AttachmentView;
 use crate::room_state::RoomState;
+
+/// What a member joining later reads of a message: its text, with a line for each attachment it
+/// held. The bytes of attachments were sealed for the members of their time, so a share can only
+/// say what they were.
+fn shared_text(message: &ChatMessage) -> String {
+    let lines: Vec<String> = message.attachments.iter().map(attachment_line).collect();
+    let text = [lines, vec![message.text.clone()]].concat().into_iter().filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n");
+    if text.chars().count() > TEXT_MAX_CHARS { message.text.clone() } else { text }
+}
+
+fn attachment_line(attachment: &AttachmentView) -> String {
+    let duration = attachment.duration_ms.map(|ms| format!(" {}:{:02}", ms / 60_000, ms / 1_000 % 60)).unwrap_or_default();
+    match attachment.kind {
+        AttachmentKind::Image => "📷 Photo".into(),
+        AttachmentKind::Video => format!("🎥 Video{duration}"),
+        AttachmentKind::Voice => format!("🎤 Voice message{duration}"),
+        AttachmentKind::Audio | AttachmentKind::File => format!("📎 {}", attachment.name.as_deref().unwrap_or("File")),
+    }
+}
 
 /// The room's title and rules with its latest messages that fit the size cap, oldest first; no
 /// message when the room's admins turned history sharing off. Only members' own words go: shared
@@ -22,7 +44,7 @@ pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
             seq: message.seq,
             sender_device_id: message.sender_device_id.clone(),
             author: Author { name: message.author_name.clone(), kind: message.author_kind },
-            text: message.text.clone(),
+            text: shared_text(message),
             at: message.at.clone(),
         })
         .collect();
@@ -53,5 +75,35 @@ pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
             return None;
         }
         messages.remove(0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use buccanet_protocol::media::AttachmentKind;
+
+    use super::*;
+    use crate::media::TransferState;
+
+    #[test]
+    fn a_shared_voice_message_says_what_it_was() {
+        let voice = AttachmentView {
+            id: "a".into(),
+            kind: AttachmentKind::Voice,
+            mime: "audio/ogg".into(),
+            name: None,
+            size: 1,
+            width: None,
+            height: None,
+            duration_ms: Some(71_000),
+            waveform: Vec::new(),
+            state: TransferState::Ready,
+            done: 1,
+            total: 1,
+        };
+        let message = ChatMessage { attachments: vec![voice], ..ChatMessage::default() };
+        assert_eq!(shared_text(&message), "🎤 Voice message 1:11");
+        let captioned = ChatMessage { text: "Listen".into(), ..message };
+        assert_eq!(shared_text(&captioned), "🎤 Voice message 1:11\nListen");
     }
 }
