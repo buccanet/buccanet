@@ -45,6 +45,13 @@ impl BuccanetClient {
         to_js(&self.client.set_room_settings(&room_id, from_js(edit)?).await.map_err(sdk_error)?)
     }
 
+    /// Creates a group from `{title, description?, photo?, policy?, settings?, persons?}`, the
+    /// photo in unpadded URL safe base64, and invites its persons.
+    #[wasm_bindgen(js_name = createGroup)]
+    pub async fn create_group(&self, draft: JsValue) -> JsResult<JsValue> {
+        to_js(&self.client.create_group(from_js(draft)?).await.map_err(sdk_error)?)
+    }
+
     #[wasm_bindgen(js_name = setRoomDescription)]
     pub async fn set_room_description(&self, room_id: String, description: String) -> JsResult<JsValue> {
         to_js(&self.client.set_room_description(&room_id, &description).await.map_err(sdk_error)?)

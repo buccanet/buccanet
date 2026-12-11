@@ -26,6 +26,7 @@ mod error;
 mod events;
 mod gallery;
 mod gatherings;
+mod groups;
 mod handles;
 mod handover;
 mod history;
@@ -96,6 +97,7 @@ pub use events::{
 };
 pub use gallery::SharedKind;
 pub use gatherings::{EventView, PollOption, PollView};
+pub use groups::GroupDraft;
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};
 pub use media::{AttachmentDraft, AttachmentView, TransferState};

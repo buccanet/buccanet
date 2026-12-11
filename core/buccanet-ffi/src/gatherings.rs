@@ -67,6 +67,31 @@ pub enum SystemEvent {
     HistorySharing { on: bool },
 }
 
+/// What the person chose for a new group, step by step.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GroupDraft {
+    pub title: String,
+    pub description: Option<String>,
+    /// A JPEG, PNG or WebP of 64 KB at most; empty for none.
+    pub photo: Vec<u8>,
+    pub policy: crate::types::RoomPolicy,
+    pub settings: SettingsEdit,
+    /// The persons invited, by person id.
+    pub persons: Vec<String>,
+}
+
+impl From<GroupDraft> for sdk::GroupDraft {
+    fn from(d: GroupDraft) -> Self {
+        let settings = sdk::SettingsEdit {
+            listed: None,
+            admins_only: d.settings.admins_only,
+            disappearing_secs: d.settings.disappearing_secs,
+            share_history: d.settings.share_history,
+        };
+        Self { title: d.title, description: d.description, photo: d.photo, policy: d.policy.into(), settings, persons: d.persons }
+    }
+}
+
 /// What a room's details gather: photos and videos, files, voice messages, links or polls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum SharedKind {
@@ -242,6 +267,11 @@ impl BuccanetClient {
     /// Changes or cancels an event this person proposed.
     pub async fn update_event(&self, room_id: String, message_id: String, event: EventInfo) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.update_event(&room_id, &message_id, event.into()).await?.into())
+    }
+
+    /// Creates a group with its name, description, photo and settings, and invites its persons.
+    pub async fn create_group(&self, draft: GroupDraft) -> Result<RoomInfo, BuccanetError> {
+        Ok(self.client.create_group(draft.into()).await?.into())
     }
 
     /// Changes a room's settings as its admin.

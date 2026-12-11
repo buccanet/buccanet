@@ -15,7 +15,7 @@ use crate::room_state::RoomState;
 use crate::system::SystemEvent;
 
 /// The longest a message may be set to last before it disappears: a year.
-const DISAPPEARING_MAX_SECS: u32 = 365 * 86_400;
+pub(crate) const DISAPPEARING_MAX_SECS: u32 = 365 * 86_400;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

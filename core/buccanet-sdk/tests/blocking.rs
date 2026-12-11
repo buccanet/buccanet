@@ -5,7 +5,7 @@ mod common;
 
 use std::time::Duration;
 
-use buccanet_sdk::{Client, ClientEvent, DeviceKind, RoomPolicy};
+use buccanet_sdk::{Client, ClientEvent, DeviceKind, GroupDraft, RoomPolicy, SettingsEdit};
 
 use common::{device, first, running, within};
 
@@ -59,6 +59,45 @@ async fn a_blocked_persons_invitation_is_refused_and_the_one_after_the_unblock_a
     .await;
     assert_eq!(joined, group.room_id);
     assert!(ada.rooms().await.iter().all(|room| room.room_id != refused.room_id), "the refused invitation stays refused");
+    ada_run.abort();
+    bob_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_group_made_in_one_go_reaches_its_persons_with_its_name_description_and_settings() {
+    let ((ada, _ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let bob_id = befriend(&ada, &bob).await;
+    befriend(&bob, &ada).await;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+
+    let unknown = GroupDraft { title: "Crew".into(), persons: vec!["nobody".into()], ..GroupDraft::default() };
+    assert!(ada.create_group(unknown).await.is_err(), "a person this device never met is refused");
+    assert!(ada.rooms().await.is_empty(), "and no room is left behind");
+
+    let draft = GroupDraft {
+        title: "Release crew".into(),
+        description: Some("Ship 2.0 together".into()),
+        settings: SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() },
+        persons: vec![bob_id],
+        ..GroupDraft::default()
+    };
+    let group = ada.create_group(draft).await.unwrap();
+    assert_eq!((group.description.as_deref(), group.disappearing_secs), (Some("Ship 2.0 together"), 86_400));
+    let joined = first(&mut bob_events, |event| match event {
+        ClientEvent::JoinedRoom { room } => Some(room.room_id),
+        _ => None,
+    })
+    .await;
+    assert_eq!(joined, group.room_id);
+    // The admin's device lets Bob in, then shares the room's name, description and settings.
+    let seen = first(&mut bob_events, |event| match event {
+        ClientEvent::RoomUpdated { room } if room.room_id == group.room_id && room.description.is_some() => Some(room),
+        _ => None,
+    })
+    .await;
+    assert_eq!(seen.title.as_deref(), Some("Release crew"));
+    assert_eq!((seen.description.as_deref(), seen.disappearing_secs), (Some("Ship 2.0 together"), 86_400));
     ada_run.abort();
     bob_run.abort();
 }
