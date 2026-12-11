@@ -73,15 +73,15 @@
  },
  {
   "id": "013",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/wallpaper/WallpaperDialog.kt",
-  "note": "A wallpaper and a bubble colour per room on this phone, with a live preview. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-wallpaper-applied.png",
+  "note": "Wallpaper and bubble colour per room from the room's menu, kept on this phone; Design took Dawn and violet bubbles, other rooms kept theirs."
  },
  {
   "id": "014",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/wallpaper/Contrast.kt",
-  "note": "Bubble inks reach 4.5:1 (ContrastTest); date chips and system lines take an opaque chip over a wallpaper. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-wallpaper-preview.png",
+  "note": "Live preview before Apply; bubble ink chosen for 4.5:1 (ContrastTest), opaque chips for the day and system lines over the wallpaper."
  },
  {
   "id": "015",
@@ -133,9 +133,9 @@
  },
  {
   "id": "027",
-  "status": "partial",
-  "proof": ".tmp/screens/03-room-list-unread.png",
-  "note": "Text previews only; media and system previews come with those features."
+  "status": "done",
+  "proof": ".tmp/screens/g6-voice-mark.png",
+  "note": "The row's preview marks voice with a microphone, photos and videos with their icon before the caption or the word, files with a document, and reads system lines such as Bob Martin joined in italics."
  },
  {
   "id": "028",
@@ -248,8 +248,8 @@
  {
   "id": "054",
   "status": "done",
-  "proof": ".tmp/screens/w2-quotes.png",
-  "note": "What happened shows as quiet centred lines, never as bubbles, in English and French."
+  "proof": ".tmp/screens/w5-board-fixed.png",
+  "note": "What happened shows as quiet centred lines: Pia is now an admin, new messages disappear after 24 hours; lines sharing a seq all show."
  },
  {
   "id": "055",
@@ -259,9 +259,9 @@
  },
  {
   "id": "056",
-  "status": "partial",
-  "proof": ".tmp/screens/16-unread-separator.png",
-  "note": "Opens at the first unread or at the newest; no search target exists yet."
+  "status": "done",
+  "proof": ".tmp/screens/w3-search-open.png",
+  "note": "A read room opens at the newest, an unread one at the unread line with the mention in view, and a search result or a date opens on that message."
  },
  {
   "id": "057",
@@ -283,9 +283,9 @@
  },
  {
   "id": "060",
-  "status": "missing",
-  "proof": "",
-  "note": "No quote or search to jump from yet."
+  "status": "done",
+  "proof": ".tmp/screens/w5-mention-jumped.png",
+  "note": "A message reached from a quote, a search, a date, Shared or the @ button takes a tint that fades after 1.6 s without moving the bubble."
  },
  {
   "id": "061",
@@ -301,15 +301,15 @@
  },
  {
   "id": "063",
-  "status": "partial",
-  "proof": "",
-  "note": "No voice action; the send button greys out on a blank draft."
+  "status": "done",
+  "proof": ".tmp/screens/w5-mention-picker.png",
+  "note": "A blank field shows the microphone; a typed text turns it into Send in the same place."
  },
  {
   "id": "064",
-  "status": "partial",
-  "proof": "ConversationUiTest",
-  "note": "Blank drafts cannot be sent; core 1ebb42d still trims the edges of a text."
+  "status": "done",
+  "proof": ".tmp/screens/g8-info.png",
+  "note": "Blank or whitespace drafts cannot be sent; a text with spaces at both ends and inside reached Bob as written, and a notification reply is no longer trimmed."
  },
  {
   "id": "065",
@@ -367,9 +367,9 @@
  },
  {
   "id": "074",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/LinkPreviewFetch.kt",
-  "note": "Link previews read on this phone only when allowed in Privacy, cancellable and removable, sent with queue_with_preview and shown as a card. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-link-sent.png",
+  "note": "With Link previews on in Privacy, typing a link read its page on the phone, showed Example Domain above the field with a way to drop it, and sent it with queue_with_preview as a card in the bubble."
  },
  {
   "id": "075",
@@ -379,9 +379,9 @@
  },
  {
   "id": "076",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageText.kt",
-  "note": "The core turns @Name into device ids for notifications; the bubble highlights names by the members' current names, so a renamed member's old mention shows unhighlighted."
+  "status": "done",
+  "proof": ".tmp/screens/w5-mention-room.png",
+  "note": "@Pia Android from Ada shows as a coloured name that opens the member; the room row and the @ button follow mentions."
  },
  {
   "id": "077",
@@ -439,15 +439,15 @@
  },
  {
   "id": "086",
-  "status": "partial",
-  "proof": ".tmp/screens/w2-info.png",
-  "note": "Info lists each member as read, delivered or on its way and follows read positions live. The core's receipts carry no times, so no times show."
+  "status": "done",
+  "proof": ".tmp/screens/g8-info.png",
+  "note": "Message info from the menu shows when the message was sent, then Read by, Delivered to and Waiting with the time this device learned each one from receivedAtMs and readAtMs; it reads again as positions move."
  },
  {
   "id": "087",
-  "status": "partial",
-  "proof": "",
-  "note": "The core shares read, typing and presence choices; no settings screen yet."
+  "status": "done",
+  "proof": ".tmp/screens/g7-privacy-exceptions.png",
+  "note": "A Privacy screen holds read receipts, typing and being online, each reciprocal and applied by the core, then says what they leave as they are: delivered ticks always go, public rooms and rooms over 256 members share no read receipts or typing, voice messages have no listened mark."
  },
  {
   "id": "088",
@@ -487,9 +487,9 @@
  },
  {
   "id": "094",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt",
-  "note": "A refused edit puts its text back in the field with a notice. The 15 minute window was not waited out live."
+  "status": "done",
+  "proof": ".tmp/screens/g10-no-edit.png",
+  "note": "A refused edit puts its text back with a notice; past the 15 minutes and the minute of grace, Edit left the menu of Shift plan is up, from message_actions."
  },
  {
   "id": "095",
@@ -734,8 +734,8 @@
  {
   "id": "135",
   "status": "partial",
-  "proof": "",
-  "note": "Forwarding copies the message with its text; captions of attachments are checked with wave 4."
+  "proof": ".tmp/screens/g11-night.png",
+  "note": "Forwarding the captioned album sent only its caption, marked Forwarded: the core's forward_message copies the text and drops the attachments, so the photos and their caption are separated. Reported to the core."
  },
  {
   "id": "136",
@@ -769,69 +769,69 @@
  },
  {
   "id": "141",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-recording.png",
+  "note": "Holding the microphone records at once; the bar, timer and waveform show while the finger stays."
  },
  {
   "id": "142",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-mic-permission.png",
+  "note": "The first press asks for the microphone and records nothing before it is allowed."
  },
  {
   "id": "143",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-paused.png",
+  "note": "The timer counts in tabular digits apart from the recording thread."
  },
  {
   "id": "144",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-recording.png",
+  "note": "Bars from the recorder's amplitudes, lightly smoothed; the emulator's microphone is silent, so they stayed flat in the test."
  },
  {
   "id": "145",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-cancel.png",
+  "note": "Sliding left past the reach throws the recording away; nothing was sent."
  },
  {
   "id": "146",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-locked.png",
+  "note": "Sliding up locks: delete, pause, stop and send take the bar, and letting go sends nothing."
  },
  {
   "id": "147",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-locked.png",
+  "note": "One gesture decides: up locks, left cancels, a plain release sends; a locked release sends nothing."
  },
  {
   "id": "148",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-paused.png",
+  "note": "Pause held the timer at 0:21 for six seconds with no time counted."
  },
  {
   "id": "149",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-paused.png",
+  "note": "Resume went on from 0:21 into one 34 second take."
  },
  {
   "id": "150",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-preview.png",
+  "note": "Stop leads to a preview with play, the waveform, the length, delete and send; hearing it sends nothing."
  },
  {
   "id": "151",
-  "status": "missing",
-  "proof": "",
-  "note": "A voice recording is not kept as a draft of its room when the person leaves it."
+  "status": "done",
+  "proof": ".tmp/screens/w4-draft-restored.png",
+  "note": "A take left unsent is kept with its room on the phone and waits in the preview when the room opens again; sending or deleting it ends the draft, and a draft left a week goes."
  },
  {
   "id": "152",
@@ -841,45 +841,45 @@
  },
  {
   "id": "153",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-voice-bubble.png",
+  "note": "Play, waveform, length before playing, time and tick."
  },
  {
   "id": "154",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-voice-playing.png",
+  "note": "The position follows the player; the bars fill up to it (flat in the test, from the silent microphone)."
  },
  {
   "id": "155",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-seek.png",
+  "note": "A tap near the end of the waveform moved playback to 0:33 of 0:34."
  },
  {
   "id": "156",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-mini-player.png",
+  "note": "1x, 1.5x and 2x, kept from one message to the next."
  },
  {
   "id": "157",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-next-voice.png",
+  "note": "The 34 second message started by itself after the 6 second one ended."
  },
  {
   "id": "158",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-mini-player.png",
+  "note": "A bar above the tabs while a message plays outside its room: pause, room, position, speed, close; a tap returns to the room."
  },
  {
   "id": "159",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": "app/src/main/java/chat/buccanet/android/media/Earpiece.kt",
+  "note": "The proximity sensor moves playback to the earpiece and darkens the screen; the emulator has no proximity sensor to test it."
  },
  {
   "id": "160",
@@ -919,153 +919,153 @@
  },
  {
   "id": "166",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "A caption per item by stable id; several captions send one message per item. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-caption.png",
+  "note": "Each item keeps its own caption by its id; the album went with the caption Two logo drafts."
  },
  {
   "id": "167",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Crop with handles and quarter turns on a working copy; the sent photo is cut from the original. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/PhotoEditor.kt",
+  "note": "Crop frame with corner handles and quarter turns on a working copy; the turn and crop tools were opened, a crop was not dragged on the emulator."
  },
  {
   "id": "168",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Drawing with six outlined pens, smoothed strokes and Undo per stroke; the tool was seen on the emulator, a stroke was not drawn before it died. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": ".tmp/screens/w4-draw.png",
+  "note": "Six outlined pens, Undo per stroke, Cancel and Done over the photo; adb draws only a dot under this load."
  },
  {
   "id": "169",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Two handles over the video's length with the frame under the handle; the export runs on Send. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-video-trim.png",
+  "note": "Two handles over the video, the frame under the one moved, From 0:02 to 0:08; the sent video lasts 0:05."
  },
  {
   "id": "170",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "HD sends photos at 3000 px and videos at 1920 px. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-composer.png",
+  "note": "HD chip on photos and videos, which the preparation sends at 3000 px or 1920 px."
  },
  {
   "id": "171",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Preparation runs off the main thread through Media3 Transformer and BitmapFactory. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-video-sent.png",
+  "note": "Photos compress and the video went through Media3 Transformer in about four seconds, off the main thread."
  },
  {
   "id": "172",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Pictures keep their width over height before any byte arrives. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-video-sent.png",
+  "note": "A portrait video takes its proportions in the bubble."
  },
  {
   "id": "173",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "A ring from the chunks done over the picture or file. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Attachments.kt",
+  "note": "A ring from the chunks done; uploads on the media pace finished before a screenshot caught it."
  },
  {
   "id": "174",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Stop while uploading and Retry after, through cancel_upload and resume_upload. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Attachments.kt",
+  "note": "Stop while uploading and Retry after, through cancel_upload and resume_upload; not caught live, uploads finished too fast."
  },
  {
   "id": "175",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Albums as a grid of four with +N. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-album.png",
+  "note": "Two photos as an album grid with their caption; four cells then +N for more."
  },
  {
   "id": "176",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Full screen viewer over the room's pictures, thumbnail first. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-viewer.png",
+  "note": "Full screen viewer from the bubble, with author, time, 1 of 2, Share and Save."
  },
  {
   "id": "177",
   "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Pinch around the fingers, double tap, pan when zoomed, swipe between pictures at fit. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "proof": ".tmp/screens/w4-viewer-zoom.png",
+  "note": "Swiping moved to 2 of 2; pinch and double tap zoom are built but adb cannot pinch or tap twice fast enough here."
  },
  {
   "id": "178",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Swipe down follows the finger and fades, closing past a threshold. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-viewer.png",
+  "note": "A downward swipe closed the viewer back to the conversation."
  },
  {
   "id": "179",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Videos play in a Media3 PlayerView with its controls. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-video-viewer.png",
+  "note": "The video plays in a Media3 player with play, seek and its time; Save wrote a photo to Pictures/Buccanet."
  },
  {
   "id": "180",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/MediaComposer.kt",
-  "note": "Files show their name cut in the middle, size and transfer, and open in the app for their type. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w4-doc-sent.png",
+  "note": "A document from the system picker went as a file row with its icon, name and size; a tap opens it in the app for its type."
  },
  {
   "id": "194",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Poll composer with 2 to 12 options added and removed in place, checked before Send. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-poll-filled.png",
+  "note": "Question and options added in place, Send off with the reason until the poll can go."
  },
  {
   "id": "195",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Single or multiple choice; a new single choice replaces the old one (PollTest). Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-poll-votes.png",
+  "note": "Single choice: the person's vote replaced, Choose one answer shown; multiple choice switch in the composer."
  },
  {
   "id": "196",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Bars and counts animate from the core's tally. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-poll-votes.png",
+  "note": "Bars and counts moved to 1, 2 and 0 as Bob and Ada voted, from the core's tally."
  },
  {
   "id": "197",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Voters per option in a sheet. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-poll-voters.png",
+  "note": "See votes lists voters per option."
  },
  {
   "id": "198",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "The author closes a poll; it shows closed and takes no votes. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-poll-closed.png",
+  "note": "The author closed the poll; it reads closed and takes no more votes."
  },
  {
   "id": "199",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Event card with title, time in the person's zone, place and description. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-event.png",
+  "note": "Event card with title, Friday December 11 6:00 PM in the phone's zone and the place; the composer has date and time pickers inside the app."
  },
  {
   "id": "200",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Going, Maybe and Declined with counts, edits and cancel for the author, and a reminder 15 minutes before. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-event-cancelled.png",
+  "note": "Ada going and Bob maybe arrived live as Going 2, Maybe 1 with Pia's answer; the author edited the place to Room 7 and cancelled, the card reads cancelled. The reminder 15 minutes before was not waited out."
  },
  {
   "id": "201",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/Dialogs.kt",
-  "note": "New room asks a title and approval; people are added after from Add people, not in steps at creation."
+  "status": "done",
+  "proof": ".tmp/screens/g3-settings.png",
+  "note": "New room goes by steps: people, then name, photo and description, then approval and settings; Back keeps every choice; Create calls create_group, checked before the room exists, and opens the room. Bob joined Night shift from the invitation and received its name, description and photo."
  },
  {
   "id": "202",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/AddPeopleSheet.kt",
-  "note": "Add people picks contacts with a search; no chips of the chosen."
+  "status": "done",
+  "proof": ".tmp/screens/g1-search.png",
+  "note": "Chosen people as chips that take a person back, above a search whose results keep their order and checkmarks whatever is chosen."
  },
  {
   "id": "203",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt",
-  "note": "Name, faces and members under it, a timer when messages disappear; the room photo shows in the details, not in the header."
+  "status": "done",
+  "proof": ".tmp/screens/w5-timer.png",
+  "note": "Header with name, member faces, the members under it and the timer when messages disappear."
  },
  {
   "id": "204",
@@ -1075,33 +1075,33 @@
  },
  {
   "id": "205",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/MemberSheet.kt",
-  "note": "A mention or a member row opens the member's sheet. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-member.png",
+  "note": "A member row opens the member's sheet with name, admin label, safety number, Block and Report."
  },
  {
   "id": "206",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Room details: photo, title, description, members, shared things, notifications, settings, Leave. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-room-info.png",
+  "note": "Room details: photo, name, members, description, members with Admin, shared tabs, notifications, settings and Leave."
  },
  {
   "id": "207",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Admin label on members; settings change only for admins. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-info-member.png",
+  "note": "As admin Pia changed the settings; once a member they show read only under Only admins change these settings."
  },
  {
   "id": "208",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Settings for who writes, disappearing time and history, with what happened in the room. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-settings.png",
+  "note": "The admin changed the description and disappearing time; Bob's view shows both changes."
  },
  {
   "id": "209",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "When only admins write, the composer gives way to why. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-admins-only.png",
+  "note": "When Ada took Pia's admin role in an admins only room, the composer gave way to Only admins can send messages, you can still react, vote and answer events."
  },
  {
   "id": "210",
@@ -1117,15 +1117,15 @@
  },
  {
   "id": "212",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "History for new members is a setting admins change. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-settings.png",
+  "note": "History for new members is an admin switch."
  },
  {
   "id": "213",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "@all and @everyone offered to admins in the picker and highlighted. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-all.png",
+  "note": "The admin is offered @all and @everyone, the bubble highlights @all and Bob received it."
  },
  {
   "id": "214",
@@ -1135,21 +1135,21 @@
  },
  {
   "id": "215",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt",
-  "note": "An @ badge on rooms with unread mentions and an @ button that jumps to the first. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-mention-jumped.png",
+  "note": "The room row shows an @ next to the unread count; in the room an @ button leads to a mention off screen and goes once it is reached; opening at the unread line reaches it at once."
  },
  {
   "id": "218",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomSettings.kt",
-  "note": "Only admins send messages turns a room into announcements; there is no separate announcement kind."
+  "status": "done",
+  "proof": ".tmp/screens/w5-admins-only.png",
+  "note": "Only admins send messages turns a room into announcements with its line in the room; there is no separate announcement room type."
  },
  {
   "id": "219",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Leave room with what it does said first, in the details and the row's menu. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-leave.png",
+  "note": "Leave room from the details and the row's menu says first what leaving does; Pia left Board, the room went from the list and Ada saw Pia Android left."
  },
  {
   "id": "261",
@@ -1189,15 +1189,15 @@
  },
  {
   "id": "267",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/RoomSearch.kt",
-  "note": "The app's date picker jumps to message_near's message and says when it is the nearest; the jump was not seen on screen before the emulator lost its display."
+  "status": "done",
+  "proof": ".tmp/screens/w3-date-jump.png",
+  "note": "The app's date picker, future days off; a day without messages lands on the nearest one and says so."
  },
  {
   "id": "268",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomSettings.kt",
-  "note": "Room details list photos and videos, files, voice, links and polls from shared_in_room, each opening its message. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-shared-polls.png",
+  "note": "Shared in this room lists by tab from shared_in_room; the Polls tab listed the poll and a tap led to it in the conversation."
  },
  {
   "id": "269",
@@ -1207,9 +1207,9 @@
  },
  {
   "id": "270",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ReplyReceiver.kt",
-  "note": "Reply sits on each room's notification and goes through the outbox, a failure leaving the text in the notification as Not sent. The reply typed on the emulator did not arrive: the emulator died at that moment."
+  "status": "done",
+  "proof": ".tmp/screens/w3-shade-replied.png",
+  "note": "Reply in the room's conversation notification went through the outbox: Ada received it, and the notification shows it under You. In the background the app hears messages only until Android freezes it; push wakes it on the hosted relay."
  },
  {
   "id": "271",
@@ -1237,27 +1237,27 @@
  },
  {
   "id": "275",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Disappearing off, 24 hours, 7 days or 90 days, a timer in the header and on messages, MessagesRemoved dropping rows. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-timer.png",
+  "note": "24 hours chosen by the admin: a line, a timer in the header and on new messages; MessagesRemoved drops rows (TimelineTest), expiry itself not waited out."
  },
  {
   "id": "277",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/profile/PrivacySection.kt",
-  "note": "Typing, read receipts and presence switches in the profile, applied by the core to what the device sends. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-privacy-on.png",
+  "note": "Typing, read receipts and presence switches in the profile say what each does both ways; Link previews is off until turned on, kept on this phone."
  },
  {
   "id": "278",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Block and Report apart on the member's sheet, each saying what it does. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-block.png",
+  "note": "Report with a reason and an optional block reached the relay, which stored it; Block asks first and says what it does; both apart on the sheet."
  },
  {
   "id": "280",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/roominfo/RoomInfoScreen.kt",
-  "note": "Safety number in 12 groups, its QR code, a scan to compare, and Mark as verified. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "status": "done",
+  "proof": ".tmp/screens/w5-member.png",
+  "note": "60 digits in 12 groups with their QR code, Scan their code, and Mark as verified that turned into Verified with a shield, then cleared and set again."
  },
  {
   "id": "282",
