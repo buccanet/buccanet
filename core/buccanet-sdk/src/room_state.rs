@@ -15,9 +15,10 @@ use serde::{Deserialize, Serialize};
 use crate::change_queue::OutgoingChange;
 use crate::commits::PendingCommit;
 use crate::delivery::Position;
-use crate::events::{ChatMessage, MemberInfo, PendingJoin, RoomInfo};
+use crate::events::{ChatMessage, MemberInfo, PendingJoin};
 use crate::marks::Marks;
 use crate::mls::Leaf;
+use crate::organizing::RoomPrefs;
 use crate::outbox::Outgoing;
 use crate::persons::KnownPersons;
 use crate::photos::Photos;
@@ -151,45 +152,12 @@ pub struct RoomState {
     /// Reactions, pins, stars and hidden messages.
     #[serde(default)]
     pub marks: Marks,
+    /// What the person's settings say of the room: pinned, archived, marked unread, locked, lists.
+    #[serde(default)]
+    pub prefs: RoomPrefs,
 }
 
 impl RoomState {
-    pub fn info(&self) -> RoomInfo {
-        RoomInfo {
-            room_id: self.room_id.clone(),
-            title: self.title.clone(),
-            policy: self.policy,
-            members: self.members.iter().map(|member| self.marked(member)).collect(),
-            admin: self.admin,
-            last_seq: self.last_seq,
-            rules: self.rules.clone(),
-            listed: self.listed,
-            read_seq: self.read_seq,
-            peer: self.peer.clone(),
-            devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
-            unread: self.messages.iter().filter(|message| message.seq > self.read_seq && !message.own).count() as u32,
-            notifications: self.notifications,
-            last_activity_ms: self.last_activity_ms(),
-            last_message: self.last_message(),
-            draft: self.draft.clone(),
-            pinned: self.pinned(),
-        }
-    }
-
-    /// What names a member among the silenced: its person, or its device when no card is known.
-    pub fn silence_key(member: &MemberInfo) -> String {
-        member.person_id.clone().unwrap_or_else(|| member.device_id.clone())
-    }
-
-    /// True when the person silenced this member here.
-    pub fn is_silenced(&self, member: &MemberInfo) -> bool {
-        self.silenced.contains(&Self::silence_key(member))
-    }
-
-    fn marked(&self, member: &MemberInfo) -> MemberInfo {
-        MemberInfo { silenced: self.is_silenced(member), ..member.clone() }
-    }
-
     /// The access token of the room's current epoch, as the relay takes it.
     pub fn access(&self) -> Access {
         Access { epoch: self.epoch, access: self.access.clone() }
@@ -358,6 +326,7 @@ pub mod tests {
             draft: None,
             changes: Vec::new(),
             marks: Marks::default(),
+            prefs: RoomPrefs::default(),
         }
     }
 

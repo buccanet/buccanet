@@ -317,5 +317,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         draft: None,
         changes: Vec::new(),
         marks: Default::default(),
+        prefs: Default::default(),
     })
 }

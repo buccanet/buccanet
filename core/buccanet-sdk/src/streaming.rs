@@ -59,6 +59,7 @@ impl Client {
             tracing::warn!("wakes: {error}");
         }
         self.announce_cards().await;
+        self.share_prefs().await;
         self.catch_up_admin_duties().await;
         self.catch_up_settings().await;
         let opened_with = self.inner.lock().await.everything();

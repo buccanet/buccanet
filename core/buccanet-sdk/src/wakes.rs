@@ -8,14 +8,13 @@ use std::collections::BTreeMap;
 use buccanet_protocol::api::features;
 use buccanet_protocol::crypto::{random, sha256};
 use buccanet_protocol::wake::{
-    self, DeleteWake, HANDLE_ID_BYTES, MIN_INTERVAL_SECS, NotificationLevel, Platform, PushTarget, RegisterMailboxWake, RegisterRoomWake,
-    SECRET_BYTES, WakeHandle,
+    self, DeleteWake, HANDLE_ID_BYTES, MIN_INTERVAL_SECS, Platform, PushTarget, RegisterMailboxWake, RegisterRoomWake, SECRET_BYTES,
+    WakeHandle,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
-use crate::events::ClientEvent;
 use crate::time::now_secs;
 
 /// The spot of the person's mailbox among the room ids.
@@ -131,20 +130,6 @@ impl Client {
             self.relay.delete_wake(&DeleteWake { handle_id: own.handle_id, secret: own.secret }).await?;
         }
         Ok(())
-    }
-
-    /// Sets how often a room wakes this device and notifies the person.
-    pub async fn set_room_notifications(&self, room_id: &str, level: NotificationLevel) -> Result<(), SdkError> {
-        let info = {
-            let mut inner = self.inner.lock().await;
-            let room = inner.room_mut(room_id)?;
-            room.notifications = level;
-            let info = room.info();
-            self.persist(&inner);
-            info
-        };
-        self.host.on_event(ClientEvent::RoomUpdated { room: info });
-        self.upkeep_wakes().await
     }
 
     /// Brings the handles in line with the rooms: registers the missing ones, takes back the ones

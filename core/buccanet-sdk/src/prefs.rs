@@ -1,0 +1,173 @@
+//! The person's own settings, shared by every device of the person through its devices room:
+//! rooms pinned in the list, archived, marked unread, locked or muted, the lists rooms belong to,
+//! the lists themselves, stars and messages deleted for the person. Each setting is a key whose
+//! newest change wins (its Lamport time, then the device that made it), so devices merge each
+//! other's changes in any order, as contacts do. What a setting means lands in the room it names
+//! (`organizing.rs`).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use buccanet_protocol::devices::PrefEntry;
+use buccanet_protocol::wake::NotificationLevel;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// A setting as its key names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Pref {
+    /// When the room was pinned to the top of the list, or none.
+    RoomPinned(String),
+    /// When the room was archived, or none. A later message brings it back unless archived rooms
+    /// stay archived.
+    RoomArchived(String),
+    RoomUnread(String),
+    RoomLocked(String),
+    RoomLists(String),
+    RoomNotifications(String),
+    /// A list's name, or none once deleted.
+    List(String),
+    Star {
+        room_id: String,
+        message_id: String,
+    },
+    Hidden {
+        room_id: String,
+        message_id: String,
+    },
+    KeepArchived,
+}
+
+impl Pref {
+    pub fn key(&self) -> String {
+        match self {
+            Pref::RoomPinned(room) => format!("room/{room}/pinned"),
+            Pref::RoomArchived(room) => format!("room/{room}/archived"),
+            Pref::RoomUnread(room) => format!("room/{room}/unread"),
+            Pref::RoomLocked(room) => format!("room/{room}/locked"),
+            Pref::RoomLists(room) => format!("room/{room}/lists"),
+            Pref::RoomNotifications(room) => format!("room/{room}/notifications"),
+            Pref::List(id) => format!("list/{id}"),
+            Pref::Star { room_id, message_id } => format!("star/{room_id}/{message_id}"),
+            Pref::Hidden { room_id, message_id } => format!("hidden/{room_id}/{message_id}"),
+            Pref::KeepArchived => "setting/keepArchived".into(),
+        }
+    }
+
+    pub fn parse(key: &str) -> Option<Pref> {
+        let parts: Vec<&str> = key.split('/').collect();
+        let owned = |part: &str| part.to_string();
+        Some(match parts.as_slice() {
+            ["room", room, "pinned"] => Pref::RoomPinned(owned(room)),
+            ["room", room, "archived"] => Pref::RoomArchived(owned(room)),
+            ["room", room, "unread"] => Pref::RoomUnread(owned(room)),
+            ["room", room, "locked"] => Pref::RoomLocked(owned(room)),
+            ["room", room, "lists"] => Pref::RoomLists(owned(room)),
+            ["room", room, "notifications"] => Pref::RoomNotifications(owned(room)),
+            ["list", id] => Pref::List(owned(id)),
+            ["star", room, message] => Pref::Star { room_id: owned(room), message_id: owned(message) },
+            ["hidden", room, message] => Pref::Hidden { room_id: owned(room), message_id: owned(message) },
+            ["setting", "keepArchived"] => Pref::KeepArchived,
+            _ => return None,
+        })
+    }
+
+    /// True for a value this setting takes, so a device never adopts a malformed one.
+    pub fn accepts(&self, value: &Value) -> bool {
+        match self {
+            Pref::RoomPinned(_) | Pref::RoomArchived(_) => value.is_null() || value.is_u64(),
+            Pref::RoomUnread(_) | Pref::RoomLocked(_) | Pref::Star { .. } | Pref::Hidden { .. } | Pref::KeepArchived => value.is_boolean(),
+            Pref::RoomLists(_) => value.as_array().is_some_and(|ids| ids.len() <= 64 && ids.iter().all(Value::is_string)),
+            Pref::RoomNotifications(_) => serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
+            Pref::List(_) => value.is_null() || value.as_str().is_some_and(|name| (1..=40).contains(&name.chars().count())),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Prefs {
+    pub lamport: u64,
+    pub entries: BTreeMap<String, PrefEntry>,
+    /// Keys changed here that the other devices have not heard yet.
+    #[serde(default)]
+    pub unsent: BTreeSet<String>,
+}
+
+impl Prefs {
+    /// Records a change made on this device, and returns it to tell the other devices.
+    pub fn set(&mut self, pref: &Pref, value: Value, device_id: &str) -> PrefEntry {
+        self.lamport += 1;
+        let entry = PrefEntry { key: pref.key(), value, lamport: self.lamport, changed_by: device_id.to_string() };
+        self.entries.insert(entry.key.clone(), entry.clone());
+        self.unsent.insert(entry.key.clone());
+        entry
+    }
+
+    /// Takes a change from another device when it is newer than the one held. True when kept.
+    pub fn merge(&mut self, entry: PrefEntry) -> bool {
+        self.lamport = self.lamport.max(entry.lamport);
+        if !Pref::parse(&entry.key).is_some_and(|pref| pref.accepts(&entry.value)) {
+            return false;
+        }
+        let newer = match self.entries.get(&entry.key) {
+            Some(held) => (entry.lamport, &entry.changed_by) > (held.lamport, &held.changed_by),
+            None => true,
+        };
+        if newer {
+            self.entries.insert(entry.key.clone(), entry);
+        }
+        newer
+    }
+
+    #[cfg(test)]
+    pub fn value(&self, pref: &Pref) -> Option<&Value> {
+        self.entries.get(&pref.key()).map(|entry| &entry.value)
+    }
+
+    /// The lists, by id, that are not deleted.
+    pub fn lists(&self) -> BTreeMap<String, String> {
+        self.entries
+            .values()
+            .filter_map(|entry| match (Pref::parse(&entry.key), entry.value.as_str()) {
+                (Some(Pref::List(id)), Some(name)) => Some((id, name.to_string())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The changes not heard yet by the other devices, which leave the unsent set.
+    pub fn take_unsent(&mut self) -> Vec<PrefEntry> {
+        let keys = std::mem::take(&mut self.unsent);
+        keys.iter().filter_map(|key| self.entries.get(key).cloned()).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn keys_read_back_and_bad_values_are_refused() {
+        for pref in [Pref::RoomPinned("r".into()), Pref::Star { room_id: "r".into(), message_id: "m".into() }, Pref::KeepArchived] {
+            assert_eq!(Pref::parse(&pref.key()), Some(pref));
+        }
+        assert!(Pref::RoomPinned("r".into()).accepts(&json!(5)) && !Pref::RoomPinned("r".into()).accepts(&json!("x")));
+        assert!(!Pref::List("l".into()).accepts(&json!("")));
+        assert!(Pref::RoomNotifications("r".into()).accepts(&json!("hourly")));
+    }
+
+    #[test]
+    fn the_newest_change_of_a_key_wins_in_any_order() {
+        let (mut laptop, mut phone) = (Prefs::default(), Prefs::default());
+        let pinned = laptop.set(&Pref::RoomPinned("r".into()), json!(10), "laptop");
+        let unpinned = phone.set(&Pref::RoomPinned("r".into()), Value::Null, "phone");
+        assert!(!phone.merge(pinned.clone()), "same Lamport time: the larger device name wins");
+        assert!(laptop.merge(unpinned));
+        assert_eq!(laptop.value(&Pref::RoomPinned("r".into())), phone.value(&Pref::RoomPinned("r".into())));
+        let later = laptop.set(&Pref::RoomPinned("r".into()), Value::Null, "laptop");
+        assert!(later.lamport > pinned.lamport && phone.merge(later));
+        assert!(!phone.merge(PrefEntry { key: "room/r/pinned".into(), value: json!("bad"), lamport: 99, changed_by: "x".into() }));
+    }
+}

@@ -74,6 +74,7 @@ impl Client {
             (signal, inner.state.privacy, room.members.len() <= ANSWER_ROOM_MAX)
         };
         let SignalContent { device_id, counter, body, .. } = signal.content;
+        self.follow_own_read(room_id, &device_id, &body).await;
         let Some(body) = reciprocal(body, &privacy) else { return };
         let now = now_ms();
         if !self.live.lock().expect("the live state lock").fresh(room_id, epoch, &device_id, counter) {
@@ -91,6 +92,30 @@ impl Client {
         if let Some(heeded) = heeded {
             self.host.on_event(ClientEvent::Activity { room_id: room_id.to_string(), activity: heeded.activity });
         }
+    }
+
+    /// Reading on another device of the person counts here too: its read position moves this
+    /// device's, whatever the person shares with others, so the unread count and notifications
+    /// clear on every device.
+    async fn follow_own_read(&self, room_id: &str, device_id: &str, body: &SignalBody) {
+        let seq = match body {
+            SignalBody::Read { seq } | SignalBody::Presence { read_seq: Some(seq), .. } => *seq,
+            _ => return,
+        };
+        let info = {
+            let mut inner = self.inner.lock().await;
+            let Some(room) = inner.state.rooms.get_mut(room_id) else { return };
+            let own = room.member(device_id).is_some_and(|member| member.own) && device_id != self.device_id();
+            let seq = seq.min(room.last_seq);
+            if !own || seq <= room.read_seq {
+                return;
+            }
+            room.read_seq = seq;
+            let info = room.info();
+            self.persist(&inner);
+            info
+        };
+        self.host.on_event(ClientEvent::RoomUpdated { room: info });
     }
 
     /// Moves a member's received and read positions from its signal. When what every other member

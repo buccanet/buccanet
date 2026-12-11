@@ -14,6 +14,7 @@ use crate::handles::LeftHandle;
 use crate::mls::StorageSnapshot;
 use crate::persons::{Cards, OwnPerson};
 use crate::photos::Photos;
+use crate::prefs::Prefs;
 use crate::profiles::Profiles;
 use crate::room_state::RoomState;
 use crate::trust::Pins;
@@ -141,6 +142,9 @@ pub struct Persisted {
     /// Where this device receives pushes, and the wake handles it left with the relay.
     #[serde(default)]
     pub wakes: Wakes,
+    /// The person's own settings, shared by its devices.
+    #[serde(default)]
+    pub prefs: Prefs,
     pub mls: Vec<(String, String)>,
 }
 
@@ -220,6 +224,7 @@ impl Persisted {
             invitations: Vec::new(),
             handles: Vec::new(),
             wakes: Wakes::default(),
+            prefs: Prefs::default(),
             mls: Vec::new(),
         }
     }

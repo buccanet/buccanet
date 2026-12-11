@@ -3,6 +3,7 @@
 mod changes;
 mod messages;
 mod notifications;
+mod organizing;
 mod people;
 mod types;
 

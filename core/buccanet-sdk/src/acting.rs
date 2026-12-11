@@ -11,6 +11,7 @@ use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent};
 use crate::mentions::mentioned;
 use crate::outbox::Compose;
+use crate::prefs::Pref;
 use crate::time::{now_iso, now_ms};
 
 /// What the person may do on a message now.
@@ -99,19 +100,9 @@ impl Client {
     }
 
     async fn set_hidden(&self, room_id: &str, message_id: &str, hidden: bool) -> Result<(), SdkError> {
-        let info = {
-            let mut inner = self.inner.lock().await;
-            let room = inner.room_mut(room_id)?;
-            let changed = if hidden { room.marks.hidden.insert(message_id.to_string()) } else { room.marks.hidden.remove(message_id) };
-            if !changed {
-                return Ok(());
-            }
-            let info = room.info();
-            self.persist(&inner);
-            info
-        };
-        self.host.on_event(ClientEvent::RoomUpdated { room: info });
-        Ok(())
+        self.inner.lock().await.room(room_id)?;
+        let pref = Pref::Hidden { room_id: room_id.into(), message_id: message_id.into() };
+        self.set_pref(pref, serde_json::json!(hidden)).await
     }
 
     /// Reacts to a message with an emoji, replacing this person's reaction; an empty emoji takes
@@ -129,24 +120,18 @@ impl Client {
         self.queue_change(room_id, Change::Pin(Pin { target: message_id.to_string(), until_ms })).await
     }
 
-    /// Stars a message for this person, or takes the star off.
+    /// Stars a message for this person, on each of its devices, or takes the star off.
     pub async fn set_starred(&self, room_id: &str, message_id: &str, starred: bool) -> Result<ChatMessage, SdkError> {
-        let message = {
-            let mut inner = self.inner.lock().await;
-            let room = inner.room_mut(room_id)?;
-            if starred {
-                room.marks.starred.insert(message_id.to_string());
-            } else {
-                room.marks.starred.remove(message_id);
-            }
-            let held = room.messages.iter().find(|message| message.id == message_id);
-            let message =
-                held.map(|message| room.view(message, room.reached())).ok_or_else(|| SdkError::Invalid("no such message".into()))?;
-            self.persist(&inner);
-            message
-        };
-        self.host.on_event(ClientEvent::MessageUpdated { message: message.clone() });
-        Ok(message)
+        let held = self.inner.lock().await.room(room_id)?.messages.iter().any(|message| message.id == message_id);
+        if !held {
+            return Err(SdkError::Invalid("no such message".into()));
+        }
+        let pref = Pref::Star { room_id: room_id.into(), message_id: message_id.into() };
+        self.set_pref(pref, serde_json::json!(starred)).await?;
+        let inner = self.inner.lock().await;
+        let room = inner.room(room_id)?;
+        let message = room.messages.iter().find(|message| message.id == message_id).map(|message| room.view(message, room.reached()));
+        message.ok_or_else(|| SdkError::Invalid("no such message".into()))
     }
 
     /// Every starred message this device holds, newest first.

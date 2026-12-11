@@ -223,6 +223,10 @@ impl Client {
                 self.on_silenced(&room_id, member, silenced).await;
                 Ok(())
             }
+            DevicesMessage::Prefs { entries } => {
+                self.merge_prefs(entries).await;
+                Ok(())
+            }
             DevicesMessage::Unknown => Ok(()),
         }
     }
@@ -257,6 +261,9 @@ impl Client {
         };
         self.send_devices(room_id, DevicesMessage::Secrets(Box::new(secrets))).await?;
         self.send_devices(room_id, DevicesMessage::Contacts { entries: contacts }).await?;
+        for entries in self.all_prefs().await.chunks(buccanet_protocol::devices::PREFS_MAX) {
+            self.send_devices(room_id, DevicesMessage::Prefs { entries: entries.to_vec() }).await?;
+        }
         let mut rooms = Vec::new();
         for direct in directs {
             rooms.push(RoomInvite { invite: self.create_invite(&direct).await?, room_id: direct });

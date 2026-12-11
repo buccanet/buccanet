@@ -1,6 +1,7 @@
 //! What the devices of one person tell each other in their private room (a room of the `devices`
 //! kind): linking a new device to the person's roster, the person's secrets for that device, the
-//! changes of its contacts, the rooms a new device joins, and the invitations already answered.
+//! changes of its contacts and settings, the rooms a new device joins, and the invitations already
+//! answered.
 //! These travel as `devices` envelopes, sealed by MLS like every message.
 
 use serde::{Deserialize, Serialize};
@@ -42,6 +43,20 @@ pub struct PersonSecrets {
     pub certificates: Vec<DeviceCertificate>,
 }
 
+/// One of the person's own settings, shared by its devices: a key, its value, and when it
+/// changed. The newest change of each key wins (its Lamport time, then the device that made it).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrefEntry {
+    pub key: String,
+    pub value: serde_json::Value,
+    pub lamport: u64,
+    pub changed_by: String,
+}
+
+/// Most settings one devices message carries.
+pub const PREFS_MAX: usize = 500;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomInvite {
@@ -76,6 +91,8 @@ pub enum DevicesMessage {
     /// member with no person card.
     #[serde(rename_all = "camelCase")]
     Silenced { room_id: String, member: String, silenced: bool },
+    /// Changes of the person's own settings, or all of them when a device was linked.
+    Prefs { entries: Vec<PrefEntry> },
     #[serde(other)]
     Unknown,
 }

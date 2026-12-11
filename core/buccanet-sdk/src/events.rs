@@ -9,6 +9,7 @@ pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
 pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
+pub use crate::organizing::ChatList;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -92,6 +93,22 @@ pub struct RoomInfo {
     /// The messages pinned for the room's members, oldest pin first.
     #[serde(default)]
     pub pinned: Vec<Quote>,
+    /// When the person pinned the room to the top of the list; `rooms()` lists pinned rooms first,
+    /// the latest pinned on top.
+    #[serde(default)]
+    pub pinned_at_ms: Option<u64>,
+    /// Out of the main list, in the archive.
+    #[serde(default)]
+    pub archived: bool,
+    /// Marked unread by the person as a reminder; reading the room takes the mark off.
+    #[serde(default)]
+    pub marked_unread: bool,
+    /// Behind the device's own unlock: apps hide its previews and notifications' content.
+    #[serde(default)]
+    pub locked: bool,
+    /// The ids of the person's lists the room belongs to.
+    #[serde(default)]
+    pub lists: Vec<String>,
 }
 
 impl RoomInfo {
@@ -292,6 +309,9 @@ pub enum ClientEvent {
     /// member. Apps replace the message of the same id.
     #[serde(rename_all = "camelCase")]
     MessageUpdated { message: ChatMessage },
+    /// The person's lists changed, here or on another of its devices.
+    #[serde(rename_all = "camelCase")]
+    ListsUpdated { lists: Vec<ChatList> },
     /// The relay refused a change this person made to a message; the message shows as before.
     /// `text` holds an edit's text, so the person keeps what they wrote.
     #[serde(rename_all = "camelCase")]

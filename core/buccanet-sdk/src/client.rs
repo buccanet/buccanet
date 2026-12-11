@@ -243,10 +243,14 @@ impl Client {
         self.persist(&inner);
     }
 
-    /// The rooms, the most recently active first.
+    /// The rooms: those the person pinned first, the latest pinned on top, then the most recently
+    /// active.
     pub async fn rooms(&self) -> Vec<RoomInfo> {
         let mut rooms: Vec<RoomInfo> = self.inner.lock().await.state.rooms.values().map(RoomState::info).collect();
-        rooms.sort_by(|a, b| b.last_activity_ms.cmp(&a.last_activity_ms).then_with(|| a.room_id.cmp(&b.room_id)));
+        rooms.sort_by(|a, b| {
+            let pinned = b.pinned_at_ms.cmp(&a.pinned_at_ms);
+            pinned.then_with(|| b.last_activity_ms.cmp(&a.last_activity_ms)).then_with(|| a.room_id.cmp(&b.room_id))
+        });
         rooms
     }
 

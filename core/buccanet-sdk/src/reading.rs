@@ -15,6 +15,9 @@ const READING_ROOM_MAX: usize = 256;
 impl Client {
     /// Records that the person read a room up to `seq`, and tells its members when it is shared.
     pub async fn mark_read(&self, room_id: &str, seq: u64) -> Result<RoomInfo, SdkError> {
+        if self.inner.lock().await.room(room_id)?.prefs.marked_unread {
+            self.set_marked_unread(room_id, false).await?;
+        }
         let (info, tell) = {
             let mut inner = self.inner.lock().await;
             let share = inner.state.privacy.share_read;

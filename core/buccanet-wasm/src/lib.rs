@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 mod changes;
 mod notifications;
+mod organizing;
 mod texts;
 
 use buccanet_agent::reply::{ReplyTurn, is_silent, reply_prompt};

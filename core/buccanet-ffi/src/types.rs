@@ -94,6 +94,16 @@ pub struct RoomInfo {
     pub draft: Option<String>,
     /// The messages pinned for the room's members, oldest pin first.
     pub pinned: Vec<Quote>,
+    /// When the person pinned the room; `rooms()` lists pinned rooms first.
+    pub pinned_at_ms: Option<u64>,
+    /// Out of the main list, in the archive.
+    pub archived: bool,
+    /// Marked unread by the person as a reminder.
+    pub marked_unread: bool,
+    /// Behind the device's own unlock: hide its previews and notifications' content.
+    pub locked: bool,
+    /// The ids of the person's lists the room belongs to.
+    pub lists: Vec<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -165,6 +175,10 @@ pub enum ClientEvent {
     /// A message changed: edited, deleted, reacted to, pinned or starred. Replace it by id.
     MessageUpdated {
         message: ChatMessage,
+    },
+    /// The person's lists changed, here or on another of its devices.
+    ListsUpdated {
+        lists: Vec<crate::organizing::ChatList>,
     },
     /// The relay refused a change of this person; `text` holds an edit's text.
     ChangeRefused {
@@ -254,6 +268,11 @@ impl From<sdk::RoomInfo> for RoomInfo {
             last_message: r.last_message.map(Into::into),
             draft: r.draft,
             pinned: r.pinned.into_iter().map(Into::into).collect(),
+            pinned_at_ms: r.pinned_at_ms,
+            archived: r.archived,
+            marked_unread: r.marked_unread,
+            locked: r.locked,
+            lists: r.lists,
         }
     }
 }
@@ -281,6 +300,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::Outgoing { message } => ClientEvent::Outgoing { message: message.into() },
             sdk::ClientEvent::Delivery { room_id, delivered_seq, read_seq } => ClientEvent::Delivery { room_id, delivered_seq, read_seq },
             sdk::ClientEvent::MessageUpdated { message } => ClientEvent::MessageUpdated { message: message.into() },
+            sdk::ClientEvent::ListsUpdated { lists } => ClientEvent::ListsUpdated { lists: lists.into_iter().map(Into::into).collect() },
             sdk::ClientEvent::ChangeRefused { room_id, message_id, change, text, reason } => {
                 ClientEvent::ChangeRefused { room_id, message_id, change, text, reason }
             }
