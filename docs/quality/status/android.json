@@ -733,9 +733,9 @@
  },
  {
   "id": "135",
-  "status": "partial",
-  "proof": ".tmp/screens/g11-night.png",
-  "note": "Forwarding the captioned album sent only its caption, marked Forwarded: the core's forward_message copies the text and drops the attachments, so the photos and their caption are separated. Reported to the core."
+  "status": "done",
+  "proof": ".tmp/screens/g12-forwarded-album.png",
+  "note": "Forwarding the captioned album sent both photos with their caption, marked Forwarded, from core 2b44393. A message of another member whose attachments this phone does not hold yet shows Open its photos, videos and files first and holds the send (ForwardTest); the caption itself is forwarded as it stands."
  },
  {
   "id": "136",
