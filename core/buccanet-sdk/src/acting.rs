@@ -23,6 +23,9 @@ pub struct MessageActions {
     pub copy: bool,
     pub react: bool,
     pub forward: bool,
+    /// Forwarding waits until this device holds the message's attachments: the app says to open
+    /// them first.
+    pub forward_needs_download: bool,
     pub edit: bool,
     pub delete_for_everyone: bool,
     pub pin: bool,
@@ -212,27 +215,42 @@ impl Client {
 impl Client {
     /// What the person may do on a message now.
     pub async fn message_actions(&self, room_id: &str, message_id: &str) -> Result<MessageActions, SdkError> {
+        let (actions, attachments) = self.actions_now(room_id, message_id).await?;
+        let mut held = true;
+        for attachment in &attachments {
+            held &= self.media(attachment).await.is_some();
+        }
+        Ok(MessageActions { forward: actions.forward && held, forward_needs_download: actions.forward && !held, ..actions })
+    }
+
+    /// The actions the room's state allows, and the ids of the message's attachments.
+    async fn actions_now(&self, room_id: &str, message_id: &str) -> Result<(MessageActions, Vec<String>), SdkError> {
         let inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         if room.outbox.iter().any(|outgoing| outgoing.message.id == message_id) {
-            return Ok(MessageActions { copy: true, edit: true, delete_for_everyone: true, ..MessageActions::default() });
+            return Ok((MessageActions { copy: true, edit: true, delete_for_everyone: true, ..MessageActions::default() }, Vec::new()));
         }
-        let Some(target) = room.messages.iter().find(|message| message.id == message_id) else { return Ok(MessageActions::default()) };
+        let Some(target) = room.messages.iter().find(|message| message.id == message_id) else {
+            return Ok((MessageActions::default(), Vec::new()));
+        };
+        let attachments = target.attachments.iter().map(|attachment| attachment.id.clone()).collect();
         let content = !target.deleted && !target.unreadable;
         let sender = inner.sender(&self.device_id());
         let author_key = inner.sender(&target.sender_device_id).key;
         let may = |change: Change| content && allowed(room, target, &sender, &author_key, &change);
         let target_id = target.id.clone();
         let now = now_iso();
-        Ok(MessageActions {
+        let actions = MessageActions {
             reply: content,
             copy: content,
             react: may(Change::Reaction(Reaction { target: target_id.clone(), emoji: String::new() })),
             forward: content,
+            forward_needs_download: false,
             edit: may(Change::Edit(Edit { target: target_id.clone(), text: "x".into(), at: now.clone(), mentions: Vec::new() })),
             delete_for_everyone: may(Change::Deletion(Deletion { target: target_id.clone(), at: now })),
             pin: may(Change::Pin(Pin { target: target_id, until_ms: 1 })),
-        })
+        };
+        Ok((actions, attachments))
     }
 
     /// Who reacted to a message and with what, in the order they reacted.

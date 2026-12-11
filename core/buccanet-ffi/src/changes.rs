@@ -14,6 +14,8 @@ pub struct MessageActions {
     pub copy: bool,
     pub react: bool,
     pub forward: bool,
+    /// Forwarding waits until this device holds the attachments: say to open them first.
+    pub forward_needs_download: bool,
     pub edit: bool,
     pub delete_for_everyone: bool,
     pub pin: bool,
@@ -48,6 +50,7 @@ impl From<sdk::MessageActions> for MessageActions {
             copy: a.copy,
             react: a.react,
             forward: a.forward,
+            forward_needs_download: a.forward_needs_download,
             edit: a.edit,
             delete_for_everyone: a.delete_for_everyone,
             pin: a.pin,

@@ -206,6 +206,8 @@ async fn a_forwarded_photo_brings_its_bytes_and_caption() {
     bob.approve(&pair, &pending.request_id).await.unwrap();
     first(&mut ada_events, |event| matches!(event, ClientEvent::JoinedRoom { room } if room.room_id == pair).then_some(())).await;
 
+    let actions = bob.message_actions(&room, &sent.id).await.unwrap();
+    assert!(actions.forward && !actions.forward_needs_download, "a photo held on the device can be forwarded");
     let forwarded = bob.forward_message(&room, &sent.id, std::slice::from_ref(&pair)).await.unwrap().remove(0);
     let arrived = message_where(&mut ada_events, ready(forwarded.id.clone())).await;
     assert!(arrived.forwarded && arrived.text == "The harbour", "the caption goes with it, marked forwarded");
