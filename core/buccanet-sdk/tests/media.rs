@@ -164,3 +164,19 @@ async fn a_stopped_upload_resumes_where_it_stopped() {
     message_where(&mut bob_events, ready).await;
     assert_eq!(bob.media(&attachment).await, Some(bytes));
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_three_megabyte_photo_goes_out_within_half_a_minute_on_the_media_pace() {
+    let (ada, mut ada_events, _bob, mut bob_events, room) = crew().await;
+    let bytes: Vec<u8> = (0..3_000_000u32).map(|n| (n % 239) as u8).collect();
+    let draft = AttachmentDraft { kind: Some(AttachmentKind::Image), mime: "image/jpeg".into(), bytes, ..AttachmentDraft::default() };
+    let started = std::time::Instant::now();
+    let queued = ada.queue_media(&room, "", vec![draft], None).await.unwrap();
+    let ready =
+        |message: &ChatMessage| message.id == queued.id && message.attachments.first().is_some_and(|a| a.state == TransferState::Ready);
+    message_where(&mut ada_events, ready).await;
+    let sent = started.elapsed();
+    message_where(&mut bob_events, ready).await;
+    assert!(sent.as_secs() < 30, "48 chunks went out in {sent:?}");
+}
