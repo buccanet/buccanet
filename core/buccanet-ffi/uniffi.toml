@@ -3,5 +3,12 @@
 access_modifier = "public"
 namespace = "Buccanet.Sdk"
 
+# In C# each event is a record nested in ClientEvent, so an event field named `message` would
+# clash with the sibling `Message` record: those fields get names of their own.
+[bindings.csharp.rename.buccanet_ffi]
+"ClientEvent.Outgoing.message" = "outgoing_message"
+"ClientEvent.MessageUpdated.message" = "updated_message"
+"ClientEvent.Error.message" = "error_message"
+
 [bindings.kotlin]
 package_name = "uniffi.buccanet_ffi"
