@@ -602,14 +602,14 @@
  {
   "id": "113",
   "status": "partial",
-  "proof": "",
-  "note": "Counts grow as numbers; no special treatment past 9."
+  "proof": "buccanet-linux/.tmp/screens/g6-reactions-live.png",
+  "note": "Counts use tabular figures and the pill widens with them, below the bubble and clear of the time; a count past 9 was not reached live, since a person holds one reaction and two app users were on the bench."
  },
  {
   "id": "114",
-  "status": "partial",
-  "proof": "",
-  "note": "Every emoji gets a pill; no cap on how many show."
+  "status": "done",
+  "proof": "test:src/ui/conversation/bubble_parts.rs",
+  "note": "Past 6 emoji, the 5 most given show in the message's order with the person's own kept, then a +N pill whose N is the exact count left out; every pill opens the full list. Unit tested; one reaction per person kept the live bench under 7 emoji."
  },
  {
   "id": "115",
@@ -619,9 +619,9 @@
  },
  {
   "id": "116",
-  "status": "partial",
-  "proof": "",
-  "note": "The reactions sheet is read when opened; it does not follow new reactions while open."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-reactions-live.png",
+  "note": "The open sheet follows MessageUpdated: rows of reactions taken back go, new ones append, filter counts follow, the chosen filter and the scroll stay; taking back your own keeps the sheet open."
  },
  {
   "id": "117",
@@ -829,9 +829,9 @@
  },
  {
   "id": "151",
-  "status": "missing",
-  "proof": "",
-  "note": "A recording is not kept as a draft."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-voice-draft-row.png",
+  "note": "Leaving a room while recording or previewing keeps the voice note as that room's draft on disk (XDG data dir), shown as Draft: Voice message 0:11 in the list; it came back as a preview after an app restart and went once sent or deleted."
  },
  {
   "id": "152",
@@ -919,9 +919,9 @@
  },
  {
   "id": "166",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w4-preview.png",
-  "note": "One caption for the message, not one per item."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-captions-received.png",
+  "note": "Each item keeps its own caption in the preview; as on the web, one message when only the first has words or all match, else one message per item with its caption, in order."
  },
  {
   "id": "167",
@@ -1045,9 +1045,9 @@
  },
  {
   "id": "200",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w5-going-a.png",
-  "note": "Going, Maybe and Declined with counts and the person's answer; a reminder 15 minutes before the start is planned but was not seen fire."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-event-reminder.png",
+  "note": "The reminder fired 15 minutes before the start (09:30 for 09:45). Reminders follow the event by id: an edit plans it again, a decline or cancellation withdraws it (seen live), an invitation inside the lead reminds at once (seen live)."
  },
  {
   "id": "201",
@@ -1147,9 +1147,9 @@
  },
  {
   "id": "219",
-  "status": "missing",
-  "proof": "",
-  "note": "No Leave room action in the Linux app."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-leave-confirm.png",
+  "note": "Leave room at the end of the room's details, behind a confirmation saying its messages and keys go from this computer and members see you left. The only admin gets the core's reason in an alert (g6-leave-refused); a member left and the others saw Grace Hopper left (g6-left-seen)."
  },
  {
   "id": "261",
@@ -1207,9 +1207,9 @@
  },
  {
   "id": "270",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w3-notification-click.png",
-  "note": "A click opens the room and Reply opens it with the keyboard in the composer; GNotification has no inline reply field."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-notification-opens-composer.png",
+  "note": "GNotification has no text field, so the notification's default action opens the room with the composer focused: activating it and typing put the reply in the field. Event reminders use the same action."
  },
  {
   "id": "271",
@@ -1243,9 +1243,9 @@
  },
  {
   "id": "277",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w5-prefs.png",
-  "note": "Link previews in Privacy; read receipts and typing are not exposed."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-privacy.png",
+  "note": "Privacy in Preferences: typing, read receipts and online status, each reciprocal through set_privacy, plus link previews. With typing off, a member typing no longer showed (g6-typing-off)."
  },
  {
   "id": "278",
