@@ -1,0 +1,1298 @@
+[
+ {
+  "id": "001",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Colours by role (bubbles, read ticks, failure, meta, notes, highlight, agent) in Light, Dark and HighContrast theme dictionaries; danger style for destructive actions."
+ },
+ {
+  "id": "002",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Mica window, WinUI card, layer and acrylic surfaces for bubbles, bars, menus and dialogs, no added shadows."
+ },
+ {
+  "id": "003",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Five levels from the WinUI type ramp (caption, body, body strong, subtitle, title) with meta, author and note styles; they follow the system text size."
+ },
+ {
+  "id": "004",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Space1 to Space6 on a 4 based scale and padding tokens in XAML; some views built in code still set 8 or 12 inline."
+ },
+ {
+  "id": "005",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Bubble radius 12, joined corners 4 inside a run, pills for chips and the jump button, circular PersonPicture avatars."
+ },
+ {
+  "id": "006",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Glyphs.cs",
+  "note": "Segoe Fluent Icons for every command, named by meaning in one class, with tooltips and automation names."
+ },
+ {
+  "id": "007",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Bubbles carry no permanent controls; the actions button appears on hover only, header commands are icons."
+ },
+ {
+  "id": "008",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Icon buttons have a 40 px minimum hit area; WinUI controls keep their own sizes."
+ },
+ {
+  "id": "009",
+  "status": "missing",
+  "proof": "",
+  "note": "No optical corrections beyond the toolkit metrics."
+ },
+ {
+  "id": "010",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml",
+  "note": "Room rows without separators; header borders use the low contrast card stroke."
+ },
+ {
+  "id": "011",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Every app colour has a light and a dark value; the brand and agent colours were given contrasting light values."
+ },
+ {
+  "id": "012",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml.cs",
+  "note": "Colours come through ThemeResource; bubbles, wallpaper and waveforms are drawn again on ActualThemeChanged, so a live theme change updates existing rows."
+ },
+ {
+  "id": "013",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/Wallpapers.cs",
+  "note": "Per room wallpaper and own bubble colour kept on this device in the app state folder, chosen from the room details."
+ },
+ {
+  "id": "014",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/WallpaperDialog.cs",
+  "note": "Quiet wallpapers with light and dark values, opaque bubbles, and a preview of two bubbles before saving."
+ },
+ {
+  "id": "015",
+  "status": "built_untested",
+  "proof": "",
+  "note": "WinUI pressed and pointer over states on every button, chip and row."
+ },
+ {
+  "id": "016",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Onboarding/OnboardingView.xaml.cs",
+  "note": "Busy states on onboarding, New room and Join; sending never waits, so the composer has none."
+ },
+ {
+  "id": "017",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "Reaction pills scale 0.85 to 1 in 180 ms, the viewer grows in, flyouts and dialogs animate; new bubbles appear without a transition."
+ },
+ {
+  "id": "018",
+  "status": "built_untested",
+  "proof": "",
+  "note": "Implicit scale and opacity transitions retarget when interrupted; no custom long animations."
+ },
+ {
+  "id": "019",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No haptics on a Windows desktop."
+ },
+ {
+  "id": "020",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
+  "note": "Fluent controls and theme resources throughout, so the design system stays out of the way."
+ },
+ {
+  "id": "025",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml",
+  "note": "Row with photo, title (the other person for direct chats), contextual time, preview, draft, pin, mute, lock and unread badge; the devices room is left out."
+ },
+ {
+  "id": "026",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Pictures.cs",
+  "note": "PersonPicture shows initials, then the room photo or the peer photo once decoded at row size, cached by photo id."
+ },
+ {
+  "id": "027",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/PreviewTexts.cs",
+  "note": "Preview by kind: text, photo, video, voice, audio, file with a glyph, poll question, event title, what happened, deleted."
+ },
+ {
+  "id": "028",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "You: for own messages and the author first name in groups (PreviewsSayWhoWroteAndWhatItIs)."
+ },
+ {
+  "id": "029",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs",
+  "note": "Clock today, Yesterday, weekday within a week, short date after, in the regional format; a timer words them again at midnight."
+ },
+ {
+  "id": "030",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs",
+  "note": "InfoBadge with RoomInfo.Unread; the room is marked read with mark_read when its bottom is in view and the window is active."
+ },
+ {
+  "id": "031",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
+  "note": "Mark as unread or read from the room context menu (set_marked_unread, mark_read); a dot badge shows the mark."
+ },
+ {
+  "id": "032",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs",
+  "note": "Order from rooms(), applied by room id with KeyedSync so rows move without a rebuild."
+ },
+ {
+  "id": "033",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
+  "note": "Pin or Unpin (set_room_pinned); the core keeps pinned rooms first and the row shows a pin."
+ },
+ {
+  "id": "034",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
+  "note": "Archive and Unarchive, an Archived entry with its count, and the Keep archived setting (set_keep_archived) in the menu."
+ },
+ {
+  "id": "035",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs",
+  "note": "Five notification levels from the context menu and room details; a muted icon on rooms set to off."
+ },
+ {
+  "id": "036",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "Chips All, Unread (unread or marked), Groups and each list, filtering in memory (TheUnreadFilterTakesMarkedRoomsToo)."
+ },
+ {
+  "id": "037",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
+  "note": "Create, rename and delete lists from the chips, add rooms from the context menu; ListsUpdated refreshes them."
+ },
+ {
+  "id": "038",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "Draft: in the failure colour in place of the preview (ADraftAndALockReplaceThePreview); drafts stay per room."
+ },
+ {
+  "id": "039",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
+  "note": "Context menu on right click, Menu key or Shift+F10: pin, archive, mark, notifications, lists, lock."
+ },
+ {
+  "id": "040",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs",
+  "note": "The list is never rebuilt and stays beside the room, so its scroll position and selection hold."
+ },
+ {
+  "id": "044",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
+  "note": "set_typing on each change of the draft and false on send; who types shows in the header subtitle, never in the timeline."
+ },
+ {
+  "id": "049",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "Runs of one author within 10 minutes on one day, name once, tighter corners and spacing (ConsecutiveMessagesOfOneAuthorFormARunThatNamesThemOnce)."
+ },
+ {
+  "id": "051",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Time, edited, star, pin, timer and ticks inside the bubble."
+ },
+ {
+  "id": "052",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageInlines.cs",
+  "note": "A spacer the width of the time and ticks ends the last line, so they sit beside short last lines and drop below long ones."
+ },
+ {
+  "id": "053",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs",
+  "note": "Date separators: Today, Yesterday, weekday, day and month, full date in older years."
+ },
+ {
+  "id": "054",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/SystemTexts.cs",
+  "note": "Messages with system show as centred quiet lines, worded in English and French for every SystemEvent."
+ },
+ {
+  "id": "055",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "Unread line where messages of others after the read seq at opening start, kept while the room stays open."
+ },
+ {
+  "id": "056",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
+  "note": "Opens at a targeted message, else at the first unread (loading older pages up to 600 messages), else at the newest."
+ },
+ {
+  "id": "057",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
+  "note": "Round button at the bottom right when the reader is a viewport away from the end; it reloads the newest page after a jump."
+ },
+ {
+  "id": "058",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
+  "note": "Messages of others arriving while the reader is above count on the button badge; the view only follows when at the bottom."
+ },
+ {
+  "id": "059",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
+  "note": "messages_page of 50 near the top; the ScrollViewer anchors the element in view so the viewport stays put."
+ },
+ {
+  "id": "060",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
+  "note": "A jump loads message_window when needed, brings the message into view and fades a highlight over 1.5 s."
+ },
+ {
+  "id": "061",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
+  "note": "The composer stays at the bottom of every room."
+ },
+ {
+  "id": "062",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "Placeholder names the other person in a direct chat and the room in a group."
+ },
+ {
+  "id": "063",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
+  "note": "The microphone shows while the field is blank and the send button once there is text."
+ },
+ {
+  "id": "064",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Only blank text is refused; text goes as written (OnlyBlankTextIsRefused)."
+ },
+ {
+  "id": "065",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
+  "note": "Multi line TextBox that grows to 168 px then scrolls."
+ },
+ {
+  "id": "066",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "The field text is only set on room changes; caret and selection are kept per room."
+ },
+ {
+  "id": "067",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "Opening a room focuses the composer."
+ },
+ {
+  "id": "068",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No on screen keyboard to dismiss on the desktop."
+ },
+ {
+  "id": "069",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Spell check and Windows dictation in the TextBox; Enter is ignored while an input method composes (EnterSendsShiftEnterBreaksAndCompositionKeepsTheKey)."
+ },
+ {
+  "id": "070",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
+  "note": "set_draft 400 ms after typing stops and on leaving the room; RoomInfo.Draft restores it after a restart."
+ },
+ {
+  "id": "071",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
+  "note": "*bold*, _italic_, ~strike~ and `code` at word boundaries, nested, never inside links or code (MarkersStyleWholeWords, StylesNest)."
+ },
+ {
+  "id": "072",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "RichTextBlock with text selection; Copy in the menu and Ctrl+C."
+ },
+ {
+  "id": "073",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
+  "note": "Web, email and phone links without trailing punctuation or unopened brackets (LinksLeaveOutTheSentencePunctuation)."
+ },
+ {
+  "id": "074",
+  "status": "missing",
+  "proof": "",
+  "note": "No link previews."
+ },
+ {
+  "id": "075",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "@ in a group opens members above the field, Up and Down move, Enter or Tab insert (AMentionIsTypedAfterAnAtThatStartsAWord)."
+ },
+ {
+  "id": "076",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
+  "note": "Mentions from ChatMessage.mentions render as highlighted links that open the member sheet (MentionsOpenTheirMember)."
+ },
+ {
+  "id": "077",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
+  "note": "queue_text returns the pending message, shown at once and replaced in place by Outgoing (AnOutboxMessageTakesItsPlaceInTheLogOnceSent)."
+ },
+ {
+  "id": "078",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "The field clears at once and the draft with it; a failure to queue puts the text back."
+ },
+ {
+  "id": "079",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "Sends chain on the previous queue call, so rapid sends keep their order."
+ },
+ {
+  "id": "080",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "The field clears before the call, so a second Enter has nothing to send; the core sends each id once."
+ },
+ {
+  "id": "081",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Clock tick while pending."
+ },
+ {
+  "id": "082",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "One tick once sent."
+ },
+ {
+  "id": "083",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
+  "note": "Two ticks once delivered, from Delivery events (TicksRiseAndNeverFall)."
+ },
+ {
+  "id": "084",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Two ticks in the accent colour once read."
+ },
+ {
+  "id": "085",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs",
+  "note": "Attachments show their own transfer state and progress apart from the message ticks."
+ },
+ {
+  "id": "086",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageInfoDialog.cs",
+  "note": "Info lists read, delivered and waiting members from receipts and follows Delivery events while open."
+ },
+ {
+  "id": "087",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs",
+  "note": "Privacy for typing, read receipts and presence (set_privacy), reciprocal, from the menu."
+ },
+ {
+  "id": "088",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
+  "note": "Ticks only rise, never fall (TicksRiseAndNeverFall)."
+ },
+ {
+  "id": "089",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Failed marker on the bubble with Not sent, Retry and Discard."
+ },
+ {
+  "id": "090",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
+  "note": "The core resends with backoff and on reconnect; Retry calls retry_message."
+ },
+ {
+  "id": "091",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs",
+  "note": "Edit puts the text in the composer with an Editing banner and Cancel; Up in an empty field edits the latest own message."
+ },
+ {
+  "id": "092",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
+  "note": "edit_message and MessageUpdated replace the bubble of the same id."
+ },
+ {
+  "id": "093",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Edited beside the time."
+ },
+ {
+  "id": "094",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "Edit is offered only when message_actions allows it."
+ },
+ {
+  "id": "095",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
+  "note": "Delete for me hides the message on every device of the person."
+ },
+ {
+  "id": "096",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/DeleteDialog.cs",
+  "note": "Delete for everyone asks in an in app dialog; the bubble reads This message was deleted."
+ },
+ {
+  "id": "097",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
+  "note": "Undo bar for 5 seconds after Delete for me (undo_delete_for_me)."
+ },
+ {
+  "id": "098",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
+  "note": "Every change replaces the message by id with the core state."
+ },
+ {
+  "id": "099",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
+  "note": "A quote whose message was deleted says so and does not jump."
+ },
+ {
+  "id": "100",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
+  "note": "Bubble state from delivery, failure, editedAt, deleted, reactions, pin, star and expiry."
+ },
+ {
+  "id": "101",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
+  "note": "Right click, Menu key, Shift+F10 and a hover button open the actions; press and hold on touch raises the same context request."
+ },
+ {
+  "id": "102",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
+  "note": "Double tap on touch reacts with the first quick emoji."
+ },
+ {
+  "id": "103",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "React bar on top of the CommandBarFlyout."
+ },
+ {
+  "id": "104",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "The flyout places itself above or below so it stays in the window."
+ },
+ {
+  "id": "105",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/RoomRules.cs",
+  "note": "Six quick reactions."
+ },
+ {
+  "id": "106",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "More opens a picker with search in English and French (ReactionsAreFoundInEnglishAndFrenchWithoutAccents)."
+ },
+ {
+  "id": "107",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "The person current emoji is highlighted in the bar; no selection animation."
+ },
+ {
+  "id": "108",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "First pill grows in."
+ },
+ {
+  "id": "109",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
+  "note": "The same emoji takes the reaction back with react(room, id, \"\")."
+ },
+ {
+  "id": "110",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
+  "note": "Another emoji replaces it."
+ },
+ {
+  "id": "111",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "Pills keep the order each emoji first appeared."
+ },
+ {
+  "id": "112",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "Each pill shows its count in the regional format."
+ },
+ {
+  "id": "113",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "Counts past 9 widen the pill only."
+ },
+ {
+  "id": "114",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "At most six pills."
+ },
+ {
+  "id": "115",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
+  "note": "A pill opens who reacted with a filter per emoji."
+ },
+ {
+  "id": "116",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
+  "note": "The sheet reloads on MessageUpdated of its message."
+ },
+ {
+  "id": "117",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
+  "note": "The person line takes the reaction back."
+ },
+ {
+  "id": "118",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
+  "note": "A pill that goes shrinks and fades before it is removed."
+ },
+ {
+  "id": "119",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
+  "note": "The core merges reactions; the bubble takes its state by id."
+ },
+ {
+  "id": "120",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
+  "note": "ReactionReceived shows a notification; a refused reaction is worded in the notice bar."
+ },
+ {
+  "id": "121",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
+  "note": "The pressed bubble stays in place while the other rows dim to 55%."
+ },
+ {
+  "id": "122",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "Actions from message_actions, plus star, info, select and delete by state."
+ },
+ {
+  "id": "123",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "Escape or a click outside closes the menu."
+ },
+ {
+  "id": "124",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
+  "note": "Swipe right on touch replies."
+ },
+ {
+  "id": "125",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
+  "note": "Horizontal rails with system manipulation, so vertical pans scroll; mouse and pen do not swipe."
+ },
+ {
+  "id": "126",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
+  "note": "Threshold of 56 px with the reply icon fading in and a cap at 80 px; no haptics on Windows."
+ },
+ {
+  "id": "127",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs",
+  "note": "Quote card above the composer with Cancel; queue_reply sends."
+ },
+ {
+  "id": "128",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Quote with author and excerpt inside the bubble."
+ },
+ {
+  "id": "129",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
+  "note": "A quote jumps with message_window and highlights its message."
+ },
+ {
+  "id": "130",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
+  "note": "Quotes use the core Quote, so they show the message as it now is."
+ },
+ {
+  "id": "131",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
+  "note": "Select enters multi selection with checkboxes and a count in the header."
+ },
+ {
+  "id": "132",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
+  "note": "Copy, Forward, Star and Delete act only on the messages that allow it."
+ },
+ {
+  "id": "133",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ForwardDialog.cs",
+  "note": "Forward sheet with search and multiple rooms (forward_message)."
+ },
+ {
+  "id": "134",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Forwarded label."
+ },
+ {
+  "id": "135",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
+  "note": "forward_message copies the message with its caption and attachments."
+ },
+ {
+  "id": "136",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Copy of several messages, oldest first, as plain text (CopiedMessagesGoOldestFirst)."
+ },
+ {
+  "id": "137",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
+  "note": "Star and Unstar with set_starred; a star in the bubble."
+ },
+ {
+  "id": "138",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/StarredDialog.cs",
+  "note": "Starred messages from the menu and from room details, opening each at its place."
+ },
+ {
+  "id": "139",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/PinDialog.cs",
+  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0."
+ },
+ {
+  "id": "140",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Pinned.cs",
+  "note": "Pinned bar from RoomInfo.pinned that jumps to each pin and cycles with a count."
+ },
+ {
+  "id": "141",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorderButton.cs",
+  "note": "Holding the microphone starts MediaCapture recording at once; Enter or Space records hands free."
+ },
+ {
+  "id": "142",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Windows asks for the microphone the first time a recording starts; a refusal is worded with where to allow it."
+ },
+ {
+  "id": "143",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Timer during recording."
+ },
+ {
+  "id": "144",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
+  "note": "Live waveform from an AudioGraph frame output on the same microphone."
+ },
+ {
+  "id": "145",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Slide left 120 px cancels."
+ },
+ {
+  "id": "146",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Slide up 60 px locks."
+ },
+ {
+  "id": "147",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Locked wins over cancel once reached; releasing while not locked sends."
+ },
+ {
+  "id": "148",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
+  "note": "Pause while locked (LowLagMediaRecording.PauseAsync)."
+ },
+ {
+  "id": "149",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
+  "note": "Resume while locked."
+ },
+ {
+  "id": "150",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
+  "note": "Stop to listen before sending."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "proof": "",
+  "note": "A voice recording is lost when the person leaves the room."
+ },
+ {
+  "id": "152",
+  "status": "missing",
+  "proof": "",
+  "note": "No handling of a call or a device change during recording."
+ },
+ {
+  "id": "153",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs",
+  "note": "Voice bubble with play, waveform, length and speed."
+ },
+ {
+  "id": "154",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/WaveformView.cs",
+  "note": "The waveform fills in the accent colour as it plays."
+ },
+ {
+  "id": "155",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs",
+  "note": "Slider over the waveform for a draggable position, with keyboard steps."
+ },
+ {
+  "id": "156",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs",
+  "note": "1x, 1.5x and 2x."
+ },
+ {
+  "id": "157",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs",
+  "note": "The next voice messages of the room play in a row."
+ },
+ {
+  "id": "158",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/MiniPlayer.cs",
+  "note": "Small player under the room list while the playing message is outside the open room."
+ },
+ {
+  "id": "159",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No proximity sensor or earpiece on a desktop."
+ },
+ {
+  "id": "160",
+  "status": "missing",
+  "proof": "",
+  "note": "No transcription and no view once."
+ },
+ {
+  "id": "161",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs",
+  "note": "Attach menu: photos and videos, camera, document, poll, event; drag and drop and paste too."
+ },
+ {
+  "id": "162",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
+  "note": "MenuFlyout opening animation of WinUI."
+ },
+ {
+  "id": "163",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPicker.cs",
+  "note": "The system file picker in thumbnail view, not an in app gallery."
+ },
+ {
+  "id": "164",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
+  "note": "Several items at once, numbered in the order picked, up to 10."
+ },
+ {
+  "id": "165",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
+  "note": "Preview of each item before sending."
+ },
+ {
+  "id": "166",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs",
+  "note": "Each item keeps its caption; several captions send separate messages."
+ },
+ {
+  "id": "167",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Crop and rotate stay edits until sending (CropsBecomePixelsWithinThePicture)."
+ },
+ {
+  "id": "168",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Drawing in seven colours with undo, rasterized at full resolution (AStrokeColoursThePixelsAlongItsPathOnly)."
+ },
+ {
+  "id": "169",
+  "status": "missing",
+  "proof": "",
+  "note": "No video trimming."
+ },
+ {
+  "id": "170",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
+  "note": "HD toggle: 3000 px instead of 1600."
+ },
+ {
+  "id": "171",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs",
+  "note": "BitmapEncoder JPEG at 80%, MediaTranscoder H.264 within 16 MB, thumbnails under 8 KB, all in Task.Run."
+ },
+ {
+  "id": "172",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Tiles reserve the aspect ratio from width and height before bytes arrive (PicturesShrinkToTheirLongestSideAndNeverGrow)."
+ },
+ {
+  "id": "173",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs",
+  "note": "Progress ring from Transfer events, both ways."
+ },
+ {
+  "id": "174",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs",
+  "note": "Retry for a failed upload through retry_message; no cancel of a transfer in progress."
+ },
+ {
+  "id": "175",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs",
+  "note": "Album grid of up to four with +N."
+ },
+ {
+  "id": "176",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
+  "note": "Full window viewer that grows in over 200 ms."
+ },
+ {
+  "id": "177",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
+  "note": "Wheel, pinch and double tap zoom up to 6x."
+ },
+ {
+  "id": "178",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
+  "note": "Escape, the close button or a swipe down on touch closes it."
+ },
+ {
+  "id": "179",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
+  "note": "Videos play in the viewer with MediaPlayerElement and its transport controls."
+ },
+ {
+  "id": "180",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/FileCard.cs",
+  "note": "Files with icon, name, size and progress; Save once received."
+ },
+ {
+  "id": "194",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollComposer.cs",
+  "note": "Poll composer with question and 2 to 12 options added and removed in place."
+ },
+ {
+  "id": "195",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "Single or multiple choice (PollsNeedAQuestionAndTwoToTwelveDistinctOptions)."
+ },
+ {
+  "id": "196",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
+  "note": "Bars and counts per option, the person choice marked; the card is drawn again on each update without a transition from the old value."
+ },
+ {
+  "id": "197",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
+  "note": "Voters per option in a sheet."
+ },
+ {
+  "id": "198",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
+  "note": "Closed state, and Close for the author (close_poll)."
+ },
+ {
+  "id": "199",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventComposer.cs",
+  "note": "Event composer with CalendarDatePicker and TimePicker, place and description; the card shows the date in the local time zone."
+ },
+ {
+  "id": "200",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventReminders.cs",
+  "note": "Going, Maybe and Declined with counts; edit or cancel for the author; a reminder 15 minutes before while the app runs."
+ },
+ {
+  "id": "201",
+  "status": "missing",
+  "proof": "",
+  "note": "A group is still created in one dialog with a name and approval; no steps, no photo at creation."
+ },
+ {
+  "id": "202",
+  "status": "missing",
+  "proof": "",
+  "note": "No participant picker at creation; people join through an invite link."
+ },
+ {
+  "id": "203",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
+  "note": "Header with photo, trimmed title, timer mark and subtitle; it opens room details."
+ },
+ {
+  "id": "204",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "Author name once per run in groups, agents in their colour and monospace."
+ },
+ {
+  "id": "205",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
+  "note": "Member sheet from the name in a bubble, a mention or the members list."
+ },
+ {
+  "id": "206",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
+  "note": "Room details with photo, title, description, members, shared content, starred, notifications, lock and wallpaper."
+ },
+ {
+  "id": "207",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
+  "note": "Admin badges; admins make or dismiss admins and remove members."
+ },
+ {
+  "id": "208",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
+  "note": "Admins rename, describe and change the photo (square crop under 64 KB); each change posts a system line."
+ },
+ {
+  "id": "209",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
+  "note": "When mayWrite is false the composer becomes Only admins can send messages; reactions, votes and answers still work."
+ },
+ {
+  "id": "210",
+  "status": "missing",
+  "proof": "",
+  "note": "Joining sends the request from the link; no preview of the room first."
+ },
+ {
+  "id": "211",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
+  "note": "Admins let in or decline join requests in room details; JoinClosed takes them down."
+ },
+ {
+  "id": "212",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
+  "note": "Admin setting for history for new members (share_history)."
+ },
+ {
+  "id": "213",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Mentions.cs",
+  "note": "@all and @everyone offered to admins in the picker and highlighted in bubbles."
+ },
+ {
+  "id": "214",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs",
+  "note": "Mentions only level."
+ },
+ {
+  "id": "215",
+  "status": "missing",
+  "proof": "",
+  "note": "No mention marker or filter in the room list."
+ },
+ {
+  "id": "218",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
+  "note": "An announcement room is a group where only admins write."
+ },
+ {
+  "id": "219",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
+  "note": "Leave room with an in app confirmation (leave_room)."
+ },
+ {
+  "id": "261",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Search.cs",
+  "note": "One field searches as the person types after 200 ms; Ctrl+F focuses it."
+ },
+ {
+  "id": "262",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Search/SearchResultsView.xaml.cs",
+  "note": "Sections for rooms, contacts and messages."
+ },
+ {
+  "id": "263",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
+  "note": "TextHighlighter on the UTF-16 ranges of each hit (SearchRangesMarkTheMatchingWords)."
+ },
+ {
+  "id": "264",
+  "status": "missing",
+  "proof": "",
+  "note": "No filter of search results by content type."
+ },
+ {
+  "id": "265",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs",
+  "note": "In room search with previous, next, Enter and Shift+Enter, and a 3 of 12 count; Ctrl+Shift+F opens it."
+ },
+ {
+  "id": "266",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
+  "note": "A result outside the loaded window loads message_window around it."
+ },
+ {
+  "id": "267",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs",
+  "note": "A date picker jumps with message_near."
+ },
+ {
+  "id": "268",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
+  "note": "Shared media grid, links and files in room details, from the last 500 messages."
+ },
+ {
+  "id": "269",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
+  "note": "One Windows notification per room, grouped and replaced, with the last three lines; notifies decides."
+ },
+ {
+  "id": "270",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
+  "note": "Reply box and button on the notification; the reply goes through queue_text, also when the notification launched the app."
+ },
+ {
+  "id": "271",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
+  "note": "RoomUpdated with unread 0 on any device removes the room notifications."
+ },
+ {
+  "id": "272",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs",
+  "note": "Every, mentions only, ten minutes, hourly and off per room; members can be silenced from their sheet."
+ },
+ {
+  "id": "273",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs",
+  "note": "Lock a room; it opens only after Windows Hello, and previews and notifications say Locked or New message."
+ },
+ {
+  "id": "274",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs",
+  "note": "Windows Hello (UserConsentVerifier for the window): face, fingerprint or PIN."
+ },
+ {
+  "id": "275",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
+  "note": "Disappearing off, 24 hours, 7 days, 90 days for admins; a timer in the header and on messages; MessagesRemoved drops rows by id."
+ },
+ {
+  "id": "277",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs",
+  "note": "Typing, read receipts and presence settings."
+ },
+ {
+  "id": "278",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/ReportDialog.cs",
+  "note": "Block and Report stay distinct, each confirmed in the app; the report offers to block as well."
+ },
+ {
+  "id": "280",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
+  "note": "60 digit safety number in 12 groups, Mark as verified (set_verified), verified marks in members; no key change notice."
+ },
+ {
+  "id": "282",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs",
+  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background."
+ },
+ {
+  "id": "288",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs",
+  "note": "run reconnects with backoff and catches up; the outbox sends on reconnect; Connecting or Offline under the name."
+ },
+ {
+  "id": "289",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineFactory.cs",
+  "note": "ItemsRepeater with a recycling element factory and a keyed collection; ListView for rooms."
+ },
+ {
+  "id": "290",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
+  "note": "Rows change in place by key with KeyedSync and the ScrollViewer anchors the viewport (KeyedSyncKeepsRowsThatStayAndPlacesNewOnes)."
+ },
+ {
+  "id": "295",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Strings/fr-FR/Resources.resw",
+  "note": "Every visible string in Resources.resw in English and French with accents; times, dates, numbers and sizes in the regional format."
+ },
+ {
+  "id": "298",
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
+  "note": "unsupported shows its fallback text with Update Buccanet to see this message."
+ }
+]
