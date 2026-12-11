@@ -179,6 +179,16 @@ impl BuccanetClient {
         Ok(self.client.queue_media(&room_id, &caption, drafts, reply_to).await?.into())
     }
 
+    /// Stops sending an attachment; `resume_upload` carries on where it stopped.
+    pub async fn cancel_upload(&self, room_id: String, attachment_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.cancel_upload(&room_id, &attachment_id).await?)
+    }
+
+    /// Sends a stopped or failed attachment again, from its first chunk not sent.
+    pub async fn resume_upload(&self, room_id: String, attachment_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.resume_upload(&room_id, &attachment_id).await?)
+    }
+
     /// The bytes of an attachment this device holds, whole.
     pub async fn media(&self, attachment_id: String) -> Option<Vec<u8>> {
         self.client.media(&attachment_id).await

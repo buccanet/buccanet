@@ -101,6 +101,18 @@ impl BuccanetClient {
         to_js(&self.client.queue_media(&room_id, &caption, drafts, reply_to).await.map_err(sdk_error)?)
     }
 
+    /// Stops sending an attachment; `resumeUpload` carries on where it stopped.
+    #[wasm_bindgen(js_name = cancelUpload)]
+    pub async fn cancel_upload(&self, room_id: String, attachment_id: String) -> JsResult<()> {
+        self.client.cancel_upload(&room_id, &attachment_id).await.map_err(sdk_error)
+    }
+
+    /// Sends a stopped or failed attachment again, from its first chunk not sent.
+    #[wasm_bindgen(js_name = resumeUpload)]
+    pub async fn resume_upload(&self, room_id: String, attachment_id: String) -> JsResult<()> {
+        self.client.resume_upload(&room_id, &attachment_id).await.map_err(sdk_error)
+    }
+
     /// The bytes of an attachment this device holds, whole, or undefined.
     pub async fn media(&self, attachment_id: String) -> Option<Uint8Array> {
         self.client.media(&attachment_id).await.map(|bytes| Uint8Array::from(bytes.as_slice()))

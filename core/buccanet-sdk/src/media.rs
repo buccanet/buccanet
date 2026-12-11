@@ -206,6 +206,47 @@ impl Client {
         self.media_store().ok()?.get(&format!("thumb/{attachment_id}")).await
     }
 
+    /// Stops sending an attachment; the chunks not sent yet stay on the device, so
+    /// `resume_upload` carries on where it stopped.
+    pub async fn cancel_upload(&self, room_id: &str, attachment_id: &str) -> Result<(), SdkError> {
+        self.set_upload(room_id, attachment_id, TransferState::Uploading, TransferState::Failed).await
+    }
+
+    /// Sends a stopped or failed attachment again, from its first chunk not sent.
+    pub async fn resume_upload(&self, room_id: &str, attachment_id: &str) -> Result<(), SdkError> {
+        self.set_upload(room_id, attachment_id, TransferState::Failed, TransferState::Uploading).await?;
+        self.live.lock().expect("the live state lock").poke_outbox();
+        Ok(())
+    }
+
+    async fn set_upload(&self, room_id: &str, attachment_id: &str, from: TransferState, to: TransferState) -> Result<(), SdkError> {
+        {
+            let mut inner = self.inner.lock().await;
+            let me = self.device_id();
+            let transfer = inner.room_mut(room_id)?.media.transfers.get_mut(attachment_id);
+            let transfer = transfer.filter(|transfer| transfer.sender == me && transfer.state == from);
+            let transfer = transfer.ok_or_else(|| SdkError::Invalid("no such upload of this device".into()))?;
+            (transfer.state, transfer.attempts, transfer.retry_at_ms) = (to, 0, 0);
+            self.persist(&inner);
+        }
+        self.announce_any(room_id, attachment_id).await;
+        Ok(())
+    }
+
+    /// Shows again the message that carries an attachment, whatever its state.
+    async fn announce_any(&self, room_id: &str, attachment: &str) {
+        let message = {
+            let inner = self.inner.lock().await;
+            let Some(room) = inner.state.rooms.get(room_id) else { return };
+            let Some(transfer) = room.media.transfers.get(attachment) else { return };
+            let held = room.messages.iter().find(|message| message.id == transfer.message_id);
+            held.map(|message| room.view(message, room.reached()))
+        };
+        if let Some(message) = message {
+            self.host.on_event(ClientEvent::MessageUpdated { message });
+        }
+    }
+
     /// Sends a room's due chunks in order. False when a passing failure postponed the rest.
     pub(crate) async fn flush_uploads(&self, room_id: &str) -> bool {
         loop {

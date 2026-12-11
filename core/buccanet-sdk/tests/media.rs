@@ -130,3 +130,37 @@ async fn a_long_history_pages_back_to_its_first_message_from_the_store() {
     let around = ada.message_window(&room, &oldest.id, 2).await.unwrap().unwrap();
     assert!(around.messages.iter().any(|message| message.id == oldest.id), "a jump reaches an old message");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_stopped_upload_resumes_where_it_stopped() {
+    let ((ada, _ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    ada.set_media_store(store("ada"));
+    bob.set_media_store(store("bob"));
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = bob.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    bob.sync().await.unwrap();
+    running(&bob);
+
+    let bytes: Vec<u8> = (0..300_000u32).map(|n| (n % 241) as u8).collect();
+    let draft = AttachmentDraft {
+        kind: Some(AttachmentKind::File),
+        mime: "application/pdf".into(),
+        bytes: bytes.clone(),
+        ..AttachmentDraft::default()
+    };
+    let queued = ada.queue_media(&room, "The report", vec![draft], None).await.unwrap();
+    let attachment = queued.attachments[0].id.clone();
+    ada.cancel_upload(&room, &attachment).await.unwrap();
+    ada.flush_outbox().await;
+    let arrived = message_where(&mut bob_events, |message| message.id == queued.id).await;
+    assert_eq!(arrived.attachments[0].state, TransferState::Downloading, "the description arrives while the bytes wait");
+
+    ada.resume_upload(&room, &attachment).await.unwrap();
+    ada.flush_outbox().await;
+    let ready =
+        |message: &ChatMessage| message.id == queued.id && message.attachments.first().is_some_and(|a| a.state == TransferState::Ready);
+    message_where(&mut bob_events, ready).await;
+    assert_eq!(bob.media(&attachment).await, Some(bytes));
+}
