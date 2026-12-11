@@ -115,6 +115,9 @@ async fn a_text_shows_delivered_once_received_and_read_once_read() {
     .await;
     let shown = ada.messages(&room, 0).await.unwrap().into_iter().find(|message| message.seq == seq).unwrap();
     assert_eq!(shown.delivery, Some(Delivery::Read));
+    let receipt = ada.receipts(&room, &queued.id).await.unwrap().remove(0);
+    let (received_at, read_at) = (receipt.received_at_ms.expect("when it was delivered"), receipt.read_at_ms.expect("when it was read"));
+    assert!(receipt.read && received_at <= read_at, "message info says when Bob received it and read it");
     ada_run.abort();
     bob_run.abort();
 }

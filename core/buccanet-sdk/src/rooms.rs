@@ -320,6 +320,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         activity_ms: crate::time::now_ms(),
         outbox: Vec::new(),
         positions: Default::default(),
+        position_steps: Default::default(),
         draft: None,
         changes: Vec::new(),
         marks: Default::default(),

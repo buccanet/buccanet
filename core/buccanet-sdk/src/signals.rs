@@ -129,7 +129,7 @@ impl Client {
         let mut inner = self.inner.lock().await;
         let Some(room) = inner.state.rooms.get_mut(room_id) else { return };
         let before = room.reached();
-        if !room.heed_position(device_id, received, read) {
+        if !room.heed_position(device_id, received, read, crate::time::now_ms()) {
             return;
         }
         let Some(reached) = room.reached().filter(|reached| Some(*reached) != before) else { return };

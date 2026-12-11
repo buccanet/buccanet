@@ -35,6 +35,10 @@ pub struct Receipt {
     pub name: String,
     pub received: bool,
     pub read: bool,
+    /// When this device learned the member received the message, and read it, in milliseconds
+    /// since the epoch; none when that came before the times it keeps.
+    pub received_at_ms: Option<u64>,
+    pub read_at_ms: Option<u64>,
 }
 
 impl From<sdk::MessageActions> for MessageActions {
@@ -135,6 +139,14 @@ impl BuccanetClient {
     /// How far each other member got with a message of this person.
     pub async fn receipts(&self, room_id: String, message_id: String) -> Result<Vec<Receipt>, BuccanetError> {
         let receipts = self.client.receipts(&room_id, &message_id).await?;
-        Ok(receipts.into_iter().map(|r| Receipt { device_id: r.device_id, name: r.name, received: r.received, read: r.read }).collect())
+        let receipt = |r: sdk::Receipt| Receipt {
+            device_id: r.device_id,
+            name: r.name,
+            received: r.received,
+            read: r.read,
+            received_at_ms: r.received_at_ms,
+            read_at_ms: r.read_at_ms,
+        };
+        Ok(receipts.into_iter().map(receipt).collect())
     }
 }

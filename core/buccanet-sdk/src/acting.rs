@@ -45,6 +45,10 @@ pub struct Receipt {
     pub name: String,
     pub received: bool,
     pub read: bool,
+    /// When this device learned the member received the message, and read it, in milliseconds
+    /// since the epoch; none when that came before the times this device keeps.
+    pub received_at_ms: Option<u64>,
+    pub read_at_ms: Option<u64>,
 }
 
 impl Client {
@@ -227,7 +231,8 @@ impl Client {
             .map(|member| {
                 let position = room.positions.get(&member.device_id).copied().unwrap_or_default();
                 let (received, read) = (position.received >= message.seq, position.read >= message.seq);
-                Receipt { device_id: member.device_id.clone(), name: member.name.clone(), received, read }
+                let (received_at_ms, read_at_ms) = room.reached_at(&member.device_id, message.seq);
+                Receipt { device_id: member.device_id.clone(), name: member.name.clone(), received, read, received_at_ms, read_at_ms }
             })
             .collect())
     }

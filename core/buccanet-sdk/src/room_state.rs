@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::change_queue::OutgoingChange;
 use crate::cold::ColdHistory;
 use crate::commits::PendingCommit;
-use crate::delivery::Position;
+use crate::delivery::{Position, PositionStep};
 use crate::events::{ChatMessage, MemberInfo, PendingJoin};
 use crate::marks::Marks;
 use crate::media::MediaState;
@@ -147,6 +147,9 @@ pub struct RoomState {
     /// How far each other member received and read, as their signals said.
     #[serde(default)]
     pub positions: BTreeMap<String, Position>,
+    /// When this device learned of each member's last advances.
+    #[serde(default)]
+    pub position_steps: BTreeMap<String, Vec<PositionStep>>,
     /// What the person started writing here and has not sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draft: Option<String>,
@@ -334,6 +337,7 @@ pub mod tests {
             activity_ms: 0,
             outbox: Vec::new(),
             positions: BTreeMap::new(),
+            position_steps: BTreeMap::new(),
             draft: None,
             changes: Vec::new(),
             marks: Marks::default(),
