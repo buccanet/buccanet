@@ -84,11 +84,21 @@ pub struct Contact {
     pub blocked: bool,
     /// The photo id of the first of the person's devices that has one.
     pub photo: Option<String>,
+    /// The person has a mailbox, so it can be invited into a room.
+    pub invitable: bool,
 }
 
 impl From<sdk::Contact> for Contact {
     fn from(c: sdk::Contact) -> Self {
-        Self { person_id: c.person_id, name: c.name, kind: c.kind.into(), devices: c.devices, blocked: c.blocked, photo: c.photo }
+        Self {
+            person_id: c.person_id,
+            name: c.name,
+            kind: c.kind.into(),
+            devices: c.devices,
+            blocked: c.blocked,
+            photo: c.photo,
+            invitable: c.invitable,
+        }
     }
 }
 

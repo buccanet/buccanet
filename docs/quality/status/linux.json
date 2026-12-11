@@ -1051,15 +1051,15 @@
  },
  {
   "id": "201",
-  "status": "partial",
-  "proof": "",
-  "note": "Rooms are made in one step with a name."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g7-grace-details.png",
+  "note": "New group runs in three steps in an AdwNavigationView: people, then name, square photo under 64 KB and description, then approval, who can write, disappearing messages and history. Back kept every choice (g7-back-keeps). Create calls create_group and opens the room; the invited member accepted and saw the name, description, photo and 24 hour timer."
  },
  {
   "id": "202",
-  "status": "partial",
-  "proof": "",
-  "note": "Members join by link or contact invitation; no picker while creating."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g7-chips-search.png",
+  "note": "People come from contacts and shared rooms. The chosen show as removable chips above the search; results list every match with a check on the chosen, and clearing the search keeps the selection. Removing a chip clears its check (g7-chip-removed)."
  },
  {
   "id": "203",

@@ -155,7 +155,7 @@ impl Client {
     pub async fn invite_contacts(&self, room_id: &str, persons: &[String]) -> Result<(), SdkError> {
         let (cards, title) = {
             let mut inner = self.inner.lock().await;
-            let cards = persons.iter().map(|person| inner.card_for(person)).collect::<Result<Vec<_>, _>>()?;
+            let cards = persons.iter().map(|person| inner.invitable_card(person)).collect::<Result<Vec<_>, _>>()?;
             for card in &cards {
                 inner.expect_person(room_id, card)?;
             }

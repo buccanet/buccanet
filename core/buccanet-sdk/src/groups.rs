@@ -59,7 +59,7 @@ impl Client {
         draft.check()?;
         {
             let inner = self.inner.lock().await;
-            draft.persons.iter().try_for_each(|person| inner.card_for(person).map(|_| ()))?;
+            draft.persons.iter().try_for_each(|person| inner.invitable_card(person).map(|_| ()))?;
         }
         let room_id = self.create_room(Some(draft.title.trim().to_string()), draft.policy).await?.room_id;
         if let Some(description) = draft.description.as_deref().filter(|text| !text.trim().is_empty()) {

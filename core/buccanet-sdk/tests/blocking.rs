@@ -71,6 +71,7 @@ async fn a_group_made_in_one_go_reaches_its_persons_with_its_name_description_an
     befriend(&bob, &ada).await;
     let (ada_run, bob_run) = (running(&ada), running(&bob));
 
+    assert!(ada.contacts().await.iter().all(|contact| contact.invitable), "a contact with a mailbox can be invited");
     let unknown = GroupDraft { title: "Crew".into(), persons: vec!["nobody".into()], ..GroupDraft::default() };
     assert!(ada.create_group(unknown).await.is_err(), "a person this device never met is refused");
     assert!(ada.rooms().await.is_empty(), "and no room is left behind");

@@ -95,6 +95,10 @@ pub struct Contact {
     /// The photo id of the first of the person's devices that has one.
     #[serde(default)]
     pub photo: Option<String>,
+    /// The person has a mailbox, so it can be invited into a room; pickers show the others as
+    /// not reachable yet.
+    #[serde(default)]
+    pub invitable: bool,
 }
 
 fn contact_of(person_id: &str, entry: &ContactEntry, photos: &Photos) -> Contact {
@@ -109,6 +113,7 @@ fn contact_of(person_id: &str, entry: &ContactEntry, photos: &Photos) -> Contact
         devices,
         blocked: entry.blocked,
         photo,
+        invitable: entry.card.about.mailbox_id.is_some(),
     }
 }
 
@@ -135,6 +140,15 @@ impl Inner {
         let mut contacts: Vec<Contact> = entries.map(|(person_id, entry)| contact_of(person_id, entry, &self.state.photos)).collect();
         contacts.sort_by_key(|contact| contact.name.to_lowercase());
         contacts
+    }
+
+    /// The card of a person this device can invite: known, with a mailbox.
+    pub(crate) fn invitable_card(&self, person_id: &str) -> Result<PersonCard, SdkError> {
+        let card = self.card_for(person_id)?;
+        match card.about.mailbox_id {
+            Some(_) => Ok(card),
+            None => Err(SdkError::Invalid(format!("{} has no mailbox yet, so cannot be invited", card.about.name))),
+        }
     }
 
     pub(crate) fn card_for(&self, person_id: &str) -> Result<PersonCard, SdkError> {
