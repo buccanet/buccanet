@@ -441,7 +441,7 @@
   "id": "086",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/w2-info-dark.png",
-  "note": "Info lists Read by, Delivered to and Not received yet from receipts, read again on every Delivery event."
+  "note": "Info lists Read by, Delivered to and Not received yet from receipts, each with the time the member got there, read again on every Delivery event."
  },
  {
   "id": "087",
@@ -1059,7 +1059,7 @@
   "id": "202",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/group-people.png",
-  "note": "Contacts and people the person shares a room with, searchable; the chosen stay above the search as removable chips, so clearing the search keeps them."
+  "note": "Contacts and people the person shares a room with, searchable; the chosen stay above the search as removable chips, so clearing the search keeps them, and people without a mailbox show as not reachable yet."
  },
  {
   "id": "203",
