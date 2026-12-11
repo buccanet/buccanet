@@ -1,6 +1,6 @@
 //! How events read in a terminal. Names, titles and message text pass through `text` first.
 
-use buccanet_sdk::{Activity, ClientEvent, DeviceKind, Presence};
+use buccanet_sdk::{Activity, ClientEvent, DeviceKind, Presence, SystemEvent};
 
 use buccanet_agent::text;
 
@@ -56,9 +56,40 @@ pub fn describe(event: &ClientEvent) -> Option<String> {
     }
 }
 
+/// What happened to a room, as one sentence.
+pub fn system_line(event: &SystemEvent) -> String {
+    match event {
+        SystemEvent::MemberJoined { name, .. } => format!("{} joined", text::line(name)),
+        SystemEvent::MemberLeft { name, .. } => format!("{} left", text::line(name)),
+        SystemEvent::AdminAdded { name, .. } => format!("{} is now an admin", text::line(name)),
+        SystemEvent::AdminRemoved { name, .. } => format!("{} is no longer an admin", text::line(name)),
+        SystemEvent::TitleChanged { title } => format!("the room is now called {}", text::line(title)),
+        SystemEvent::DescriptionChanged => "the description changed".into(),
+        SystemEvent::PhotoChanged => "the photo changed".into(),
+        SystemEvent::AdminsOnly { on: true } => "only admins can send messages".into(),
+        SystemEvent::AdminsOnly { on: false } => "everyone can send messages".into(),
+        SystemEvent::Disappearing { secs: 0 } => "messages no longer disappear".into(),
+        SystemEvent::Disappearing { secs } => format!("new messages disappear after {}", duration(*secs)),
+        SystemEvent::HistorySharing { on: true } => "new members see recent messages".into(),
+        SystemEvent::HistorySharing { on: false } => "new members no longer see earlier messages".into(),
+    }
+}
+
+/// Seconds in the largest whole unit: days, hours or minutes.
+fn duration(secs: u32) -> String {
+    match secs {
+        secs if secs % 86_400 == 0 => format!("{} days", secs / 86_400),
+        secs if secs % 3_600 == 0 => format!("{} hours", secs / 3_600),
+        secs => format!("{} minutes", secs.div_ceil(60)),
+    }
+}
+
 /// Texts and what happens to them.
 fn describe_message(event: &ClientEvent) -> Option<String> {
     Some(match event {
+        ClientEvent::Message { message } if message.system.is_some() => {
+            format!("[{}] #{} ({})", short(&message.room_id), message.seq, system_line(message.system.as_ref()?))
+        }
         ClientEvent::Message { message } => format!(
             "[{}] #{} {} ({}): {}",
             short(&message.room_id),

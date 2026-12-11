@@ -98,9 +98,19 @@ impl Client {
     /// Encrypts and posts a text, and returns it once the relay took it. For agents and the
     /// command line, which wait for the answer: a text the relay did not take leaves the outbox.
     pub async fn send_text(&self, room_id: &str, text: &str) -> Result<ChatMessage, SdkError> {
-        let message = self.outgoing(room_id, text, Compose::default()).await?;
+        self.send_composed(room_id, text, Compose::default()).await
+    }
+
+    /// Posts a text that answers `reply_to` and returns it once the relay took it, as `send_text`.
+    pub async fn send_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
+        self.send_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
+    }
+
+    async fn send_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
+        let message = self.outgoing(room_id, text, compose).await?;
         let _sending = self.outbox_lock.lock().await;
-        let outgoing = Outgoing { message: message.clone(), attachments: Vec::new(), poll: None, event: None, attempts: 0, retry_at_ms: 0 };
+        let queued = self.inner.lock().await.room(room_id)?.outbox.iter().find(|outgoing| outgoing.message.id == message.id).cloned();
+        let outgoing = queued.ok_or_else(|| SdkError::State("the text left the outbox before it was sent".into()))?;
         let posted = self.post_outgoing(room_id, &outgoing).await;
         if posted.is_err() {
             self.discard_message(room_id, &message.id).await?;

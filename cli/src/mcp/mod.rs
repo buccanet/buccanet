@@ -11,6 +11,7 @@ pub mod control;
 pub mod cursor;
 pub mod events;
 pub mod legacy;
+pub mod message_tools;
 pub mod modern;
 pub mod rpc;
 pub mod seat;

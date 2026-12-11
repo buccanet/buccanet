@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use super::admin_tools;
 use super::contact_tools;
 use super::cursor::Positions;
+use super::message_tools;
 use super::rpc::{INVALID_PARAMS, RpcError};
 use super::{status_tool, waiting};
 use crate::commands::output::kind_label;
@@ -89,6 +90,7 @@ pub fn definitions() -> Vec<Value> {
         status_tool::definition(&room),
     ]
     .into_iter()
+    .chain(message_tools::definitions(&room))
     .chain(contact_tools::definitions(&room))
     .chain(admin_tools::definitions(&room))
     .collect()
@@ -128,15 +130,33 @@ pub(super) fn arg<'a>(args: &'a Value, key: &str) -> Result<&'a str, RpcError> {
     args.get(key).and_then(Value::as_str).ok_or_else(|| RpcError::new(INVALID_PARAMS, format!("{key} is required")))
 }
 
+/// A message as an agent reads it: its seq, its id for the message tools, its author, what it
+/// answers, its text, and its poll, event or reactions.
 pub fn format_message(message: &ChatMessage) -> String {
+    if let Some(system) = &message.system {
+        return format!("#{} ({})", message.seq, crate::commands::output::system_line(system));
+    }
     let shared = if message.shared { " (shared history)" } else { "" };
-    format!(
-        "#{} {} ({}){shared}: {}",
+    let answering =
+        message.reply_to.as_ref().map(|quote| format!(" answering {} ({})", quote.id, text::line(&quote.excerpt))).unwrap_or_default();
+    let mut line = format!(
+        "#{} id={} {} ({}){shared}{answering}: {}",
         message.seq,
+        message.id,
         text::line(&message.author_name),
         kind_label(message.author_kind),
         text::indented(&message.text)
-    )
+    );
+    if let Some(poll) = &message.poll {
+        let options: Vec<String> =
+            poll.options.iter().enumerate().map(|(n, option)| format!("{n}: {} ({})", option.text, option.votes)).collect();
+        line.push_str(&format!("\n  poll{}: {}", if poll.closed { " (closed)" } else { "" }, options.join(", ")));
+    }
+    if !message.reactions.is_empty() {
+        let reactions: Vec<String> = message.reactions.iter().map(|count| format!("{} {}", count.emoji, count.count)).collect();
+        line.push_str(&format!("\n  reactions: {}", reactions.join(" ")));
+    }
+    line
 }
 
 async fn room_id(ctx: &ToolContext, args: &Value) -> Result<Result<String, String>, RpcError> {
@@ -168,6 +188,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         "leave_room" => with_room(ctx, args, |ctx, room| Box::pin(leave_room(ctx, room))).await,
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
         name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name, args).await),
+        name if message_tools::NAMES.contains(&name) => message_tools::call(ctx, name, args).await,
         "wait_messages" => Ok(waiting::wait_messages(ctx, args).await),
         "set_status" => status_tool::set_status(ctx, args).await,
         other => admin_tools::call(ctx, other, args).await,
