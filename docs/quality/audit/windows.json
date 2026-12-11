@@ -1,0 +1,1472 @@
+[
+ {
+  "id": "001",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/App.xaml:10",
+  "gap": "WinUI theme brushes are used, but two brand brushes are fixed hex values, secondary text uses ad hoc Opacity (0.7, 0.75) and no colour marks destructive or read states."
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:90",
+  "gap": ""
+ },
+ {
+  "id": "003",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:76",
+  "gap": "Title and Subtitle text styles are used, but the author sets FontWeight inline, agents get an inline Cascadia Mono font and there is no caption level for times."
+ },
+ {
+  "id": "004",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:10",
+  "gap": "Paddings of 8, 12 and 16 sit on the grid, but 6 (messages), 18 and 28 (onboarding) leave it, all as inline values."
+ },
+ {
+  "id": "005",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:89",
+  "gap": "Controls use WinUI radii, but bubbles hard code CornerRadius 14 and there are no circular avatars."
+ },
+ {
+  "id": "006",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:46",
+  "gap": "No icons: every control is a text label and Segoe Fluent Icons are unused."
+ },
+ {
+  "id": "007",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:45",
+  "gap": "Messages carry no controls, but the header shows People and Invite permanently."
+ },
+ {
+  "id": "008",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:46",
+  "gap": "Text buttons use the WinUI 32 px standard height, under the 44 px touch target, with no enlarged hit area."
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:45",
+  "gap": "No optical correction anywhere; alignment rests on toolkit metrics alone."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:22",
+  "gap": ""
+ },
+ {
+  "id": "011",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/App.xaml:10",
+  "gap": "WinUI follows the system theme, but SignalBrush and AgentBrush are single hex values with no light and dark ThemeDictionaries, so the lime wordmark loses contrast on a light theme."
+ },
+ {
+  "id": "012",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:90",
+  "gap": "Bubbles take brushes from Application resources in code at render time, so a live theme change leaves existing bubbles in the old theme until the next render."
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No wallpaper or bubble colour customisation, globally or per conversation."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No custom backgrounds, so no contrast handling or preview."
+ },
+ {
+  "id": "015",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": ""
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:38",
+  "gap": "Start and Let in disable while busy, but Send, New room and Invite show no in progress state."
+ },
+ {
+  "id": "017",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:67",
+  "gap": "ContentDialog and InfoBar animate, but messages appear without transition since the panel is cleared and rebuilt."
+ },
+ {
+  "id": "018",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:175",
+  "gap": ""
+ },
+ {
+  "id": "019",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "Haptic feedback does not apply to a desktop app."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:7",
+  "gap": ""
+ },
+ {
+  "id": "021",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "Rooms are the only destination; there are no contacts, devices or settings anywhere."
+ },
+ {
+  "id": "022",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:107",
+  "gap": "Enter sends, but there are no keyboard accelerators, no right click menus and no room switching shortcuts."
+ },
+ {
+  "id": "023",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:63",
+  "gap": "Every change replaces the room list ItemsSource, dropping its selection and scroll, and jumps the conversation to the bottom."
+ },
+ {
+  "id": "024",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:30",
+  "gap": "New room is the accent button, but it opens a title form and there is no way to start a chat with a person."
+ },
+ {
+  "id": "025",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:63",
+  "gap": "Rows show the title only; direct chats and the person devices room (never filtered out) read Untitled room, with no avatar, preview, time or unread badge."
+ },
+ {
+  "id": "026",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "No avatars anywhere, though the core carries profile photos."
+ },
+ {
+  "id": "027",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "Rows show no last message preview."
+ },
+ {
+  "id": "028",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "Rows show no preview, so no author prefix."
+ },
+ {
+  "id": "029",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:74",
+  "gap": "No time or date anywhere; ChatMessage At is unused."
+ },
+ {
+  "id": "030",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "RoomInfo Unread is never shown, and the app never calls MarkRead, so reading here never advances the read position."
+ },
+ {
+  "id": "031",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No mark as unread action."
+ },
+ {
+  "id": "032",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:60",
+  "gap": "Rooms are sorted by LastSeq, a per room counter, so a busy old room outranks a newer quiet one, with no reorder animation."
+ },
+ {
+  "id": "033",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned conversations."
+ },
+ {
+  "id": "034",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No archive."
+ },
+ {
+  "id": "035",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "No mute; SetRoomNotifications in the bindings is unused."
+ },
+ {
+  "id": "036",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No filters on the room list."
+ },
+ {
+  "id": "037",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No custom lists."
+ },
+ {
+  "id": "038",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "One composer serves every room and drafts are not stored, so there is no draft marker and a draft follows into the next room."
+ },
+ {
+  "id": "039",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:32",
+  "gap": "Room rows have no context menu or right click actions."
+ },
+ {
+  "id": "040",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:63",
+  "gap": "The list stays visible beside the conversation, but it is replaced on every change with no saved anchor."
+ },
+ {
+  "id": "041",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:42",
+  "gap": "Title and member list show, but no avatar or status line, and direct chats read Untitled room."
+ },
+ {
+  "id": "042",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:46",
+  "gap": "The title is not interactive; members are reached through the People button."
+ },
+ {
+  "id": "043",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "Presence signals from the core are ignored."
+ },
+ {
+  "id": "044",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "Typing signals from the core are ignored."
+ },
+ {
+  "id": "045",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice recording, so no recording indicator."
+ },
+ {
+  "id": "046",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:91",
+  "gap": ""
+ },
+ {
+  "id": "047",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:92",
+  "gap": ""
+ },
+ {
+  "id": "048",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:89",
+  "gap": "Bubbles use a uniform CornerRadius with no tail."
+ },
+ {
+  "id": "049",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:76",
+  "gap": "Every bubble repeats its author with the same 6 px spacing; consecutive messages are never grouped."
+ },
+ {
+  "id": "050",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:77",
+  "gap": "Author names are styled by kind (agents get AgentBrush and Cascadia Mono), not by a stable per identity colour."
+ },
+ {
+  "id": "051",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:82",
+  "gap": "Bubbles show no time or status, though ChatMessage carries At."
+ },
+ {
+  "id": "052",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Bubbles show no time, so nothing to align."
+ },
+ {
+  "id": "053",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No date separators in the conversation."
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:136",
+  "gap": "Room events never reach the timeline, and history sharing is only an InfoBar notice."
+ },
+ {
+  "id": "055",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No unread marker in the conversation."
+ },
+ {
+  "id": "056",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:71",
+  "gap": "Every room opens at the bottom; there is no first unread or targeted message strategy."
+ },
+ {
+  "id": "057",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No jump to latest button."
+ },
+ {
+  "id": "058",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:71",
+  "gap": "Every change rebuilds the panel and scrolls to the bottom, interrupting reading, with no counter."
+ },
+ {
+  "id": "059",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:71",
+  "gap": "The whole history loads with Messages(roomId, 0), and at start every room is loaded in full; no paging and no anchor preservation."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No targeted message highlight."
+ },
+ {
+  "id": "061",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:53",
+  "gap": ""
+ },
+ {
+  "id": "062",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "The placeholder reads Message the room in direct chats too."
+ },
+ {
+  "id": "063",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice recording; the action is always a Send text button."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:112",
+  "gap": "Blank input is refused, but the text is trimmed before sending, silently removing leading and trailing whitespace."
+ },
+ {
+  "id": "065",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "The composer is a single line TextBox (AcceptsReturn off) that cannot grow or hold line breaks."
+ },
+ {
+  "id": "066",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:61",
+  "gap": ""
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:96",
+  "gap": ""
+ },
+ {
+  "id": "068",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "No on screen keyboard to close on the desktop; the composer is a fixed bottom bar."
+ },
+ {
+  "id": "069",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:107",
+  "gap": "The native TextBox supports dictation and spell check, but Enter in KeyDown sends without checking whether an IME composition is in progress."
+ },
+ {
+  "id": "070",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "Drafts are not saved: one shared TextBox holds the text, lost on restart and carried into the next room."
+ },
+ {
+  "id": "071",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No text formatting; text is shown raw."
+ },
+ {
+  "id": "072",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:84",
+  "gap": ""
+ },
+ {
+  "id": "073",
+  "status": "missing",
+  "evidence": "",
+  "gap": "URLs, emails and phone numbers are not linked."
+ },
+ {
+  "id": "074",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No link previews."
+ },
+ {
+  "id": "075",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No @ mention picker in the composer."
+ },
+ {
+  "id": "076",
+  "status": "missing",
+  "evidence": "",
+  "gap": "ChatMessage mentions are ignored; mentions show as plain text."
+ },
+ {
+  "id": "077",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:81",
+  "gap": "No optimistic bubble: the message appears only after SendText returns and the room is reread."
+ },
+ {
+  "id": "078",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:114",
+  "gap": "The field clears at once and the text is restored on failure, but there is no local queue write to synchronise with."
+ },
+ {
+  "id": "079",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:110",
+  "gap": "Successive sends are independent awaits with no operation id or ordering held in the app."
+ },
+ {
+  "id": "080",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:114",
+  "gap": "Clearing the field blocks a second Enter, but there is no operation id idempotence in the app."
+ },
+ {
+  "id": "081",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pending indicator on messages."
+ },
+ {
+  "id": "082",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No sent tick."
+ },
+ {
+  "id": "083",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No delivered state."
+ },
+ {
+  "id": "084",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "Read positions from the core are ignored; no read receipt is shown."
+ },
+ {
+  "id": "085",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages have no per message lifecycle state."
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message info view."
+ },
+ {
+  "id": "087",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "No setting for sharing read positions, typing or presence; SetPrivacy in the bindings is unused."
+ },
+ {
+  "id": "088",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No read state is shown, so there is nothing to reconcile."
+ },
+ {
+  "id": "089",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:116",
+  "gap": "A failure restores the text and opens an InfoBar with a sentence per error code, but not beside the message and without retry."
+ },
+ {
+  "id": "090",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No automatic retry with backoff or resume on reconnect in the app; a failed send waits for the user."
+ },
+ {
+  "id": "091",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "092",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "093",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing, so no edited label."
+ },
+ {
+  "id": "094",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "095",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message deletion; the core has no delete type."
+ },
+ {
+  "id": "096",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message deletion; the core has no delete type."
+ },
+ {
+  "id": "097",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No deletion, so no undo."
+ },
+ {
+  "id": "098",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions, edits or deletes exist to reconcile."
+ },
+ {
+  "id": "099",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No quotes or deletions."
+ },
+ {
+  "id": "100",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:74",
+  "gap": "ChatMessage has no send, delivery, read or edit dimensions and the bubble shows no state."
+ },
+ {
+  "id": "101",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:85",
+  "gap": "Bubbles have no right click, press and hold or context menu."
+ },
+ {
+  "id": "102",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No double click action on bubbles."
+ },
+ {
+  "id": "103",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "104",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "105",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "106",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "107",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "108",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "109",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "110",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "111",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "112",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "113",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "114",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "115",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "116",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "117",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "118",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "119",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "120",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "121",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No selected message treatment."
+ },
+ {
+  "id": "122",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:85",
+  "gap": "Bubbles have no context menu; copying relies on text selection."
+ },
+ {
+  "id": "123",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Bubbles have no menu to close."
+ },
+ {
+  "id": "124",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "125",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "126",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "127",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "128",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "129",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "130",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "131",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi select."
+ },
+ {
+  "id": "132",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi select."
+ },
+ {
+  "id": "133",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "134",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "135",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "136",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi message copy."
+ },
+ {
+  "id": "137",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "138",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "139",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "140",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "141",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "142",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "143",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "144",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "145",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "146",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "147",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "148",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "149",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "150",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "152",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "153",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "154",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "155",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "156",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "157",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "158",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "159",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "Proximity sensor and earpiece routing do not exist on a desktop."
+ },
+ {
+  "id": "161",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "162",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "163",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "164",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "165",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "166",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "167",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "168",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "170",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "171",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "172",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "173",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "174",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "175",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "176",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "177",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "178",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "179",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "180",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "181",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "No emoji panel in the app; only the Windows system panel (Win+.)."
+ },
+ {
+  "id": "182",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "No emoji history in the app."
+ },
+ {
+  "id": "183",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": ""
+ },
+ {
+  "id": "184",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Emoji only messages render at normal text size."
+ },
+ {
+  "id": "191",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No contacts, contact links or contact cards anywhere."
+ },
+ {
+  "id": "194",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "195",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "196",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "197",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "198",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "199",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No events; the core has no event type."
+ },
+ {
+  "id": "200",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No events; the core has no event type."
+ },
+ {
+  "id": "201",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:119",
+  "gap": "Creation is one dialog with a name and an approval toggle; participants come afterwards through an invite link and there is no room image."
+ },
+ {
+  "id": "202",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No participant picker; people join only through an invite link."
+ },
+ {
+  "id": "203",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:40",
+  "gap": "Title and buttons share one Grid cell, so a long room name runs under People and Invite; no room image and the title does not open room info."
+ },
+ {
+  "id": "204",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:76",
+  "gap": ""
+ },
+ {
+  "id": "205",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:168",
+  "gap": "People lists members as plain text with no action, and names in bubbles open nothing."
+ },
+ {
+  "id": "206",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:149",
+  "gap": "People lists members and waiting requests; no description, image, rules or shared media, and it does not update while open."
+ },
+ {
+  "id": "207",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:168",
+  "gap": ""
+ },
+ {
+  "id": "208",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:119",
+  "gap": "No renaming or rules editing, though the bindings expose RenameRoom; changes never post a system line."
+ },
+ {
+  "id": "209",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No admin only posting mode; set_member_silenced in the SDK is unused."
+ },
+ {
+  "id": "210",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:130",
+  "gap": "A pasted link sends a join request, but PreviewInvite is unused so the room is not shown first, and expired links fall to a generic That didn't work."
+ },
+ {
+  "id": "211",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:156",
+  "gap": "Admins can Let in from People and JoinClosed clears decided requests, but there is no Decline button though DecideAsync supports it, and the open dialog does not refresh."
+ },
+ {
+  "id": "212",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:82",
+  "gap": "Shared history is dimmed and announced by an InfoBar, but the app offers no action to share history with a new member."
+ },
+ {
+  "id": "213",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No collective mention such as @all."
+ },
+ {
+  "id": "214",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications at all."
+ },
+ {
+  "id": "215",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No mention filter or indicator in the room list."
+ },
+ {
+  "id": "218",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No announcement room type."
+ },
+ {
+  "id": "219",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:133",
+  "gap": "No Leave room action, though the bindings expose LeaveRoom."
+ },
+ {
+  "id": "220",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:120",
+  "gap": "Each Message event rereads the whole room history and every room, then rebuilds both lists, with no batching."
+ },
+ {
+  "id": "261",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "262",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "263",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "264",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "265",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "266",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "267",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "268",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No shared media gallery; there is no media."
+ },
+ {
+  "id": "269",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "No Windows toast notifications."
+ },
+ {
+  "id": "270",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications, so no reply from them."
+ },
+ {
+  "id": "271",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications to synchronise."
+ },
+ {
+  "id": "272",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "No notification settings; SetRoomNotifications in the bindings is unused."
+ },
+ {
+  "id": "273",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No locked conversations."
+ },
+ {
+  "id": "274",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No app lock or passcode."
+ },
+ {
+  "id": "275",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No disappearing messages."
+ },
+ {
+  "id": "277",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "No privacy settings; SetPrivacy in the bindings is unused."
+ },
+ {
+  "id": "278",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:149",
+  "gap": "No Block or Report action, and no contacts to block."
+ },
+ {
+  "id": "279",
+  "status": "missing",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "Invited events are ignored, so invitations from strangers never surface for Accept or Decline, and there is no risk warning."
+ },
+ {
+  "id": "280",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:13",
+  "gap": "Only the onboarding copy mentions MLS; no device codes, safety numbers or key change notices."
+ },
+ {
+  "id": "282",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:46",
+  "gap": "The window waits for Sync with the relay before showing the chat, and an exception there (offline) leaves the window blank."
+ },
+ {
+  "id": "283",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No persistent outbox in the app: a send awaits the network and nothing survives a crash before it returns."
+ },
+ {
+  "id": "284",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:38",
+  "gap": "The device runs on its own, but there is no way to list, link or unlink devices, and DeviceUnknown is not handled."
+ },
+ {
+  "id": "285",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:13",
+  "gap": "Session mirrors rooms and messages as mutable copies refetched whole after events, with no versioning."
+ },
+ {
+  "id": "286",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml.cs:186",
+  "gap": ""
+ },
+ {
+  "id": "287",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/SecureStore.cs:22",
+  "gap": "Each save is atomic through a temp file and a lock, but the app does not order saves arriving from Rust threads, and there is no local message plus operation write."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:53",
+  "gap": ""
+ },
+ {
+  "id": "289",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:51",
+  "gap": "The room ListView virtualises, but messages are a StackPanel that instantiates every message."
+ },
+ {
+  "id": "290",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No anchor tracking; the conversation jumps to the bottom after every rebuild."
+ },
+ {
+  "id": "291",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No media or profile photo cache; no image is shown anywhere."
+ },
+ {
+  "id": "292",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:71",
+  "gap": "Core calls are awaited off the UI thread, but every change rebuilds both lists on the UI thread with no coalescing."
+ },
+ {
+  "id": "293",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No performance budgets or measurement."
+ },
+ {
+  "id": "294",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:58",
+  "gap": "Controls carry AutomationIds and text names, but bubbles have no automation name with author and time and new messages are not announced."
+ },
+ {
+  "id": "295",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:12",
+  "gap": "All copy is hardcoded English with no resource files, and nothing sets FlowDirection from the language."
+ },
+ {
+  "id": "296",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/MainWindow.xaml:19",
+  "gap": "Two fixed columns (320 px sidebar) with hover states, but no adaptive layout for narrow windows, no keyboard accelerators and one draft shared across rooms."
+ },
+ {
+  "id": "298",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:118",
+  "gap": "Unknown events fall through the switch safely, but there is no placeholder for unknown message types."
+ },
+ {
+  "id": "299",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows.Tests/SessionTests.cs:10",
+  "gap": "One round trip test runs in CI, but the README states the app has never been built or run, and there is no telemetry or fault injection."
+ },
+ {
+  "id": "300",
+  "status": "partial",
+  "evidence": "buccanet-windows/Buccanet.Windows/Core/Session.cs:116",
+  "gap": "Rooms, joins and text messages work, but contacts, devices, invitations, notifications, search, offline, read state, edits, deletions and media are absent."
+ }
+]

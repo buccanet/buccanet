@@ -1,0 +1,1717 @@
+[
+ {
+  "id": "001",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Palette.swift:12",
+  "gap": ""
+ },
+ {
+  "id": "002",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Theme/Palette.swift:13",
+  "gap": "Ground, list, row and bubble tokens exist, but there are no elevation or border tokens and shadows are literal values in NoticeToast and JoinRequestCards."
+ },
+ {
+  "id": "003",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Theme/Theme.swift:44",
+  "gap": "Text goes through theme.font with Dynamic Type styles, but there is no named five level scale and a few fixed sizes (the 11 point AI badge) bypass it."
+ },
+ {
+  "id": "004",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:9",
+  "gap": "Related items sit closer than groups (run gaps 2 versus 14), but there are no spacing tokens and literals such as 7, 10, 14 and 18 sit off a 4 point grid."
+ },
+ {
+  "id": "005",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:5",
+  "gap": "Avatars are circles and agents rounded squares, but radii are literals per view (18, 22, 16, 12, 6, 4) with no shared radius scale."
+ },
+ {
+  "id": "006",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:114",
+  "gap": ""
+ },
+ {
+  "id": "007",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:92",
+  "gap": ""
+ },
+ {
+  "id": "008",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:63",
+  "gap": ""
+ },
+ {
+  "id": "009",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:117",
+  "gap": ""
+ },
+ {
+  "id": "010",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Theme.swift:191",
+  "gap": ""
+ },
+ {
+  "id": "011",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Palette.swift:104",
+  "gap": ""
+ },
+ {
+  "id": "012",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Theme.swift:109",
+  "gap": ""
+ },
+ {
+  "id": "013",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Theme/AppearanceView.swift:26",
+  "gap": "Only an app wide preset (Everyday or Terminal); no wallpaper or bubble colour per conversation."
+ },
+ {
+  "id": "014",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Theme/AppearanceView.swift:74",
+  "gap": "Presets show a swatch preview, but no wallpapers exist, so there is no contrast handling for custom backgrounds."
+ },
+ {
+  "id": "015",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Controls.swift:96",
+  "gap": ""
+ },
+ {
+  "id": "016",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Theme/Controls.swift:57",
+  "gap": "Buttons have busy and disabled looks, but no shared state model covers selected, error and success."
+ },
+ {
+  "id": "017",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/NoticeToast.swift:43",
+  "gap": "Only the notice, the join card and the scroll animate; message insertion, tick changes and list reordering do not, and no duration scale exists."
+ },
+ {
+  "id": "018",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/NoticeToast.swift:43",
+  "gap": ""
+ },
+ {
+  "id": "019",
+  "ios": "missing",
+  "mac": "na_platform",
+  "evidence": "",
+  "gap": "No haptic feedback anywhere in the iPhone app."
+ },
+ {
+  "id": "020",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Theme/Theme.swift:28",
+  "gap": ""
+ },
+ {
+  "id": "021",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:114",
+  "gap": "Contacts, Devices, Join and New room open as sheets from toolbar buttons; no persistent navigation with an active state."
+ },
+ {
+  "id": "022",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:16",
+  "gap": ""
+ },
+ {
+  "id": "023",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:16",
+  "gap": ""
+ },
+ {
+  "id": "024",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:117",
+  "gap": ""
+ },
+ {
+  "id": "025",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomRow.swift:14",
+  "gap": ""
+ },
+ {
+  "id": "026",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Avatar.swift:62",
+  "gap": "Size is reserved and initials show at once, but decoded photos sit in a memory cache that empties on relaunch."
+ },
+ {
+  "id": "027",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomRow.swift:52",
+  "gap": "The preview prints raw text; shared history gets no marker and system events never reach the preview."
+ },
+ {
+  "id": "028",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomRow.swift:54",
+  "gap": ""
+ },
+ {
+  "id": "029",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/MessageTime.swift:37",
+  "gap": "Today, Yesterday, weekday and date follow the locale, but nothing refreshes the labels at midnight."
+ },
+ {
+  "id": "030",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomRow.swift:59",
+  "gap": ""
+ },
+ {
+  "id": "031",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No mark as unread action."
+ },
+ {
+  "id": "032",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:210",
+  "gap": "Rooms sort by lastSeq, a counter local to each room log, so a busy room outranks a more recent one; reordering is not animated."
+ },
+ {
+  "id": "033",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No pinned conversations."
+ },
+ {
+  "id": "034",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No archive."
+ },
+ {
+  "id": "035",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomNotificationsSection.swift:9",
+  "gap": "Notification levels exist per room, but the room row shows no muted icon."
+ },
+ {
+  "id": "036",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No list filters such as Unread or Groups."
+ },
+ {
+  "id": "037",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No custom lists."
+ },
+ {
+  "id": "038",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:10",
+  "gap": "The draft is view state only and the room row never shows a draft."
+ },
+ {
+  "id": "039",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:93",
+  "gap": "Room rows have no swipe actions or context menu (archive, pin, mute, leave, mark unread)."
+ },
+ {
+  "id": "040",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:17",
+  "gap": ""
+ },
+ {
+  "id": "041",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationHeader.swift:27",
+  "gap": ""
+ },
+ {
+  "id": "042",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationHeader.swift:39",
+  "gap": "The face stack and info button open People, but the room title under the bar is not tappable."
+ },
+ {
+  "id": "043",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/MembersView.swift:77",
+  "gap": "Online and Away show only in People, never under the header, and the app never calls setAway when it leaves the foreground."
+ },
+ {
+  "id": "044",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationModel.swift:37",
+  "gap": "Typing from others shows at the foot of the list and forces a scroll; the app never sends its own typing (setTyping is unused)."
+ },
+ {
+  "id": "045",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice recording."
+ },
+ {
+  "id": "046",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:34",
+  "gap": ""
+ },
+ {
+  "id": "047",
+  "ios": "done",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:89",
+  "gap": "On the Mac a bubble keeps only a 56 point margin, so a long text spans the whole detail column with no maximum width."
+ },
+ {
+  "id": "048",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:12",
+  "gap": ""
+ },
+ {
+  "id": "049",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationModel.swift:15",
+  "gap": ""
+ },
+ {
+  "id": "050",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:146",
+  "gap": "Human author names all use the ink colour, and avatar tints hash the display name, so a rename changes them."
+ },
+ {
+  "id": "051",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:190",
+  "gap": ""
+ },
+ {
+  "id": "052",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:203",
+  "gap": "The time always takes its own line under the text, even after a short OK."
+ },
+ {
+  "id": "053",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:62",
+  "gap": ""
+ },
+ {
+  "id": "054",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:282",
+  "gap": "Joins, renames, rules and history imports show as passing notices, never as system lines in the timeline."
+ },
+ {
+  "id": "055",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:69",
+  "gap": "No unread separator; the room is marked read as soon as it opens."
+ },
+ {
+  "id": "056",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:41",
+  "gap": "Always opens at the bottom; no first unread or search result anchoring."
+ },
+ {
+  "id": "057",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No jump to latest button."
+ },
+ {
+  "id": "058",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:46",
+  "gap": "Every new message scrolls to the bottom, interrupting someone reading history, and no counter exists."
+ },
+ {
+  "id": "059",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:215",
+  "gap": "The whole history loads at once with no paging, so there is no upward preloading or anchor preservation."
+ },
+ {
+  "id": "060",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No highlight of a targeted message."
+ },
+ {
+  "id": "061",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:50",
+  "gap": ""
+ },
+ {
+  "id": "062",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": ""
+ },
+ {
+  "id": "063",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:73",
+  "gap": "The send button greys out when empty and turns green with text, but there is no voice action to transform from."
+ },
+ {
+  "id": "064",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:97",
+  "gap": ""
+ },
+ {
+  "id": "065",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:41",
+  "gap": ""
+ },
+ {
+  "id": "066",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": ""
+ },
+ {
+  "id": "067",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": ""
+ },
+ {
+  "id": "068",
+  "ios": "partial",
+  "mac": "na_platform",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:105",
+  "gap": "The bottom anchor on size changes needs iOS 18; on iOS 17 the reading point is not kept when the keyboard closes."
+ },
+ {
+  "id": "069",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": ""
+ },
+ {
+  "id": "070",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:10",
+  "gap": "The draft is @State: lost on leaving the room on iPhone, and on the Mac it appears to carry into the next selected room since the view has no room identity."
+ },
+ {
+  "id": "071",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:137",
+  "gap": "No bold, italic, strike or monospace formatting; texts render verbatim."
+ },
+ {
+  "id": "072",
+  "ios": "partial",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:142",
+  "gap": "On the iPhone the Report menu takes the long press on other people's bubbles, so their text cannot be copied, and no Copy action exists."
+ },
+ {
+  "id": "073",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:137",
+  "gap": "Plain Text rendering: URLs, emails and phone numbers are not tappable."
+ },
+ {
+  "id": "074",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No link previews."
+ },
+ {
+  "id": "075",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No @ suggestion panel; the core only resolves names typed in full."
+ },
+ {
+  "id": "076",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:137",
+  "gap": "The core resolves @names into member device ids, but the app neither highlights mentions nor offers a picker."
+ },
+ {
+  "id": "077",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:100",
+  "gap": "The bubble appears at once with a clock, but lives only in view state; nothing is persisted before the network call."
+ },
+ {
+  "id": "078",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:99",
+  "gap": "The field clears before any local write, and on failure the old text overwrites whatever was typed since."
+ },
+ {
+  "id": "079",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:102",
+  "gap": "Each send runs in its own task, so rapid sends race to the relay and may land out of order; no persisted operation id."
+ },
+ {
+  "id": "080",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:99",
+  "gap": ""
+ },
+ {
+  "id": "081",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:112",
+  "gap": ""
+ },
+ {
+  "id": "082",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:114",
+  "gap": ""
+ },
+ {
+  "id": "083",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:66",
+  "gap": "No delivered state; Delivery only has sending, sent and read."
+ },
+ {
+  "id": "084",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationModel.swift:32",
+  "gap": "Read comes from real read positions, but shows as two ticks with no colour change, and a group counts as read once any member read."
+ },
+ {
+  "id": "085",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:102",
+  "gap": ""
+ },
+ {
+  "id": "086",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No message info view."
+ },
+ {
+  "id": "087",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "The core Privacy.shareRead flag is never exposed, so read receipts cannot be turned off."
+ },
+ {
+  "id": "088",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationModel.swift:33",
+  "gap": ""
+ },
+ {
+  "id": "089",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:105",
+  "gap": "A failure shows a passing notice and refills the composer; the bubble vanishes with no failed marker or retry on it."
+ },
+ {
+  "id": "090",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No automatic retry or outbox; a failed text waits for a manual resend."
+ },
+ {
+  "id": "091",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No message editing."
+ },
+ {
+  "id": "092",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No message editing."
+ },
+ {
+  "id": "093",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No message editing."
+ },
+ {
+  "id": "094",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No message editing."
+ },
+ {
+  "id": "095",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No delete for me."
+ },
+ {
+  "id": "096",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No delete for everyone."
+ },
+ {
+  "id": "097",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No undo for deletion."
+ },
+ {
+  "id": "098",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No edits, reactions or deletes exist to reconcile out of order."
+ },
+ {
+  "id": "099",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies or deletion, so no handling of deleted quoted messages."
+ },
+ {
+  "id": "100",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:66",
+  "gap": "Delivery is its own enum apart from the message, but covers only sending, sent and read."
+ },
+ {
+  "id": "101",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:92",
+  "gap": "Long press or secondary click opens the native menu only on other people's messages; own messages have none."
+ },
+ {
+  "id": "102",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No double tap reaction."
+ },
+ {
+  "id": "103",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "104",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "105",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "106",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "107",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "108",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "109",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "110",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "111",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "112",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "113",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "114",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "115",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "116",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "117",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "118",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "119",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "120",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reactions."
+ },
+ {
+  "id": "121",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:92",
+  "gap": "The iPhone context menu lifts the bubble natively, but own messages get no menu and the Mac shows no highlight."
+ },
+ {
+  "id": "122",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:93",
+  "gap": "The menu holds only Report message; no Copy, Reply or Info, and own messages get no menu."
+ },
+ {
+  "id": "123",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:92",
+  "gap": ""
+ },
+ {
+  "id": "124",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies."
+ },
+ {
+  "id": "125",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No swipe to reply."
+ },
+ {
+  "id": "126",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No swipe to reply."
+ },
+ {
+  "id": "127",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies."
+ },
+ {
+  "id": "128",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies."
+ },
+ {
+  "id": "129",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies."
+ },
+ {
+  "id": "130",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No replies."
+ },
+ {
+  "id": "131",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No multiple selection."
+ },
+ {
+  "id": "132",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No multiple selection."
+ },
+ {
+  "id": "133",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "134",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "135",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No forwarding or media."
+ },
+ {
+  "id": "136",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No multiple selection or copy."
+ },
+ {
+  "id": "137",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "138",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "139",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "140",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "141",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "142",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "143",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "144",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "145",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "146",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "147",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "148",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "149",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "150",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "151",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "152",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "153",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "154",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "155",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "156",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "157",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "158",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "159",
+  "ios": "missing",
+  "mac": "na_platform",
+  "evidence": "",
+  "gap": "No voice messages."
+ },
+ {
+  "id": "161",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:56",
+  "gap": "The + button makes an invite link; no attachments exist."
+ },
+ {
+  "id": "162",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "163",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "164",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "165",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "166",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "167",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "168",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "170",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "171",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "172",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "173",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "174",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "175",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "176",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "177",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "178",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "179",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "180",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No media or file attachments."
+ },
+ {
+  "id": "181",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": "Only the system emoji keyboard or Character Viewer; no in app emoji panel."
+ },
+ {
+  "id": "182",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Composer.swift:38",
+  "gap": "Recent emojis come from the system keyboard only."
+ },
+ {
+  "id": "183",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:137",
+  "gap": ""
+ },
+ {
+  "id": "184",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No larger rendering for emoji only messages."
+ },
+ {
+  "id": "191",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No contact card in a conversation; contacts are shared as links outside chats."
+ },
+ {
+  "id": "194",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "195",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "196",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "197",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "198",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "199",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No events."
+ },
+ {
+  "id": "200",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No events."
+ },
+ {
+  "id": "201",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/NewRoomView.swift:15",
+  "gap": "Creation asks for name, approval and member limit; people are added afterwards and there is no picture step."
+ },
+ {
+  "id": "202",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/AddPeopleView.swift:62",
+  "gap": "Search keeps picks when cleared, but chosen people show only as ticks in the list, with no removable chips."
+ },
+ {
+  "id": "203",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationHeader.swift:27",
+  "gap": ""
+ },
+ {
+  "id": "204",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:45",
+  "gap": ""
+ },
+ {
+  "id": "205",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/MembersView.swift:163",
+  "gap": "People offers Message, Add contact, Report and Block, but tapping a name or avatar in the conversation opens nothing."
+ },
+ {
+  "id": "206",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/MembersView.swift:12",
+  "gap": "People lists members, join requests and notifications; no room picture, description, rules or shared media."
+ },
+ {
+  "id": "207",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/MembersView.swift:83",
+  "gap": "Admins carry a label, but there are no admin controls though the core offers setAdmin and removeMember."
+ },
+ {
+  "id": "208",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No way to rename a room or edit its rules though the core offers renameRoom and setRoomRules; changes produce no system line."
+ },
+ {
+  "id": "209",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No admin only sending mode."
+ },
+ {
+  "id": "210",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/JoinView.swift:14",
+  "gap": "A pasted link sends a join request, but there is no room preview, no QR code for room invites and no handling of opened links."
+ },
+ {
+  "id": "211",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/JoinRequestCards.swift:6",
+  "gap": ""
+ },
+ {
+  "id": "212",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:33",
+  "gap": "Shared history is labelled Shared with a notice, but the app gives no explicit control over sharing it."
+ },
+ {
+  "id": "213",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No collective mentions."
+ },
+ {
+  "id": "214",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomNotificationsSection.swift:9",
+  "gap": "Rate levels per room and silencing per member exist, but no mentions or replies only option."
+ },
+ {
+  "id": "215",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No unseen mentions filter."
+ },
+ {
+  "id": "218",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No announcement rooms."
+ },
+ {
+  "id": "219",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No Leave room action though the core offers leaveRoom."
+ },
+ {
+  "id": "220",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:303",
+  "gap": "Messages dedupe by seq, but each one triggers a full rooms reload and a sort of the whole message array."
+ },
+ {
+  "id": "261",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search."
+ },
+ {
+  "id": "262",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search."
+ },
+ {
+  "id": "263",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search."
+ },
+ {
+  "id": "264",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search."
+ },
+ {
+  "id": "265",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search inside a conversation."
+ },
+ {
+  "id": "266",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No search."
+ },
+ {
+  "id": "267",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No date search."
+ },
+ {
+  "id": "268",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No shared media gallery."
+ },
+ {
+  "id": "269",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Alerts.swift:28",
+  "gap": "Alerts thread by room and open it, but not at the message, and a closed app shows only a generic push."
+ },
+ {
+  "id": "270",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No reply action on notifications."
+ },
+ {
+  "id": "271",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session+Alerts.swift:30",
+  "gap": "Alerts clear when the room is seen on this device; reading on another device leaves them."
+ },
+ {
+  "id": "272",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomNotificationsSection.swift:9",
+  "gap": "Levels per room only; no categories for direct chats, groups or join requests, and system notification denial is never detected or shown."
+ },
+ {
+  "id": "273",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No locked conversations."
+ },
+ {
+  "id": "274",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No app lock or local authentication."
+ },
+ {
+  "id": "275",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No disappearing messages."
+ },
+ {
+  "id": "277",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No privacy settings screen; the core Privacy (typing, read, presence) is never exposed."
+ },
+ {
+  "id": "278",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/People/BlockConfirmation.swift:30",
+  "gap": ""
+ },
+ {
+  "id": "279",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/People/InvitationsSection.swift:1",
+  "gap": "Invitations wait for acceptance, but unknown senders get no warning or risk signal."
+ },
+ {
+  "id": "280",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/MembersView.swift:36",
+  "gap": "A footer explains MLS and new devices compare a code, but there is no safety number check or key change notice."
+ },
+ {
+  "id": "282",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:168",
+  "gap": "The client restores from the Keychain, but boot awaits client.sync() and shows a failure screen when the relay is unreachable."
+ },
+ {
+  "id": "283",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No persistent outbox; a text in flight when the app quits is lost."
+ },
+ {
+  "id": "284",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/People/DevicesView.swift:4",
+  "gap": ""
+ },
+ {
+  "id": "285",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:22",
+  "gap": "Session mirrors core data, but views keep their own copies (outgoing texts, drafts) and rooms are refetched instead of updated by events."
+ },
+ {
+  "id": "286",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:27",
+  "gap": ""
+ },
+ {
+  "id": "287",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:96",
+  "gap": "The core stores a text only after the relay accepts it; the optimistic bubble and the composer share no local transaction."
+ },
+ {
+  "id": "288",
+  "ios": "done",
+  "mac": "done",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:173",
+  "gap": ""
+ },
+ {
+  "id": "289",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:26",
+  "gap": "LazyVStack draws visible rows only, but each render rebuilds rows for the whole history held in memory."
+ },
+ {
+  "id": "290",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/MessageList.swift:38",
+  "gap": "A bottom anchor keeps the newest line in view, but there is no anchor id and offset compensation for changes above the viewport."
+ },
+ {
+  "id": "291",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/PhotoStore.swift:6",
+  "gap": "Decoded photos are cached in memory only, with no eviction policy or disk tier."
+ },
+ {
+  "id": "292",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/People/ProfileView.swift:96",
+  "gap": "Photo resizing runs off the main thread, but row grouping and sorting run on the main actor at each update."
+ },
+ {
+  "id": "293",
+  "ios": "missing",
+  "mac": "missing",
+  "evidence": "",
+  "gap": "No performance budgets, signposts or measurements."
+ },
+ {
+  "id": "294",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/Bubbles.swift:125",
+  "gap": "Controls have labels and text follows Dynamic Type, but a message is not one element giving author, time and state, and only the notice honours reduce motion."
+ },
+ {
+  "id": "295",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/MessageTime.swift:18",
+  "gap": "Dates follow the locale and layout uses leading and trailing, but no string catalog exists and every string is English, many built by interpolation."
+ },
+ {
+  "id": "296",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/RoomListView.swift:16",
+  "gap": "The iPhone target excludes iPad; the Mac has a split view and menu shortcuts but no hover states, no shortcuts inside a conversation, and the draft appears to follow the room switch."
+ },
+ {
+  "id": "298",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Core/Session.swift:268",
+  "gap": "The core skips unknown envelope types without crashing, but the app shows no placeholder for content it cannot display."
+ },
+ {
+  "id": "299",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/UITests/BuccanetUITests.swift:6",
+  "gap": "UI tests and Mac unit tests cover the main flows, but there is no telemetry and no fault injection for network loss or disorder."
+ },
+ {
+  "id": "300",
+  "ios": "partial",
+  "mac": "partial",
+  "evidence": "buccanet-apple/Shared/Views/Conversation/ConversationView.swift:96",
+  "gap": "Features stop at the nominal path: no offline send, no search, no localisation and few secondary states."
+ }
+]

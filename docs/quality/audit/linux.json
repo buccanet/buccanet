@@ -1,0 +1,1472 @@
+[
+ {
+  "id": "001",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/contacts.rs:85",
+  "gap": "Colours come only from libadwaita style classes (suggested-action, accent, dim-label), but Remove, Unlink and Decline use flat instead of destructive-action and no colour marks read or delivered states."
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:164",
+  "gap": ""
+ },
+ {
+  "id": "003",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/devices.rs:180",
+  "gap": "libadwaita type classes (heading, monospace) are used, but there is no caption level for times or privacy notes and the device code invents its own size through Pango markup."
+ },
+ {
+  "id": "004",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/window.rs:81",
+  "gap": "Margins of 8 and 12 sit on the grid, but the onboarding column uses 18 and bubbles 2, all as inline numbers with no named spacing constants."
+ },
+ {
+  "id": "005",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:446",
+  "gap": "Radii come from libadwaita (cards, pill button, dialogs), but there are no circular avatars and every message is a boxed list card, so its radius does not mark a bubble."
+ },
+ {
+  "id": "006",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:26",
+  "gap": "No icons: every control (Send, New room, Join, Invite, People, Contacts, Devices) is a text label and Adwaita symbolic icons are unused."
+ },
+ {
+  "id": "007",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:155",
+  "gap": "Messages carry no controls, but the header shows People and Invite permanently and the sidebar adds Join, New room, Contacts and Devices as text buttons."
+ },
+ {
+  "id": "008",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:69",
+  "gap": "Text buttons get the libadwaita 34 px minimum height, under the 44 px touch target, with no enlarged hit area."
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "No optical correction anywhere; alignment rests on toolkit metrics alone."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:446",
+  "gap": ""
+ },
+ {
+  "id": "011",
+  "status": "done",
+  "evidence": "buccanet-linux/src/main.rs:15",
+  "gap": ""
+ },
+ {
+  "id": "012",
+  "status": "done",
+  "evidence": "buccanet-linux/src/main.rs:15",
+  "gap": ""
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No wallpaper or bubble colour customisation, globally or per conversation."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No custom backgrounds, so no contrast handling or preview."
+ },
+ {
+  "id": "015",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:343",
+  "gap": ""
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:221",
+  "gap": "Onboarding, Let in and Unlink disable while busy, but Send, Invite and New room show no in progress state and no state exists beyond toolkit defaults."
+ },
+ {
+  "id": "017",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:269",
+  "gap": "Dialogs and toasts animate through libadwaita, but messages and rooms appear without transition since both lists are cleared and rebuilt."
+ },
+ {
+  "id": "018",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:62",
+  "gap": ""
+ },
+ {
+  "id": "019",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "Haptic feedback does not apply to a desktop app."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/window.rs:70",
+  "gap": ""
+ },
+ {
+  "id": "021",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:147",
+  "gap": "Rooms are the only persistent destination; Contacts and Devices are footer text buttons opening dialogs, with no icon or active state."
+ },
+ {
+  "id": "022",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:200",
+  "gap": "Ctrl+N, J, K, D and I open dialogs and Enter sends, but there is no room switching shortcut, no right click menu, no primary menu and no shortcuts window."
+ },
+ {
+  "id": "023",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:246",
+  "gap": "Every incoming event clears and rebuilds the room list, dropping its selection highlight, and jumps the conversation back to the bottom."
+ },
+ {
+  "id": "024",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:140",
+  "gap": "New room sits in the sidebar header but opens a title dialog with no participant picker; a chat with a person starts from the Contacts dialog."
+ },
+ {
+  "id": "025",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "Rows show the room name and a member count only: no avatar, last message preview, time or unread badge."
+ },
+ {
+  "id": "026",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "No avatars anywhere, though the core carries profile photos."
+ },
+ {
+  "id": "027",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:341",
+  "gap": "Rows show no last message preview."
+ },
+ {
+  "id": "028",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:341",
+  "gap": "Rows show no preview, so no author prefix."
+ },
+ {
+  "id": "029",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:347",
+  "gap": "No time or date anywhere: neither the room list nor bubbles use the message at field."
+ },
+ {
+  "id": "030",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "RoomInfo unread is never shown, and the app never calls mark_read, so reading here never advances the read position."
+ },
+ {
+  "id": "031",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No mark as unread action."
+ },
+ {
+  "id": "032",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:245",
+  "gap": "Rooms are sorted by last_seq, a per room counter, so a busy old room outranks a newer quiet one, and the list is rebuilt without animation."
+ },
+ {
+  "id": "033",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned conversations."
+ },
+ {
+  "id": "034",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No archive."
+ },
+ {
+  "id": "035",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "No mute; set_room_notifications in the SDK is unused."
+ },
+ {
+  "id": "036",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No filters on the room list."
+ },
+ {
+  "id": "037",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No custom lists."
+ },
+ {
+  "id": "038",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "One composer serves every room and drafts are not stored, so there is no draft marker and a draft follows into the next room opened."
+ },
+ {
+  "id": "039",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:336",
+  "gap": "Room rows have no context menu or right click actions."
+ },
+ {
+  "id": "040",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:246",
+  "gap": "The sidebar stays visible beside the conversation, but it is cleared and rebuilt on every event with no saved anchor."
+ },
+ {
+  "id": "041",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:264",
+  "gap": "The header shows the room name and a member list subtitle, but no avatar or live status line."
+ },
+ {
+  "id": "042",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:156",
+  "gap": "The title is not interactive; members are reached through the People button."
+ },
+ {
+  "id": "043",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:322",
+  "gap": "Presence signals from the core are ignored."
+ },
+ {
+  "id": "044",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:322",
+  "gap": "Typing signals from the core are ignored."
+ },
+ {
+  "id": "045",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice recording, so no recording indicator."
+ },
+ {
+  "id": "046",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:347",
+  "gap": "Every message is a full width row aligned to the start; own messages differ only by the You label."
+ },
+ {
+  "id": "047",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:360",
+  "gap": "Messages fill the full list width; there is no intrinsic or maximum bubble width."
+ },
+ {
+  "id": "048",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:446",
+  "gap": "Messages are boxed list cards with no tail."
+ },
+ {
+  "id": "049",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:348",
+  "gap": "Every message repeats its author with the same spacing; consecutive messages are never grouped."
+ },
+ {
+  "id": "050",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:350",
+  "gap": "Author names are styled by kind (agents get accent and monospace), not by a stable per identity colour."
+ },
+ {
+  "id": "051",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:347",
+  "gap": "Bubbles show no time or status, though ChatMessage carries at."
+ },
+ {
+  "id": "052",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Bubbles show no time, so nothing to align."
+ },
+ {
+  "id": "053",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No date separators in the conversation."
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:299",
+  "gap": "Room events (joins, title or rules changes) never reach the timeline, and history sharing is only a toast."
+ },
+ {
+  "id": "055",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No unread marker in the conversation."
+ },
+ {
+  "id": "056",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:274",
+  "gap": "Every room opens at the bottom; there is no first unread or targeted message strategy."
+ },
+ {
+  "id": "057",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No jump to latest button."
+ },
+ {
+  "id": "058",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:274",
+  "gap": "Every event rebuilds the list and scrolls to the bottom, interrupting reading, with no counter."
+ },
+ {
+  "id": "059",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:268",
+  "gap": "The whole history loads at once with messages(room, 0); no paging and no anchor preservation."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No targeted message highlight."
+ },
+ {
+  "id": "061",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:163",
+  "gap": ""
+ },
+ {
+  "id": "062",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "The placeholder reads Message the room in direct chats too."
+ },
+ {
+  "id": "063",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice recording; the action is always a Send text button."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:222",
+  "gap": "Blank input is refused, but the text is trimmed before sending, silently removing leading and trailing whitespace."
+ },
+ {
+  "id": "065",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "The composer is a single line gtk::Entry that cannot grow or hold line breaks."
+ },
+ {
+  "id": "066",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:255",
+  "gap": "The draft text survives refreshes, but every event calls entry.grab_focus(), which takes focus back and, with the GTK select on focus default, selects the whole draft."
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:255",
+  "gap": ""
+ },
+ {
+  "id": "068",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "No on screen keyboard to close on the desktop; the composer is a fixed bottom bar."
+ },
+ {
+  "id": "069",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": ""
+ },
+ {
+  "id": "070",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "Drafts are not saved: one shared entry holds the text, lost on restart and carried into the next room."
+ },
+ {
+  "id": "071",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No text formatting; text is shown raw."
+ },
+ {
+  "id": "072",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:354",
+  "gap": ""
+ },
+ {
+  "id": "073",
+  "status": "missing",
+  "evidence": "",
+  "gap": "URLs, emails and phone numbers are not linked."
+ },
+ {
+  "id": "074",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No link previews."
+ },
+ {
+  "id": "075",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No @ mention picker in the composer."
+ },
+ {
+  "id": "076",
+  "status": "missing",
+  "evidence": "",
+  "gap": "ChatMessage mentions are ignored; mentions show as plain text."
+ },
+ {
+  "id": "077",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:233",
+  "gap": "No optimistic bubble: the message appears only after send_text returns and the room is reread."
+ },
+ {
+  "id": "078",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:229",
+  "gap": "The field clears at once, but a failed send only shows a toast and the typed text is lost."
+ },
+ {
+  "id": "079",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:230",
+  "gap": "Each send runs as its own future with no operation id or ordering held in the app."
+ },
+ {
+  "id": "080",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:229",
+  "gap": "Clearing the field blocks a second Enter, but there is no operation id idempotence in the app."
+ },
+ {
+  "id": "081",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pending indicator on messages."
+ },
+ {
+  "id": "082",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No sent tick."
+ },
+ {
+  "id": "083",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No delivered state."
+ },
+ {
+  "id": "084",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:322",
+  "gap": "Read positions from the core are ignored; no read receipt is shown."
+ },
+ {
+  "id": "085",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages have no per message lifecycle state."
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message info view."
+ },
+ {
+  "id": "087",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:322",
+  "gap": "No setting for sharing read positions, typing or presence; set_privacy in the SDK is unused."
+ },
+ {
+  "id": "088",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No read state is shown, so there is nothing to reconcile."
+ },
+ {
+  "id": "089",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:235",
+  "gap": "A failure shows a toast, but not beside the message, without retry, with the text lost and without telling local from network errors."
+ },
+ {
+  "id": "090",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No automatic retry with backoff or resume on reconnect in the app; a failed send waits for the user."
+ },
+ {
+  "id": "091",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "092",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "093",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing, so no edited label."
+ },
+ {
+  "id": "094",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message editing; the core has no edit type."
+ },
+ {
+  "id": "095",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message deletion; the core has no delete type."
+ },
+ {
+  "id": "096",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message deletion; the core has no delete type."
+ },
+ {
+  "id": "097",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No deletion, so no undo."
+ },
+ {
+  "id": "098",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions, edits or deletes exist to reconcile."
+ },
+ {
+  "id": "099",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No quotes or deletions."
+ },
+ {
+  "id": "100",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:347",
+  "gap": "ChatMessage has no send, delivery, read or edit dimensions and the bubble shows no state."
+ },
+ {
+  "id": "101",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:373",
+  "gap": "Bubbles have no right click, long press or context menu."
+ },
+ {
+  "id": "102",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No double click action on bubbles."
+ },
+ {
+  "id": "103",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "104",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "105",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "106",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "107",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "108",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "109",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "110",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "111",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "112",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "113",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "114",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "115",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "116",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "117",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "118",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "119",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "120",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No reactions; the core has no reaction type."
+ },
+ {
+  "id": "121",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No selected message treatment."
+ },
+ {
+  "id": "122",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:373",
+  "gap": "Bubbles have no context menu; copying relies on text selection."
+ },
+ {
+  "id": "123",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Bubbles have no menu to close."
+ },
+ {
+  "id": "124",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "125",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "126",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "127",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "128",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "129",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "130",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or quotes; the core has no reply type."
+ },
+ {
+  "id": "131",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi select."
+ },
+ {
+  "id": "132",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi select."
+ },
+ {
+  "id": "133",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "134",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "135",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No forwarding."
+ },
+ {
+  "id": "136",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No multi message copy."
+ },
+ {
+  "id": "137",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "138",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No starred messages."
+ },
+ {
+  "id": "139",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "140",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No pinned messages."
+ },
+ {
+  "id": "141",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "142",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "143",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "144",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "145",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "146",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "147",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "148",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "149",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "150",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "152",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "153",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "154",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "155",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "156",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "157",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "158",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice messages; the core has no voice type."
+ },
+ {
+  "id": "159",
+  "status": "na_platform",
+  "evidence": "",
+  "gap": "Proximity sensor and earpiece routing do not exist on a desktop."
+ },
+ {
+  "id": "161",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "162",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "163",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "164",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "165",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "166",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "167",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "168",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "170",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "171",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "172",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "173",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "174",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "175",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "176",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "177",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "178",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "179",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "180",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No attachments or media; the core has no media type."
+ },
+ {
+  "id": "181",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "GtkEntry offers the built in GTK emoji chooser (Ctrl+.), but nothing in the composer exposes it."
+ },
+ {
+  "id": "182",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": "The GTK emoji chooser keeps recent emoji with their skin tone, ordered by recency only."
+ },
+ {
+  "id": "183",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:109",
+  "gap": ""
+ },
+ {
+  "id": "184",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Emoji only messages render at normal text size."
+ },
+ {
+  "id": "191",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/contacts.rs:178",
+  "gap": "Contact links are copied and pasted in the Contacts dialog, but there is no contact card inside a conversation."
+ },
+ {
+  "id": "194",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "195",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "196",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "197",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "198",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No polls."
+ },
+ {
+  "id": "199",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No events; the core has no event type."
+ },
+ {
+  "id": "200",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No events; the core has no event type."
+ },
+ {
+  "id": "201",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:43",
+  "gap": "Creation is one dialog with a title only; the policy is the default, participants come afterwards through an invite link and there is no room image."
+ },
+ {
+  "id": "202",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No participant picker; people join only through an invite link."
+ },
+ {
+  "id": "203",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:154",
+  "gap": "AdwWindowTitle ellipsises a long name, but there is no room image and the title does not open room info."
+ },
+ {
+  "id": "204",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:348",
+  "gap": ""
+ },
+ {
+  "id": "205",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:136",
+  "gap": "People offers Message or Add contact per member, but names in bubbles open nothing."
+ },
+ {
+  "id": "206",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:125",
+  "gap": "People lists members and waiting requests; no description, image, rules, settings or shared media."
+ },
+ {
+  "id": "207",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:155",
+  "gap": ""
+ },
+ {
+  "id": "208",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:53",
+  "gap": "No renaming or rules editing, though the SDK exposes rename_room; changes never post a system line."
+ },
+ {
+  "id": "209",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No admin only posting mode; set_member_silenced in the SDK is unused."
+ },
+ {
+  "id": "210",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:66",
+  "gap": "A pasted link sends a join request, but preview_invite is unused so the room is not shown first, and expired links show the core error text."
+ },
+ {
+  "id": "211",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/dialogs.rs:159",
+  "gap": "Admins can Let in from People and JoinClosed clears requests decided elsewhere, but room joins have no Decline action."
+ },
+ {
+  "id": "212",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:370",
+  "gap": "Shared history is dimmed and announced by a toast, but the app offers no action to share history with a new member."
+ },
+ {
+  "id": "213",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No collective mention such as @all."
+ },
+ {
+  "id": "214",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications at all."
+ },
+ {
+  "id": "215",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No mention filter or indicator in the room list."
+ },
+ {
+  "id": "218",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No announcement room type."
+ },
+ {
+  "id": "219",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:298",
+  "gap": "No Leave room action, though the SDK exposes leave_room."
+ },
+ {
+  "id": "220",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:298",
+  "gap": "Each Message event rereads every room, rebuilds the room list and rereads the whole conversation, with no batching."
+ },
+ {
+  "id": "261",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "262",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "263",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "264",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "265",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "266",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "267",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search of conversations, contacts or messages."
+ },
+ {
+  "id": "268",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No shared media gallery; there is no media."
+ },
+ {
+  "id": "269",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:290",
+  "gap": "No desktop notifications; the app never sends a GNotification."
+ },
+ {
+  "id": "270",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications, so no reply from them."
+ },
+ {
+  "id": "271",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No notifications to synchronise."
+ },
+ {
+  "id": "272",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:290",
+  "gap": "No notification settings; set_room_notifications in the SDK is unused."
+ },
+ {
+  "id": "273",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No locked conversations."
+ },
+ {
+  "id": "274",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No app lock or passcode."
+ },
+ {
+  "id": "275",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No disappearing messages."
+ },
+ {
+  "id": "277",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:322",
+  "gap": "No privacy settings; set_privacy in the SDK is unused."
+ },
+ {
+  "id": "278",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/contacts.rs:69",
+  "gap": "Blocked contacts are filtered out of the list, but there is no Block or Report action."
+ },
+ {
+  "id": "279",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/invitations.rs:59",
+  "gap": "Invitations from people outside the contacts wait for Accept or Decline, but messages from strangers get no risk warning."
+ },
+ {
+  "id": "280",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/devices.rs:175",
+  "gap": "Device linking compares codes and People mentions MLS, but there are no safety numbers, key change notices or member verification."
+ },
+ {
+  "id": "282",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:85",
+  "gap": "The window opens from the keyring state, but rooms and messages are drawn only after sync with the relay returns."
+ },
+ {
+  "id": "283",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No persistent outbox in the app: a send awaits the network and nothing survives a crash before it returns."
+ },
+ {
+  "id": "284",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/devices.rs:16",
+  "gap": ""
+ },
+ {
+  "id": "285",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:49",
+  "gap": "The chat keeps its own copies of rooms, contacts, devices and pending requests, refetched whole after events with no versioning."
+ },
+ {
+  "id": "286",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:191",
+  "gap": "Room rows map to rooms by list index (row.index()), the pattern this spec forbids, and messages are rebuilt without identity keys."
+ },
+ {
+  "id": "287",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/session.rs:58",
+  "gap": "Device state saves are ordered and collapsed to the newest blob, but there is no local message plus operation write to coordinate."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "evidence": "buccanet-linux/src/ui/chat.rs:86",
+  "gap": ""
+ },
+ {
+  "id": "289",
+  "status": "missing",
+  "evidence": "buccanet-linux/src/ui/chat.rs:107",
+  "gap": "Rooms and messages use gtk::ListBox, which instantiates every row; gtk::ListView virtualisation is unused."
+ },
+ {
+  "id": "290",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No anchor tracking; the conversation jumps to the bottom after every rebuild."
+ },
+ {
+  "id": "291",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No media or profile photo cache; no image is shown anywhere."
+ },
+ {
+  "id": "292",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/session.rs:73",
+  "gap": "The SDK runs on tokio threads, but every event rebuilds both lists on the GTK thread with no coalescing or cancellation."
+ },
+ {
+  "id": "293",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No performance budgets or measurement."
+ },
+ {
+  "id": "294",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:347",
+  "gap": "GTK widgets expose roles and labels, but message rows carry no combined author and time label and new messages are not announced."
+ },
+ {
+  "id": "295",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:26",
+  "gap": "GTK mirrors layout for right to left, but all copy is hardcoded English with hand made plurals and no gettext."
+ },
+ {
+  "id": "296",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:164",
+  "gap": "Two panes, shortcuts and hover states exist, but no breakpoint collapses the split view on narrow windows and one draft is shared across rooms."
+ },
+ {
+  "id": "298",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:290",
+  "gap": "Events are matched exhaustively, but a message type the app does not know has no placeholder bubble."
+ },
+ {
+  "id": "299",
+  "status": "partial",
+  "evidence": "buccanet-linux/e2e.sh:1",
+  "gap": "A Docker end to end script onboards, joins and exchanges messages with screenshots, but there is no telemetry and no fault injection."
+ },
+ {
+  "id": "300",
+  "status": "partial",
+  "evidence": "buccanet-linux/src/ui/chat.rs:290",
+  "gap": "Join, send, contacts and devices are coherent, but notifications, search, offline, read state, edits, deletions and media are absent."
+ }
+]

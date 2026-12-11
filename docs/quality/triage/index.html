@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buccanet spec triage</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f8; --surface: #fff; --text: #16191d; --muted: #646b75; --line: #e2e5e9;
+    --na: #c0392b; --roadmap: #8a5a12; --build: #17734b; --focus: #2f6fdb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111417; --surface: #1a1e23; --text: #e8eaed; --muted: #9aa1ab; --line: #2b3138; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 880px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0 auto 0 0; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button, .verdicts button {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer;
+  }
+  .tabs button[aria-pressed="true"] { border-color: var(--focus); color: var(--focus); }
+  .progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card.current { border-color: var(--focus); }
+  .head { display: flex; gap: 10px; align-items: baseline; }
+  .id { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-weight: 600; }
+  .suggest { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .reason { margin: 6px 0 10px; }
+  details { margin: 0 0 10px; color: var(--muted); }
+  details p { white-space: pre-wrap; margin: 6px 0 0; }
+  .verdicts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .verdicts button[data-verdict="not_applicable"][aria-pressed="true"] { background: var(--na); border-color: var(--na); color: #fff; }
+  .verdicts button[data-verdict="roadmap"][aria-pressed="true"] { background: var(--roadmap); border-color: var(--roadmap); color: #fff; }
+  .verdicts button[data-verdict="build"][aria-pressed="true"] { background: var(--build); border-color: var(--build); color: #fff; }
+  .note { flex: 1; min-width: 200px; border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 8px; padding: 6px 10px; font: inherit; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  .keys { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Spec triage</h1>
+    <div class="tabs" role="group" aria-label="View">
+      <button data-view="candidates" aria-pressed="true">My list</button>
+      <button data-view="undecided" aria-pressed="false">Undecided</button>
+      <button data-view="all" aria-pressed="false">All specs</button>
+    </div>
+    <span class="progress" id="progress"></span>
+  </div>
+  <div class="bar keys">Keys: J and K move, 1 does not apply, 2 roadmap, 3 build, N writes a note.</div>
+</header>
+<main id="list"></main>
+<script>
+  const LABELS = { not_applicable: 'Does not apply', roadmap: 'Roadmap', build: 'Build it' };
+  const state = { specs: [], candidates: new Map(), decisions: {}, view: 'candidates', current: 0 };
+
+  function rows() {
+    const byId = new Map(state.specs.map((spec) => [spec.id, spec]));
+    for (const candidate of state.candidates.values()) {
+      if (!byId.has(candidate.id)) {
+        byId.set(candidate.id, { id: candidate.id, title: candidate.title, body: '' });
+      }
+    }
+    const all = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+    if (state.view === 'candidates') {
+      return all.filter((spec) => state.candidates.has(spec.id));
+    }
+    if (state.view === 'undecided') {
+      return all.filter((spec) => state.candidates.has(spec.id) && !state.decisions[spec.id]);
+    }
+    return all;
+  }
+
+  function verdictOf(id) {
+    return state.decisions[id]?.verdict;
+  }
+
+  function card(spec, index) {
+    const candidate = state.candidates.get(spec.id);
+    const element = document.createElement('article');
+    element.className = index === state.current ? 'card current' : 'card';
+    element.dataset.id = spec.id;
+    const head = document.createElement('div');
+    head.className = 'head';
+    head.append(span('id', spec.id), span('title', spec.title));
+    if (candidate) {
+      head.append(span('suggest', `I suggest: ${LABELS[candidate.suggestion]}`));
+    }
+    element.append(head);
+    if (candidate) {
+      const reason = document.createElement('p');
+      reason.className = 'reason';
+      reason.textContent = candidate.reason;
+      element.append(reason);
+    }
+    if (spec.body) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Spec text';
+      const body = document.createElement('p');
+      body.textContent = spec.body;
+      details.append(summary, body);
+      element.append(details);
+    }
+    element.append(verdicts(spec.id));
+    return element;
+  }
+
+  function span(className, text) {
+    const element = document.createElement('span');
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  function verdicts(id) {
+    const row = document.createElement('div');
+    row.className = 'verdicts';
+    for (const [verdict, label] of Object.entries(LABELS)) {
+      const button = document.createElement('button');
+      button.dataset.verdict = verdict;
+      button.textContent = label;
+      button.setAttribute('aria-pressed', String(verdictOf(id) === verdict));
+      button.addEventListener('click', () => decide(id, verdict));
+      row.append(button);
+    }
+    const note = document.createElement('input');
+    note.className = 'note';
+    note.placeholder = 'Note';
+    note.value = state.decisions[id]?.note ?? '';
+    note.addEventListener('change', () => decide(id, verdictOf(id) ?? 'build', note.value));
+    row.append(note);
+    return row;
+  }
+
+  async function decide(id, verdict, note = state.decisions[id]?.note ?? '') {
+    const response = await fetch('/api/decide', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id, verdict, note }),
+    });
+    if (!response.ok) {
+      document.getElementById('progress').textContent = 'Saving failed, try again';
+      return;
+    }
+    state.decisions[id] = await response.json();
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    const shown = rows();
+    state.current = Math.min(state.current, Math.max(shown.length - 1, 0));
+    list.replaceChildren(...shown.map(card));
+    if (shown.length === 0) {
+      list.append(span('empty', state.view === 'all' ? 'Paste the specs into docs/quality/SPECS.md, then reload.' : 'Nothing left here.'));
+    }
+    const decided = [...state.candidates.keys()].filter((id) => state.decisions[id]).length;
+    document.getElementById('progress').textContent = `${decided} of ${state.candidates.size} decided`;
+  }
+
+  function move(step) {
+    const shown = rows();
+    state.current = Math.min(Math.max(state.current + step, 0), shown.length - 1);
+    render();
+    document.querySelector('.card.current')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function currentId() {
+    return rows()[state.current]?.id;
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLInputElement) {
+      if (event.key === 'Escape') {
+        event.target.blur();
+      }
+      return;
+    }
+    const verdict = { 1: 'not_applicable', 2: 'roadmap', 3: 'build' }[event.key];
+    if (verdict && currentId()) {
+      decide(currentId(), verdict);
+    } else if (event.key === 'j') {
+      move(1);
+    } else if (event.key === 'k') {
+      move(-1);
+    } else if (event.key === 'n') {
+      event.preventDefault();
+      document.querySelector('.card.current .note')?.focus();
+    }
+  });
+
+  for (const button of document.querySelectorAll('.tabs button')) {
+    button.addEventListener('click', () => {
+      state.view = button.dataset.view;
+      state.current = 0;
+      for (const other of document.querySelectorAll('.tabs button')) {
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+      render();
+    });
+  }
+
+  fetch('/api/data').then((response) => response.json()).then((data) => {
+    state.specs = data.specs;
+    state.candidates = new Map(data.candidates.map((candidate) => [candidate.id, candidate]));
+    state.decisions = data.decisions;
+    render();
+  });
+</script>
+</body>
+</html>

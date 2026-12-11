@@ -1,0 +1,1472 @@
+[
+ {
+  "id": "001",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Palette.kt:11",
+  "gap": ""
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Palette.kt:91",
+  "gap": ""
+ },
+ {
+  "id": "003",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Type.kt:29",
+  "gap": "The AI badge and avatar initials set raw sp sizes and weights outside the Material type scale."
+ },
+ {
+  "id": "004",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:46",
+  "gap": "No spacing tokens exist; screens use raw dp literals such as 7, 10, 14, 18 and 22 that leave the 4 dp grid."
+ },
+ {
+  "id": "005",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Type.kt:57",
+  "gap": ""
+ },
+ {
+  "id": "006",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Home.kt:175",
+  "gap": ""
+ },
+ {
+  "id": "007",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:24",
+  "gap": ""
+ },
+ {
+  "id": "008",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:63",
+  "gap": ""
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:81",
+  "gap": "Alignment is purely geometric, with no optical correction on the send arrow, badges or the face stack."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:96",
+  "gap": ""
+ },
+ {
+  "id": "011",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Palette.kt:129",
+  "gap": ""
+ },
+ {
+  "id": "012",
+  "status": "partial",
+  "evidence": "app/src/main/res/values/themes.xml:3",
+  "gap": "The window theme is the dark platform Theme.Material with no splash, so a light phone can flash a dark window before Compose draws."
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Preset.kt:10",
+  "gap": "Only two global presets exist; a conversation cannot get its own wallpaper or bubble colour."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No custom backgrounds exist, so there is no contrast handling or preview for them."
+ },
+ {
+  "id": "015",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:30",
+  "gap": "Bubbles use detectTapGestures without indication, so a long press shows no pressed state."
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/theme/Controls.kt:97",
+  "gap": "Busy and disabled exist on buttons, but selected, error and success states are not defined in the design system and the send button shows no progress."
+ },
+ {
+  "id": "017",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:58",
+  "gap": "Apart from Material defaults the only motion is a scroll; rows have no animateItem, bubbles no entrance, and there are no duration tokens."
+ },
+ {
+  "id": "018",
+  "status": "partial",
+  "evidence": "",
+  "gap": "Interruptibility comes only from Material menus and sheets; the app defines no animation contract of its own."
+ },
+ {
+  "id": "019",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No haptic feedback is triggered anywhere, including the message long press."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Conversation.kt:116",
+  "gap": ""
+ },
+ {
+  "id": "021",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Home.kt:169",
+  "gap": ""
+ },
+ {
+  "id": "022",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt:145",
+  "gap": ""
+ },
+ {
+  "id": "023",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Home.kt:93",
+  "gap": "The selected tab survives, but each pane builds a fresh LazyColumn state, so switching tabs resets its scroll."
+ },
+ {
+  "id": "024",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Home.kt:189",
+  "gap": ""
+ },
+ {
+  "id": "025",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt:113",
+  "gap": ""
+ },
+ {
+  "id": "026",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Faces.kt:22",
+  "gap": ""
+ },
+ {
+  "id": "027",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt:103",
+  "gap": "The preview is always raw text; system events and undecryptable messages get no distinct icon or style."
+ },
+ {
+  "id": "028",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt:103",
+  "gap": ""
+ },
+ {
+  "id": "029",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/MessageTime.kt:32",
+  "gap": "Labels are computed at recomposition with no midnight refresh, and Today, Yesterday and the d MMM pattern are hardcoded in English."
+ },
+ {
+  "id": "030",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt:159",
+  "gap": ""
+ },
+ {
+  "id": "031",
+  "status": "missing",
+  "evidence": "",
+  "gap": "A conversation cannot be marked unread."
+ },
+ {
+  "id": "032",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:235",
+  "gap": "Rooms are sorted by lastSeq, a counter local to each room, so a busy old room outranks a room that just received a message."
+ },
+ {
+  "id": "033",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "034",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "035",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/RoomNotifications.kt:36",
+  "gap": "Notification levels exist in the members sheet, but the room row shows no muted icon."
+ },
+ {
+  "id": "036",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "037",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "038",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:25",
+  "gap": "The draft lives in memory with the open conversation, so the list cannot show it."
+ },
+ {
+  "id": "039",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt:116",
+  "gap": "A room row only opens on tap; there is no long press menu."
+ },
+ {
+  "id": "040",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt:143",
+  "gap": "Home leaves composition when a room opens and the list state is not hoisted, so returning resets the scroll to the top."
+ },
+ {
+  "id": "041",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt:58",
+  "gap": ""
+ },
+ {
+  "id": "042",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt:69",
+  "gap": ""
+ },
+ {
+  "id": "043",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MembersSheet.kt:101",
+  "gap": "Presence shows only in the members sheet, never under the header name, and the app never calls setAway when it goes to the background."
+ },
+ {
+  "id": "044",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:73",
+  "gap": "Typing shows as a list item that pushes messages up, and the app never calls setTyping, so others never see this phone typing."
+ },
+ {
+  "id": "045",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No voice recording exists."
+ },
+ {
+  "id": "046",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:97",
+  "gap": ""
+ },
+ {
+  "id": "047",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:66",
+  "gap": ""
+ },
+ {
+  "id": "048",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:49",
+  "gap": ""
+ },
+ {
+  "id": "049",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Runs.kt:21",
+  "gap": ""
+ },
+ {
+  "id": "050",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:140",
+  "gap": "Human author names all share onSurface; there is no stable colour derived from identity."
+ },
+ {
+  "id": "051",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:102",
+  "gap": ""
+ },
+ {
+  "id": "052",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:102",
+  "gap": "The time always takes its own line under the text; there is no measured inline placement for short messages."
+ },
+ {
+  "id": "053",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:96",
+  "gap": ""
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:339",
+  "gap": "Room events such as joins, renames and shared history appear only as snackbars, never as system lines in the timeline."
+ },
+ {
+  "id": "055",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No unread separator is drawn when opening a room."
+ },
+ {
+  "id": "056",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:70",
+  "gap": "Every room opens at its newest message; there is no first unread or target message strategy."
+ },
+ {
+  "id": "057",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No jump to latest button exists."
+ },
+ {
+  "id": "058",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:58",
+  "gap": "Any new message forces animateScrollToItem(0), which interrupts reading older history, and no counter exists."
+ },
+ {
+  "id": "059",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:240",
+  "gap": "The whole history of every room is fetched with messages(roomId, 0) and nothing pages."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message is ever scrolled to and highlighted."
+ },
+ {
+  "id": "061",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Conversation.kt:76",
+  "gap": ""
+ },
+ {
+  "id": "062",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:69",
+  "gap": ""
+ },
+ {
+  "id": "063",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:81",
+  "gap": "There is no voice action; the send button only greys out while the draft is blank."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:31",
+  "gap": "Blank drafts are refused, but send trims leading and trailing whitespace from the text the person typed."
+ },
+ {
+  "id": "065",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:40",
+  "gap": ""
+ },
+ {
+  "id": "066",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:37",
+  "gap": "A failed send overwrites whatever the person typed since with the old text and moves the cursor to the end."
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Conversation.kt:76",
+  "gap": ""
+ },
+ {
+  "id": "068",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:70",
+  "gap": ""
+ },
+ {
+  "id": "069",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Composer.kt:66",
+  "gap": ""
+ },
+ {
+  "id": "070",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:25",
+  "gap": "The draft is a TextFieldState remembered per screen, lost on leaving the room or on process death."
+ },
+ {
+  "id": "071",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No text formatting is parsed or rendered."
+ },
+ {
+  "id": "072",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:129",
+  "gap": "The composer supports native selection, but bubbles have no SelectionContainer and no Copy action."
+ },
+ {
+  "id": "073",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:129",
+  "gap": "Message text is a plain Text with no URL, email or phone detection."
+ },
+ {
+  "id": "074",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "075",
+  "status": "missing",
+  "evidence": "",
+  "gap": "The composer offers no @ suggestions."
+ },
+ {
+  "id": "076",
+  "status": "missing",
+  "evidence": "app/src/main/generated/uniffi/buccanet_ffi/buccanet_ffi.kt:3785",
+  "gap": "The core carries mentions by device id, but the app neither renders nor creates them."
+ },
+ {
+  "id": "077",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:30",
+  "gap": "The pending text shows at once, but it is held in memory only and is not persisted with its send operation."
+ },
+ {
+  "id": "078",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:33",
+  "gap": ""
+ },
+ {
+  "id": "079",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:35",
+  "gap": "Each send runs in its own coroutine with no queue, so concurrent sendText calls can reach the core out of order."
+ },
+ {
+  "id": "080",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Runs.kt:95",
+  "gap": "The Outgoing id never reaches the core, so idempotency does not rest on an operation id."
+ },
+ {
+  "id": "081",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:88",
+  "gap": ""
+ },
+ {
+  "id": "082",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:89",
+  "gap": ""
+ },
+ {
+  "id": "083",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:87",
+  "gap": "Delivery knows only Sending, Sent and Read; there is no delivered state."
+ },
+ {
+  "id": "084",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Runs.kt:43",
+  "gap": "Read uses real read positions, but the icon keeps the sent colour, and in a group one reader marks the message read for all."
+ },
+ {
+  "id": "085",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:35",
+  "gap": "Text sends are independent, but no media lifecycle exists."
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No message info view exists."
+ },
+ {
+  "id": "087",
+  "status": "missing",
+  "evidence": "app/src/main/generated/uniffi/buccanet_ffi/buccanet_ffi.kt:1883",
+  "gap": "The core exposes privacy and setPrivacy for read receipts, typing and presence, but the app has no setting for them."
+ },
+ {
+  "id": "088",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:69",
+  "gap": "A newer activity replaces the member entry wholesale, so one without readSeq would turn read ticks back to sent."
+ },
+ {
+  "id": "089",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:36",
+  "gap": "A failure returns the text to the draft with a snackbar, but no failed marker or retry sits on the message."
+ },
+ {
+  "id": "090",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:36",
+  "gap": "A failed send is never retried automatically, even after the connection returns."
+ },
+ {
+  "id": "091",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "092",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "093",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "094",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "095",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "096",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "097",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Messages cannot be edited or deleted."
+ },
+ {
+  "id": "098",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:363",
+  "gap": "Messages are deduplicated and sorted by seq, but no edits, deletes or reactions exist to reconcile."
+ },
+ {
+  "id": "099",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No replies or deletions exist."
+ },
+ {
+  "id": "100",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:87",
+  "gap": "Delivery is one enum mixing sending and reading; no other dimension of a message has state."
+ },
+ {
+  "id": "101",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:30",
+  "gap": "Long press opens a menu only on messages of others; my own messages have none."
+ },
+ {
+  "id": "102",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "103",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "104",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "105",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "106",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "107",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "108",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "109",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "110",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "111",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "112",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "113",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "114",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "115",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "116",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "117",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "118",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "119",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "120",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Reactions do not exist."
+ },
+ {
+  "id": "121",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:32",
+  "gap": "The pressed message is not highlighted while its menu is open."
+ },
+ {
+  "id": "122",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:34",
+  "gap": "The menu holds only Report message; there is no Copy, Reply or Info, and own messages get nothing."
+ },
+ {
+  "id": "123",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:34",
+  "gap": ""
+ },
+ {
+  "id": "124",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "125",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "126",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "127",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "128",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "129",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "130",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Replies do not exist."
+ },
+ {
+  "id": "131",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "132",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "133",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "134",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "135",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "136",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Multi selection and forwarding do not exist."
+ },
+ {
+  "id": "137",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Starred messages do not exist."
+ },
+ {
+  "id": "138",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Starred messages do not exist."
+ },
+ {
+  "id": "139",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Pinned messages do not exist."
+ },
+ {
+  "id": "140",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Pinned messages do not exist."
+ },
+ {
+  "id": "141",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "142",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "143",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "144",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "145",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "146",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "147",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "148",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "149",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "150",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "152",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "153",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "154",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "155",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "156",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "157",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "158",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "159",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Voice messages do not exist."
+ },
+ {
+  "id": "161",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "162",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "163",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "164",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "165",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "166",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "167",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "168",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "170",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "171",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "172",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "173",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "174",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "175",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "176",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "177",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "178",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "179",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "180",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Attachments and media do not exist."
+ },
+ {
+  "id": "181",
+  "status": "missing",
+  "evidence": "",
+  "gap": "The app relies on the system keyboard and has no emoji panel."
+ },
+ {
+  "id": "182",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "183",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:130",
+  "gap": ""
+ },
+ {
+  "id": "184",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:133",
+  "gap": "An emoji only message renders at bodyLarge like any text."
+ },
+ {
+  "id": "191",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Contacts are shared as copied links; no contact card message exists in a chat."
+ },
+ {
+  "id": "194",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Polls do not exist."
+ },
+ {
+  "id": "195",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Polls do not exist."
+ },
+ {
+  "id": "196",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Polls do not exist."
+ },
+ {
+  "id": "197",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Polls do not exist."
+ },
+ {
+  "id": "198",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Polls do not exist."
+ },
+ {
+  "id": "199",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Events do not exist."
+ },
+ {
+  "id": "200",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Events do not exist."
+ },
+ {
+  "id": "201",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Dialogs.kt:37",
+  "gap": "A room is created from a name and an approval switch alone; picking participants comes later through invites."
+ },
+ {
+  "id": "202",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/AddPeopleSheet.kt:65",
+  "gap": "Picks survive the search, but chosen people are not shown as removable chips."
+ },
+ {
+  "id": "203",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt:84",
+  "gap": ""
+ },
+ {
+  "id": "204",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt:68",
+  "gap": ""
+ },
+ {
+  "id": "205",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MembersSheet.kt:142",
+  "gap": "Member actions live in the members sheet, but tapping an author name or avatar in the conversation opens nothing."
+ },
+ {
+  "id": "206",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MembersSheet.kt:63",
+  "gap": "The sheet lists members and notifications, but shows no room image, description, shared media or the room rules the core provides."
+ },
+ {
+  "id": "207",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MembersSheet.kt:109",
+  "gap": "Admins are labelled, but the app never calls setAdmin or removeMember, so admins cannot manage members."
+ },
+ {
+  "id": "208",
+  "status": "missing",
+  "evidence": "app/src/main/generated/uniffi/buccanet_ffi/buccanet_ffi.kt:1893",
+  "gap": "renameRoom and setRoomRules exist in the core but have no UI."
+ },
+ {
+  "id": "209",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "210",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/Dialogs.kt:90",
+  "gap": "Invite links work, but joining shows no preview of the room before asking to join."
+ },
+ {
+  "id": "211",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/JoinRequestCard.kt:44",
+  "gap": ""
+ },
+ {
+  "id": "212",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:339",
+  "gap": "Imported history is shown with a notice and a Shared label, but there is no control to share history with a newcomer."
+ },
+ {
+  "id": "213",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "214",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/RoomNotifications.kt:27",
+  "gap": "Rate levels and member silencing exist, but there is no mentions only or replies only level."
+ },
+ {
+  "id": "215",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "218",
+  "status": "missing",
+  "evidence": "",
+  "gap": "Not implemented."
+ },
+ {
+  "id": "219",
+  "status": "missing",
+  "evidence": "app/src/main/generated/uniffi/buccanet_ffi/buccanet_ffi.kt:1845",
+  "gap": "leaveRoom exists in the core but no Leave action exists in the app."
+ },
+ {
+  "id": "220",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:369",
+  "gap": "Every incoming message triggers a full refreshRooms call and a list re-sort, with no batching."
+ },
+ {
+  "id": "261",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "262",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "263",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "264",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "265",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "266",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "267",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No search exists."
+ },
+ {
+  "id": "268",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No media gallery exists."
+ },
+ {
+  "id": "269",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Alerts.kt:59",
+  "gap": "Notifications share a group per room, but each message is its own notification with no MessagingStyle or summary."
+ },
+ {
+  "id": "270",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/Alerts.kt:54",
+  "gap": "Notifications carry no RemoteInput reply action."
+ },
+ {
+  "id": "271",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:115",
+  "gap": "Notifications clear only when the room is on screen here; reading on another device leaves them up."
+ },
+ {
+  "id": "272",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Alerts.kt:22",
+  "gap": "Two channels and per room levels exist, but a notification permission refused at system level is not surfaced in the app."
+ },
+ {
+  "id": "273",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No lock or local authentication exists."
+ },
+ {
+  "id": "274",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No lock or local authentication exists."
+ },
+ {
+  "id": "275",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No disappearing message setting exists."
+ },
+ {
+  "id": "277",
+  "status": "missing",
+  "evidence": "app/src/main/generated/uniffi/buccanet_ffi/buccanet_ffi.kt:1928",
+  "gap": "The core supports sharing choices for typing, read and presence, but the app exposes none."
+ },
+ {
+  "id": "278",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/contacts/BlockDialog.kt:19",
+  "gap": ""
+ },
+ {
+  "id": "279",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/invitations/Invitations.kt:36",
+  "gap": "Invitations from non contacts wait for Accept or Decline, but carry no risk warning."
+ },
+ {
+  "id": "280",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/devices/DevicesPane.kt:97",
+  "gap": "Device linking compares codes and the members sheet names MLS, but there is no safety number per contact and no key change notice."
+ },
+ {
+  "id": "282",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:187",
+  "gap": "Rooms come from the core before sync, but messages load only after a network sync and the app shows a loading screen meanwhile."
+ },
+ {
+  "id": "283",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt:24",
+  "gap": "Texts on their way are a memory list; a process kill loses them."
+ },
+ {
+  "id": "284",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/devices/DevicesPane.kt:40",
+  "gap": ""
+ },
+ {
+  "id": "285",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:39",
+  "gap": "State is one StateFlow over the core, but the outbox is a separate copy and the room list is refetched whole on each message."
+ },
+ {
+  "id": "286",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:80",
+  "gap": ""
+ },
+ {
+  "id": "287",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/SecureStore.kt:32",
+  "gap": "The device blob is saved atomically, but the pending text and the message list are not tied together."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:346",
+  "gap": ""
+ },
+ {
+  "id": "289",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:67",
+  "gap": "LazyColumn virtualizes rows, but every message of every room is held in memory from startup."
+ },
+ {
+  "id": "290",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt:58",
+  "gap": "reverseLayout anchors the bottom, but each new message forces a scroll and no top insertion is compensated."
+ },
+ {
+  "id": "291",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Photos.kt:23",
+  "gap": "Only a memory LruCache of 64 decoded profile photos exists; no disk tier or media cache."
+ },
+ {
+  "id": "292",
+  "status": "done",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:121",
+  "gap": ""
+ },
+ {
+  "id": "293",
+  "status": "missing",
+  "evidence": "",
+  "gap": "No baseline profile, macrobenchmark or measured budgets exist."
+ },
+ {
+  "id": "294",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageActions.kt:31",
+  "gap": "Headings and labels exist, but a bubble is not merged into one node reading author, time and state, and reduced motion is not considered."
+ },
+ {
+  "id": "295",
+  "status": "missing",
+  "evidence": "app/src/main/res/values/themes.xml:1",
+  "gap": "Every string is hardcoded English in Kotlin with no strings.xml or plurals."
+ },
+ {
+  "id": "296",
+  "status": "missing",
+  "evidence": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt:143",
+  "gap": "No adaptive layout shows list and conversation side by side on a large screen."
+ },
+ {
+  "id": "298",
+  "status": "partial",
+  "evidence": "app/src/main/java/chat/buccanet/android/Session.kt:325",
+  "gap": "Unknown content relies on the core; the app has no fallback row for a message kind it cannot draw."
+ },
+ {
+  "id": "299",
+  "status": "partial",
+  "evidence": "app/src/androidTest/java/chat/buccanet/android/BuccanetUiTest.kt:44",
+  "gap": "Instrumented tests drive real flows, but there is no telemetry and no fault injection for network loss or reordering."
+ },
+ {
+  "id": "300",
+  "status": "partial",
+  "evidence": "",
+  "gap": "Features stop at the nominal path: offline state, failures, drafts and notifications are not covered across screens."
+ }
+]
