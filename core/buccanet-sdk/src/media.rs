@@ -179,6 +179,17 @@ impl Client {
         drafts: Vec<AttachmentDraft>,
         reply_to: Option<String>,
     ) -> Result<ChatMessage, SdkError> {
+        self.queue_drafts(room_id, caption, drafts, Compose { reply_to, ..Compose::default() }).await
+    }
+
+    /// Keeps the drafts' bytes in the media store and queues the message that describes them.
+    pub(crate) async fn queue_drafts(
+        &self,
+        room_id: &str,
+        caption: &str,
+        drafts: Vec<AttachmentDraft>,
+        compose: Compose,
+    ) -> Result<ChatMessage, SdkError> {
         if drafts.is_empty() || drafts.len() > ATTACHMENTS_MAX {
             return Err(SdkError::Invalid(format!("a message carries 1 to {ATTACHMENTS_MAX} attachments")));
         }
@@ -192,8 +203,7 @@ impl Client {
             }
             attachments.push(attachment);
         }
-        let compose = Compose { reply_to, attachments, ..Compose::default() };
-        self.queue_composed(room_id, caption, compose).await
+        self.queue_composed(room_id, caption, Compose { attachments, ..compose }).await
     }
 
     /// The bytes of an attachment this device holds, whole.

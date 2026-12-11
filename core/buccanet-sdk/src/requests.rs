@@ -105,12 +105,44 @@ impl Client {
             return self.reject(room_id, request_id).await;
         }
         let merged = self.retrying(|| self.commit_add(room_id, request_id)).await?;
+        self.owe_welcome(room_id, true).await;
         self.deliver(merged).await;
         self.admitted(room_id, joiner).await
     }
 
+    /// Sends what a member just let in needs: profiles and cards first, so the joiner names the
+    /// sharer of the history it receives next, then the room's details and history, and photos.
+    async fn welcome(&self, room_id: &str) -> Result<(), SdkError> {
+        self.share_profiles(room_id).await?;
+        self.share_cards(room_id).await?;
+        self.share_history(room_id).await?;
+        self.share_photos(room_id).await;
+        self.owe_welcome(room_id, false).await;
+        Ok(())
+    }
+
+    /// Finishes the welcomes this device started before it stopped.
+    pub(crate) async fn welcome_owed(&self) {
+        let owed: Vec<String> =
+            self.inner.lock().await.state.rooms.values().filter(|room| room.welcome_owed).map(|room| room.room_id.clone()).collect();
+        for room_id in owed {
+            if let Err(error) = self.welcome(&room_id).await {
+                tracing::warn!("room {room_id}: welcome: {error}");
+            }
+        }
+    }
+
+    async fn owe_welcome(&self, room_id: &str, owed: bool) {
+        let mut inner = self.inner.lock().await;
+        if let Ok(room) = inner.room_mut(room_id) {
+            room.welcome_owed = owed;
+            self.persist(&inner);
+        }
+    }
+
     /// Passes on every member's profile, card and photo, and recent history, to a member just let in.
     pub(crate) async fn admitted(&self, room_id: &str, joiner: Option<DeviceCertificate>) -> Result<(), SdkError> {
+        self.owe_welcome(room_id, true).await;
         self.follow_room(room_id).await?;
         let (direct, devices, promoted) = {
             let inner = self.inner.lock().await;
@@ -123,11 +155,7 @@ impl Client {
             // The joiner introduces itself once this commit lands, so it comes before anything else is sent.
             self.set_admin(room_id, &certificate.device_id, true).await?;
         }
-        // Profiles and cards first, so the joiner names the sharer of the history it receives next.
-        self.share_profiles(room_id).await?;
-        self.share_cards(room_id).await?;
-        self.share_history(room_id).await?;
-        self.share_photos(room_id).await;
+        self.welcome(room_id).await?;
         // Another request the joiner sent while it waited has nothing left to decide.
         self.close_moot_requests(room_id).await?;
         match joiner {

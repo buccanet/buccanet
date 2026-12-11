@@ -48,6 +48,7 @@ impl Client {
         self.ready().await?;
         self.sync().await?;
         self.adopt_default_rules().await;
+        self.welcome_owed().await;
         self.announce_profiles().await;
         if let Err(error) = self.announce_photos().await {
             tracing::warn!("photo: {error}");

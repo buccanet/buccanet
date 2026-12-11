@@ -183,3 +183,31 @@ async fn a_three_megabyte_photo_goes_out_within_half_a_minute_on_the_media_pace(
     message_where(&mut bob_events, ready).await;
     assert!(sent.as_secs() < 30, "48 chunks went out in {sent:?}");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_forwarded_photo_brings_its_bytes_and_caption() {
+    let (ada, mut ada_events, bob, mut bob_events, room) = crew().await;
+    let bytes: Vec<u8> = (0..60_000u32).map(|n| (n % 233) as u8).collect();
+    let draft = AttachmentDraft {
+        kind: Some(AttachmentKind::Image),
+        mime: "image/jpeg".into(),
+        bytes: bytes.clone(),
+        ..AttachmentDraft::default()
+    };
+    let sent = ada.queue_media(&room, "The harbour", vec![draft], None).await.unwrap();
+    let ready = |id: String| {
+        move |message: &ChatMessage| message.id == id && message.attachments.first().is_some_and(|a| a.state == TransferState::Ready)
+    };
+    message_where(&mut bob_events, ready(sent.id.clone())).await;
+
+    let pair = bob.create_room(Some("Pair".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = ada.join(&bob.create_invite(&pair).await.unwrap()).await.unwrap();
+    bob.approve(&pair, &pending.request_id).await.unwrap();
+    first(&mut ada_events, |event| matches!(event, ClientEvent::JoinedRoom { room } if room.room_id == pair).then_some(())).await;
+
+    let forwarded = bob.forward_message(&room, &sent.id, std::slice::from_ref(&pair)).await.unwrap().remove(0);
+    let arrived = message_where(&mut ada_events, ready(forwarded.id.clone())).await;
+    assert!(arrived.forwarded && arrived.text == "The harbour", "the caption goes with it, marked forwarded");
+    assert_eq!(ada.media(&arrived.attachments[0].id).await, Some(bytes), "and so does the photo");
+}

@@ -277,6 +277,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         media: Default::default(),
         details: Default::default(),
         cold: Default::default(),
+        welcome_owed: false,
     })
 }
 

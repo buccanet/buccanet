@@ -10,6 +10,7 @@ use crate::client::Client;
 use crate::composing::Compose;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent};
+use crate::media::AttachmentDraft;
 use crate::mentions::mentioned;
 use crate::prefs::Pref;
 use crate::time::{now_iso, now_ms};
@@ -166,17 +167,45 @@ impl Client {
 
     /// Sends a copy of a message to other rooms, marked forwarded.
     pub async fn forward_message(&self, room_id: &str, message_id: &str, to_rooms: &[String]) -> Result<Vec<ChatMessage>, SdkError> {
-        let text = {
+        let message = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
             let held = room.visible().find(|message| message.id == message_id && !message.deleted && !message.unreadable);
-            held.map(|message| message.text.clone()).ok_or_else(|| SdkError::Invalid("there is nothing to forward".into()))?
+            held.cloned().ok_or_else(|| SdkError::Invalid("there is nothing to forward".into()))?
         };
+        let drafts = self.forwarded_drafts(&message).await?;
         let mut sent = Vec::new();
         for to in to_rooms {
-            sent.push(self.queue_composed(to, &text, Compose { forwarded: true, ..Compose::default() }).await?);
+            let compose = Compose { forwarded: true, ..Compose::default() };
+            let queued = match drafts.is_empty() {
+                true => self.queue_composed(to, &message.text, compose).await?,
+                false => self.queue_drafts(to, &message.text, drafts.clone(), compose).await?,
+            };
+            sent.push(queued);
         }
         Ok(sent)
+    }
+
+    /// The attachments of a message to forward, with the bytes this device holds of each.
+    async fn forwarded_drafts(&self, message: &ChatMessage) -> Result<Vec<AttachmentDraft>, SdkError> {
+        let mut drafts = Vec::new();
+        for attachment in &message.attachments {
+            let bytes = self.media(&attachment.id).await;
+            let bytes =
+                bytes.ok_or_else(|| SdkError::Invalid("an attachment is not on this device yet; open it before forwarding".into()))?;
+            drafts.push(AttachmentDraft {
+                kind: Some(attachment.kind),
+                mime: attachment.mime.clone(),
+                name: attachment.name.clone(),
+                bytes,
+                width: attachment.width,
+                height: attachment.height,
+                duration_ms: attachment.duration_ms,
+                waveform: attachment.waveform.clone(),
+                thumbnail: self.media_thumbnail(&attachment.id).await.unwrap_or_default(),
+            });
+        }
+        Ok(drafts)
     }
 }
 

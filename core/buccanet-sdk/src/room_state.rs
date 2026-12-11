@@ -171,6 +171,10 @@ pub struct RoomState {
     /// Older messages, in pages in the media store.
     #[serde(default)]
     pub cold: ColdHistory,
+    /// Someone was let in and has not yet received the members' profiles and cards, the room's
+    /// details and its recent history: this device sends them on its next start if it stopped.
+    #[serde(default)]
+    pub welcome_owed: bool,
 }
 
 impl RoomState {
@@ -345,6 +349,7 @@ pub mod tests {
             media: MediaState::default(),
             details: RoomDetails::default(),
             cold: ColdHistory::default(),
+            welcome_owed: false,
         }
     }
 
