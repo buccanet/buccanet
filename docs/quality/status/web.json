@@ -1,0 +1,440 @@
+[
+ {
+  "id": "001",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Semantic tokens in src/styles/app.css (canvas, surface, raised, fg, muted, accent, accent-fg, agent, warn, danger, bubbles, scrim); the Tailwind palette is removed so no component picks its own colour; read ticks use accent-fg."
+ },
+ {
+  "id": "002",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-setup-dark-en-US.png",
+  "note": "Surfaces canvas, surface, raised with one line colour and a single overlay shadow token for menus, dialogs and the notice."
+ },
+ {
+  "id": "003",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/zoom200-room-dark-en-US.png",
+  "note": "Five rem levels (caption, label, body, title, display); Tailwind's default sizes are removed; the browser's text size scales them."
+ },
+ {
+  "id": "004",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-setup-dark-en-US.png",
+  "note": "Spacing on the 4 px grid; half steps replaced in every file."
+ },
+ {
+  "id": "005",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Radius scale by role: small, control, bubble, menu, sheet; avatars of people round."
+ },
+ {
+  "id": "006",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Lucide icons through one Icon primitive with one stroke width; active and disabled states come from IconButton. No filled variants yet."
+ },
+ {
+  "id": "007",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Room header actions are icons; message actions sit in a hover menu."
+ },
+ {
+  "id": "008",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/zoom200-room-dark-en-US.png",
+  "note": "IconButton gives 44 px targets around 20 px icons, including the back button and the message menu."
+ },
+ {
+  "id": "009",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Icons replace text glyphs and align on their grid; no per icon optical offsets yet."
+ },
+ {
+  "id": "010",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-setup-dark-en-US.png",
+  "note": "Separators use the line token, below content contrast."
+ },
+ {
+  "id": "011",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Dark and light palettes designed separately, including bubbles, the accent used as text and disabled states."
+ },
+ {
+  "id": "012",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/typing-light.png",
+  "note": "Theme follows prefers-color-scheme through CSS variables, so every screen, open menus included, switches at once; color-scheme and theme-color follow."
+ },
+ {
+  "id": "013",
+  "status": "missing",
+  "proof": "",
+  "note": "No wallpaper or bubble colour customisation in this wave."
+ },
+ {
+  "id": "014",
+  "status": "missing",
+  "proof": "",
+  "note": "No custom backgrounds in this wave."
+ },
+ {
+  "id": "015",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "active: pressed states on buttons, icon buttons, menu items, room rows, footer and toggles."
+ },
+ {
+  "id": "016",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/flow-offline-pending-dark.png",
+  "note": "Normal, pressed, disabled and busy states exist; Send never waits since the outbox answers at once; no shared success state."
+ },
+ {
+  "id": "017",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-jump-count-dark.png",
+  "note": "Menus, dialogs, the notice and the jump button grow in over 150 to 180 ms; reduced motion turns them off."
+ },
+ {
+  "id": "018",
+  "status": "partial",
+  "proof": "",
+  "note": "Entry transitions use CSS transitions with @starting-style, which reverse from where they stand; closing still unmounts without an exit animation."
+ },
+ {
+  "id": "019",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No reliable haptics on the web."
+ },
+ {
+  "id": "020",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Decorative body gradient removed; one overlay shadow."
+ },
+ {
+  "id": "025",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
+  "note": "Row: avatar, name with priority, time aligned at the end, preview truncated, unread badge."
+ },
+ {
+  "id": "026",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
+  "note": "Avatar size reserved, initials first, photo replaces them in place."
+ },
+ {
+  "id": "027",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
+  "note": "Text previews only: the core has no voice, media or system messages yet."
+ },
+ {
+  "id": "028",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
+  "note": "You: for the person's own, the author's first name in groups, none in direct chats; localised."
+ },
+ {
+  "id": "029",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/phone-list-light-fr-FR.png",
+  "note": "Time today, Yesterday, weekday within a week, then a short date, in the page's language; useToday renews the date at midnight."
+ },
+ {
+  "id": "030",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
+  "note": "Compact badge whose width follows its digits, from the SDK's unread count."
+ },
+ {
+  "id": "032",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/phone-list-light-fr-FR.png",
+  "note": "Order from rooms() by last activity; an older room list read never replaces a newer one. No reorder animation."
+ },
+ {
+  "id": "038",
+  "status": "done",
+  "proof": "buccanet-web/e2e/composer.spec.ts",
+  "note": "Draft: prefix in the list, restored with its line breaks."
+ },
+ {
+  "id": "040",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/phone-list-light-fr-FR.png",
+  "note": "The list keeps the id of its top row and its offset and restores them when it shows again."
+ },
+ {
+  "id": "044",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/typing-dark.png",
+  "note": "Typing and agent steps show in a strip the list always keeps free, so no message moves; scrollTop unchanged when typing starts."
+ },
+ {
+  "id": "049",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
+  "note": "Runs of one author group with tighter spacing and the name once; a new day, the unread line or a pause over 5 minutes starts a new group."
+ },
+ {
+  "id": "051",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Time and tick sit at the end of the bubble."
+ },
+ {
+  "id": "052",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
+  "note": "An invisible copy of the time closes the text, so the time shares the last line when it fits, measured by the browser."
+ },
+ {
+  "id": "053",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-jump-count-dark.png",
+  "note": "Day labels in the local zone, keyed by day so pages loaded later merge them."
+ },
+ {
+  "id": "054",
+  "status": "missing",
+  "proof": "",
+  "note": "The core does not expose room events (joins, renames, rules) as timeline items yet."
+ },
+ {
+  "id": "055",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
+  "note": "Unread messages line placed when the room opens, kept while the room stays open."
+ },
+ {
+  "id": "056",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
+  "note": "Opens at the first unread or at the latest; no search or quote yet, so no opening at a chosen message."
+ },
+ {
+  "id": "057",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-jump-count-dark.png",
+  "note": "Floating button back to the latest, shown once the reader leaves the foot."
+ },
+ {
+  "id": "058",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-jump-count-dark.png",
+  "note": "New messages from others while reading older ones are counted on the button, with no forced scroll."
+ },
+ {
+  "id": "059",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-scroll-up-dark.png",
+  "note": "Older pages of 50 load within 600 px of the top; prepending keeps the same message in view (scrollTop moved by exactly the inserted height)."
+ },
+ {
+  "id": "060",
+  "status": "missing",
+  "proof": "",
+  "note": "No path leads to a chosen message yet (no quotes, search or notification target on the web), so no highlight."
+ },
+ {
+  "id": "061",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/phone-room-light-fr-FR.png",
+  "note": "Composer pinned under the conversation with safe area padding; no visualViewport handling of the mobile keyboard."
+ },
+ {
+  "id": "062",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Message <name> in a direct chat, Write a message with the @ hint in a group."
+ },
+ {
+  "id": "063",
+  "status": "partial",
+  "proof": "",
+  "note": "No voice messages, so the action stays Send; it is an icon button that never moves."
+ },
+ {
+  "id": "064",
+  "status": "partial",
+  "proof": "buccanet-web/e2e/composer.spec.ts",
+  "note": "Blank text cannot be sent and the app sends the text as written; the core's queue_text trims leading and trailing whitespace."
+ },
+ {
+  "id": "065",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/phone-room-light-fr-FR.png",
+  "note": "The field grows with its text up to 10 rem, then scrolls."
+ },
+ {
+  "id": "066",
+  "status": "done",
+  "proof": "buccanet-web/e2e/composer.spec.ts",
+  "note": "Controlled field per room; updates from the room never touch its value or caret."
+ },
+ {
+  "id": "067",
+  "status": "done",
+  "proof": "",
+  "note": "Opening a room does not focus the field."
+ },
+ {
+  "id": "068",
+  "status": "partial",
+  "proof": "",
+  "note": "Keyboard closing is left to the browser; the list stays at its foot through its resize handling."
+ },
+ {
+  "id": "069",
+  "status": "done",
+  "proof": "buccanet-web/e2e/composer.spec.ts",
+  "note": "Enter with isComposing or keyCode 229 never sends."
+ },
+ {
+  "id": "070",
+  "status": "done",
+  "proof": "buccanet-web/e2e/composer.spec.ts",
+  "note": "set_draft at a 400 ms pause and at once when the room closes; restored after a reload; never follows into another room."
+ },
+ {
+  "id": "072",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Message text selectable; a Copy text action in the message menu."
+ },
+ {
+  "id": "073",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
+  "note": "URLs, www. addresses, emails and phone numbers become links; closing punctuation and unopened brackets stay out."
+ },
+ {
+  "id": "077",
+  "status": "done",
+  "proof": "buccanet-web/e2e/outbox.spec.ts",
+  "note": "queue_text shows the bubble at once with a clock."
+ },
+ {
+  "id": "078",
+  "status": "done",
+  "proof": "buccanet-web/e2e/outbox.spec.ts",
+  "note": "The field clears at once; a text the outbox could not save comes back with the reason."
+ },
+ {
+  "id": "079",
+  "status": "done",
+  "proof": "buccanet-web/e2e/outbox.spec.ts",
+  "note": "Texts are queued through one promise chain per room; 130 rapid sends kept their order."
+ },
+ {
+  "id": "080",
+  "status": "done",
+  "proof": "buccanet-web/e2e/outbox.spec.ts",
+  "note": "Idempotence by the core's message id; lists are keyed by id."
+ },
+ {
+  "id": "081",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-offline-pending-dark.png",
+  "note": "Clock while pending."
+ },
+ {
+  "id": "082",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "One tick once the relay took it, in a slot of fixed width."
+ },
+ {
+  "id": "083",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-delivered-dark.png",
+  "note": "Two ticks on the Delivery event."
+ },
+ {
+  "id": "084",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Two ticks in the accent colour on read."
+ },
+ {
+  "id": "085",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-offline-pending-dark.png",
+  "note": "Each message carries its own delivery; a pending one blocks nothing else."
+ },
+ {
+  "id": "086",
+  "status": "missing",
+  "proof": "",
+  "note": "No message info view in this wave."
+ },
+ {
+  "id": "087",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
+  "note": "Privacy dialog shares read positions both ways; ticks come from positions the core receives."
+ },
+ {
+  "id": "088",
+  "status": "done",
+  "proof": "",
+  "note": "Ticks only move forward (applyReached, upsert keeps the higher state) and read positions of members only grow."
+ },
+ {
+  "id": "089",
+  "status": "partial",
+  "proof": "",
+  "note": "A refused message shows the reason with Retry and Discard on the bubble, and network failures stay pending and retry by themselves; the refused state was not produced against the local relay, so it is built but not observed live."
+ },
+ {
+  "id": "090",
+  "status": "done",
+  "proof": "buccanet-web/e2e/outbox.spec.ts",
+  "note": "The core retries passing failures with growing delays under the same id and resumes when the stream reopens."
+ },
+ {
+  "id": "100",
+  "status": "done",
+  "proof": "",
+  "note": "Delivery and failure are their own fields beside the message; edits and reactions do not exist yet."
+ },
+ {
+  "id": "282",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/offline-open-relay-unreachable.png",
+  "note": "The device opens on IndexedDB state; rooms and messages show with every /api request refused; the stream syncs later."
+ },
+ {
+  "id": "288",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-offline-dark-en-US.png",
+  "note": "After offline, the stream reconnects and the outbox leaves in order without a reload."
+ },
+ {
+  "id": "289",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-scroll-up-dark.png",
+  "note": "virtua mounts about 26 rows of a 136 message history; rows keyed by message id."
+ },
+ {
+  "id": "290",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/screens/flow-scroll-up-dark.png",
+  "note": "shift on prepend and foot following on resize keep the visible message in place."
+ },
+ {
+  "id": "295",
+  "status": "partial",
+  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
+  "note": "Every visible string goes through typed English and French catalogues with plurals, lists and Intl dates; layout uses logical directions; no right to left language in the catalogue yet; SDK error texts stay English."
+ }
+]
