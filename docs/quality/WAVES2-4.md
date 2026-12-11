@@ -1,6 +1,6 @@
 # Waves 2 to 4 brief for the apps
 
-The core for these waves is on `main` of `buccanet` at commit `0a3dbd8`. Each app moves its `vendor/buccanet` submodule there and regenerates its bindings. `docs/SDK.md` "Messages in an app" lists every call; `docs/PROTOCOL.md` has "Changes to a message", "Attachments" and the `prefs` of "Several devices per person". Wave 1 (`WAVE1.md`) must be finished first; its rules apply unchanged.
+The core for these waves is on `main` of `buccanet` at commit `08cfd53`, which also carries wave 5 below. Each app moves its `vendor/buccanet` submodule there and regenerates its bindings. `docs/SDK.md` "Messages in an app" lists every call; `docs/PROTOCOL.md` has "Changes to a message", "Attachments" and the `prefs` of "Several devices per person". Wave 1 (`WAVE1.md`) must be finished first; its rules apply unchanged.
 
 ## Wave 2: acting on messages (specs 071 to 076, 086, 091 to 140)
 
@@ -33,6 +33,19 @@ The core for these waves is on `main` of `buccanet` at commit `0a3dbd8`. Each ap
 5. **Viewer.** Full screen, opening from the bubble with a continuous zoom, pinch and double tap zoom, swipe between the room's media, swipe down to close, share and save.
 6. **Voice messages.** Hold the microphone to record with a live waveform and a timer; slide left to cancel, slide up to lock; pause and resume while locked; a preview before sending; the bubble shows a waveform that fills as it plays, the duration, 1x, 1.5x and 2x speed, and a draggable position; consecutive voice messages play in a row; playback continues outside the room in a small player; on phones the proximity sensor switches to the earpiece. Permission is asked when the person first holds the button.
 7. **Wallpapers.** A per room wallpaper and bubble colour kept on the device, with a preview and enough contrast on every wallpaper.
+
+## Wave 5: rooms (specs 054, 194 to 215, 218, 219, 275, 277, 278, 280, 298)
+
+1. **What happened.** Messages with `system` render as centred, quiet lines in the timeline (joined, left, admin added or removed, title, description, photo, admins only, disappearing time, history sharing), localised, never as bubbles.
+2. **Room info.** A room details screen: photo (admins change it with crop to a square, under 64 KB), title, description, members with admin badges and a verified mark, shared media, links and files, starred messages of the room, notification level (including "Mentions only"), lock, and for admins the settings: who can write (everyone or admins only), disappearing messages (off, 24 hours, 7 days, 90 days), history for new members. Actions for members are offered by role only.
+3. **Admins only.** When `mayWrite` is false the composer is replaced by "Only admins can send messages" while reactions, votes and answers still work.
+4. **Disappearing.** A timer icon in the header and on messages with `expiresAtMs`; `MessagesRemoved` removes rows without moving the reader.
+5. **Polls.** A poll composer (question, 2 to 12 options added and removed in place, single or multiple choice); the bubble shows options with bars and counts that animate to the new values, your choice marked, voters per option in a details sheet, and a closed state; the author can close it.
+6. **Events.** An event composer with title, start and end with the app's own date and time pickers, location and description; the bubble shows the date in the person's time zone with Going, Maybe and Declined counts and your answer; the author can edit or cancel; a local reminder before the start.
+7. **Mentions of everyone.** Typing `@all` or `@everyone` is offered to admins in the mention picker and highlighted in the bubble.
+8. **Safety numbers.** A member's sheet shows the 60 digit number in 12 groups and, on phones, a QR code to scan the other side; Mark as verified with `set_verified`.
+9. **Unsupported.** A message with `unsupported` shows its text with a subtle "Update Buccanet to see this message" note.
+10. **Block and report.** From a member's sheet, Block and Report remain distinct, each with an in app confirmation saying what happens.
 
 ## Rules and testing
 
