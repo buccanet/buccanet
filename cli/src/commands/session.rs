@@ -94,12 +94,15 @@ pub fn mcp_target(profile: Option<String>, client: Option<String>) -> Result<Mcp
     }
 }
 
-/// The process owning the session's profile, started the first time.
+/// The process owning the session's profile, started the first time. Claude Code may restart
+/// the session's process between turns, with a new inbox socket: an owner still writing to the
+/// closed one lets the profile go, and a new owner starts with the inbox of this command.
 async fn owner(session: &ClaudeSession) -> Result<Backend, Box<dyn std::error::Error>> {
     let name = session_profile(session)?;
     let socket = profile::control_socket(&name)?;
     match Profile::open(&name) {
-        Err(ProfileError::Locked(..)) => return Ok(Backend::Remote(socket)),
+        Err(ProfileError::Locked(..)) if agent_profiles::release(&name).await.is_err() => return Ok(Backend::Remote(socket)),
+        Err(ProfileError::Locked(..)) => {}
         Err(error) => return Err(error.into()),
         Ok(probe) => drop(probe),
     }
