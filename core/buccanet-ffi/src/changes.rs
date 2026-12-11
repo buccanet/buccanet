@@ -62,6 +62,17 @@ impl BuccanetClient {
         Ok(self.client.queue_reply(&room_id, &text, &reply_to).await?.into())
     }
 
+    /// Puts a text with a preview of its first link in the outbox, answering `reply_to` when set.
+    pub async fn queue_with_preview(
+        &self,
+        room_id: String,
+        text: String,
+        reply_to: Option<String>,
+        preview: crate::messages::LinkPreview,
+    ) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.queue_with_preview(&room_id, &text, reply_to, preview.into()).await?.into())
+    }
+
     /// Gives a message of this person a new text, within 15 minutes of writing it.
     pub async fn edit_message(&self, room_id: String, message_id: String, text: String) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.edit_message(&room_id, &message_id, &text).await?.into())

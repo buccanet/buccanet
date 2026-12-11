@@ -94,6 +94,7 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         poll: text.poll.as_ref().map(PollView::of),
         event: text.event.as_ref().map(EventView::of),
         expires_at_ms,
+        link_preview: text.link_preview,
         ..ChatMessage::default()
     };
     room.store_message(message.clone());

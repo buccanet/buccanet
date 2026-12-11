@@ -51,8 +51,31 @@ pub struct ChatMessage {
     pub system: Option<SystemEvent>,
     /// When the message disappears, in milliseconds since the epoch.
     pub expires_at_ms: Option<u64>,
+    /// A preview of the text's first link, made by the sender's device.
+    pub link_preview: Option<LinkPreview>,
     /// A kind of message this version does not show; `text` holds its fallback.
     pub unsupported: bool,
+}
+
+/// What a link shows before anyone opens it; the thumbnail is a JPEG, PNG or WebP of 8 KB at most.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct LinkPreview {
+    pub url: String,
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub thumbnail: Vec<u8>,
+}
+
+impl From<sdk::LinkPreview> for LinkPreview {
+    fn from(p: sdk::LinkPreview) -> Self {
+        Self { url: p.url, title: p.title, description: p.description, thumbnail: p.thumbnail }
+    }
+}
+
+impl From<LinkPreview> for sdk::LinkPreview {
+    fn from(p: LinkPreview) -> Self {
+        Self { url: p.url, title: p.title, description: p.description, thumbnail: p.thumbnail }
+    }
 }
 
 /// How far a message of this person got.
@@ -175,6 +198,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
             event: m.event.map(Into::into),
             system: m.system.map(Into::into),
             expires_at_ms: m.expires_at_ms,
+            link_preview: m.link_preview.map(Into::into),
             unsupported: m.unsupported,
         }
     }
@@ -211,6 +235,7 @@ impl From<ChatMessage> for sdk::ChatMessage {
             event: m.event.map(Into::into),
             system: m.system.map(Into::into),
             expires_at_ms: m.expires_at_ms,
+            link_preview: m.link_preview.map(Into::into),
             unsupported: m.unsupported,
         }
     }

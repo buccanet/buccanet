@@ -3,6 +3,7 @@
 
 use buccanet_protocol::gathering::{EventInfo, Poll};
 use buccanet_protocol::media::Attachment;
+use buccanet_protocol::message::LinkPreview;
 
 use crate::client::Client;
 use crate::error::SdkError;
@@ -26,6 +27,8 @@ pub struct Compose {
     pub mentions_all: bool,
     pub poll: Option<Poll>,
     pub event: Option<EventInfo>,
+    /// A preview of the text's first link, made by this device.
+    pub link_preview: Option<LinkPreview>,
 }
 
 impl Client {
@@ -38,6 +41,22 @@ impl Client {
     /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
     pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
         self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
+    }
+
+    /// Puts a text with a preview of its first link in the outbox, answering `reply_to` when set.
+    /// The app makes the preview only when the person allows it, since fetching the page tells
+    /// the site this device's address.
+    pub async fn queue_with_preview(
+        &self,
+        room_id: &str,
+        text: &str,
+        reply_to: Option<String>,
+        preview: LinkPreview,
+    ) -> Result<ChatMessage, SdkError> {
+        if !preview.valid() {
+            return Err(SdkError::Invalid("this link preview cannot be sent".into()));
+        }
+        self.queue_composed(room_id, text, Compose { reply_to, link_preview: Some(preview), ..Compose::default() }).await
     }
 
     pub(crate) async fn queue_composed(&self, room_id: &str, text: &str, compose: Compose) -> Result<ChatMessage, SdkError> {
@@ -83,6 +102,7 @@ impl Client {
             poll: compose.poll.as_ref().map(PollView::of),
             event: compose.event.as_ref().map(EventView::of),
             expires_at_ms,
+            link_preview: compose.link_preview.filter(LinkPreview::valid),
             ..ChatMessage::default()
         };
         for attachment in &compose.attachments {

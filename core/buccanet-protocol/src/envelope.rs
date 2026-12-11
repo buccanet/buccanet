@@ -361,6 +361,9 @@ fn validate_text(message: &TextMessage) -> Result<(), EnvelopeError> {
     if message.attachments.iter().any(|attachment| !attachment.valid()) {
         return Err(EnvelopeError::Invalid("attachment"));
     }
+    if message.link_preview.as_ref().is_some_and(|preview| !preview.valid()) {
+        return Err(EnvelopeError::Invalid("link preview"));
+    }
     if message.poll.as_ref().is_some_and(|poll| !poll.valid()) || message.event.as_ref().is_some_and(|event| !event.valid()) {
         return Err(EnvelopeError::Invalid("poll or event"));
     }

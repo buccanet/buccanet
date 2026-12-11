@@ -41,6 +41,38 @@ pub struct TextMessage {
     /// An event the text proposes; `text` describes it for older clients.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event: Option<EventInfo>,
+    /// A preview of the first link of the text, made by the sender's device, so receivers never
+    /// reach the site.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_preview: Option<LinkPreview>,
+}
+
+/// What a link shows before anyone opens it: its address, the page's title and description, and
+/// a thumbnail, a JPEG, PNG or WebP of 8 KB at most.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkPreview {
+    pub url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty", with = "crate::b64")]
+    pub thumbnail: Vec<u8>,
+}
+
+impl LinkPreview {
+    /// True for a preview a receiver takes: an http or https address of 2,000 characters at most,
+    /// a title of 200, a description of 500, an image thumbnail of 8 KB.
+    pub fn valid(&self) -> bool {
+        let fits = |text: &Option<String>, max: usize| text.as_ref().is_none_or(|text| text.chars().count() <= max);
+        (self.url.starts_with("https://") || self.url.starts_with("http://"))
+            && self.url.len() <= 2_000
+            && fits(&self.title, 200)
+            && fits(&self.description, 500)
+            && (self.thumbnail.is_empty()
+                || (crate::photo::is_image(&self.thumbnail) && self.thumbnail.len() <= crate::media::THUMBNAIL_MAX_BYTES))
+    }
 }
 
 /// True for an id a sender may draw: 16 to 64 characters of the URL safe base64 alphabet.

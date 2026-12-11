@@ -19,6 +19,7 @@ fn text(text: &str, mentions: Vec<String>) -> TextMessage {
         mentions_all: false,
         poll: None,
         event: None,
+        link_preview: None,
     }
 }
 

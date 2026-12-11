@@ -53,7 +53,7 @@ The plaintext of every application message is UTF-8 JSON:
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone; a type people read carries `fallbackText` in its body, which clients that do not know the type show in its place, marked as needing a newer version.
 
-A text may carry `mentionsAll` (it names everyone, as `@all`; only a room admin's counts), a `poll` (`question`, 2 to 12 `options`, `multiple`) or an `event` (`title`, `startsAt`, `endsAt`, `location`, `description`, `cancelled`, instants in RFC 3339); its `text` then describes them for older clients.
+A text may carry a `linkPreview` (`url`, `title`, `description`, a `thumbnail` image of 8 KB at most) that the sender's device made of its first link, so receivers never reach the site; `mentionsAll` (it names everyone, as `@all`; only a room admin's counts), a `poll` (`question`, 2 to 12 `options`, `multiple`) or an `event` (`title`, `startsAt`, `endsAt`, `location`, `description`, `cancelled`, instants in RFC 3339); its `text` then describes them for older clients.
 
 ### Message ids
 

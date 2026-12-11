@@ -14,6 +14,14 @@ impl BuccanetClient {
         to_js(&self.client.queue_reply(&room_id, &text, &reply_to).await.map_err(sdk_error)?)
     }
 
+    /// Puts a text with a preview of its first link in the outbox, answering `replyTo` when set.
+    /// The preview is `{url, title?, description?, thumbnail?}`, its thumbnail in unpadded URL
+    /// safe base64 as messages carry it.
+    #[wasm_bindgen(js_name = queueWithPreview)]
+    pub async fn queue_with_preview(&self, room_id: String, text: String, reply_to: Option<String>, preview: JsValue) -> JsResult<JsValue> {
+        to_js(&self.client.queue_with_preview(&room_id, &text, reply_to, crate::from_js(preview)?).await.map_err(sdk_error)?)
+    }
+
     /// Gives a message of this person a new text, within 15 minutes of writing it.
     #[wasm_bindgen(js_name = editMessage)]
     pub async fn edit_message(&self, room_id: String, message_id: String, text: String) -> JsResult<JsValue> {

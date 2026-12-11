@@ -67,6 +67,7 @@ impl Outgoing {
             mentions_all: message.mentions_all,
             poll: self.poll.clone(),
             event: self.event.clone(),
+            link_preview: message.link_preview.clone(),
         }))
     }
 }

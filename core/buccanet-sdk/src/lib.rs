@@ -82,6 +82,7 @@ pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPo
 pub use buccanet_protocol::envelope::RoomRules;
 pub use buccanet_protocol::gathering::{EventInfo, RsvpAnswer};
 pub use buccanet_protocol::media::AttachmentKind;
+pub use buccanet_protocol::message::LinkPreview;
 pub use buccanet_protocol::report::ReportReason;
 pub use buccanet_protocol::wake::{NotificationLevel, Platform};
 pub use client::{Client, ClientHost, JoinPending};
