@@ -155,8 +155,10 @@ fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: E
             room.rules = Some(rules);
             Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
         }
-        Envelope::HistoryShare { title, rules, messages, .. } if sender != me && sender == room.admin_id && !room.history_imported => {
-            import_history(room, &author.name, &own, SharedHistory { title, rules, messages })
+        Envelope::HistoryShare { title, rules, messages, description, photo, .. }
+            if sender != me && sender == room.admin_id && !room.history_imported =>
+        {
+            import_history(room, &author.name, &own, SharedHistory { title, rules, messages, description, photo })
         }
         _ => Outcome::default(),
     }
@@ -202,6 +204,8 @@ struct SharedHistory {
     title: Option<String>,
     rules: Option<RoomRules>,
     messages: Vec<SharedMessage>,
+    description: Option<String>,
+    photo: Vec<u8>,
 }
 
 fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>, share: SharedHistory) -> Outcome {
@@ -228,6 +232,13 @@ fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>,
     room.history_imported = true;
     if room.title.is_none() {
         room.title = share.title;
+    }
+    // What admins set before this member joined: taken as it is, with no note of a change.
+    if room.details.description.is_none() {
+        room.details.description = share.description;
+    }
+    if room.details.photo.is_empty() {
+        room.details.photo = share.photo;
     }
     // A share with no earlier message only brings the title and rules: nothing to announce.
     let imported =

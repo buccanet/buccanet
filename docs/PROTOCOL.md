@@ -36,7 +36,7 @@ The plaintext of every application message is UTF-8 JSON:
 | `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded`, `attachments` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
 | `room_meta` | `title`, `description` | the room name and what it is for, from an admin |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
-| `history_share` | `sharedBy`, `title`, `rules`, `messages[]` | the last 50 messages (64 KB at most) sent by the admin who let someone in |
+| `history_share` | `sharedBy`, `title`, `rules`, `messages[]`, `description`, `photo` | from the admin who let someone in: the room's title, rules, description and photo, which a member joining later has no other way to learn, and the last 50 messages (64 KB at most) when the room shares history |
 | `profiles` | an array of `deviceId`, `name`, `kind`, `version`, `signature` | members' names and kinds, each signed by its own device: a member sends its own when it joins, and the admin who lets someone in passes every member's on |
 | `photo` | `deviceId`, `version`, `bytes`, `signature` | a member's profile photo, signed by its own device; empty `bytes` remove it |
 | `admin_keys` | `key`, `requestKey` | an admin's pseudonymous keys for the room; counts only from a member the admin list names, and the other admins register it with the relay |

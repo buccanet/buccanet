@@ -87,6 +87,10 @@ pub enum Envelope {
         title: Option<String>,
         rules: Option<RoomRules>,
         messages: Vec<SharedMessage>,
+        /// The room's description and photo, which a member joining later has no other way to
+        /// learn: what admins set before it joined is sealed for the members of that time.
+        description: Option<String>,
+        photo: Vec<u8>,
     },
     /// Signed member profiles: a member's own on joining and on each rename, and every
     /// member's from the admin who lets someone in.
@@ -152,6 +156,10 @@ struct HistoryBody {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rules: Option<RoomRules>,
     messages: Vec<SharedMessage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    description: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty", with = "crate::b64")]
+    photo: Vec<u8>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -222,8 +230,12 @@ impl Envelope {
                 Ok(()) => Ok(()),
             },
             Envelope::RoomRules(rules) => within(&rules.text, RULES_MAX_CHARS, "rules"),
-            Envelope::HistoryShare { title, rules, messages, .. } => {
+            Envelope::HistoryShare { title, rules, messages, description, photo, .. } => {
                 within(title.as_deref().unwrap_or_default(), TITLE_MAX_CHARS, "title")?;
+                within(description.as_deref().unwrap_or_default(), DESCRIPTION_MAX_CHARS, "description")?;
+                if photo::check_image(photo).is_err() {
+                    return Err(EnvelopeError::Invalid("photo"));
+                }
                 within(rules.as_ref().map_or("", |rules| rules.text.as_str()), RULES_MAX_CHARS, "rules")?;
                 if messages.len() > HISTORY_SHARE_MAX_MESSAGES {
                     return Err(EnvelopeError::TooLong("history share"));
@@ -257,13 +269,15 @@ impl Envelope {
                 return Self::encode_padded("room_photo", serde_json::to_value(RoomPhotoBody { bytes: bytes.clone() })?);
             }
             Envelope::RoomRules(rules) => ("room_rules", serde_json::to_value(rules)?),
-            Envelope::HistoryShare { shared_by, title, rules, messages } => (
+            Envelope::HistoryShare { shared_by, title, rules, messages, description, photo } => (
                 "history_share",
                 serde_json::to_value(HistoryBody {
                     shared_by: shared_by.clone(),
                     title: title.clone(),
                     rules: rules.clone(),
                     messages: messages.clone(),
+                    description: description.clone(),
+                    photo: photo.clone(),
                 })?,
             ),
             Envelope::Profiles(profiles) => ("profiles", serde_json::to_value(profiles)?),
@@ -318,7 +332,14 @@ impl Envelope {
             "room_rules" => Envelope::RoomRules(serde_json::from_value(raw.body)?),
             "history_share" => {
                 let body: HistoryBody = serde_json::from_value(raw.body)?;
-                Envelope::HistoryShare { shared_by: body.shared_by, title: body.title, rules: body.rules, messages: body.messages }
+                Envelope::HistoryShare {
+                    shared_by: body.shared_by,
+                    title: body.title,
+                    rules: body.rules,
+                    messages: body.messages,
+                    description: body.description,
+                    photo: body.photo,
+                }
             }
             "profiles" => Envelope::Profiles(serde_json::from_value(raw.body)?),
             "admin_keys" => Envelope::AdminKeys(serde_json::from_value(raw.body)?),

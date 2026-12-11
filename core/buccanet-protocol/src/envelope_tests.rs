@@ -67,7 +67,14 @@ fn rules_round_trip_alone_and_inside_a_history_share() {
     let alone = Envelope::RoomRules(rules.clone());
     assert_eq!(Envelope::decode(&alone.encode().unwrap()).unwrap(), alone);
     let author = Author { name: "Ada".into(), kind: DeviceKind::Human };
-    let share = Envelope::HistoryShare { shared_by: author, title: None, rules: Some(rules), messages: vec![] };
+    let share = Envelope::HistoryShare {
+        shared_by: author,
+        title: None,
+        rules: Some(rules),
+        messages: vec![],
+        description: None,
+        photo: Vec::new(),
+    };
     assert_eq!(Envelope::decode(&share.encode().unwrap()).unwrap(), share);
     let older = br#"{"v":1,"type":"history_share","body":{"sharedBy":{"name":"A","kind":"human"},"title":null,"messages":[]}}"#;
     assert!(matches!(Envelope::decode(older).unwrap(), Envelope::HistoryShare { rules: None, .. }));

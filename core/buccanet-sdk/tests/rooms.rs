@@ -99,10 +99,16 @@ async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_name
     ada.set_room_description(&room, "Weekly sync of the crew").await.unwrap();
     message_where(&mut bob_events, |message| message.system == Some(SystemEvent::DescriptionChanged)).await;
     assert_eq!(bob.room(&room).await.unwrap().description.as_deref(), Some("Weekly sync of the crew"));
+    let photo = [&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A][..], &[7u8; 64]].concat();
+    ada.set_room_photo(&room, photo.clone()).await.unwrap();
 
     let (eve, _eve_events) = device("Eve", DeviceKind::Human).await;
     let pending = eve.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
     ada.approve(&room, &pending.request_id).await.unwrap();
+    eve.sync().await.unwrap();
+    let seen = eve.room(&room).await.unwrap();
+    assert_eq!(seen.description.as_deref(), Some("Weekly sync of the crew"), "a member joining later learns the description");
+    assert_eq!(eve.room_photo(&room).await.unwrap(), Some(photo), "and the photo");
     message_where(
         &mut bob_events,
         |message| matches!(&message.system, Some(SystemEvent::MemberJoined { device_id, .. }) if *device_id == eve.device_id()),
