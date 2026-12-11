@@ -73,15 +73,15 @@
  },
  {
   "id": "013",
-  "status": "missing",
-  "proof": "",
-  "note": "No wallpaper or bubble colour customisation."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-look-applied.png",
+  "note": "A wallpaper (presets or a picture) and a bubble colour per room, with a preview, kept on this computer."
  },
  {
   "id": "014",
-  "status": "missing",
-  "proof": "",
-  "note": "No custom backgrounds."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-dark-look.png",
+  "note": "Presets mix with the view's colour and notes get a plate, so text keeps its contrast in light and dark."
  },
  {
   "id": "015",
@@ -152,26 +152,68 @@
  {
   "id": "030",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
-  "note": "Badge from RoomInfo.unread, cleared once mark_read runs when the newest message is visible in the active window."
+  "proof": "buccanet-linux/.tmp/screens/w3-unread-chip.png",
+  "note": "Unread badge and a dot for rooms marked unread."
+ },
+ {
+  "id": "031",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w3-room-menu.png",
+  "note": "Mark as unread and as read in the room's menu; the dot was not screenshotted."
  },
  {
   "id": "032",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
-  "note": "Order from rooms(); rows change in place by room id through a minimal splice, so the selection stays. No reorder animation."
+  "proof": "buccanet-linux/.tmp/screens/w3-lists-sub.png",
+  "note": "rooms() order, pinned rooms on top."
+ },
+ {
+  "id": "033",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-lists-sub.png",
+  "note": "Pin and Unpin with a pin icon."
+ },
+ {
+  "id": "034",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-archived-view.png",
+  "note": "An Archived entry with its count opens the archived rooms; a message brings a room back unless Keep archived is on in Preferences (w3-unarchived-by-message)."
+ },
+ {
+  "id": "035",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-work-filter.png",
+  "note": "Notification levels in the room menu; a bell marks muted rooms."
+ },
+ {
+  "id": "036",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-unread-chip.png",
+  "note": "Chips: All, Unread, Groups and each list, filtering what is held."
+ },
+ {
+  "id": "037",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-work-filter.png",
+  "note": "Lists made from + or the room menu, renamed and deleted from a right click on their chip."
  },
  {
   "id": "038",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/17-multiline.png",
-  "note": "The draft replaces the preview as Draft: in the error colour; restored with its line breaks when the room opens again (19-draft-back.png)."
+  "proof": "",
+  "note": "Draft: in the preview."
+ },
+ {
+  "id": "039",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-room-menu.png",
+  "note": "Right click, Shift+F10 or the Menu key: Pin, Mark as read or unread, Archive, Notifications, Lists, Wallpaper, Lock."
  },
  {
   "id": "040",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/18-other-room.png",
-  "note": "The room list is a ListView updated in place, so its scroll position and selection survive every event and room change."
+  "proof": "",
+  "note": "The list keeps its scroll and selection."
  },
  {
   "id": "044",
@@ -205,9 +247,9 @@
  },
  {
   "id": "054",
-  "status": "missing",
-  "proof": "",
-  "note": "The core does not put room events in the history, so no system rows exist."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
+  "note": "System notes for joins, leaves, admins, title, description, photo and every setting, localised."
  },
  {
   "id": "055",
@@ -306,16 +348,40 @@
   "note": "set_draft after a 400 ms pause and on every room switch; the draft came back after the app was killed and restarted."
  },
  {
+  "id": "071",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-mention-b.png",
+  "note": "*bold*, _italic_, ~strike~ and `code` render the same way as the other apps; markers that do not hug a word stay as typed. Tests in src/ui/rich_text.rs."
+ },
+ {
   "id": "072",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
-  "note": "Bubble text is a selectable label with native copy."
+  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
+  "note": "Text stays selectable; Copy in the menu copies the whole text."
  },
  {
   "id": "073",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
-  "note": "URLs (linkify), emails and phone numbers become links without trailing punctuation. Unit tested in src/ui/conversation/links.rs."
+  "proof": "buccanet-linux/.tmp/screens/w2-reply-b.png",
+  "note": "Links, emails and phone numbers link without trailing punctuation, inside styles too."
+ },
+ {
+  "id": "074",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-link-b2.png",
+  "note": "With Link previews on in Preferences (off by default, it says the site learns the address), the first link being written gets an Open Graph card fetched after a pause; its button drops it for that link; receivers see the card from link_preview."
+ },
+ {
+  "id": "075",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-mention-pick.png",
+  "note": "@ in a group opens a picker anchored at the @, filtered as the person types; Up, Down, Enter, Tab and Escape."
+ },
+ {
+  "id": "076",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-mention-b.png",
+  "note": "Mentions are links to the member's sheet; @all and @everyone open the room's people."
  },
  {
   "id": "077",
@@ -373,9 +439,9 @@
  },
  {
   "id": "086",
-  "status": "missing",
-  "proof": "",
-  "note": "No message info view."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-info-2.png",
+  "note": "Message info lists each member with Read, Delivered or Not received yet, and redraws on Delivery events while open."
  },
  {
   "id": "087",
@@ -402,10 +468,796 @@
   "note": "The core retries with backoff and resumes on reconnect: two messages written offline went out by themselves."
  },
  {
+  "id": "091",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-edit-a.png",
+  "note": "Edit puts the text in the composer under an Edit banner with Cancel; Escape cancels and gives back what the field held."
+ },
+ {
+  "id": "092",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-edit-b.png",
+  "note": "The bubble changes in place by id through MessageUpdated."
+ },
+ {
+  "id": "093",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-edit-a.png",
+  "note": "Edited shows beside the time."
+ },
+ {
+  "id": "094",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-own-menu.png",
+  "note": "Edit is offered only while message_actions allows it."
+ },
+ {
+  "id": "095",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-deleted-me.png",
+  "note": "Delete for me hides the message at once with an Undo toast for 5 seconds."
+ },
+ {
+  "id": "096",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-del-everyone-b.png",
+  "note": "Delete for everyone asks in an in app dialog, offered only where allowed, and leaves This message was deleted."
+ },
+ {
+  "id": "097",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-undo2.png",
+  "note": "Undo calls undo_delete_for_me and reads the message back into place."
+ },
+ {
+  "id": "098",
+  "status": "partial",
+  "proof": "",
+  "note": "Messages merge by id, keeping the copy that got further; not tested with events out of order."
+ },
+ {
+  "id": "099",
+  "status": "partial",
+  "proof": "",
+  "note": "A quote of a deleted message says it was deleted and an unavailable one does not jump; not seen live."
+ },
+ {
   "id": "100",
   "status": "done",
   "proof": "",
-  "note": "delivery and failure are separate fields from the core; the bubble reads them, with no single status field."
+  "note": "Delivery and failure come from the SDK; the bubble reads them."
+ },
+ {
+  "id": "101",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
+  "note": "Right click and the hover button open the actions; long press is wired for touch screens, not tested on one."
+ },
+ {
+  "id": "102",
+  "status": "partial",
+  "proof": "",
+  "note": "A double tap on a touch screen reacts with the first quick emoji; not tested on a touch screen."
+ },
+ {
+  "id": "103",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
+  "note": "A popover on the bubble with six quick emoji and More."
+ },
+ {
+  "id": "104",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-m6.png",
+  "note": "The popover goes above or below the bubble to stay on screen."
+ },
+ {
+  "id": "105",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
+  "note": "Six quick emoji; the person's current one is marked."
+ },
+ {
+  "id": "106",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-picker.png",
+  "note": "More opens GTK's emoji chooser with search and categories."
+ },
+ {
+  "id": "107",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w2-react-a.png",
+  "note": "The chosen emoji is marked and the pill appears; no haptics on a desktop."
+ },
+ {
+  "id": "108",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-react-b.png",
+  "note": "New pills grow in (scale 0.85 to 1, 180 ms)."
+ },
+ {
+  "id": "109",
+  "status": "done",
+  "proof": "",
+  "note": "Tapping the person's own emoji takes it back (react with an empty emoji)."
+ },
+ {
+  "id": "110",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-picked.png",
+  "note": "Another emoji replaces the person's reaction."
+ },
+ {
+  "id": "111",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reaction-sheet.png",
+  "note": "Pills follow the SDK's order."
+ },
+ {
+  "id": "112",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reaction-sheet.png",
+  "note": "Each pill shows its count; the sheet shows the total."
+ },
+ {
+  "id": "113",
+  "status": "partial",
+  "proof": "",
+  "note": "Counts grow as numbers; no special treatment past 9."
+ },
+ {
+  "id": "114",
+  "status": "partial",
+  "proof": "",
+  "note": "Every emoji gets a pill; no cap on how many show."
+ },
+ {
+  "id": "115",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reaction-filter.png",
+  "note": "A tap on a pill lists who reacted, with a filter per emoji."
+ },
+ {
+  "id": "116",
+  "status": "partial",
+  "proof": "",
+  "note": "The reactions sheet is read when opened; it does not follow new reactions while open."
+ },
+ {
+  "id": "117",
+  "status": "done",
+  "proof": "",
+  "note": "Choosing another emoji replaces the person's reaction."
+ },
+ {
+  "id": "118",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reaction-sheet.png",
+  "note": "Tapping the person's own row in the sheet, or the same emoji, takes it back."
+ },
+ {
+  "id": "119",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reaction-sheet.png",
+  "note": "Two people reacted concurrently; both pills show on both sides."
+ },
+ {
+  "id": "120",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-reaction-notification.png",
+  "note": "ReactionReceived shows a notification; ChangeRefused says why a change was refused."
+ },
+ {
+  "id": "121",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
+  "note": "The pressed bubble stays in place and the rest dims."
+ },
+ {
+  "id": "122",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-own-menu.png",
+  "note": "The menu holds what message_actions allows: own and others' messages differ."
+ },
+ {
+  "id": "123",
+  "status": "done",
+  "proof": "",
+  "note": "Escape or a click outside closes it."
+ },
+ {
+  "id": "124",
+  "status": "partial",
+  "proof": "",
+  "note": "A swipe right on a touch screen replies; not tested on a touch screen."
+ },
+ {
+  "id": "125",
+  "status": "partial",
+  "proof": "",
+  "note": "The swipe needs a mostly horizontal drag; not tested on a touch screen."
+ },
+ {
+  "id": "126",
+  "status": "partial",
+  "proof": "",
+  "note": "64 pixels to reply; no visual follow of the finger."
+ },
+ {
+  "id": "127",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reply-compose.png",
+  "note": "A removable quote card above the composer."
+ },
+ {
+  "id": "128",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reply-b.png",
+  "note": "The quote shows author and excerpt inside the bubble."
+ },
+ {
+  "id": "129",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-window-jump.png",
+  "note": "A tap jumps to the quoted message, reading the page around it with message_window when needed, and highlights it."
+ },
+ {
+  "id": "130",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-quote-jump.png",
+  "note": "Quotes keep the author's name and show plain text."
+ },
+ {
+  "id": "131",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-selecting.png",
+  "note": "Select from the menu; a count in the header; Escape or Cancel ends it."
+ },
+ {
+  "id": "132",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-selecting.png",
+  "note": "Copy, Forward, Star and Delete act only on the messages that allow it."
+ },
+ {
+  "id": "133",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-forward.png",
+  "note": "A sheet with search and several rooms; forward_message per message, oldest first."
+ },
+ {
+  "id": "134",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-forwarded.png",
+  "note": "Forwarded label on forwarded messages."
+ },
+ {
+  "id": "135",
+  "status": "partial",
+  "proof": "",
+  "note": "Forwarding keeps captions through the SDK; not tested with media."
+ },
+ {
+  "id": "136",
+  "status": "done",
+  "proof": "",
+  "note": "Copy joins the selected messages oldest first as plain text with their authors."
+ },
+ {
+  "id": "137",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-starred-jump.png",
+  "note": "Star and Unstar; a star shows in the bubble's metadata."
+ },
+ {
+  "id": "138",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-starred.png",
+  "note": "Starred messages in the main menu, newest first; a tap opens the room at the message."
+ },
+ {
+  "id": "139",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-pinned-b.png",
+  "note": "Pin asks for 24 hours, 7 days or 30 days; Unpin takes it off."
+ },
+ {
+  "id": "140",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-pin-jump.png",
+  "note": "A bar under the header shows the pins, cycles through them and jumps to each."
+ },
+ {
+  "id": "141",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-recording.png",
+  "note": "Holding the microphone records at once."
+ },
+ {
+  "id": "142",
+  "status": "na_platform",
+  "proof": "",
+  "note": "A desktop app has no microphone permission prompt outside sandboxes."
+ },
+ {
+  "id": "143",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-recording.png",
+  "note": "A timer while recording."
+ },
+ {
+  "id": "144",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-recording.png",
+  "note": "A live waveform from GStreamer's level element."
+ },
+ {
+  "id": "145",
+  "status": "partial",
+  "proof": "",
+  "note": "Sliding left cancels; not tested live."
+ },
+ {
+  "id": "146",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-locked.png",
+  "note": "Sliding up locks the recording."
+ },
+ {
+  "id": "147",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-locked.png",
+  "note": "The press belongs to the recorder, never moves the window, and cancel and lock have their own thresholds."
+ },
+ {
+  "id": "148",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-paused.png",
+  "note": "Pause while locked."
+ },
+ {
+  "id": "149",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview-voice.png",
+  "note": "Resume while locked."
+ },
+ {
+  "id": "150",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview-voice.png",
+  "note": "Stop gives a preview to listen to before sending or deleting."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "proof": "",
+  "note": "A recording is not kept as a draft."
+ },
+ {
+  "id": "152",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No calls interrupt a desktop recording."
+ },
+ {
+  "id": "153",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-voice-received.png",
+  "note": "Play button, waveform, length and speed in the bubble."
+ },
+ {
+  "id": "154",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-playing.png",
+  "note": "The waveform fills as it plays."
+ },
+ {
+  "id": "155",
+  "status": "partial",
+  "proof": "",
+  "note": "Click or drag on the waveform seeks; not screenshotted."
+ },
+ {
+  "id": "156",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-speed2.png",
+  "note": "1x, 1.5x and 2x with the pitch kept by scaletempo."
+ },
+ {
+  "id": "157",
+  "status": "partial",
+  "proof": "",
+  "note": "The next voice message of the room plays when one ends; not tested live."
+ },
+ {
+  "id": "158",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-mini-player.png",
+  "note": "A small bar with pause and stop outside the room."
+ },
+ {
+  "id": "159",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No proximity sensor."
+ },
+ {
+  "id": "160",
+  "status": "missing",
+  "proof": "",
+  "note": "No transcription."
+ },
+ {
+  "id": "161",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-attach-menu.png",
+  "note": "Photos and videos, Files, Poll and Event; drop and paste too."
+ },
+ {
+  "id": "162",
+  "status": "partial",
+  "proof": "",
+  "note": "The menu opens with GTK's popover animation."
+ },
+ {
+  "id": "163",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w4-chooser.png",
+  "note": "The system file chooser, filtered to photos and videos; no in app gallery."
+ },
+ {
+  "id": "164",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview.png",
+  "note": "Several files at once, numbered in the preview in the order they go."
+ },
+ {
+  "id": "165",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview.png",
+  "note": "A preview per item before sending."
+ },
+ {
+  "id": "166",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview.png",
+  "note": "One caption for the message, not one per item."
+ },
+ {
+  "id": "167",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w4-rotated.png",
+  "note": "Crop and rotate change the working copy; strokes have Undo, a crop does not."
+ },
+ {
+  "id": "168",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-drawn.png",
+  "note": "Drawing in six colours with Undo."
+ },
+ {
+  "id": "169",
+  "status": "missing",
+  "proof": "",
+  "note": "No video trimming."
+ },
+ {
+  "id": "170",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-preview.png",
+  "note": "HD sends photos at 3000 pixels instead of 1600."
+ },
+ {
+  "id": "171",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-sent.png",
+  "note": "Compression, thumbnails and H.264 transcoding run off the main thread; the sheet stays with its items if one fails."
+ },
+ {
+  "id": "172",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-received.png",
+  "note": "Tiles keep the picture's shape before any byte arrives."
+ },
+ {
+  "id": "173",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-uploading.png",
+  "note": "A ring follows transfers in both directions."
+ },
+ {
+  "id": "174",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-uploading.png",
+  "note": "A tap on the ring stops an upload and Resume carries on from the first chunk not sent."
+ },
+ {
+  "id": "175",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-grid.png",
+  "note": "Several pictures make a grid with +N past four."
+ },
+ {
+  "id": "176",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-viewer.png",
+  "note": "Full screen over the room's photos and videos, with Save and Copy."
+ },
+ {
+  "id": "177",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w4-viewer.png",
+  "note": "Double click, Ctrl and the wheel and the keys zoom; pinch is wired, not tested on a touch screen."
+ },
+ {
+  "id": "178",
+  "status": "partial",
+  "proof": "",
+  "note": "Escape closes; a swipe down closes on a touch screen, not tested."
+ },
+ {
+  "id": "179",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-viewer-video.png",
+  "note": "Videos play in the viewer."
+ },
+ {
+  "id": "180",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w4-voice-received.png",
+  "note": "Files show an icon, name, size and Save."
+ },
+ {
+  "id": "194",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-poll-form.png",
+  "note": "Question and 2 to 12 options added and removed in place."
+ },
+ {
+  "id": "195",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-poll-b.png",
+  "note": "One or several answers."
+ },
+ {
+  "id": "196",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-voted-a.png",
+  "note": "Bars slide to new counts."
+ },
+ {
+  "id": "197",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-voters.png",
+  "note": "Who chose each option."
+ },
+ {
+  "id": "198",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w5-poll-closed-b.png",
+  "note": "The author closes a poll; polls cannot be edited."
+ },
+ {
+  "id": "199",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-event-b.png",
+  "note": "Events with the app's own date and time pickers, shown in the person's time zone."
+ },
+ {
+  "id": "200",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w5-going-a.png",
+  "note": "Going, Maybe and Declined with counts and the person's answer; a reminder 15 minutes before the start is planned but was not seen fire."
+ },
+ {
+  "id": "201",
+  "status": "partial",
+  "proof": "",
+  "note": "Rooms are made in one step with a name."
+ },
+ {
+  "id": "202",
+  "status": "partial",
+  "proof": "",
+  "note": "Members join by link or contact invitation; no picker while creating."
+ },
+ {
+  "id": "203",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings-a.png",
+  "note": "The header shows the name, members or who types, the disappearing timer, search, people, invite and details."
+ },
+ {
+  "id": "204",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-reply-b.png",
+  "note": "Author names once per group."
+ },
+ {
+  "id": "205",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-member-sheet.png",
+  "note": "The member sheet with role, safety number, silence, contact action, admin actions, Block and Report."
+ },
+ {
+  "id": "206",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-details.png",
+  "note": "Room details with photo, name, description, members, settings and shared content."
+ },
+ {
+  "id": "207",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w5-details.png",
+  "note": "Make admin, Remove as admin and Remove from room for admins; not exercised live."
+ },
+ {
+  "id": "208",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings.png",
+  "note": "Who writes, disappearing time and history sharing for admins."
+ },
+ {
+  "id": "209",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
+  "note": "Where only admins write, a notice replaces the composer while votes and answers still work."
+ },
+ {
+  "id": "210",
+  "status": "done",
+  "proof": "",
+  "note": "Invite links, from wave 1."
+ },
+ {
+  "id": "211",
+  "status": "done",
+  "proof": "",
+  "note": "Join requests wait in People, from wave 1."
+ },
+ {
+  "id": "212",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings.png",
+  "note": "History for new members is an admin setting."
+ },
+ {
+  "id": "213",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-mention-b.png",
+  "note": "@all and @everyone for admins in the picker, highlighted in bubbles."
+ },
+ {
+  "id": "214",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-notify-sub.png",
+  "note": "The Mentions only level."
+ },
+ {
+  "id": "215",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-mention-badge2.png",
+  "note": "An @ badge on rooms with unread mentions; opening the room goes to the first one."
+ },
+ {
+  "id": "218",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
+  "note": "An announcement room is a room where only admins write."
+ },
+ {
+  "id": "219",
+  "status": "missing",
+  "proof": "",
+  "note": "No Leave room action in the Linux app."
+ },
+ {
+  "id": "261",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-search.png",
+  "note": "Search above the list as the person types."
+ },
+ {
+  "id": "262",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-search.png",
+  "note": "Sections for rooms, contacts and messages."
+ },
+ {
+  "id": "263",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-search.png",
+  "note": "Matches in bold from the SDK's UTF-16 ranges; a long text starts near its first match. Tests in src/ui/search/highlight.rs."
+ },
+ {
+  "id": "264",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-search-links.png",
+  "note": "Chips for photos and videos, links, files, voice and polls keep the query; an explicit Nothing found."
+ },
+ {
+  "id": "265",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-room-search.png",
+  "note": "Ctrl+F: older and newer with a count."
+ },
+ {
+  "id": "266",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-search-open.png",
+  "note": "A message hit opens its room at the message, reading the page around it."
+ },
+ {
+  "id": "267",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-date-jump-fixed.png",
+  "note": "A calendar goes to the first message of a day through message_near."
+ },
+ {
+  "id": "268",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-shared.png",
+  "note": "The details' Shared page gathers photos and videos, links, files, voice messages and polls; a tap goes to the message."
+ },
+ {
+  "id": "269",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-notification-2.png",
+  "note": "One notification per room, updated as messages arrive."
+ },
+ {
+  "id": "270",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w3-notification-click.png",
+  "note": "A click opens the room and Reply opens it with the keyboard in the composer; GNotification has no inline reply field."
+ },
+ {
+  "id": "271",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-notification-read.png",
+  "note": "Reading the room on any device withdraws its notification."
+ },
+ {
+  "id": "272",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-notify-sub.png",
+  "note": "Every message, Mentions only, at most every 10 minutes or hour, Off."
+ },
+ {
+  "id": "273",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-unlock-wrong.png",
+  "note": "Locked rooms show Locked in the list, search and notifications and open after the passcode."
+ },
+ {
+  "id": "274",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w3-passcode-new.png",
+  "note": "An app passcode kept as a salted Argon2 hash in the configuration folder; changed from Preferences."
+ },
+ {
+  "id": "275",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
+  "note": "Disappearing messages set by admins, a timer in the header and on messages; MessagesRemoved drops rows without moving the reader."
+ },
+ {
+  "id": "277",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/w5-prefs.png",
+  "note": "Link previews in Privacy; read receipts and typing are not exposed."
+ },
+ {
+  "id": "278",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w5-blocked.png",
+  "note": "Block and Report separate, each confirmed; a report offers to block after."
+ },
+ {
+  "id": "280",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/w2-member-a-verified.png",
+  "note": "The 60 digit safety number in 12 groups matched on both sides; Mark as verified shows a mark. No QR code on a desktop."
  },
  {
   "id": "282",
@@ -436,5 +1288,11 @@
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
   "note": "gettext with po/fr.po; English is the source; plural forms through ngettext; date and time patterns are translatable."
+ },
+ {
+  "id": "298",
+  "status": "partial",
+  "proof": "",
+  "note": "Unsupported messages show their text with Update Buccanet to see this message; no such message was seen live."
  }
 ]
