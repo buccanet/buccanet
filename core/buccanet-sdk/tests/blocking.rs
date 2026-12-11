@@ -86,11 +86,12 @@ async fn a_group_made_in_one_go_reaches_its_persons_with_its_name_description_an
     let group = ada.create_group(draft).await.unwrap();
     assert_eq!((group.description.as_deref(), group.disappearing_secs), (Some("Ship 2.0 together"), 86_400));
     let joined = first(&mut bob_events, |event| match event {
-        ClientEvent::JoinedRoom { room } => Some(room.room_id),
+        ClientEvent::JoinedRoom { room } => Some(room),
         _ => None,
     })
     .await;
-    assert_eq!(joined, group.room_id);
+    assert_eq!(joined.room_id, group.room_id);
+    assert_eq!(joined.title.as_deref(), Some("Release crew"), "the room has its name from the moment of joining");
     // The admin's device lets Bob in, then shares the room's name, description and settings.
     let seen = first(&mut bob_events, |event| match event {
         ClientEvent::RoomUpdated { room } if room.room_id == group.room_id && room.description.is_some() => Some(room),

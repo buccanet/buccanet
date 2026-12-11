@@ -54,6 +54,17 @@ impl Client {
         self.request_join(&preview.room_id, &keys, |body| async move { self.relay.request_join(&token, &body).await }).await
     }
 
+    /// Asks to join from an invitation, keeping the room's name it gave for the moment of joining.
+    pub(crate) async fn join_invited(&self, link: &str, title: Option<String>) -> Result<JoinPending, SdkError> {
+        let pending = self.join(link).await?;
+        let mut inner = self.inner.lock().await;
+        if let Some(own) = inner.state.requests.iter_mut().find(|own| own.room_id == pending.room_id) {
+            own.title = title;
+        }
+        self.persist(&inner);
+        Ok(pending)
+    }
+
     /// Asks to join with `send`. A device that asked already and still waits keeps that request,
     /// so the admins see one request per device; a device already in the room asks nothing.
     pub(crate) async fn request_join<F, Fut>(&self, room_id: &str, request_keys: &[Vec<u8>], send: F) -> Result<JoinPending, SdkError>
@@ -97,7 +108,7 @@ impl Client {
         };
         let wake = self.request_wake().await;
         let requested = send(RequestJoin { sealed, secret_hash: sha256(&secret), presentation, wake }).await?;
-        let own = OwnRequest { room_id: requested.room_id, request_id: requested.request_id, secret };
+        let own = OwnRequest { room_id: requested.room_id, request_id: requested.request_id, secret, title: None };
         let mut inner = self.inner.lock().await;
         inner.state.requests.retain(|request| request.room_id != own.room_id);
         inner.state.requests.push(own.clone());
@@ -192,6 +203,7 @@ fn welcomed(inner: &mut Inner, own: &OwnRequest, status: RequestStatus) -> Outco
         Ok(room) => room,
         Err(error) => return Outcome::error(format!("joining room {room_id}: {error}")),
     };
+    let room = RoomState { title: own.title.clone(), ..room };
     let info = room.info();
     inner.state.rooms.insert(room_id.clone(), room);
     reconcile(inner, &room_id);
@@ -308,7 +320,7 @@ mod tests {
             media: 0,
         };
         ada.state.relay = Some(RelayKeys { certificate_key: Vec::new(), credential_key: Vec::new(), limits });
-        let own = OwnRequest { room_id: "r".into(), request_id: "q".into(), secret: Vec::new() };
+        let own = OwnRequest { room_id: "r".into(), request_id: "q".into(), secret: Vec::new(), title: None };
         let status = RequestStatus {
             room_id: "r".into(),
             state: RequestState::Approved,

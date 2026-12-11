@@ -38,7 +38,8 @@ pub struct HeldInvitation {
 /// What becomes of an invitation that arrived.
 enum Fate {
     Drop,
-    Take(String),
+    /// Join at once, with the room's name the invitation gave.
+    Take(String, Option<String>),
     Hold(Box<HeldInvitation>),
 }
 
@@ -60,7 +61,7 @@ impl Inner {
             return Fate::Drop;
         }
         if self.state.contacts.holds(&person_id) {
-            return Fate::Take(invite.clone());
+            return Fate::Take(invite.clone(), title.clone());
         }
         if self.state.invitations.iter().any(|held| held.invitation.letter_id == letter_id) {
             return Fate::Drop;
@@ -122,8 +123,8 @@ impl Client {
         };
         match fate {
             Fate::Drop => self.delete_letter(letter_id).await,
-            Fate::Take(invite) => {
-                if let Err(error) = self.join(&invite).await {
+            Fate::Take(invite, title) => {
+                if let Err(error) = self.join_invited(&invite, title).await {
                     self.host.on_event(ClientEvent::Error { message: format!("invitation: {error}") });
                 }
                 self.delete_letter(letter_id).await;
@@ -177,7 +178,7 @@ impl Client {
     /// Accepts an invitation: asks to join its room, which the inviter's device lets in.
     pub async fn accept_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
         let held = self.take_invitation(letter_id).await?;
-        self.join(&held.invite).await?;
+        self.join_invited(&held.invite, held.invitation.title.clone()).await?;
         self.answered(letter_id).await;
         Ok(())
     }

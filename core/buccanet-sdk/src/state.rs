@@ -93,6 +93,10 @@ pub struct OwnRequest {
     pub request_id: String,
     #[serde(with = "buccanet_protocol::b64")]
     pub secret: Vec<u8>,
+    /// The room's name as the invitation gave it, shown from the moment of joining until the
+    /// admin's history share confirms it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

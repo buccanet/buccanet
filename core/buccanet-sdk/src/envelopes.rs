@@ -230,7 +230,8 @@ fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>,
         });
     }
     room.history_imported = true;
-    if room.title.is_none() {
+    // The admin's share names the room as it is now, over the name an invitation gave.
+    if share.title.is_some() {
         room.title = share.title;
     }
     // What admins set before this member joined: taken as it is, with no note of a change.
