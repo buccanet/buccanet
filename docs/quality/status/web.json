@@ -73,15 +73,15 @@
  },
  {
   "id": "013",
-  "status": "missing",
-  "proof": "",
-  "note": "No wallpaper or bubble colour customisation in this wave."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "A background and a bubble colour per room, kept on the device, with a preview."
  },
  {
   "id": "014",
-  "status": "missing",
+  "status": "done",
   "proof": "",
-  "note": "No custom backgrounds in this wave."
+  "note": "Backgrounds stay near the canvas and bubbles near the default bubble in both themes, so text keeps its contrast."
  },
  {
   "id": "015",
@@ -133,9 +133,9 @@
  },
  {
   "id": "027",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
-  "note": "Text previews only: the core has no voice, media or system messages yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-album-dark.png",
+  "note": "Previews name photos, videos, voice messages, files, polls, events, deletions and what happened to the room; a locked room says only Locked room."
  },
  {
   "id": "028",
@@ -152,8 +152,14 @@
  {
   "id": "030",
   "status": "done",
-  "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
-  "note": "Compact badge whose width follows its digits, from the SDK's unread count."
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Badge from the unread count; a room marked unread shows a dot."
+ },
+ {
+  "id": "031",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Mark as unread or read from the room's menu, on every device of the person."
  },
  {
   "id": "032",
@@ -162,10 +168,46 @@
   "note": "Order from rooms() by last activity; an older room list read never replaces a newer one. No reorder animation."
  },
  {
+  "id": "033",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Pinned rooms stay on top with a pin icon."
+ },
+ {
+  "id": "034",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-archive-dark.png",
+  "note": "Archived entry with its count; the archive opens in place; Keep rooms archived setting."
+ },
+ {
+  "id": "035",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Five notification levels including mentions only; muted and mentions only marks in the row."
+ },
+ {
+  "id": "036",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Chips All, Unread, Groups and each list; switching reads nothing from the network."
+ },
+ {
+  "id": "037",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-list-dark.png",
+  "note": "Lists created, renamed and deleted in a dialog; a room joins lists from its menu."
+ },
+ {
   "id": "038",
   "status": "done",
   "proof": "buccanet-web/e2e/composer.spec.ts",
   "note": "Draft: prefix in the list, restored with its line breaks."
+ },
+ {
+  "id": "039",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Right click or the row button opens pin, archive, notifications, read state, lock, lists and wallpaper."
  },
  {
   "id": "040",
@@ -205,9 +247,9 @@
  },
  {
   "id": "054",
-  "status": "missing",
-  "proof": "",
-  "note": "The core does not expose room events (joins, renames, rules) as timeline items yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-admins-only-dark.png",
+  "note": "What happened shows as centred quiet lines, localised, never as bubbles."
  },
  {
   "id": "055",
@@ -217,9 +259,9 @@
  },
  {
   "id": "056",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
-  "note": "Opens at the first unread or at the latest; no search or quote yet, so no opening at a chosen message."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Opens at the first unread, at the latest, or at a chosen message from a quote, the starred view, search or an address."
  },
  {
   "id": "057",
@@ -241,9 +283,9 @@
  },
  {
   "id": "060",
-  "status": "missing",
-  "proof": "",
-  "note": "No path leads to a chosen message yet (no quotes, search or notification target on the web), so no highlight."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-room-search-dark.png",
+  "note": "A message the person jumps to glows for 1.6 s."
  },
  {
   "id": "061",
@@ -259,15 +301,15 @@
  },
  {
   "id": "063",
-  "status": "partial",
-  "proof": "",
-  "note": "No voice messages, so the action stays Send; it is an icon button that never moves."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-voice-dark.png",
+  "note": "A blank field offers the microphone, a typed one Send, in the same place."
  },
  {
   "id": "064",
-  "status": "partial",
+  "status": "done",
   "proof": "buccanet-web/e2e/composer.spec.ts",
-  "note": "Blank text cannot be sent and the app sends the text as written; the core's queue_text trims leading and trailing whitespace."
+  "note": "Blank text cannot be sent; the core now sends text as written."
  },
  {
   "id": "065",
@@ -306,16 +348,40 @@
   "note": "set_draft at a 400 ms pause and at once when the room closes; restored after a reload; never follows into another room."
  },
  {
+  "id": "071",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Bold, italic, strike and code by one parser with the same marker rules as the other platforms; links and mentions inside."
+ },
+ {
   "id": "072",
   "status": "done",
-  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
-  "note": "Message text selectable; a Copy text action in the message menu."
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Text selectable; Copy in the menu."
  },
  {
   "id": "073",
   "status": "done",
-  "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
-  "note": "URLs, www. addresses, emails and phone numbers become links; closing punctuation and unopened brackets stay out."
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Links, emails and phone numbers as links."
+ },
+ {
+  "id": "074",
+  "status": "missing",
+  "proof": "",
+  "note": "No link previews: the core carries none and the web fetches nothing on its own."
+ },
+ {
+  "id": "075",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Typing @ opens the members to name above the composer, arrows and Enter pick; @all is offered to admins."
+ },
+ {
+  "id": "076",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Mentions render from the message mentions by device id, highlighted, and open the member sheet."
  },
  {
   "id": "077",
@@ -373,9 +439,9 @@
  },
  {
   "id": "086",
-  "status": "missing",
-  "proof": "",
-  "note": "No message info view in this wave."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-info-dark.png",
+  "note": "Info lists Read by, Delivered to and Not received yet from receipts, read again on every Delivery event."
  },
  {
   "id": "087",
@@ -402,10 +468,796 @@
   "note": "The core retries passing failures with growing delays under the same id and resumes when the stream reopens."
  },
  {
+  "id": "091",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-editing-dark.png",
+  "note": "Edit borrows the composer with a banner and Cancel, the draft steps aside and comes back; edit_message updates in place."
+ },
+ {
+  "id": "092",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "MessageUpdated replaces the message of the same id; no duplicate."
+ },
+ {
+  "id": "093",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Edited shows beside the time, at the other member too."
+ },
+ {
+  "id": "094",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Edit is offered only while message_actions allows it; a refused edit returns its text with the reason."
+ },
+ {
+  "id": "095",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-undo-dark.png",
+  "note": "Delete for me hides the message on every device of the person."
+ },
+ {
+  "id": "096",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Delete for everyone behind an in app dialog; the bubble says This message was deleted at every member."
+ },
+ {
+  "id": "097",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-undo-dark.png",
+  "note": "Undo snackbar for 5 seconds brings the message back with undo_delete_for_me."
+ },
+ {
+  "id": "098",
+  "status": "done",
+  "proof": "",
+  "note": "The core orders changes; the timeline keeps the state that got further and never moves ticks back."
+ },
+ {
+  "id": "099",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "A quote of a deleted message says it was deleted and does not jump."
+ },
+ {
   "id": "100",
   "status": "done",
   "proof": "",
-  "note": "Delivery and failure are their own fields beside the message; edits and reactions do not exist yet."
+  "note": "Delivery, failure, edit, deletion, reactions, pins and stars are fields of the message the core sends, replaced by id."
+ },
+ {
+  "id": "101",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-phone-menu-light-en-US.png",
+  "note": "Long press of 450 ms opens the menu on touch; right click and the hover button on desktop."
+ },
+ {
+  "id": "102",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/touch.mjs",
+  "note": "Double tap reacts with the first quick emoji."
+ },
+ {
+  "id": "103",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-menu-dark.png",
+  "note": "The react bar opens with the menu, growing in over 150 ms."
+ },
+ {
+  "id": "104",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-menu-dark.png",
+  "note": "Placed above or below the bubble where it fits, always inside the window."
+ },
+ {
+  "id": "105",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-menu-dark.png",
+  "note": "Six quick emoji; the person's current one is ringed."
+ },
+ {
+  "id": "106",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-emoji-dark.png",
+  "note": "More opens the full emoji catalogue with search in English and French."
+ },
+ {
+  "id": "107",
+  "status": "partial",
+  "proof": "",
+  "note": "The pill pops in at 0.85 to 1 scale; no flying emoji from the picker to the pill."
+ },
+ {
+  "id": "108",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "The first reaction pill grows in under the bubble."
+ },
+ {
+  "id": "109",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "A tap on one's current emoji takes it back."
+ },
+ {
+  "id": "110",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Another emoji replaces the person's reaction."
+ },
+ {
+  "id": "111",
+  "status": "done",
+  "proof": "",
+  "note": "Pills keep the order each emoji first appeared, from the core."
+ },
+ {
+  "id": "112",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Counts per emoji; the sheet's All chip gives the total."
+ },
+ {
+  "id": "113",
+  "status": "done",
+  "proof": "",
+  "note": "Pill widths follow their digits with tabular figures; a changed count slides in."
+ },
+ {
+  "id": "114",
+  "status": "done",
+  "proof": "",
+  "note": "Four emoji at most, the last pill counts the rest."
+ },
+ {
+  "id": "115",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-reactions-dark.png",
+  "note": "A pill opens who reacted with a filter per emoji."
+ },
+ {
+  "id": "116",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "The sheet reads reactions again whenever the message's reactions change."
+ },
+ {
+  "id": "117",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Replacing the reaction moves the person's row in the sheet."
+ },
+ {
+  "id": "118",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Tap to remove in the sheet, or the same emoji again."
+ },
+ {
+  "id": "119",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Bob and Ada reacting meet in the same counts on both sides."
+ },
+ {
+  "id": "120",
+  "status": "done",
+  "proof": "",
+  "note": "A refused change shows a notice and the core reverts the message."
+ },
+ {
+  "id": "121",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-menu-dark.png",
+  "note": "The pressed bubble stays bright and in place while the rest dims to 40 %."
+ },
+ {
+  "id": "122",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Actions come from message_actions: Report only for others, Edit and Info only for one's own, Pin for admins."
+ },
+ {
+  "id": "123",
+  "status": "done",
+  "proof": "",
+  "note": "Escape, a press outside or a pick closes the menu; focus returns."
+ },
+ {
+  "id": "124",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/touch.mjs",
+  "note": "Swipe right on touch prepares a reply."
+ },
+ {
+  "id": "125",
+  "status": "done",
+  "proof": "",
+  "note": "A mostly vertical move stays a scroll; the direction is decided after 8 px."
+ },
+ {
+  "id": "126",
+  "status": "done",
+  "proof": "",
+  "note": "Reply point at 56 px with a light vibration where the browser has one, resistance past it, the arrow lights."
+ },
+ {
+  "id": "127",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-reply-compose-dark.png",
+  "note": "Quote card above the composer with Cancel the reply."
+ },
+ {
+  "id": "128",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "The bubble shows author and excerpt of the message it answers."
+ },
+ {
+  "id": "129",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "A tap jumps, loading the page around it when needed, and the message glows."
+ },
+ {
+  "id": "130",
+  "status": "done",
+  "proof": "",
+  "note": "Quotes come from the core by message id and follow edits and deletions."
+ },
+ {
+  "id": "131",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-select-dark.png",
+  "note": "Select from the menu; a count in the header, taps add or remove."
+ },
+ {
+  "id": "132",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Copy, Forward, Star and Delete act only on the messages that allow each action."
+ },
+ {
+  "id": "133",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Forward sheet with search and several rooms."
+ },
+ {
+  "id": "134",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-forwarded-dark.png",
+  "note": "Forwarded label in the bubble."
+ },
+ {
+  "id": "135",
+  "status": "done",
+  "proof": "",
+  "note": "forward_message keeps the text, so captions travel with their media."
+ },
+ {
+  "id": "136",
+  "status": "done",
+  "proof": "",
+  "note": "Several messages copy oldest first as plain text with their authors."
+ },
+ {
+  "id": "137",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Star toggles set_starred; a star in the meta line."
+ },
+ {
+  "id": "138",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave2.mjs",
+  "note": "Starred view from the sidebar, newest first; a tap opens the room at the message."
+ },
+ {
+  "id": "139",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-pinned-dark.png",
+  "note": "Pin for 24 hours, 7 days or 30 days; the pinned bar shows at every member."
+ },
+ {
+  "id": "140",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w2-pinned-dark.png",
+  "note": "The bar cycles through the pins, jumping to each."
+ },
+ {
+  "id": "141",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "Holding the microphone starts recording at once."
+ },
+ {
+  "id": "142",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "The microphone is asked for on the first hold; a refusal says how to allow it."
+ },
+ {
+  "id": "143",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-recording-dark.png",
+  "note": "Timer from the recorded levels, which pause stops."
+ },
+ {
+  "id": "144",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-recording-dark.png",
+  "note": "Live waveform from an analyser every 100 ms."
+ },
+ {
+  "id": "145",
+  "status": "done",
+  "proof": "",
+  "note": "Sliding 100 px to the left cancels."
+ },
+ {
+  "id": "146",
+  "status": "done",
+  "proof": "",
+  "note": "Sliding 70 px up locks; Enter on the button records locked for keyboard users."
+ },
+ {
+  "id": "147",
+  "status": "done",
+  "proof": "",
+  "note": "Cancel and lock are decided once per hold; the pointer is captured."
+ },
+ {
+  "id": "148",
+  "status": "done",
+  "proof": "",
+  "note": "Pause while locked."
+ },
+ {
+  "id": "149",
+  "status": "done",
+  "proof": "",
+  "note": "Resume while locked."
+ },
+ {
+  "id": "150",
+  "status": "done",
+  "proof": "",
+  "note": "Stop shows the recording to play before sending or discarding."
+ },
+ {
+  "id": "151",
+  "status": "missing",
+  "proof": "",
+  "note": "A voice draft does not survive leaving the room."
+ },
+ {
+  "id": "152",
+  "status": "partial",
+  "proof": "",
+  "note": "The browser ends the recording when the microphone goes away; no call interruption on the web."
+ },
+ {
+  "id": "153",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-voice-dark.png",
+  "note": "Voice bubble with play, waveform and length."
+ },
+ {
+  "id": "154",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-voice-dark.png",
+  "note": "The waveform fills as it plays."
+ },
+ {
+  "id": "155",
+  "status": "done",
+  "proof": "",
+  "note": "A press or drag on the waveform seeks; arrow keys move 5 %."
+ },
+ {
+  "id": "156",
+  "status": "done",
+  "proof": "",
+  "note": "1x, 1.5x and 2x."
+ },
+ {
+  "id": "157",
+  "status": "done",
+  "proof": "",
+  "note": "The next voice message shown plays when one ends."
+ },
+ {
+  "id": "158",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-voice-dark.png",
+  "note": "A small player keeps playing outside the room."
+ },
+ {
+  "id": "159",
+  "status": "na_platform",
+  "proof": "",
+  "note": "No proximity sensor on the web."
+ },
+ {
+  "id": "160",
+  "status": "missing",
+  "proof": "",
+  "note": "No transcription or view once."
+ },
+ {
+  "id": "161",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "Paperclip opens Photos and videos, Camera, Document, Poll and Event; drop and paste work too."
+ },
+ {
+  "id": "162",
+  "status": "done",
+  "proof": "",
+  "note": "The menu grows in like every menu."
+ },
+ {
+  "id": "163",
+  "status": "partial",
+  "proof": "",
+  "note": "The browser's own file chooser stands for the gallery."
+ },
+ {
+  "id": "164",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "Several items with numbered tiles in the preview, up to 10."
+ },
+ {
+  "id": "165",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-preview-dark.png",
+  "note": "Full size preview of each item before sending."
+ },
+ {
+  "id": "166",
+  "status": "partial",
+  "proof": "",
+  "note": "One caption for the message; the core carries one text per message."
+ },
+ {
+  "id": "167",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-preview-dark.png",
+  "note": "Crop with a frame and rotate; the original file is untouched."
+ },
+ {
+  "id": "168",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-preview-dark.png",
+  "note": "Drawing in six colours with undo."
+ },
+ {
+  "id": "169",
+  "status": "missing",
+  "proof": "",
+  "note": "No video trimming."
+ },
+ {
+  "id": "170",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "HD toggle: 3000 px in HD, 1600 px otherwise, about 80 % JPEG."
+ },
+ {
+  "id": "171",
+  "status": "partial",
+  "proof": "",
+  "note": "Photos and thumbnails are prepared in a worker; a video over 16 MB is encoded again with the browser's H.264 encoder in real time on the page."
+ },
+ {
+  "id": "172",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-album-dark.png",
+  "note": "Width and height reserve the shape before any byte arrives."
+ },
+ {
+  "id": "173",
+  "status": "done",
+  "proof": "",
+  "note": "A ring follows Transfer events in both directions."
+ },
+ {
+  "id": "174",
+  "status": "partial",
+  "proof": "",
+  "note": "A failed own message offers Retry; the core resumes transfers by itself; no cancel of a transfer."
+ },
+ {
+  "id": "175",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-album-dark.png",
+  "note": "Albums in a grid of four with +N."
+ },
+ {
+  "id": "176",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-viewer-dark.png",
+  "note": "Full screen viewer growing from the bubble, share and save."
+ },
+ {
+  "id": "177",
+  "status": "done",
+  "proof": "",
+  "note": "Wheel, pinch and double tap zoom; drag moves a zoomed picture; swipe changes item."
+ },
+ {
+  "id": "178",
+  "status": "done",
+  "proof": "",
+  "note": "Swipe down or Escape closes."
+ },
+ {
+  "id": "179",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w4-video-dark.png",
+  "note": "Videos show length and play in the viewer with controls."
+ },
+ {
+  "id": "180",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave4.mjs",
+  "note": "Files with icon, name and size; a tap saves them."
+ },
+ {
+  "id": "194",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-poll-dark.png",
+  "note": "Poll composer with 2 to 12 options added and removed in place."
+ },
+ {
+  "id": "195",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "Single or multiple choice."
+ },
+ {
+  "id": "196",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-poll-dark.png",
+  "note": "Bars and counts move to the new values."
+ },
+ {
+  "id": "197",
+  "status": "done",
+  "proof": "",
+  "note": "Voters per option in a sheet."
+ },
+ {
+  "id": "198",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "The author closes the poll; it shows closed at every member."
+ },
+ {
+  "id": "199",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-event-dark.png",
+  "note": "Event composer with the app's own date and time pickers; the date in the person's time zone."
+ },
+ {
+  "id": "200",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "Going, Maybe and Declined counts with the person's answer; the author edits or cancels; a local reminder 15 minutes before."
+ },
+ {
+  "id": "201",
+  "status": "partial",
+  "proof": "",
+  "note": "A room is created in one dialog with name, approval and size; members join by invite or Add people afterwards."
+ },
+ {
+  "id": "202",
+  "status": "partial",
+  "proof": "",
+  "note": "Add people picks contacts for an existing room; no picker inside room creation."
+ },
+ {
+  "id": "203",
+  "status": "done",
+  "proof": "",
+  "note": "Header with photo, name, members and a timer while messages disappear."
+ },
+ {
+  "id": "204",
+  "status": "done",
+  "proof": "",
+  "note": "Authors named on the first message of a run, agents in mono."
+ },
+ {
+  "id": "205",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-safety-dark.png",
+  "note": "Member sheet from a mention or the member list: role, actions by role, safety number."
+ },
+ {
+  "id": "206",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-info-dark.png",
+  "note": "Room info: photo, name, description, members, shared items, starred, notifications, lock, wallpaper, rules."
+ },
+ {
+  "id": "207",
+  "status": "done",
+  "proof": "",
+  "note": "Admin badges; admins make or remove admins."
+ },
+ {
+  "id": "208",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "Admins change who writes, disappearing time and history; each change shows as a line."
+ },
+ {
+  "id": "209",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-admins-only-dark.png",
+  "note": "When mayWrite is false the composer says Only admins can send messages; votes and answers still work."
+ },
+ {
+  "id": "210",
+  "status": "done",
+  "proof": "",
+  "note": "Invite links with the command agents run, from wave 1."
+ },
+ {
+  "id": "211",
+  "status": "done",
+  "proof": "",
+  "note": "Join requests wait in the member list for an admin, from wave 1."
+ },
+ {
+  "id": "212",
+  "status": "done",
+  "proof": "",
+  "note": "Admins choose whether new members receive the latest messages."
+ },
+ {
+  "id": "213",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "@all offered to admins and highlighted."
+ },
+ {
+  "id": "214",
+  "status": "partial",
+  "proof": "",
+  "note": "Mentions only notifies for mentions, @all and replies; no other priority between groups."
+ },
+ {
+  "id": "215",
+  "status": "missing",
+  "proof": "",
+  "note": "No jump to unread mentions yet."
+ },
+ {
+  "id": "218",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-admins-only-dark.png",
+  "note": "An admins only room works as an announcement room; members still react and answer polls and events."
+ },
+ {
+  "id": "219",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/leave.mjs",
+  "note": "Leave room in room info behind a confirmation; the only admin is told to name another admin first; the others see the line."
+ },
+ {
+  "id": "261",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-search-dark.png",
+  "note": "One field searches as the person types; an older answer never replaces a newer one."
+ },
+ {
+  "id": "262",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-search-dark.png",
+  "note": "Sections for rooms, people and messages."
+ },
+ {
+  "id": "263",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-search-dark.png",
+  "note": "Matches marked from the UTF-16 ranges; long texts cut to show the first match."
+ },
+ {
+  "id": "264",
+  "status": "missing",
+  "proof": "",
+  "note": "No filter by content type in search yet."
+ },
+ {
+  "id": "265",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-room-search-dark.png",
+  "note": "Search in a room steps through matches with previous and next and an N of M count."
+ },
+ {
+  "id": "266",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "A result opens the room at the message, loading its page, and it glows."
+ },
+ {
+  "id": "267",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-date-dark.png",
+  "note": "A calendar drawn by the app jumps to a date through message_near."
+ },
+ {
+  "id": "268",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-info-dark.png",
+  "note": "Room info lists shared media, links and files."
+ },
+ {
+  "id": "269",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "One browser notification per room, replaced as messages arrive, when the core says it notifies."
+ },
+ {
+  "id": "270",
+  "status": "partial",
+  "proof": "",
+  "note": "A tap opens the room; the web has no inline reply from a notification without a service worker."
+ },
+ {
+  "id": "271",
+  "status": "done",
+  "proof": "",
+  "note": "A RoomUpdated with unread 0, from any device, closes the room's notification."
+ },
+ {
+  "id": "272",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "Every message, every 10 minutes, every hour, mentions and replies only, or off, per room."
+ },
+ {
+  "id": "273",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w3-locked-dark.png",
+  "note": "A locked room opens with the passcode; previews say Locked room in the list and in search."
+ },
+ {
+  "id": "274",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
+  "note": "An app passcode kept as a salted PBKDF2 hash on the web, which has no platform unlock."
+ },
+ {
+  "id": "275",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
+  "note": "Disappearing messages carry a timer; MessagesRemoved drops their rows."
+ },
+ {
+  "id": "277",
+  "status": "partial",
+  "proof": "",
+  "note": "Typing, read receipts and presence are shared both ways from the Privacy dialog, from wave 1; no per contact visibility."
+ },
+ {
+  "id": "278",
+  "status": "done",
+  "proof": "",
+  "note": "Block and Report stay distinct in the member sheet, each with an in app confirmation."
+ },
+ {
+  "id": "280",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w5-safety-dark.png",
+  "note": "60 digits in 12 groups, a QR code on touch screens, Mark as verified shared by the person's devices."
  },
  {
   "id": "282",
@@ -436,5 +1288,11 @@
   "status": "partial",
   "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
   "note": "Every visible string goes through typed English and French catalogues with plurals, lists and Intl dates; layout uses logical directions; no right to left language in the catalogue yet; SDK error texts stay English."
+ },
+ {
+  "id": "298",
+  "status": "partial",
+  "proof": "",
+  "note": "Unsupported messages show their text with an update note; not produced live against the local relay."
  }
 ]
