@@ -29,6 +29,8 @@ pub struct Compose {
     pub event: Option<EventInfo>,
     /// A preview of the text's first link, made by this device.
     pub link_preview: Option<LinkPreview>,
+    /// The quote of `reply_to` when its message sits in an older page of the store.
+    pub stored_quote: Option<Quote>,
 }
 
 impl Client {
@@ -40,7 +42,30 @@ impl Client {
 
     /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
     pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
-        self.queue_composed(room_id, text, Compose { reply_to: Some(reply_to.to_string()), ..Compose::default() }).await
+        let stored_quote = self.stored_quote(room_id, reply_to).await?;
+        let compose = Compose { reply_to: Some(reply_to.to_string()), stored_quote, ..Compose::default() };
+        self.queue_composed(room_id, text, compose).await
+    }
+
+    /// The quote of a message that sits in an older page of the store, read from that page.
+    pub(crate) async fn stored_quote(&self, room_id: &str, id: &str) -> Result<Option<Quote>, SdkError> {
+        let pages = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            if room.messages.iter().any(|message| message.id == id) {
+                return Ok(None);
+            }
+            room.cold.pages.iter().filter(|page| page.ids.iter().any(|held| held == id)).cloned().collect::<Vec<_>>()
+        };
+        for page in pages {
+            let held =
+                self.cold_messages(&page).await.into_iter().find(|message| message.id == id && !message.deleted && !message.unreadable);
+            if let Some(held) = held {
+                let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
+                return Ok(Some(Quote { id: held.id, author_name: held.author_name, excerpt, available: true, deleted: false }));
+            }
+        }
+        Ok(None)
     }
 
     /// Puts a text with a preview of its first link in the outbox, answering `reply_to` when set.
@@ -79,7 +104,10 @@ impl Client {
             return Err(SdkError::Invalid("only the room's admins write here".into()));
         }
         let mentions_all = (compose.mentions_all || names_everyone(text)) && room.is_admin(&device_id);
-        let reply_to = compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?;
+        let reply_to = match compose.stored_quote {
+            Some(quote) => Some(quote),
+            None => compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?,
+        };
         let expires_at_ms = room.expiry_from(crate::time::now_ms());
         let message = ChatMessage {
             room_id: room_id.to_string(),

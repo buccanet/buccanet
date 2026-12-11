@@ -129,6 +129,9 @@ async fn a_long_history_pages_back_to_its_first_message_from_the_store() {
     let oldest = &found.iter().find(|hit| hit.message.text == "note 3").unwrap().message;
     let around = ada.message_window(&room, &oldest.id, 2).await.unwrap().unwrap();
     assert!(around.messages.iter().any(|message| message.id == oldest.id), "a jump reaches an old message");
+    let answer = ada.queue_reply(&room, "Back to this one", &oldest.id).await.unwrap();
+    let quote = answer.reply_to.unwrap();
+    assert!(quote.available && quote.excerpt == "note 3", "a reply quotes an old message from its page");
 }
 
 #[tokio::test]

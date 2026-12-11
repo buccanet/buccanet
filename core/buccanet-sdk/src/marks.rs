@@ -200,7 +200,7 @@ impl RoomState {
                 available: !self.marks.hidden.contains(&held.id),
                 deleted: held.deleted,
             },
-            None => Quote { available: false, ..quote },
+            None => Quote { available: self.holds_cold(&quote.id) && !self.marks.hidden.contains(&quote.id), ..quote },
         }
     }
 

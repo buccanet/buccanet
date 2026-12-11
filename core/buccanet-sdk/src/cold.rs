@@ -20,6 +20,9 @@ pub struct ColdPage {
     pub first_seq: u64,
     pub last_seq: u64,
     pub key: String,
+    /// The ids of the page's messages, so a quote knows the device still holds its message.
+    #[serde(default)]
+    pub ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -40,6 +43,11 @@ impl RoomState {
             let page: Vec<ChatMessage> = self.messages.drain(..PAGE).collect();
             self.cold.pending.push(page);
         }
+    }
+
+    /// True when an older page holds the message of `id`.
+    pub fn holds_cold(&self, id: &str) -> bool {
+        self.cold.pages.iter().any(|page| page.ids.iter().any(|held| held == id))
     }
 
     /// The pages older than `before_seq`, newest first.
@@ -65,7 +73,8 @@ impl Client {
             for page in pages {
                 let (Some(first), Some(last)) = (page.first(), page.last()) else { continue };
                 let key = format!("history/{room_id}/{}", first.seq);
-                let cold = ColdPage { first_seq: first.seq, last_seq: last.seq, key: key.clone() };
+                let ids = page.iter().map(|message| message.id.clone()).collect();
+                let cold = ColdPage { first_seq: first.seq, last_seq: last.seq, key: key.clone(), ids };
                 let Some(store) = &store else { continue };
                 let kept = match serde_json::to_vec(&page) {
                     Ok(bytes) => store.put(&key, bytes).await.is_ok(),
