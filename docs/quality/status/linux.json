@@ -133,9 +133,9 @@
  },
  {
   "id": "027",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/27-badge.png",
-  "note": "Text previews on one line; the core carries only text messages, so there is no other type to mark."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g9-preview-photo.png",
+  "note": "Room previews carry the message's type: an icon for photos, videos, voice messages, files, polls and events from attachments, poll and event, with Photo, Voice message 0:11, the file name, Poll: question or Event: title; a caption shows as text. Notes about the room read in italics. Seen live for photo, file and poll (g9-preview-file, g9-preview-poll), voice and event earlier."
  },
  {
   "id": "028",
@@ -283,9 +283,9 @@
  },
  {
   "id": "060",
-  "status": "missing",
-  "proof": "",
-  "note": "message_window is not used yet: no quote, search or notification leads to a message."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g9-highlight-start.png",
+  "note": "A message reached from a quote, a search, a pin or a date is scrolled to through message_window and glows, then the glow fades over 1.6 s through a CSS animation of a shadow, so the bubble keeps its size (g9-highlight-faded)."
  },
  {
   "id": "061",
@@ -301,15 +301,15 @@
  },
  {
   "id": "063",
-  "status": "missing",
-  "proof": "",
-  "note": "No voice messages in the core; the send button stays."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g9-send-shown.png",
+  "note": "With the field empty the microphone records; once text is typed the send button takes its place in the same spot and size, crossfading in 120 ms."
  },
  {
   "id": "064",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/31-rapid-bottom.png",
-  "note": "Blank text cannot be sent and the app sends the text as written, but the core's queue_text trims leading and trailing whitespace."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g9-sent-as-written.png",
+  "note": "A blank field cannot send; leading spaces, double spaces and blank lines arrived as typed, since the core no longer trims."
  },
  {
   "id": "065",
@@ -440,14 +440,14 @@
  {
   "id": "086",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/w2-info-2.png",
-  "note": "Message info lists each member with Read, Delivered or Not received yet, and redraws on Delivery events while open."
+  "proof": "buccanet-linux/.tmp/screens/g9-receipt-times.png",
+  "note": "Message info lists each member with Read and Delivered and when each happened (received_at_ms, read_at_ms), or Not received yet, and redraws on Delivery events while open."
  },
  {
   "id": "087",
-  "status": "missing",
-  "proof": "",
-  "note": "No privacy setting for read receipts or typing in the app."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g6-privacy.png",
+  "note": "Read receipts, typing and online status are switches in Preferences, each reciprocal through set_privacy as the SDK models it."
  },
  {
   "id": "088",
@@ -1059,7 +1059,7 @@
   "id": "202",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/g7-chips-search.png",
-  "note": "People come from contacts and shared rooms. The chosen show as removable chips above the search; results list every match with a check on the chosen, and clearing the search keeps the selection. Removing a chip clears its check (g7-chip-removed)."
+  "note": "People come from contacts and shared rooms. The chosen show as removable chips above the search; results list every match with a check on the chosen, and clearing the search keeps the selection. Removing a chip clears its check (g7-chip-removed). People who cannot be invited yet, contacts or room members, show greyed out as Not reachable yet (g9-member-unreachable)."
  },
  {
   "id": "203",
