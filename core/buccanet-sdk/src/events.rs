@@ -2,7 +2,6 @@
 
 use buccanet_protocol::api::{DeviceKind, RoomPolicy};
 use buccanet_protocol::envelope::RoomRules;
-pub use buccanet_protocol::message::LinkPreview;
 use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 
@@ -10,10 +9,8 @@ pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
 pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
-pub use crate::gatherings::{EventView, PollView};
-pub use crate::media::AttachmentView;
+pub use crate::message_view::{ChatMessage, Delivery, Quote, ReactionCount};
 pub use crate::organizing::ChatList;
-pub use crate::system::SystemEvent;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -152,162 +149,6 @@ impl RoomInfo {
         let peer = self.peer.as_ref()?;
         self.members.iter().find(|member| member.person_id.as_ref() == Some(peer)).map(|member| member.name.clone())
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ChatMessage {
-    pub room_id: String,
-    /// Names the message in its room: the id its sender drew, or `seq-<seq>` for a text without
-    /// one. Apps key their lists by it, since a message waiting in the outbox has no seq yet.
-    #[serde(default)]
-    pub id: String,
-    /// The message's place in the room's log; 0 while it waits in the outbox.
-    pub seq: u64,
-    pub sender_device_id: String,
-    pub author_name: String,
-    pub author_kind: DeviceKind,
-    pub text: String,
-    pub at: String,
-    /// Written by this person, from this device or another device on its roster.
-    pub own: bool,
-    /// Imported from a history share made by another member.
-    pub shared: bool,
-    /// The members the text names with `@`, by device id.
-    #[serde(default)]
-    pub mentions: Vec<String>,
-    /// This device could not decrypt the message: `text` says so in place of its content.
-    #[serde(default)]
-    pub unreadable: bool,
-    /// How far a message of this person got; none for the messages of others.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub delivery: Option<Delivery>,
-    /// Why the relay refused a message of this person, which then waits to be retried or
-    /// discarded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub failure: Option<String>,
-    /// The message this one answers, as this device knows it now.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reply_to: Option<Quote>,
-    /// Forwarded from another room.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub forwarded: bool,
-    /// When its author last edited it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub edited_at: Option<String>,
-    /// Deleted for everyone: `text` is empty, and apps say so in its place.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub deleted: bool,
-    /// The reactions by emoji, in the order each emoji first appeared.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub reactions: Vec<ReactionCount>,
-    /// Pinned for the room's members.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub pinned: bool,
-    /// Starred by this person.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub starred: bool,
-    /// Photos, videos, voice messages or files; `text` is then their caption.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub attachments: Vec<AttachmentView>,
-    /// The text names every member; only a room admin's counts.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub mentions_all: bool,
-    /// A poll, with its answers so far.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub poll: Option<PollView>,
-    /// An event, with its answers so far.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub event: Option<EventView>,
-    /// What happened to the room, shown among its messages; such a message has no author.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub system: Option<SystemEvent>,
-    /// When the message disappears, in milliseconds since the epoch.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expires_at_ms: Option<u64>,
-    /// A preview of the text's first link, made by the sender's device.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub link_preview: Option<LinkPreview>,
-    /// A kind of message this version does not show; `text` holds what its sender wrote for
-    /// versions like this one.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub unsupported: bool,
-}
-
-impl Default for ChatMessage {
-    fn default() -> Self {
-        Self {
-            room_id: String::new(),
-            id: String::new(),
-            seq: 0,
-            sender_device_id: String::new(),
-            author_name: String::new(),
-            author_kind: DeviceKind::Human,
-            text: String::new(),
-            at: String::new(),
-            own: false,
-            shared: false,
-            mentions: Vec::new(),
-            unreadable: false,
-            delivery: None,
-            failure: None,
-            reply_to: None,
-            forwarded: false,
-            edited_at: None,
-            deleted: false,
-            reactions: Vec::new(),
-            pinned: false,
-            starred: false,
-            attachments: Vec::new(),
-            mentions_all: false,
-            poll: None,
-            event: None,
-            system: None,
-            expires_at_ms: None,
-            link_preview: None,
-            unsupported: false,
-        }
-    }
-}
-
-/// What a reply shows of the message it answers.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Quote {
-    pub id: String,
-    pub author_name: String,
-    /// The start of its text on one line; empty when it was deleted.
-    pub excerpt: String,
-    /// This device holds the message, so a tap can jump to it.
-    #[serde(default)]
-    pub available: bool,
-    #[serde(default)]
-    pub deleted: bool,
-}
-
-/// How many members reacted to a message with one emoji, and whether this person is one.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReactionCount {
-    pub emoji: String,
-    pub count: u32,
-    pub mine: bool,
-}
-
-/// How far a message of this person got.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum Delivery {
-    /// Kept on this device, not taken by the relay yet.
-    Pending,
-    /// The relay refused it; it waits for the person.
-    Failed,
-    /// The relay took it.
-    Sent,
-    /// Every other member received it.
-    Delivered,
-    /// Every other member read it.
-    Read,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

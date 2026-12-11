@@ -40,6 +40,7 @@ mod media;
 mod media_receive;
 pub mod media_store;
 mod mentions;
+mod message_view;
 mod messaging;
 mod mls;
 mod notifying;
