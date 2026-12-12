@@ -68,6 +68,7 @@ impl Outgoing {
             poll: self.poll.clone(),
             event: self.event.clone(),
             link_preview: message.link_preview.clone(),
+            contact: message.contact.as_ref().map(|shared| shared.card.clone()),
         }))
     }
 }

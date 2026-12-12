@@ -9,7 +9,7 @@ pub use crate::activity::{Activity, Presence};
 pub use crate::contacts::Contact;
 pub use crate::devices::DeviceInfo;
 pub use crate::direct::Invitation;
-pub use crate::message_view::{ChatMessage, Delivery, Quote, ReactionCount};
+pub use crate::message_view::{ChatMessage, Delivery, Quote, ReactionCount, SharedContact};
 pub use crate::organizing::ChatList;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

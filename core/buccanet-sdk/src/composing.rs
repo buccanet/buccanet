@@ -31,6 +31,8 @@ pub struct Compose {
     pub link_preview: Option<LinkPreview>,
     /// The quote of `reply_to` when its message sits in an older page of the store.
     pub stored_quote: Option<Quote>,
+    /// A person shared as a contact card.
+    pub contact: Option<crate::events::SharedContact>,
 }
 
 impl Client {
@@ -66,6 +68,26 @@ impl Client {
             }
         }
         Ok(None)
+    }
+
+    /// Shares a person in a room as a contact card, which members may add. Only the card the
+    /// person itself hands out goes: its name, kind, devices and the mailbox that takes invitations.
+    pub async fn queue_contact(&self, room_id: &str, person_id: &str) -> Result<ChatMessage, SdkError> {
+        let card = self.inner.lock().await.card_for(person_id)?;
+        let text = format!("👤 {}", card.about.name);
+        let compose = Compose { contact: Some(crate::events::SharedContact::of(card)), ..Compose::default() };
+        self.queue_composed(room_id, &text, compose).await
+    }
+
+    /// Adds the person a message shared as a contact card, once its card checks out.
+    pub async fn add_shared_contact(&self, room_id: &str, message_id: &str) -> Result<Vec<crate::contacts::Contact>, SdkError> {
+        let card = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            let held = room.messages.iter().find(|message| message.id == message_id).and_then(|message| message.contact.clone());
+            held.ok_or_else(|| SdkError::Invalid("this message shares no contact".into()))?.card
+        };
+        self.add_card(card).await
     }
 
     /// Puts a text with a preview of its first link in the outbox, answering `reply_to` when set.
@@ -131,6 +153,7 @@ impl Client {
             event: compose.event.as_ref().map(EventView::of),
             expires_at_ms,
             link_preview: compose.link_preview.filter(LinkPreview::valid),
+            contact: compose.contact,
             ..ChatMessage::default()
         };
         for attachment in &compose.attachments {

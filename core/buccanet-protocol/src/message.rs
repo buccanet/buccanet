@@ -45,6 +45,10 @@ pub struct TextMessage {
     /// reach the site.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link_preview: Option<LinkPreview>,
+    /// A person's card shared in the room, as its contact link carries it: receivers check it and
+    /// may add the person. `text` names the person for older clients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact: Option<crate::person::PersonCard>,
 }
 
 /// What a link shows before anyone opens it: its address, the page's title and description, and

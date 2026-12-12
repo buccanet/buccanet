@@ -55,6 +55,8 @@ pub struct ChatMessage {
     pub link_preview: Option<LinkPreview>,
     /// The message is only emoji, this many (1 to 3), which apps show larger; 0 otherwise.
     pub large_emoji: u32,
+    /// A person shared as a contact card; `add_shared_contact` adds it.
+    pub contact: Option<crate::people::SharedContact>,
     /// A kind of message this version does not show; `text` holds its fallback.
     pub unsupported: bool,
 }
@@ -202,6 +204,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
             expires_at_ms: m.expires_at_ms,
             link_preview: m.link_preview.map(Into::into),
             large_emoji: m.large_emoji,
+            contact: m.contact.map(Into::into),
             unsupported: m.unsupported,
         }
     }
@@ -240,6 +243,8 @@ impl From<ChatMessage> for sdk::ChatMessage {
             expires_at_ms: m.expires_at_ms,
             link_preview: m.link_preview.map(Into::into),
             large_emoji: m.large_emoji,
+            // The card stays with the core: an app hands a message back only to ask about it.
+            contact: None,
             unsupported: m.unsupported,
         }
     }

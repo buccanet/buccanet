@@ -22,6 +22,18 @@ impl BuccanetClient {
         to_js(&self.client.queue_with_preview(&room_id, &text, reply_to, crate::from_js(preview)?).await.map_err(sdk_error)?)
     }
 
+    /// Shares a person in a room as a contact card, which members may add.
+    #[wasm_bindgen(js_name = queueContact)]
+    pub async fn queue_contact(&self, room_id: String, person_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.queue_contact(&room_id, &person_id).await.map_err(sdk_error)?)
+    }
+
+    /// Adds the person a message shared as a contact card.
+    #[wasm_bindgen(js_name = addSharedContact)]
+    pub async fn add_shared_contact(&self, room_id: String, message_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.add_shared_contact(&room_id, &message_id).await.map_err(sdk_error)?)
+    }
+
     /// Gives a message of this person a new text, within 15 minutes of writing it.
     #[wasm_bindgen(js_name = editMessage)]
     pub async fn edit_message(&self, room_id: String, message_id: String, text: String) -> JsResult<JsValue> {

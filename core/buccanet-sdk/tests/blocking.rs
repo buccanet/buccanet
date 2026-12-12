@@ -146,3 +146,25 @@ async fn a_direct_chat_with_someone_who_is_not_a_contact_says_so_until_they_are_
     })
     .await;
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_contact_shared_in_a_room_can_be_added_by_its_members() {
+    let ((ada, _ada_events), (bob, mut bob_events), (cy, _cy_events)) =
+        (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await, device("Cy", DeviceKind::Human).await);
+    let cy_id = befriend(&ada, &cy).await;
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = bob.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    let (_ada_run, _bob_run) = (running(&ada), running(&bob));
+
+    let shared = ada.queue_contact(&room, &cy_id).await.unwrap();
+    let card = first(&mut bob_events, |event| match event {
+        ClientEvent::Message { message } if message.id == shared.id => message.contact,
+        _ => None,
+    })
+    .await;
+    assert_eq!((card.person_id.as_str(), card.name.as_str()), (cy_id.as_str(), "Cy"), "the card names the person shared");
+    let contacts = bob.add_shared_contact(&room, &shared.id).await.unwrap();
+    assert!(contacts.iter().any(|contact| contact.person_id == cy_id), "Bob adds Cy from the card");
+}

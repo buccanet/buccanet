@@ -86,6 +86,9 @@ pub struct ChatMessage {
     /// The message is only emoji, this many (1 to 3), which apps show larger; 0 otherwise.
     #[serde(default)]
     pub large_emoji: u32,
+    /// A person shared as a contact card; `add_shared_contact` adds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact: Option<SharedContact>,
     /// A kind of message this version does not show; `text` holds what its sender wrote for
     /// versions like this one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -124,6 +127,7 @@ impl Default for ChatMessage {
             expires_at_ms: None,
             link_preview: None,
             large_emoji: 0,
+            contact: None,
             unsupported: false,
         }
     }
@@ -178,5 +182,21 @@ impl ChatMessage {
         }
         let held = self.attachments.first().map(crate::history::attachment_line);
         buccanet_protocol::mutation::excerpt(&held.unwrap_or_default())
+    }
+}
+
+/// A person shared in a room: who it is, and its signed card, which adding the person checks.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedContact {
+    pub person_id: String,
+    pub name: String,
+    pub kind: DeviceKind,
+    pub card: buccanet_protocol::person::PersonCard,
+}
+
+impl SharedContact {
+    pub fn of(card: buccanet_protocol::person::PersonCard) -> Self {
+        Self { person_id: card.about.person_id.clone(), name: card.about.name.clone(), kind: card.about.kind, card }
     }
 }

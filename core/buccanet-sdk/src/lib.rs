@@ -95,7 +95,7 @@ pub use emoji::emoji_only;
 pub use error::{ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
-    RoomInfo,
+    RoomInfo, SharedContact,
 };
 pub use gallery::SharedKind;
 pub use gatherings::{EventView, PollOption, PollView};

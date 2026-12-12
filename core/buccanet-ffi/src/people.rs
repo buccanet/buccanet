@@ -4,6 +4,7 @@
 use buccanet_sdk as sdk;
 
 use crate::types::DeviceKind;
+use crate::{BuccanetClient, BuccanetError};
 
 /// A friend name this person left on the relay, such as `@funnyMonkey`, for its first claim.
 #[derive(Debug, Clone, uniffi::Record)]
@@ -145,5 +146,32 @@ impl From<sdk::Privacy> for Privacy {
 impl From<Privacy> for sdk::Privacy {
     fn from(p: Privacy) -> Self {
         Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
+    }
+}
+
+/// A person shared in a room as a contact card.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SharedContact {
+    pub person_id: String,
+    pub name: String,
+    pub kind: DeviceKind,
+}
+
+impl From<sdk::SharedContact> for SharedContact {
+    fn from(c: sdk::SharedContact) -> Self {
+        Self { person_id: c.person_id, name: c.name, kind: c.kind.into() }
+    }
+}
+
+#[uniffi::export(async_runtime = "tokio")]
+impl BuccanetClient {
+    /// Shares a person in a room as a contact card, which members may add.
+    pub async fn queue_contact(&self, room_id: String, person_id: String) -> Result<crate::messages::ChatMessage, BuccanetError> {
+        Ok(self.client.queue_contact(&room_id, &person_id).await?.into())
+    }
+
+    /// Adds the person a message shared as a contact card.
+    pub async fn add_shared_contact(&self, room_id: String, message_id: String) -> Result<Vec<Contact>, BuccanetError> {
+        Ok(self.client.add_shared_contact(&room_id, &message_id).await?.into_iter().map(Into::into).collect())
     }
 }

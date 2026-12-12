@@ -20,6 +20,7 @@ fn text(text: &str, mentions: Vec<String>) -> TextMessage {
         poll: None,
         event: None,
         link_preview: None,
+        contact: None,
     }
 }
 

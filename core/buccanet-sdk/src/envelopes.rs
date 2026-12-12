@@ -11,7 +11,7 @@ use buccanet_protocol::profile::Profile;
 
 use crate::changes::Change;
 use crate::client::Inner;
-use crate::events::{ChatMessage, ClientEvent, Quote};
+use crate::events::{ChatMessage, ClientEvent, Quote, SharedContact};
 use crate::gatherings::{EventView, PollView};
 use crate::handover::on_handover;
 use crate::media::{AttachmentView, TransferState};
@@ -61,6 +61,9 @@ struct Posted<'a> {
 fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
     let author = author(inner, posted.room_id, &posted.sender);
     let own = inner.own_devices().contains(&posted.sender);
+    // A shared card that does not check out under the relay's key is left out.
+    let certified = inner.relay_keys().map(|keys| keys.certificate_key.clone()).unwrap_or_default();
+    let contact = text.contact.filter(|card| card.verify(&certified).is_ok()).map(SharedContact::of);
     let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
     if !room.may_write(&posted.sender) || !room.within_burst(author.kind) {
         return Outcome::default();
@@ -95,6 +98,7 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         event: text.event.as_ref().map(EventView::of),
         expires_at_ms,
         link_preview: text.link_preview,
+        contact,
         ..ChatMessage::default()
     };
     room.store_message(message.clone());
