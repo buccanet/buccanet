@@ -120,6 +120,30 @@
   "note": "Decorative body gradient removed; one overlay shadow."
  },
  {
+  "id": "021",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-emoji-dark.png",
+  "note": "The sidebar holds the rooms with the archive and filters, and Contacts, Devices, Starred and Settings, each with an icon and a marked active state while open."
+ },
+ {
+  "id": "022",
+  "status": "done",
+  "proof": "",
+  "note": "The web adapts to its width: list and room side by side on wide windows, one at a time on phones; keyboard shortcuts, hover actions, context menus and focus rings on desktop."
+ },
+ {
+  "id": "023",
+  "status": "done",
+  "proof": "",
+  "note": "The sidebar stays mounted when hidden, so its scroll, filter chip, search words and kind stay; the list keeps its top row and offset as rooms update."
+ },
+ {
+  "id": "024",
+  "status": "done",
+  "proof": "",
+  "note": "New room is the one filled button at the top of the list, and its people picker shows at once from the people the device holds."
+ },
+ {
   "id": "025",
   "status": "done",
   "proof": "buccanet-web/.tmp/screens/crew-list-unread-dark.png",
@@ -216,16 +240,64 @@
   "note": "The list keeps the id of its top row and its offset and restores them when it shows again."
  },
  {
+  "id": "041",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-stranger-dark.png",
+  "note": "Back, photo, name and a status line of fixed height (recording, typing, online, or members); it stays put while the conversation scrolls."
+ },
+ {
+  "id": "042",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "The photo, name and status form one button that opens the room's details."
+ },
+ {
+  "id": "043",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "online shows under a direct chat's name only from the presence the peer shares through Activity."
+ },
+ {
   "id": "044",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/r5-typing.png",
   "note": "Typing and agent steps show in a strip the list keeps free; seen live with bucca typing."
  },
  {
+  "id": "045",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-recording-dark.png",
+  "note": "setRecording while the microphone records; members read 'is recording a voice message…' apart from typing, in the strip and in the header."
+ },
+ {
+  "id": "046",
+  "status": "done",
+  "proof": "",
+  "note": "Own messages on the end side, others on the start side, for every kind of message, with logical directions that mirror in right to left languages."
+ },
+ {
+  "id": "047",
+  "status": "done",
+  "proof": "",
+  "note": "Bubbles follow their content up to 78 % of the conversation's width."
+ },
+ {
+  "id": "048",
+  "status": "done",
+  "proof": "",
+  "note": "The first message of an author's run has the tighter corner on its side, in the bubble's color; the others are fully rounded."
+ },
+ {
   "id": "049",
   "status": "done",
   "proof": "buccanet-web/.tmp/screens/crew-open-unread-dark.png",
   "note": "Runs of one author group with tighter spacing and the name once; a new day, the unread line or a pause over 5 minutes starts a new group."
+ },
+ {
+  "id": "050",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-emoji-dark.png",
+  "note": "Authors' names take one of eight colors by device id, drawn for each theme."
  },
  {
   "id": "051",
@@ -1008,6 +1080,36 @@
   "note": "Files with icon, name and size; a tap saves them."
  },
  {
+  "id": "181",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-emoji-panel-dark.png",
+  "note": "The emoji button opens a panel under the field in the keyboard's place; the field keeps its focus and caret and picks go in at the caret."
+ },
+ {
+  "id": "182",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "Recent emoji come first by uses that weigh less as days pass, kept exactly as chosen, skin tone included."
+ },
+ {
+  "id": "183",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "Flags and composed families delete as one with Backspace; the browser's text field counts graphemes."
+ },
+ {
+  "id": "184",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-emoji-dark.png",
+  "note": "A message of one, two or three emoji alone shows larger from the core's largeEmoji."
+ },
+ {
+  "id": "191",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-contact-card-dark.png",
+  "note": "The paperclip shares a contact with queueContact; the card shows the name, Add while not a contact (addSharedContact) and Message."
+ },
+ {
   "id": "194",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/w5-poll-dark.png",
@@ -1152,6 +1254,12 @@
   "note": "Leave room in room info behind a confirmation; the only admin is told to name another admin first; the others see the line."
  },
  {
+  "id": "220",
+  "status": "done",
+  "proof": "",
+  "note": "The conversation is virtualised and keyed by message id; each event replaces one message, and React batches the events that arrive together."
+ },
+ {
   "id": "261",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/w3-search-dark.png",
@@ -1254,6 +1362,12 @@
   "note": "Block and Report stay distinct in the member sheet, each with an in app confirmation."
  },
  {
+  "id": "279",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/w6-stranger-dark.png",
+  "note": "A direct chat with someone not in the contacts shows a calm banner with Add and Block, and Block offers Report; it goes once the person is added."
+ },
+ {
   "id": "280",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/shots/w5-safety-dark.png",
@@ -1264,6 +1378,36 @@
   "status": "done",
   "proof": "buccanet-web/.tmp/screens/offline-open-relay-unreachable.png",
   "note": "The device opens on IndexedDB state; rooms and messages show with every /api request refused; the stream syncs later."
+ },
+ {
+  "id": "283",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the outbox; the app shows it and never keeps its own queue."
+ },
+ {
+  "id": "284",
+  "status": "done",
+  "proof": "",
+  "note": "The core syncs the person's devices; the app reads its settings and marks from it."
+ },
+ {
+  "id": "285",
+  "status": "done",
+  "proof": "",
+  "note": "The app follows the core's events and reads its state; unread counts and badges come from RoomInfo, never from a copy of a counter."
+ },
+ {
+  "id": "286",
+  "status": "done",
+  "proof": "",
+  "note": "Lists key by message, room and attachment ids; index keys are left only where items never move (the parts of one text, waveform bars, strokes)."
+ },
+ {
+  "id": "287",
+  "status": "done",
+  "proof": "",
+  "note": "The core saves atomically; the app writes the device state through its one saver."
  },
  {
   "id": "288",
@@ -1284,15 +1428,57 @@
   "note": "shift on prepend and foot following on resize keep the visible message in place."
  },
  {
+  "id": "291",
+  "status": "done",
+  "proof": "",
+  "note": "Decoded images and thumbnails stay as object URLs within a 96 MB budget, the least recently shown revoked first; the bytes stay in the media store and nothing asks the network for them."
+ },
+ {
+  "id": "292",
+  "status": "partial",
+  "proof": "",
+  "note": "Photos, thumbnails and video encoding run in workers, and a search that is left no longer updates the page; the core call itself runs to its end."
+ },
+ {
+  "id": "293",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "Measured on a loaded machine: an optimistic message shows 74 ms after Enter, the message menu opens in 32 ms, and a held room opens in 126 ms."
+ },
+ {
+  "id": "294",
+  "status": "partial",
+  "proof": "",
+  "note": "Controls carry names, roles and states, messages are labelled with author and time, large text and reduced motion are followed; no forced colors pass yet."
+ },
+ {
   "id": "295",
   "status": "partial",
   "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
   "note": "Every visible string goes through typed English and French catalogues with plurals, lists and Intl dates; layout uses logical directions; no right to left language in the catalogue yet; SDK error texts stay English."
  },
  {
+  "id": "296",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/wave6.mjs",
+  "note": "Wide windows show the list and the room side by side; a resize keeps the draft and the voice message playing."
+ },
+ {
   "id": "298",
   "status": "partial",
   "proof": "",
   "note": "Unsupported messages show their text with an update note; not produced live against the local relay."
+ },
+ {
+  "id": "299",
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/killed.mjs",
+  "note": "Network cut and back (e2e outbox), page closed right after an offline send (sent once reopened), resize mid action: all held."
+ },
+ {
+  "id": "300",
+  "status": "partial",
+  "proof": "",
+  "note": "Screens walked in both themes; wording, spacing and icons line up, with the Settings dialog now holding notifications and privacy."
  }
 ]
