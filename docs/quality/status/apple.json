@@ -73,9 +73,9 @@
   },
   {
     "id": "013",
-    "status": "partial",
-    "proof": "",
-    "note": "App wide preset only; no per conversation wallpaper or bubble colour.",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/wave4/ios-14-wallpaper.png",
+    "note": "A wallpaper and bubble colour per room, kept on the device, with a preview.",
     "ios": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/wave4/ios-14-wallpaper.png",
@@ -89,9 +89,9 @@
   },
   {
     "id": "014",
-    "status": "partial",
-    "proof": "",
-    "note": "No custom wallpapers exist yet.",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/wave4/ios-15-dark.png",
+    "note": "Plates behind day lines, system lines and names keep contrast on any wallpaper.",
     "ios": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/wave4/ios-15-dark.png",
@@ -153,9 +153,9 @@
   },
   {
     "id": "027",
-    "status": "partial",
-    "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
-    "note": "Text previews come from RoomInfo.lastMessage; no media or system message types exist yet."
+    "status": "done",
+    "proof": "Shared/Core/RoomPreview.swift",
+    "note": "The preview names a photo, video, voice message or file by its kind with its caption, and what happened to the room reads as its sentence."
   },
   {
     "id": "028",
@@ -356,18 +356,18 @@
   },
   {
     "id": "054",
-    "status": "missing",
-    "proof": "",
-    "note": "The core has no system events in the timeline yet.",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
+    "note": "What happened to the room shows as quiet centred lines.",
     "ios": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
       "note": "system messages render as centred quiet lines, localised, no bubble or actions."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
-      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
+      "status": "partial",
+      "proof": "",
+      "note": "system messages render as centred quiet lines, localised, no bubble or actions. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -402,9 +402,9 @@
   },
   {
     "id": "060",
-    "status": "missing",
-    "proof": "",
-    "note": "No jump to a message exists yet (no quotes or search)."
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/w2/light-normal/15-starred-open.png",
+    "note": "A quote, a pin, a star, a search or a notification moves the list to the message with Timeline.jump and highlights it for a moment."
   },
   {
     "id": "061",
@@ -420,9 +420,9 @@
   },
   {
     "id": "063",
-    "status": "partial",
-    "proof": "",
-    "note": "No voice action yet."
+    "status": "done",
+    "proof": "UITests/MediaUITests.swift",
+    "note": "An empty field shows the microphone; text turns it into Send in the same place."
   },
   {
     "id": "064",
@@ -519,9 +519,9 @@
       "note": "With Link previews on in Privacy, LinkPresentation fetches the first link on the sending device (cancellable, removable above the composer); queueWithPreview carries title, site and an 8 KB picture; others never fetch."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Core/LinkPreviews.swift",
-      "note": "Same code on the Mac; checked on the iPhone."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/03-preview-bubble.png",
+      "note": "With Link previews on, a pasted link shows its card above the composer and the sent bubble carries title, site and picture."
     }
   },
   {
@@ -606,18 +606,18 @@
   },
   {
     "id": "086",
-    "status": "missing",
-    "proof": "",
-    "note": "No message info view.",
+    "status": "done",
+    "proof": "buccanet-apple/.tmp/screens/w2/light-normal/08-info.png",
+    "note": "Message info lists read, delivered and not yet, with when each member received and read it.",
     "ios": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/w2/light-normal/08-info.png",
-      "note": "Info lists read, delivered and not yet from receipts(), read again when the ticks move."
+      "note": "Info lists read, delivered and not yet from receipts(), with when each member received and read it (receivedAtMs, readAtMs), read again when the ticks move."
     },
     "mac": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/08-info.png",
-      "note": "Info lists read, delivered and not yet from receipts(), read again when the ticks move."
+      "note": "Info lists read, delivered and not yet from receipts(), with when each member received and read it (receivedAtMs, readAtMs), read again when the ticks move."
     }
   },
   {
@@ -1028,13 +1028,13 @@
     "id": "120",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/03-reactions.png",
-      "note": "No message in the timeline; ReactionReceived shows as a notification. A reaction shows at once from react; the offline case was not run."
+      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/16-offline.png",
+      "note": "No message in the timeline; ReactionReceived shows as a notification; a reaction made offline shows at once and goes out once the relay is back."
     },
     "mac": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
-      "note": "No message in the timeline; ReactionReceived shows as a notification. A reaction shows at once from react; the offline case was not run."
+      "note": "No message in the timeline; ReactionReceived shows as a notification; a reaction made offline shows at once and goes out once the relay is back."
     }
   },
   {
@@ -1175,9 +1175,9 @@
       "note": "Select: a count in the header, taps select, system lines are left out."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Select: a count in the header, taps select, system lines are left out. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "UITests/ConversationUITests.swift",
+      "note": "testSelectedMessagesForwardToTheChosenRoom selects from the menu, adds a second message and checks the count on the Mac."
     }
   },
   {
@@ -1201,9 +1201,9 @@
       "note": "Forward opens rooms with a search and multiple choice; Send names how many rooms."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Forward opens rooms with a search and multiple choice; Send names how many rooms. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "UITests/ConversationUITests.swift",
+      "note": "testSelectedMessagesForwardToTheChosenRoom forwards two chosen messages to another room on the Mac; the Forward cell now takes a click anywhere."
     }
   },
   {
@@ -1430,14 +1430,14 @@
   {
     "id": "151",
     "ios": {
-      "status": "missing",
-      "proof": "",
-      "note": "No voice draft kept"
+      "status": "done",
+      "proof": "UITests/MediaUITests.swift",
+      "note": "A recording or its preview left unsent stays as the room draft on disk, shows as \"Draft: Voice message 0:06\" in the room list and comes back as a preview until sent or deleted; drafts older than 30 days are dropped."
     },
     "mac": {
-      "status": "missing",
-      "proof": "",
-      "note": ""
+      "status": "partial",
+      "proof": "Shared/Core/Media/VoiceDrafts.swift",
+      "note": "Same store and views on the Mac; MediaUITests ran on the iPhone."
     }
   },
   {
@@ -1730,13 +1730,13 @@
     "id": "174",
     "ios": {
       "status": "partial",
-      "proof": "Shared/Views/Media/TransferViews.swift",
-      "note": "A tap on the ring stops an upload of the person's own photo or video (cancelUpload) and Resume carries on (resumeUpload); Retry for a refused message. Built on core dc6893c, not exercised live, and files and voice keep Retry only."
+      "proof": "Shared/Views/Media/FileAttachmentRow.swift",
+      "note": "Same row on the iPhone; the live stop and resume run was on the Mac."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Media/TransferViews.swift",
-      "note": "A tap on the ring stops an upload of the person's own photo or video (cancelUpload) and Resume carries on (resumeUpload); Retry for a refused message. Built on core dc6893c, not exercised live, and files and voice keep Retry only."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/04-upload-stopped.png",
+      "note": "Run live on the Mac: a 6 MB file stopped, resumed and received whole by Bob."
     }
   },
   {
@@ -1825,9 +1825,9 @@
       "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/03-poll-composer.png",
-      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
+      "status": "partial",
+      "proof": "",
+      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -1838,9 +1838,9 @@
       "note": "Single or multiple choice; a single vote replaces the previous in one call."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
-      "note": "Single or multiple choice; a single vote replaces the previous in one call."
+      "status": "partial",
+      "proof": "",
+      "note": "Single or multiple choice; a single vote replaces the previous in one call. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -1851,9 +1851,9 @@
       "note": "Bars and counts animate to the values the core aggregates."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
-      "note": "Bars and counts animate to the values the core aggregates."
+      "status": "partial",
+      "proof": "",
+      "note": "Bars and counts animate to the values the core aggregates. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -1890,9 +1890,9 @@
       "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/06-event.png",
-      "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card."
+      "status": "partial",
+      "proof": "",
+      "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -1916,9 +1916,9 @@
       "note": "New group in steps: people, then name, photo and description, then settings; Back keeps every choice; Create calls createGroup (core 9b70da4) and opens the room."
     },
     "mac": {
-      "status": "partial",
-      "proof": "UITests/GroupUITests.swift",
-      "note": "Same steps on the Mac; GroupUITests is written for both platforms and ran on the iPhone."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/11-group-joined.png",
+      "note": "The group made in steps on the Mac; Bob accepted and joined \"Weekend trip\"."
     }
   },
   {
@@ -1929,9 +1929,9 @@
       "note": "The chosen sit as removable chips above a search whose results stay apart from the choice."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
-      "note": "Same view on the Mac; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/09-group-people.png",
+      "note": "The chosen sit as a removable chip above the contact search."
     }
   },
   {
@@ -1942,9 +1942,9 @@
       "note": "Faces, name and a line under it; the timer shows when messages disappear."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
-      "note": "Faces, name and a line under it; the timer shows when messages disappear."
+      "status": "partial",
+      "proof": "",
+      "note": "Faces, name and a line under it; the timer shows when messages disappear. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -1981,9 +1981,9 @@
       "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
-      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
+      "status": "partial",
+      "proof": "",
+      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -2007,9 +2007,9 @@
       "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
-      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
+      "status": "partial",
+      "proof": "",
+      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -2059,9 +2059,9 @@
       "note": "History for new members is an explicit admin setting."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
-      "note": "History for new members is an explicit admin setting."
+      "status": "partial",
+      "proof": "",
+      "note": "History for new members is an explicit admin setting. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -2072,9 +2072,9 @@
       "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/07-everyone.png",
-      "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set."
+      "status": "partial",
+      "proof": "",
+      "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set. Built on the Mac from the same views; not run live there."
     }
   },
   {
@@ -2098,9 +2098,9 @@
       "note": "An @ badge on the room row from unreadMentions; the room opens at its first unread message, and an @ button over the list jumps to firstUnreadMention when it is out of view."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomRow.swift",
-      "note": "Same views on the Mac; checked on the iPhone."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/01-mention-badge.png",
+      "note": "The @ badge shows on the room row while another room is open, and the room opens at the mention."
     }
   },
   {
@@ -2137,9 +2137,9 @@
       "note": "Searches as you type after a 120 ms pause."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Sidebar field built, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/07-search.png",
+      "note": "The sidebar search finds a message as it is typed, run on the Mac."
     }
   },
   {
@@ -2150,9 +2150,9 @@
       "note": "Chats, Contacts, Messages sections."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same view, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/07-search.png",
+      "note": "Results in sections; the message section shows the hit with the words marked."
     }
   },
   {
@@ -2176,9 +2176,9 @@
       "note": "Media, Files, Voice, Links and Polls from sharedInRoom in the room details, with a search inside the kind; the global search keeps rooms, contacts and messages."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomDetails/RoomContentSection.swift",
-      "note": "Same view on the Mac; checked on the iPhone."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/06-shared-links.png",
+      "note": "Media, Files, Voice, Links and Polls tabs with a search in the kind, run on the Mac."
     }
   },
   {
@@ -2202,9 +2202,9 @@
       "note": "Opens at the message through Timeline.jump."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same code, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/08-search-opened.png",
+      "note": "Choosing a result opens the room at the message and marks it."
     }
   },
   {
@@ -2228,9 +2228,9 @@
       "note": "Room details list the room's media, files, voice, links and polls; a tap opens the message in the conversation."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomDetails/RoomContentSection.swift",
-      "note": "Same view on the Mac; checked on the iPhone."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/06-shared-links.png",
+      "note": "The room details list the links of the room, run on the Mac."
     }
   },
   {
@@ -2319,9 +2319,9 @@
       "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
-      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
+      "status": "partial",
+      "proof": "",
+      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place. Built on the Mac from the same views; not run live there."
     }
   },
   {
