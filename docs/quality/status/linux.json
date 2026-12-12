@@ -120,6 +120,30 @@
   "note": "Flat surfaces, no gradients or nested cards."
  },
  {
+  "id": "021",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-colors-tail-emoji.png",
+  "note": "The sidebar keeps rooms with All, Unread, Groups and list chips, the archived entry, search, and Contacts and Devices buttons with icons; the chosen chip and the open room show as active. Starred and Preferences sit in the main menu, as GNOME apps keep secondary places."
+ },
+ {
+  "id": "022",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-keyboard-menu.png",
+  "note": "Desktop conventions: shortcuts (Ctrl+N, J, K, F), right click and a hover button for actions, Menu, Shift+F10 or Enter on a focused message, focus rings, Escape to close, and a window that adapts its layout to its width."
+ },
+ {
+  "id": "023",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-narrow-list.png",
+  "note": "The room list, its chips and the search stay as they were while rooms open and close, and a list update changes rows in place by room id; drafts stay per room."
+ },
+ {
+  "id": "024",
+  "status": "done",
+  "proof": "",
+  "note": "New group (+ and Ctrl+N) opens the people step at once from contacts and rooms already on the device; nothing waits on the network."
+ },
+ {
   "id": "025",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/27-badge.png",
@@ -216,16 +240,64 @@
   "note": "The list keeps its scroll and selection."
  },
  {
+  "id": "041",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-recording-status.png",
+  "note": "The header holds the name over one status line, recording, typing, online or the members, so its height stays as a status comes and goes; it stays above the scrolling list."
+ },
+ {
+  "id": "042",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-title-opens-details.png",
+  "note": "The name and status line are one flat button that opens the room's details; screen readers read the name and status, and its description says it opens the details."
+ },
+ {
+  "id": "043",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-stranger-block.png",
+  "note": "online shows under the name of a direct chat only from the presence the other person shares through Activity, which expires on its own."
+ },
+ {
   "id": "044",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/g10-typing.png",
   "note": "bucca typing for 8 seconds showed Ada is typing… in the header."
  },
  {
+  "id": "045",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-recording-status.png",
+  "note": "The recorder calls set_recording while recording and stops it when sent or deleted; others see Lina is recording a voice message…, apart from typing."
+ },
+ {
+  "id": "046",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-colors-tail-emoji.png",
+  "note": "The person's messages sit on the right and others' on the left for text, media, files, voice, forwarded messages and cards; GTK mirrors the alignment in right to left languages."
+ },
+ {
+  "id": "047",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-narrow-bubble.png",
+  "note": "Bubbles follow their content with a readable line of 56 characters at most; in a 480 pixel window a long message took about 85 % of the width (g11-wide-bubble at full width)."
+ },
+ {
+  "id": "048",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-colors-tail-emoji.png",
+  "note": "The first bubble of an author's group has a sharp top corner on its side, in its own color; the following bubbles are round."
+ },
+ {
   "id": "049",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
   "note": "Consecutive messages of one author group: name once in groups, tighter spacing, joined corner; recomputed from the message list on every change. Unit tested."
+ },
+ {
+  "id": "050",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-recording-status.png",
+  "note": "Authors' names in groups take one of eight colors from their device id, stable as members change, with lighter shades in dark mode (g11-dark-fr)."
  },
  {
   "id": "051",
@@ -1008,6 +1080,36 @@
   "note": "Files show an icon, name, size and Save."
  },
  {
+  "id": "181",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-emoji-panel.png",
+  "note": "An emoji button in the composer opens GTK's emoji chooser at the cursor; the field keeps its focus and text, and the conversation does not move."
+ },
+ {
+  "id": "182",
+  "status": "partial",
+  "proof": "buccanet-linux/.tmp/screens/g11-emoji-recent.png",
+  "note": "GTK's chooser shows recently used emoji first and keeps the chosen skin tone; it orders by recency only, with no frequency weighting."
+ },
+ {
+  "id": "183",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-graphemes-after.png",
+  "note": "Pasted Family 👨‍👩‍👧, 🇫🇷 and 👍🏽: one backspace removed the thumb with its tone and another the whole family (g11-graphemes-before, g11-graphemes-one); GTK deletes by grapheme."
+ },
+ {
+  "id": "184",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-colors-tail-emoji.png",
+  "note": "Messages with largeEmoji 1 to 3 show at 3, 2.5 and 2 times the text size, as the core computes."
+ },
+ {
+  "id": "191",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-contact-card.png",
+  "note": "Contact… in the attach menu picks a contact and sends it with queue_contact (g11-share-contact-pick); the card shows the name with Add, through add_shared_contact, when the person is not a contact yet, and Message; Add turned to In your contacts (g11-contact-added)."
+ },
+ {
   "id": "194",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/w5-poll-form.png",
@@ -1152,6 +1254,12 @@
   "note": "Leave room at the end of the room's details, behind a confirmation saying its messages and keys go from this computer and members see you left. The only admin gets the core's reason in an alert (g6-leave-refused); a member left and the others saw Grace Hopper left (g6-left-seen)."
  },
  {
+  "id": "220",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-burst.png",
+  "note": "30 messages from bucca arrived in order without a full redraw: rows are keyed by message id and the list splices only what changed; the room's badge read 30 and the notification gathered the burst (g11-burst-list); the app used about 6 % CPU."
+ },
+ {
   "id": "261",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/w3-search.png",
@@ -1254,6 +1362,12 @@
   "note": "Block and Report separate, each confirmed; a report offers to block after."
  },
  {
+  "id": "279",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-stranger-banner.png",
+  "note": "A direct chat with someone outside the contacts (RoomInfo.stranger) shows a calm Not in your contacts banner with Add and Block; Block offers Report (g11-stranger-block); the banner went once added (g11-stranger-added)."
+ },
+ {
   "id": "280",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/w2-member-a-verified.png",
@@ -1264,6 +1378,36 @@
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/09-offline.png",
   "note": "The window draws rooms and messages from the saved state, then runs the stream; Offline shows under the app name."
+ },
+ {
+  "id": "283",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the persistent outbox, stable ids and atomic saves; the app renders rooms, messages and attachments keyed by their ids and reads unread counts and badges from RoomInfo, holding no copy of a counter."
+ },
+ {
+  "id": "284",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the persistent outbox, stable ids and atomic saves; the app renders rooms, messages and attachments keyed by their ids and reads unread counts and badges from RoomInfo, holding no copy of a counter."
+ },
+ {
+  "id": "285",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the persistent outbox, stable ids and atomic saves; the app renders rooms, messages and attachments keyed by their ids and reads unread counts and badges from RoomInfo, holding no copy of a counter."
+ },
+ {
+  "id": "286",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the persistent outbox, stable ids and atomic saves; the app renders rooms, messages and attachments keyed by their ids and reads unread counts and badges from RoomInfo, holding no copy of a counter."
+ },
+ {
+  "id": "287",
+  "status": "done",
+  "proof": "",
+  "note": "The core keeps the persistent outbox, stable ids and atomic saves; the app renders rooms, messages and attachments keyed by their ids and reads unread counts and badges from RoomInfo, holding no copy of a counter."
  },
  {
   "id": "288",
@@ -1284,15 +1428,57 @@
   "note": "Pages added above keep the view through GTK's list anchor; a reader at the bottom stays pinned while rows settle."
  },
  {
+  "id": "291",
+  "status": "done",
+  "proof": "",
+  "note": "Decoded pictures stay in memory up to 96 MB for full pictures and 8 MB for thumbnails, the least recently shown going first; bytes stay in the media store and are read from it again, never from the network."
+ },
+ {
+  "id": "292",
+  "status": "done",
+  "proof": "",
+  "note": "Pictures decode on a worker thread, as do photo and video preparation; the main thread only shows results. A newer search answer replaces an older one and leaving search drops it."
+ },
+ {
+  "id": "293",
+  "status": "partial",
+  "proof": "",
+  "note": "Measured with BUCCANET_TIMINGS on the bench: a held conversation opens in 32 to 85 ms (343 ms the first time after start); an optimistic message shows in 16 to 54 ms (161 ms the first); the message menu takes 51 to 165 ms because it waits on message_actions from the core, over the 50 ms local budget."
+ },
+ {
+  "id": "294",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-keyboard-menu.png",
+  "note": "An AT-SPI walk of the running app found 59 controls with a name and none without; a message reads as Ada Lovelace at 20:08: Burst 17 of 30 with Edited and its reactions, rooms read with their preview and unread count, and Menu, Shift+F10 or Enter open a message's actions. Text size and contrast follow GTK settings."
+ },
+ {
   "id": "295",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/41-dark-fr.png",
   "note": "gettext with po/fr.po; English is the source; plural forms through ngettext; date and time patterns are translatable."
  },
  {
+  "id": "296",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-narrow-conversation.png",
+  "note": "An AdwNavigationSplitView with a breakpoint at 640 sp: wide windows show the list and the conversation side by side, narrow ones one at a time with Back (g11-narrow-list); the draft stayed through the resize."
+ },
+ {
   "id": "298",
   "status": "partial",
   "proof": "",
   "note": "Unsupported messages show their text with Update Buccanet to see this message; no such message was seen live."
+ },
+ {
+  "id": "299",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-offline-pending.png",
+  "note": "Network cut: the sidebar said Offline and a message waited with its clock, then went out when the network came back (g11-back-online). App killed right after sending offline: after restart the outbox sent it (g11-killed-mid-send). A resize mid action kept the draft and the open room."
+ },
+ {
+  "id": "300",
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g11-dark-fr.png",
+  "note": "Walked the screens in light, dark and French: wording, icons and spacing are consistent; fixed on the way the poll dialog width, focus in step two of New group and in the poll edit dialog, the header when no room is open, and the stranger banner's weight."
  }
 ]
