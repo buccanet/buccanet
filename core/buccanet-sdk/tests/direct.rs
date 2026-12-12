@@ -53,5 +53,7 @@ async fn a_person_let_into_a_direct_chat_sends_nothing_the_relay_refuses() {
     .await;
     assert_eq!(text, "Hi Bob");
     assert_eq!(watched.conflicts(), 0, "the relay refused none of Ada's requests as conflicting");
+    let page = bob.messages_page(&direct, None, 50).await.unwrap();
+    assert!(page.messages.iter().all(|message| message.system.is_none()), "a direct chat shows no joins or admin changes");
     bob_run.abort();
 }

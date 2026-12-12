@@ -274,7 +274,11 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     if !room.notifications_chosen {
         room.notifications = defaults.for_room(room);
     }
-    changes.extend(member_changes(&before, &room.members));
+    // In a direct chat or a person's devices room, every device of the persons is an admin and
+    // their new devices join by themselves: those changes are no news to show.
+    if room.kind.is_none() {
+        changes.extend(member_changes(&before, &room.members));
+    }
     let seq = room.last_seq;
     let mut events: Vec<ClientEvent> = changes.into_iter().map(|change| ClientEvent::Message { message: room.note(seq, change) }).collect();
     events.push(ClientEvent::RoomUpdated { room: room.info() });
