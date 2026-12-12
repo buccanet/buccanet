@@ -209,3 +209,21 @@ async fn an_admin_who_joined_later_changes_a_setting_and_every_member_sees_it() 
     message_where(&mut ada_events, line).await;
     message_where(&mut bob_events, line).await;
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_settings_change_tells_the_admin_s_own_device_once_with_its_note() {
+    let (ada, mut ada_events, _bob, _bob_events, room) = crew().await;
+    let edit = SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() };
+    ada.set_room_settings(&room, edit).await.unwrap();
+    let mut seen = Vec::new();
+    while let Some(event) = common::within(&mut ada_events, std::time::Duration::from_secs(3), |event| Some(event)).await {
+        if let ClientEvent::Message { message } | ClientEvent::MessageUpdated { message } = event {
+            seen.push((message.id.clone(), message.seq, message.system.clone(), message.text.clone()));
+        }
+    }
+    let notes: Vec<_> = seen.iter().filter(|(_, _, system, _)| *system == Some(SystemEvent::Disappearing { secs: 86_400 })).collect();
+    assert_eq!(notes.len(), 1, "the note comes once: {seen:?}");
+    let seq = notes[0].1;
+    assert!(seen.iter().all(|(_, at, system, _)| *at != seq || system.is_some()), "no bare message shares its seq: {seen:?}");
+}
