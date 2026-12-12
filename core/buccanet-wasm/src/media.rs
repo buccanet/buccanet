@@ -124,3 +124,10 @@ impl BuccanetClient {
         self.client.media_thumbnail(&attachment_id).await.map(|bytes| Uint8Array::from(bytes.as_slice()))
     }
 }
+
+/// The largest attachment a message carries, in bytes; the app checks a picked file against it
+/// before preparing it.
+#[wasm_bindgen(js_name = attachmentMaxBytes)]
+pub fn attachment_max_bytes() -> f64 {
+    buccanet_sdk::ATTACHMENT_MAX_BYTES as f64
+}

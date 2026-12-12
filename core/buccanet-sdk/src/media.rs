@@ -136,7 +136,7 @@ impl MediaState {
 fn describe(draft: &AttachmentDraft, id: String) -> Result<Attachment, SdkError> {
     let size = draft.bytes.len() as u64;
     if !(1..=ATTACHMENT_MAX_BYTES).contains(&size) {
-        return Err(SdkError::Invalid(format!("an attachment holds 1 byte to {} MB", ATTACHMENT_MAX_BYTES / 1024 / 1024)));
+        return Err(SdkError::AttachmentTooLarge { max_bytes: ATTACHMENT_MAX_BYTES });
     }
     if draft.thumbnail.len() > THUMBNAIL_MAX_BYTES {
         return Err(SdkError::Invalid("a thumbnail holds 8 KB at most".into()));

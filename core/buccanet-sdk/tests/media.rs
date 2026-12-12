@@ -206,10 +206,22 @@ async fn a_forwarded_photo_brings_its_bytes_and_caption() {
     bob.approve(&pair, &pending.request_id).await.unwrap();
     first(&mut ada_events, |event| matches!(event, ClientEvent::JoinedRoom { room } if room.room_id == pair).then_some(())).await;
 
+    let huge = AttachmentDraft {
+        kind: Some(AttachmentKind::File),
+        mime: "application/zip".into(),
+        bytes: vec![0; 16 * 1024 * 1024 + 1],
+        ..AttachmentDraft::default()
+    };
+    let refused = bob.queue_media(&room, "", vec![huge], None).await.unwrap_err();
+    assert_eq!(refused.code(), Some(buccanet_sdk::ATTACHMENT_TOO_LARGE_CODE), "a file too large says so by its code");
     let actions = bob.message_actions(&room, &sent.id).await.unwrap();
     assert!(actions.forward && !actions.forward_needs_download, "a photo held on the device can be forwarded");
     let forwarded = bob.forward_message(&room, &sent.id, std::slice::from_ref(&pair)).await.unwrap().remove(0);
     let arrived = message_where(&mut ada_events, ready(forwarded.id.clone())).await;
     assert!(arrived.forwarded && arrived.text == "The harbour", "the caption goes with it, marked forwarded");
     assert_eq!(ada.media(&arrived.attachments[0].id).await, Some(bytes), "and so does the photo");
+    let found = bob.search_kind("harbour", buccanet_sdk::SharedKind::Media).await;
+    assert_eq!(found.len(), 2, "search by kind finds the photo and its forwarded copy: {found:?}");
+    let found = ada.search_kind("harbour", buccanet_sdk::SharedKind::Media).await;
+    assert_eq!(found.len(), 2, "on the receiving side too: {found:?}");
 }

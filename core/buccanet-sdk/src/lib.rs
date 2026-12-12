@@ -83,14 +83,14 @@ pub use browsing::MessagePage;
 pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPolicy};
 pub use buccanet_protocol::envelope::RoomRules;
 pub use buccanet_protocol::gathering::{EventInfo, RsvpAnswer};
-pub use buccanet_protocol::media::AttachmentKind;
+pub use buccanet_protocol::media::{ATTACHMENT_MAX_BYTES, AttachmentKind};
 pub use buccanet_protocol::message::LinkPreview;
 pub use buccanet_protocol::report::ReportReason;
 pub use buccanet_protocol::wake::{NotificationLevel, Platform};
 pub use client::{Client, ClientHost, JoinPending};
 pub use composing::Compose;
 pub use devices::device_code;
-pub use error::{ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
+pub use error::{ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
     RoomInfo,

@@ -199,3 +199,10 @@ impl BuccanetClient {
         self.client.media_thumbnail(&attachment_id).await
     }
 }
+
+/// The largest attachment a message carries, in bytes; apps check a picked file against it
+/// before preparing it.
+#[uniffi::export]
+pub fn attachment_max_bytes() -> u64 {
+    buccanet_sdk::ATTACHMENT_MAX_BYTES
+}
