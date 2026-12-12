@@ -22,6 +22,8 @@ pub struct PollView {
     pub multiple: bool,
     pub closed: bool,
     pub voters: u32,
+    /// When answers stop, in milliseconds since the epoch, for a poll with a deadline.
+    pub closes_at_ms: Option<u64>,
 }
 
 /// An event: times are RFC 3339 instants, shown in the person's time zone.
@@ -173,7 +175,7 @@ impl From<RsvpAnswer> for sdk::RsvpAnswer {
 impl From<sdk::PollView> for PollView {
     fn from(p: sdk::PollView) -> Self {
         let options = p.options.into_iter().map(|o| PollOption { text: o.text, votes: o.votes, mine: o.mine, voters: o.voters }).collect();
-        Self { question: p.question, options, multiple: p.multiple, closed: p.closed, voters: p.voters }
+        Self { question: p.question, options, multiple: p.multiple, closed: p.closed, voters: p.voters, closes_at_ms: p.closes_at_ms }
     }
 }
 
@@ -181,7 +183,7 @@ impl From<PollView> for sdk::PollView {
     fn from(p: PollView) -> Self {
         let options =
             p.options.into_iter().map(|o| sdk::PollOption { text: o.text, votes: o.votes, mine: o.mine, voters: o.voters }).collect();
-        Self { question: p.question, options, multiple: p.multiple, closed: p.closed, voters: p.voters }
+        Self { question: p.question, options, multiple: p.multiple, closed: p.closed, voters: p.voters, closes_at_ms: p.closes_at_ms }
     }
 }
 
@@ -244,6 +246,23 @@ impl BuccanetClient {
         multiple: bool,
     ) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.queue_poll(&room_id, &question, options, multiple).await?.into())
+    }
+
+    /// Asks a poll whose answers stop at `closes_at_ms`, in milliseconds since the epoch.
+    pub async fn queue_poll_closing(
+        &self,
+        room_id: String,
+        question: String,
+        options: Vec<String>,
+        multiple: bool,
+        closes_at_ms: Option<u64>,
+    ) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.queue_poll_closing(&room_id, &question, options, multiple, closes_at_ms).await?.into())
+    }
+
+    /// Gives a poll this person asked a new question, within the edit window; answers still count.
+    pub async fn edit_poll(&self, room_id: String, message_id: String, question: String) -> Result<ChatMessage, BuccanetError> {
+        Ok(self.client.edit_poll(&room_id, &message_id, &question).await?.into())
     }
 
     /// Proposes an event.

@@ -69,7 +69,7 @@ impl Client {
             let inner = self.inner.lock().await;
             mentioned(text, &inner.room(room_id)?.members, &self.device_id())
         };
-        let edit = Edit { target: message_id.to_string(), text: text.to_string(), at: now_iso(), mentions };
+        let edit = Edit { target: message_id.to_string(), text: text.to_string(), at: now_iso(), mentions, question: None };
         self.queue_change(room_id, Change::Edit(edit)).await
     }
 
@@ -246,7 +246,13 @@ impl Client {
             react: may(Change::Reaction(Reaction { target: target_id.clone(), emoji: String::new() })),
             forward: content,
             forward_needs_download: false,
-            edit: may(Change::Edit(Edit { target: target_id.clone(), text: "x".into(), at: now.clone(), mentions: Vec::new() })),
+            edit: may(Change::Edit(Edit {
+                target: target_id.clone(),
+                text: "x".into(),
+                at: now.clone(),
+                mentions: Vec::new(),
+                question: None,
+            })),
             delete_for_everyone: may(Change::Deletion(Deletion { target: target_id.clone(), at: now })),
             pin: may(Change::Pin(Pin { target: target_id, until_ms: 1 })),
         };

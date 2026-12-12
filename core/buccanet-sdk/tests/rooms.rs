@@ -75,6 +75,22 @@ async fn polls_and_events_gather_one_answer_per_person() {
     message_where(&mut bob_events, |message| message.id == poll.id && message.poll.as_ref().is_some_and(|p| p.closed)).await;
     assert!(bob.vote(&room, &poll.id, vec![0]).await.is_err(), "a closed poll takes no answer");
 
+    let deadline = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64 + 3_000;
+    let timed = ada.queue_poll_closing(&room, "Lunch?", vec!["Yes".into(), "No".into()], false, Some(deadline)).await.unwrap();
+    message_where(&mut bob_events, |message| message.id == timed.id).await;
+    bob.vote(&room, &timed.id, vec![0]).await.unwrap();
+    ada.edit_poll(&room, &timed.id, "Lunch at noon?").await.unwrap();
+    let edited = message_where(&mut bob_events, |message| {
+        message.id == timed.id && message.poll.as_ref().is_some_and(|p| p.question == "Lunch at noon?")
+    })
+    .await;
+    let poll_view = edited.poll.unwrap();
+    assert!(edited.edited_at.is_some() && poll_view.options[0].votes == 1, "the question changes, marked edited, and the answer stays");
+    tokio::time::sleep(std::time::Duration::from_millis(3_200)).await;
+    let past = bob.messages(&room, 0).await.unwrap().into_iter().find(|message| message.id == timed.id).unwrap();
+    assert!(past.poll.unwrap().closed, "the poll closes at its deadline");
+    assert!(bob.vote(&room, &timed.id, vec![1]).await.is_err(), "and takes no answer after it");
+
     let info = EventInfo {
         title: "Release party".into(),
         starts_at: "2026-12-24T19:00:00Z".into(),

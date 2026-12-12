@@ -39,7 +39,7 @@ fn text_round_trips_and_unknown_types_are_tolerated() {
 #[test]
 fn changes_to_a_message_round_trip_and_bound_their_fields() {
     let target = "Qk3x_9-aZ0bC1dE2fG3hI4".to_string();
-    let edit = Envelope::Edit(Edit { target: target.clone(), text: "fixed".into(), at: "x".into(), mentions: vec![] });
+    let edit = Envelope::Edit(Edit { target: target.clone(), text: "fixed".into(), at: "x".into(), mentions: vec![], question: None });
     let deletion = Envelope::Deletion(Deletion { target: target.clone(), at: "x".into() });
     let reaction = Envelope::Reaction(Reaction { target: target.clone(), emoji: "👍".into() });
     let pin = Envelope::Pin(Pin { target: target.clone(), until_ms: 9 });
@@ -47,7 +47,7 @@ fn changes_to_a_message_round_trip_and_bound_their_fields() {
         assert_eq!(Envelope::decode(&envelope.encode().unwrap()).unwrap(), envelope);
     }
     assert!(Envelope::Reaction(Reaction { target: target.clone(), emoji: "lol".into() }).encode().is_err());
-    assert!(Envelope::Edit(Edit { target, text: " ".into(), at: "x".into(), mentions: vec![] }).encode().is_err());
+    assert!(Envelope::Edit(Edit { target, text: " ".into(), at: "x".into(), mentions: vec![], question: None }).encode().is_err());
     let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Bob".into(), excerpt: "Earlier".into() };
     let answer = Envelope::Text(Box::new(TextMessage { reply_to: Some(reply), forwarded: true, ..text("Yes", vec![]) }));
     assert_eq!(Envelope::decode(&answer.encode().unwrap()).unwrap(), answer);

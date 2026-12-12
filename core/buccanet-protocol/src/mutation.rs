@@ -30,6 +30,10 @@ pub struct Edit {
     pub at: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mentions: Vec<String>,
+    /// A poll's new question; `text` then carries it for versions without polls. The options stay
+    /// as they were, so the answers given still count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
 }
 
 /// Deletes a message for every member: by its author's person, or by a room admin.
@@ -85,7 +89,11 @@ pub(crate) fn check_target(target: &str) -> bool {
 
 impl Edit {
     pub(crate) fn valid(&self) -> bool {
-        check_target(&self.target) && self.text.chars().count() <= TEXT_MAX_CHARS && !self.text.trim().is_empty()
+        let question = self
+            .question
+            .as_ref()
+            .is_none_or(|question| !question.trim().is_empty() && question.chars().count() <= crate::gathering::POLL_TEXT_MAX_CHARS);
+        check_target(&self.target) && self.text.chars().count() <= TEXT_MAX_CHARS && !self.text.trim().is_empty() && question
     }
 }
 

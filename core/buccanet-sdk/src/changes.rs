@@ -116,12 +116,20 @@ pub fn allowed(room: &RoomState, target: &ChatMessage, sender: &Sender, author_k
     let moderator = room.is_admin(&sender.device_id) || matches!(room.kind, Some(RoomKind::Direct { .. }));
     match change {
         _ if target.deleted || target.unreadable => false,
-        Change::Edit(edit) => author && !target.shared && within_window(&target.at, &edit.at, EDIT_WINDOW_MS),
+        Change::Edit(edit) => {
+            let fits = edit.question.is_none() || target.poll.is_some();
+            author && fits && !target.shared && within_window(&target.at, &edit.at, EDIT_WINDOW_MS)
+        }
         Change::Deletion(deletion) => (author && within_window(&target.at, &deletion.at, DELETE_WINDOW_MS)) || moderator,
         Change::Reaction(_) => room.member(&sender.device_id).is_some(),
         Change::Pin(_) => moderator,
         Change::Vote(vote) => {
-            let open = !room.marks.closed.contains(&target.id);
+            let before_deadline = target
+                .poll
+                .as_ref()
+                .and_then(|poll| poll.closes_at_ms)
+                .is_none_or(|end| vote.at.as_deref().and_then(time_ms).is_some_and(|at| at < end));
+            let open = !room.marks.closed.contains(&target.id) && before_deadline;
             room.member(&sender.device_id).is_some() && open && target.poll.as_ref().is_some_and(|poll| fits_poll(poll, &vote.choices))
         }
         Change::PollClose(_) => author && target.poll.is_some(),
@@ -139,6 +147,9 @@ impl RoomState {
             Change::Edit(edit) => {
                 let mentions: Vec<String> = edit.mentions.into_iter().filter(|id| self.member(id).is_some()).collect();
                 if let Some(message) = self.message_mut(&target) {
+                    if let (Some(poll), Some(question)) = (message.poll.as_mut(), edit.question) {
+                        poll.question = question;
+                    }
                     (message.text, message.mentions, message.edited_at) = (edit.text, mentions, Some(edit.at));
                 }
             }

@@ -13,6 +13,26 @@ impl BuccanetClient {
         to_js(&self.client.queue_poll(&room_id, &question, options, multiple).await.map_err(sdk_error)?)
     }
 
+    /// Asks a poll whose answers stop at `closesAtMs`, in milliseconds since the epoch.
+    #[wasm_bindgen(js_name = queuePollClosing)]
+    pub async fn queue_poll_closing(
+        &self,
+        room_id: String,
+        question: String,
+        options: Vec<String>,
+        multiple: bool,
+        closes_at_ms: Option<f64>,
+    ) -> JsResult<JsValue> {
+        let closes_at_ms = closes_at_ms.map(|ms| ms as u64);
+        to_js(&self.client.queue_poll_closing(&room_id, &question, options, multiple, closes_at_ms).await.map_err(sdk_error)?)
+    }
+
+    /// Gives a poll this person asked a new question, within the edit window; answers still count.
+    #[wasm_bindgen(js_name = editPoll)]
+    pub async fn edit_poll(&self, room_id: String, message_id: String, question: String) -> JsResult<JsValue> {
+        to_js(&self.client.edit_poll(&room_id, &message_id, &question).await.map_err(sdk_error)?)
+    }
+
     /// Proposes an event `{title, startsAt, endsAt?, location?, description?}`.
     #[wasm_bindgen(js_name = queueEvent)]
     pub async fn queue_event(&self, room_id: String, event: JsValue) -> JsResult<JsValue> {

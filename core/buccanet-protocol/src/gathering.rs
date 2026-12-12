@@ -10,7 +10,7 @@ use crate::mutation::check_target;
 /// Bounds of a poll.
 pub const POLL_OPTIONS_MIN: usize = 2;
 pub const POLL_OPTIONS_MAX: usize = 12;
-const POLL_TEXT_MAX_CHARS: usize = 300;
+pub(crate) const POLL_TEXT_MAX_CHARS: usize = 300;
 const OPTION_MAX_CHARS: usize = 100;
 const EVENT_TEXT_MAX_CHARS: usize = 200;
 const EVENT_DESCRIPTION_MAX_CHARS: usize = 2_000;
@@ -23,6 +23,10 @@ pub struct Poll {
     /// Several answers may be chosen.
     #[serde(default)]
     pub multiple: bool,
+    /// When answers stop, in milliseconds since the epoch; none keeps the poll open until its
+    /// author closes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closes_at_ms: Option<u64>,
 }
 
 /// A member's answer to a poll: the indexes of the options chosen, none to take it back.
@@ -31,6 +35,10 @@ pub struct Poll {
 pub struct Vote {
     pub target: String,
     pub choices: Vec<u32>,
+    /// When the member answered (RFC 3339), which a poll with a deadline compares to it, as an
+    /// edit's time is compared to its window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -122,7 +130,7 @@ mod tests {
 
     #[test]
     fn polls_and_events_are_bounded() {
-        let poll = Poll { question: "Which day?".into(), options: vec!["Tue".into(), "Wed".into()], multiple: false };
+        let poll = Poll { question: "Which day?".into(), options: vec!["Tue".into(), "Wed".into()], multiple: false, closes_at_ms: None };
         assert!(poll.valid());
         assert!(!Poll { options: vec!["Tue".into()], ..poll.clone() }.valid(), "a poll offers two options at least");
         assert!(!Poll { options: vec!["Tue".into(), " ".into()], ..poll }.valid());
@@ -136,7 +144,7 @@ mod tests {
         };
         assert!(event.valid());
         assert!(!EventInfo { starts_at: "tomorrow".into(), ..event }.valid());
-        assert!(Vote { target: "seq-3".into(), choices: vec![0, 1] }.valid());
-        assert!(!Vote { target: "seq-3".into(), choices: vec![40] }.valid());
+        assert!(Vote { target: "seq-3".into(), choices: vec![0, 1], at: None }.valid());
+        assert!(!Vote { target: "seq-3".into(), choices: vec![40], at: None }.valid());
     }
 }

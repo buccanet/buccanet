@@ -42,18 +42,18 @@ The plaintext of every application message is UTF-8 JSON:
 | `admin_keys` | `key`, `requestKey` | an admin's pseudonymous keys for the room; counts only from a member the admin list names, and the other admins register it with the relay |
 | `admin_handover` | `deviceId`, `sealed {kemOutput, ciphertext}` | an admin key a leaving admin made for the member it named, sealed to that member's person (below) |
 | `leaving` | `{}` | the sender left; an admin removes its leaf with a commit |
-| `edit` | `target`, `text`, `at`, `mentions` | a new text for a message of the sender's person (below) |
+| `edit` | `target`, `text`, `at`, `mentions`, `question` | a new text for a message of the sender's person (below); `question` gives a poll a new question, its options and answers unchanged |
 | `deletion` | `target`, `at` | a message deleted for every member |
 | `reaction` | `target`, `emoji` | the sender's reaction to a message; an empty `emoji` takes it back |
 | `pin` | `target`, `untilMs` | a message pinned for every member until `untilMs`, or unpinned by 0 |
 | `chunk` | `attachment`, `index`, `bytes` | a piece of an attachment's bytes, from the member that sent it (below) |
 | `room_photo` | `bytes` | the room's photo from an admin, a JPEG, PNG or WebP of 64 KB at most; empty removes it |
-| `vote`, `poll_close` | `target`, `choices` / `target` | a member's answer to a poll, one per person and the latest winning; the poll closed by its author |
+| `vote`, `poll_close` | `target`, `choices`, `at` / `target` | a member's answer to a poll, one per person and the latest winning; the poll closed by its author |
 | `rsvp`, `event_update` | `target`, `answer` / `target`, `event` | a member's answer to an event (`going`, `maybe`, `declined`, `none`); the event changed or cancelled by its author |
 
 Clients ignore types they do not know. Integrators add types (files, reactions, tasks) without breaking anyone; a type people read carries `fallbackText` in its body, which clients that do not know the type show in its place, marked as needing a newer version.
 
-A text may carry a `linkPreview` (`url`, `title`, `description`, a `thumbnail` image of 8 KB at most) that the sender's device made of its first link, so receivers never reach the site; `mentionsAll` (it names everyone, as `@all`; only a room admin's counts), a `poll` (`question`, 2 to 12 `options`, `multiple`) or an `event` (`title`, `startsAt`, `endsAt`, `location`, `description`, `cancelled`, instants in RFC 3339); its `text` then describes them for older clients.
+A text may carry a `linkPreview` (`url`, `title`, `description`, a `thumbnail` image of 8 KB at most) that the sender's device made of its first link, so receivers never reach the site; `mentionsAll` (it names everyone, as `@all`; only a room admin's counts), a `poll` (`question`, 2 to 12 `options`, `multiple`, and `closesAtMs` for a deadline after which votes whose `at` is later count for nothing) or an `event` (`title`, `startsAt`, `endsAt`, `location`, `description`, `cancelled`, instants in RFC 3339); its `text` then describes them for older clients.
 
 ### Message ids
 

@@ -220,7 +220,12 @@ impl RoomState {
 /// Shows a change of this person that waits in the outbox, as the relay will most likely take it.
 fn overlay(view: &mut ChatMessage, reactions: &mut Vec<ReactionMark>, change: &Change, now: u64) {
     match change {
-        Change::Edit(edit) => (view.text, view.edited_at) = (edit.text.clone(), Some(edit.at.clone())),
+        Change::Edit(edit) => {
+            if let (Some(poll), Some(question)) = (view.poll.as_mut(), &edit.question) {
+                poll.question = question.clone();
+            }
+            (view.text, view.edited_at) = (edit.text.clone(), Some(edit.at.clone()));
+        }
         Change::Deletion(_) => (view.text, view.deleted) = (String::new(), true),
         Change::Reaction(reaction) => {
             reactions.retain(|mark| !mark.own);

@@ -28,9 +28,13 @@ pub struct PollView {
     pub question: String,
     pub options: Vec<PollOption>,
     pub multiple: bool,
+    /// Closed by its author or past its deadline: answers stay readable, voting stops.
     pub closed: bool,
     /// How many persons answered.
     pub voters: u32,
+    /// When answers stop, in milliseconds since the epoch, for a poll with a deadline.
+    #[serde(default)]
+    pub closes_at_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,7 +66,14 @@ impl PollView {
     pub fn of(poll: &Poll) -> Self {
         let options =
             poll.options.iter().map(|text| PollOption { text: text.clone(), votes: 0, mine: false, voters: Vec::new() }).collect();
-        Self { question: poll.question.clone(), options, multiple: poll.multiple, closed: false, voters: 0 }
+        Self {
+            question: poll.question.clone(),
+            options,
+            multiple: poll.multiple,
+            closed: false,
+            voters: 0,
+            closes_at_ms: poll.closes_at_ms,
+        }
     }
 }
 
@@ -77,7 +88,7 @@ impl RoomState {
     pub fn gather(&self, view: &mut ChatMessage, answers: &[AnswerMark], closed: bool) {
         let name = |device_id: &str| self.member(device_id).map_or_else(|| "Former member".to_string(), |member| member.name.clone());
         if let Some(poll) = view.poll.as_mut() {
-            poll.closed = closed;
+            poll.closed = closed || poll.closes_at_ms.is_some_and(|end| crate::time::now_ms() >= end);
             poll.voters = answers.iter().filter(|answer| !answer.choices.is_empty()).count() as u32;
             for (index, option) in poll.options.iter_mut().enumerate() {
                 let chose: Vec<&AnswerMark> = answers.iter().filter(|answer| answer.choices.contains(&(index as u32))).collect();
@@ -112,9 +123,24 @@ pub fn fits_poll(poll: &PollView, choices: &[u32]) -> bool {
 impl Client {
     /// Asks a poll in a room; its question goes as the text for versions without polls.
     pub async fn queue_poll(&self, room_id: &str, question: &str, options: Vec<String>, multiple: bool) -> Result<ChatMessage, SdkError> {
-        let poll = Poll { question: question.to_string(), options, multiple };
+        self.queue_poll_closing(room_id, question, options, multiple, None).await
+    }
+
+    /// Asks a poll whose answers stop at `closes_at_ms`, in milliseconds since the epoch.
+    pub async fn queue_poll_closing(
+        &self,
+        room_id: &str,
+        question: &str,
+        options: Vec<String>,
+        multiple: bool,
+        closes_at_ms: Option<u64>,
+    ) -> Result<ChatMessage, SdkError> {
+        let poll = Poll { question: question.to_string(), options, multiple, closes_at_ms };
         if !poll.valid() {
             return Err(SdkError::Invalid("a poll asks a question with 2 to 12 options".into()));
+        }
+        if closes_at_ms.is_some_and(|end| end <= crate::time::now_ms()) {
+            return Err(SdkError::Invalid("a poll's deadline is in the future".into()));
         }
         let text = format!("📊 {question}");
         self.queue_composed(room_id, &text, Compose { poll: Some(poll), ..Compose::default() }).await
@@ -131,7 +157,21 @@ impl Client {
 
     /// Answers a poll with the indexes chosen; none takes the answer back.
     pub async fn vote(&self, room_id: &str, message_id: &str, choices: Vec<u32>) -> Result<ChatMessage, SdkError> {
-        self.queue_change(room_id, Change::Vote(Vote { target: message_id.to_string(), choices })).await
+        let at = Some(crate::time::now_iso());
+        self.queue_change(room_id, Change::Vote(Vote { target: message_id.to_string(), choices, at })).await
+    }
+
+    /// Gives a poll this person asked a new question, within the edit window; the options stay,
+    /// so the answers given still count, and the poll shows as edited.
+    pub async fn edit_poll(&self, room_id: &str, message_id: &str, question: &str) -> Result<ChatMessage, SdkError> {
+        let edit = buccanet_protocol::mutation::Edit {
+            target: message_id.to_string(),
+            text: format!("📊 {question}"),
+            at: crate::time::now_iso(),
+            mentions: Vec::new(),
+            question: Some(question.to_string()),
+        };
+        self.queue_change(room_id, Change::Edit(edit)).await
     }
 
     /// Closes a poll this person asked; its answers stay readable.
