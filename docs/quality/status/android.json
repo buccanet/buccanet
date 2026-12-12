@@ -218,8 +218,8 @@
  {
   "id": "044",
   "status": "done",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt",
-  "note": "setTyping follows the draft (seen in bucca tail); others typing show under the room name, so messages never move."
+  "proof": ".tmp/screens/h9-typing.png",
+  "note": "bucca typing -p bob showed Bob Martin is typing… under the room name for its 12 seconds, then the name line came back; the messages did not move."
  },
  {
   "id": "049",
@@ -961,15 +961,15 @@
  },
  {
   "id": "173",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Attachments.kt",
-  "note": "A ring from the chunks done; uploads on the media pace finished before a screenshot caught it."
+  "status": "done",
+  "proof": ".tmp/screens/h11-upload-ring.png",
+  "note": "A 16 MB file showed its ring filling from the chunks done, with Stop sending on it, while it went at the media pace."
  },
  {
   "id": "174",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Attachments.kt",
-  "note": "Stop while uploading and Retry after, through cancel_upload and resume_upload; not caught live, uploads finished too fast."
+  "status": "done",
+  "proof": ".tmp/screens/h12-upload-stopped.png",
+  "note": "Stop sending stopped the upload through cancel_upload and left Send again; Send again carried on through resume_upload with the ring back."
  },
  {
   "id": "175",
@@ -1130,8 +1130,8 @@
  {
   "id": "214",
   "status": "done",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/RoomNotifications.kt",
-  "note": "Mentions only is a level of every room."
+  "proof": ".tmp/screens/h7-room-default.png",
+  "note": "Mentions only is a level of every room and of the defaults; a room shows Default with the level it follows until it chooses, and Default resets it."
  },
  {
   "id": "215",
@@ -1171,9 +1171,9 @@
  },
  {
   "id": "264",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/rooms/SearchResults.kt",
-  "note": "The room details list photos, files, voice, links and polls through shared_in_room; the global search has no type filters, since the core's search matches text."
+  "status": "done",
+  "proof": ".tmp/screens/h5-search-photos.png",
+  "note": "Search shows chips of kinds while its field has focus: Polls with no words listed every poll; logo kept in the field and Photos and videos found the album Two logo drafts with the word highlighted, through search_kind."
  },
  {
   "id": "265",
@@ -1219,9 +1219,9 @@
  },
  {
   "id": "272",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/RoomNotifications.kt",
-  "note": "Each room has Every message, 10 minutes, hourly, Mentions only and Off; there are no per category settings across rooms."
+  "status": "done",
+  "proof": ".tmp/screens/h8-android-blocks.png",
+  "note": "Settings, Notifications holds a level for direct chats, one for groups and a Reactions switch through notification_defaults; a group followed Default (At most one an hour), took Off as its own and went back with Default. When Android blocks the app's notifications, the screen and room details say so apart, with Open Android settings; the notice left once permission came back."
  },
  {
   "id": "273",
