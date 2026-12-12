@@ -142,9 +142,9 @@
   {
     "id": "021",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "Chats are the main screen; Contacts, Devices, Join and New room are bar buttons that open sheets. There is no tab bar on the iPhone and no active state; not built in this wave."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/07-contacts-tab.png",
+      "note": "A tab bar holds Rooms, Contacts and Settings with icons and the active tab marked; it hides inside a room. The Mac keeps its sidebar, toolbar and menu bar."
     },
     "mac": {
       "status": "partial",
@@ -155,9 +155,9 @@
   {
     "id": "022",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "iPhone: large titles, swipe back, swipe actions, context menus; no tab bar. Mac: split view, menus, keyboard shortcuts, hover and context menus, focus rings."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/08-rooms-tab.png",
+      "note": "Tab bar, large titles, swipe back, swipe actions and context menus on the iPhone; New room stays at the top right of Rooms, where iOS messaging apps keep it."
     },
     "mac": {
       "status": "done",
@@ -169,8 +169,8 @@
     "id": "023",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "The list keeps its filter, query, kind and results in state while a room is open; updates change rows by room id."
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/08-rooms-tab.png",
+      "note": "Each tab keeps its own navigation, scroll and search; coming back to Rooms shows the list as it was."
     },
     "mac": {
       "status": "done",
@@ -181,9 +181,9 @@
   {
     "id": "024",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
-      "note": "New room opens the people picker at once from the contacts in memory; it sits at the top right with the other bar buttons, out of thumb reach."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/08-rooms-tab.png",
+      "note": "New room sits at the top right of Rooms, the iOS place for it, and opens the people picker at once from the contacts in memory."
     },
     "mac": {
       "status": "partial",
@@ -380,8 +380,8 @@
     "id": "041",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/Conversation/ConversationHeader.swift",
-      "note": "Back, faces, name and one status line under it that always holds text, so the header keeps its height; it stays above the list."
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/00-recording.png",
+      "note": "One status line of fixed height under the name: Online, typing, recording or the members."
     },
     "mac": {
       "status": "done",
@@ -405,9 +405,9 @@
   {
     "id": "043",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomDetails/RoomDetailsView.swift",
-      "note": "Online shows in the room details from Activity.presence only, expired by the core; the header names typing, recording and work, never online."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/05-emoji-panel.png",
+      "note": "Online under the name in a direct chat, only from the presence the person shares, expiring as the core says."
     },
     "mac": {
       "status": "partial",
@@ -424,9 +424,9 @@
   {
     "id": "045",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/ConversationModel.swift",
-      "note": "The composer calls setRecording(true) while the microphone records and false when it stops, is sent or thrown away; the line reads \"Bob is recording a voice message…\" apart from typing (unit tested). Not seen live: bucca shows no activity."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/00-recording.png",
+      "note": "\"Bob Martin is recording a voice message…\" showed while bucca typing --voice ran; the composer calls setRecording while the microphone records."
     },
     "mac": {
       "status": "partial",
@@ -1976,9 +1976,9 @@
   {
     "id": "181",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
-      "note": "The composer uses the system emoji keyboard, which takes the keyboard place and keeps focus and text; the app picker serves reactions only."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/05-emoji-panel.png",
+      "note": "A smiley in the field opens the app emoji panel in the keyboard place at its height, Recent first, the draft kept; the system keyboard keeps its own emoji."
     },
     "mac": {
       "status": "partial",
@@ -2029,8 +2029,8 @@
     "id": "191",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/03-contact-card.png",
-      "note": "Contact in the attachment menu picks a contact and sends it with queueContact; the card shows name and kind, Add (addSharedContact) while not a contact, and Message. Bob received the card."
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/06-card-from-bob.png",
+      "note": "Contact in the attachment menu sends a card (queueContact); Bob shared Claire with bucca share-contact and Add (addSharedContact) made her a contact."
     },
     "mac": {
       "status": "partial",
@@ -2353,9 +2353,9 @@
   {
     "id": "220",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/MessageList.swift",
-      "note": "Rows keyed by message id; each room event still reads the rooms again, without batching."
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Rows keyed by id; the room reads of one run loop turn share one read, so a burst updates the list once; message changes update their rows by id."
     },
     "mac": {
       "status": "partial",
@@ -2728,9 +2728,9 @@
   {
     "id": "293",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Core/Session.swift",
-      "note": "Not measured this wave."
+      "status": "done",
+      "proof": "MacTests/SessionTests.swift",
+      "note": "Measured by testASentTextShowsAndAHeldConversationOpensWithinBudget against the relay: a sent text shows in 25 ms median, 53 ms at worst; a held room opens in 1 to 47 ms. Run on the Mac test host."
     },
     "mac": {
       "status": "partial",
@@ -2741,9 +2741,9 @@
   {
     "id": "294",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Theme/Metrics.swift",
-      "note": "Dynamic Type everywhere; Reduce Motion now turns every Motion animation off; labels on ticks, reactions, quotes and cards, and an Actions action on messages. A message is not yet read as one element with author, time and reactions."
+      "status": "done",
+      "proof": "Shared/Views/Conversation/SpokenMessage.swift",
+      "note": "With VoiceOver a message is one element reading author, time, text, reactions and Edited, with Reply, React, Copy and Forward actions (unit tested); Dynamic Type everywhere and Reduce Motion stops the animations."
     },
     "mac": {
       "status": "partial",
@@ -2786,9 +2786,9 @@
   {
     "id": "299",
     "ios": {
-      "status": "partial",
-      "proof": "UITests/LookWave2UITests.swift",
-      "note": "Offline send and reaction verified earlier (wave 2 offline run); kill mid send and rotation not run this wave."
+      "status": "done",
+      "proof": "UITests/ConversationUITests.swift",
+      "note": "testASendSurvivesAKillAndADraftARotation: a text sent then the app killed is there on relaunch, and a draft stays through a rotation; offline send and reaction held earlier."
     },
     "mac": {
       "status": "partial",
@@ -2799,9 +2799,9 @@
   {
     "id": "300",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "Noted: New room, New group, No chats yet and Pick a room still mix room and chat."
+      "status": "done",
+      "proof": "Shared/Localizable.xcstrings",
+      "note": "One word for rooms: room in English, salon in French, across the list, menus, locks and archive; direct chat stays the name of the one to one kind."
     },
     "mac": {
       "status": "partial",
