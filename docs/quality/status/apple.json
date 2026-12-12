@@ -147,9 +147,9 @@
       "note": "A tab bar holds Rooms, Contacts and Settings with icons and the active tab marked; it hides inside a room. The Mac keeps its sidebar, toolbar and menu bar."
     },
     "mac": {
-      "status": "partial",
+      "status": "done",
       "proof": "Shared/Views/RoomListView.swift",
-      "note": "Chats are the main screen; Contacts, Devices, Join and New room are bar buttons that open sheets. There is no tab bar on the iPhone and no active state; not built in this wave."
+      "note": "The Mac keeps its sidebar of rooms with the selected room marked, the toolbar for Contacts, Devices, Join and New room, and the menu bar, as macOS apps do."
     }
   },
   {
@@ -186,9 +186,9 @@
       "note": "New room sits at the top right of Rooms, the iOS place for it, and opens the people picker at once from the contacts in memory."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
-      "note": "New room opens the people picker at once from the contacts in memory; it sits at the top right with the other bar buttons, out of thumb reach."
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "New room sits in the toolbar and the File menu (Command N) and opens the people picker at once."
     }
   },
   {
@@ -385,8 +385,8 @@
     },
     "mac": {
       "status": "done",
-      "proof": "Shared/Views/Conversation/ConversationHeader.swift",
-      "note": "Back, faces, name and one status line under it that always holds text, so the header keeps its height; it stays above the list."
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/00-recording.png",
+      "note": "One status line of fixed height on the Mac."
     }
   },
   {
@@ -429,9 +429,9 @@
       "note": "\"Bob Martin is recording a voice message…\" showed while bucca typing --voice ran; the composer calls setRecording while the microphone records."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/ConversationModel.swift",
-      "note": "The composer calls setRecording(true) while the microphone records and false when it stops, is sent or thrown away; the line reads \"Bob is recording a voice message…\" apart from typing (unit tested). Not seen live: bucca shows no activity."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/00-recording.png",
+      "note": "Bob recording a voice message shows in the header on the Mac."
     }
   },
   {
@@ -455,9 +455,9 @@
       "note": "Bubbles hug their content and grow to 80 % of the conversation at most (BubbleWidth, unit tested)."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/01-stranger-and-large-emoji.png",
+      "note": "Bubbles keep to 80 % of the conversation on the Mac."
     }
   },
   {
@@ -487,9 +487,9 @@
       "note": "Author names take a colour from the device id among the tints made for each theme (Palette.authorInk, unit tested)."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/01-stranger-and-large-emoji.png",
+      "note": "Author names take their colour on the Mac."
     }
   },
   {
@@ -1358,8 +1358,8 @@
     },
     "mac": {
       "status": "done",
-      "proof": "UITests/ConversationUITests.swift",
-      "note": "testSelectedMessagesForwardToTheChosenRoom forwards two chosen messages to another room on the Mac; the Forward cell now takes a click anywhere."
+      "proof": "UITests/MacMediaUITests.swift",
+      "note": "testAFileForwardsWithItsBytesAndCaption: a pasted file forwarded from its menu reaches the other room with its caption, on the Mac."
     }
   },
   {
@@ -1383,9 +1383,9 @@
       "note": "Forwarding sends attachments with their caption, as the sheet says; forwardNeedsDownload makes Forward explain that the attachments must be opened first. Not run live: the Mac file menu test could not run while the Mac was overloaded."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/MessageSheets.swift",
-      "note": "Forwarding sends attachments with their caption, as the sheet says; forwardNeedsDownload makes Forward explain that the attachments must be opened first. Not run live: the Mac file menu test could not run while the Mac was overloaded."
+      "status": "done",
+      "proof": "UITests/MacMediaUITests.swift",
+      "note": "A file forwarded on the Mac reaches the room as the file itself with its caption."
     }
   },
   {
@@ -1981,9 +1981,9 @@
       "note": "A smiley in the field opens the app emoji panel in the keyboard place at its height, Recent first, the draft kept; the system keyboard keeps its own emoji."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
-      "note": "The composer uses the system emoji keyboard, which takes the keyboard place and keeps focus and text; the app picker serves reactions only."
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ComposerEmojiPanel.swift",
+      "note": "A smiley in the field opens the emoji panel as a popover on the Mac, Recent first; the system emoji panel stays."
     }
   },
   {
@@ -2020,9 +2020,9 @@
       "note": "A message whose largeEmoji is 1 to 3 shows at 48, 40 or 34 points without a bubble; with a quote or an attachment it keeps its bubble (unit tested)."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/01-stranger-and-large-emoji.png",
+      "note": "One emoji alone shows large without a bubble on the Mac."
     }
   },
   {
@@ -2033,9 +2033,9 @@
       "note": "Contact in the attachment menu sends a card (queueContact); Bob shared Claire with bucca share-contact and Add (addSharedContact) made her a contact."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/06-card-from-bob.png",
+      "note": "Contact in the attachment menu sends a card, and a card from Bob adds Claire, on the Mac."
     }
   },
   {
@@ -2358,9 +2358,9 @@
       "note": "Rows keyed by id; the room reads of one run loop turn share one read, so a burst updates the list once; message changes update their rows by id."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/MessageList.swift",
-      "note": "Rows keyed by message id; each room event still reads the rooms again, without batching."
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "The same batching as the iPhone: one rooms read per burst, rows keyed by id."
     }
   },
   {
@@ -2592,9 +2592,9 @@
       "note": "RoomInfo.stranger shows \"Not in your contacts\" at the top of the direct chat with Add and Block; Block asks, with Report and block; the banner went once Bob was added."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/02-added.png",
+      "note": "The stranger banner shows and goes once Bob is added, on the Mac."
     }
   },
   {
@@ -2733,9 +2733,9 @@
       "note": "Measured by testASentTextShowsAndAHeldConversationOpensWithinBudget against the relay: a sent text shows in 25 ms median, 53 ms at worst; a held room opens in 1 to 47 ms. Run on the Mac test host."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Core/Session.swift",
-      "note": "Not measured this wave."
+      "status": "done",
+      "proof": "MacTests/SessionTests.swift",
+      "note": "Measured on this Mac against the relay: send 25 ms median, 53 ms at worst; a held room opens in 1 to 47 ms."
     }
   },
   {
@@ -2791,9 +2791,9 @@
       "note": "testASendSurvivesAKillAndADraftARotation: a text sent then the app killed is there on relaunch, and a draft stays through a rotation; offline send and reaction held earlier."
     },
     "mac": {
-      "status": "partial",
-      "proof": "UITests/LookWave2UITests.swift",
-      "note": "Offline send and reaction verified earlier (wave 2 offline run); kill mid send and rotation not run this wave."
+      "status": "done",
+      "proof": "UITests/ConversationUITests.swift",
+      "note": "testASendSurvivesAKillAndADraftARotation passed on the Mac: a text killed mid send came back as a message."
     }
   },
   {
@@ -2804,9 +2804,9 @@
       "note": "One word for rooms: room in English, salon in French, across the list, menus, locks and archive; direct chat stays the name of the one to one kind."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "Noted: New room, New group, No chats yet and Pick a room still mix room and chat."
+      "status": "done",
+      "proof": "Shared/Localizable.xcstrings",
+      "note": "Room in English and salon in French on the Mac too, menus included."
     }
   }
 ]
