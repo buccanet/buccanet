@@ -688,9 +688,9 @@
       "note": "Typing @ in a group opens the member picker above the composer; the name replaces the typed query at the end of the draft."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Typing @ in a group opens the member picker above the composer; the name replaces the typed query at the end of the draft. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/12a-picker.png",
+      "note": "Typing @ in a group opens the member picker above the composer; the name replaces the typed query at the end of the draft."
     }
   },
   {
@@ -772,7 +772,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/08-info.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/08-info.png",
       "note": "Info lists read, delivered and not yet from receipts(), with when each member received and read it (receivedAtMs, readAtMs), read again when the ticks move."
     }
   },
@@ -809,7 +809,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06a-editing.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/06a-editing.png",
       "note": "Edit puts the text in the composer under an Editing banner with Cancel; the draft waits meanwhile."
     }
   },
@@ -822,7 +822,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06-edited.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/06-edited.png",
       "note": "edit_message updates the bubble in place by id; MessageUpdated keeps its place."
     }
   },
@@ -835,7 +835,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/06-edited.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/06-edited.png",
       "note": "\"Edited\" sits in the meta before the time and never covers the ticks; the core holds the 15 minute window."
     }
   },
@@ -861,7 +861,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/09-undo.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/09-undo.png",
       "note": "Delete asks: Delete for me hides it on every device of the person."
     }
   },
@@ -873,9 +873,9 @@
       "note": "Delete for everyone, offered only when message_actions allows it, shows \"This message was deleted\"."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Delete for everyone, offered only when message_actions allows it, shows \"This message was deleted\". Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/10-deleted.png",
+      "note": "Delete for everyone, offered only when message_actions allows it, shows \"This message was deleted\"."
     }
   },
   {
@@ -887,7 +887,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/09-undo.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/09-undo.png",
       "note": "Undo for 5 seconds calls undo_delete_for_me and the message returns at its seq."
     }
   },
@@ -942,7 +942,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "iPhone: a 0.4 s long press above the links opens the actions; Mac: a secondary click opens the menu with the quick reactions on top, and a hover button opens the same panel as the iPhone; the Mac run drove the menu."
     }
   },
@@ -968,7 +968,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "The bar scales in beside the bubble, which stays in place while the rest dims."
     }
   },
@@ -994,7 +994,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "Six quick emoji at 44 pt and More."
     }
   },
@@ -1033,7 +1033,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "Pills scale in from 0.85 under the bubble, their space reserved."
     }
   },
@@ -1046,7 +1046,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "Counts come aggregated from the core; the number animates in place."
     }
   },
@@ -1059,7 +1059,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "A new emoji gets its own pill with its own transition."
     }
   },
@@ -1085,7 +1085,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/04-reaction-details.png",
       "note": "Counts are the core aggregate, never incremented by the app."
     }
   },
@@ -1124,7 +1124,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/04-reaction-details.png",
       "note": "A tap opens who reacted with a tab per emoji."
     }
   },
@@ -1163,7 +1163,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/04-reaction-details.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/04-reaction-details.png",
       "note": "The same emoji again, or Remove in the sheet, calls react with an empty emoji."
     }
   },
@@ -1189,7 +1189,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "No message in the timeline; ReactionReceived shows as a notification; a reaction made offline shows at once and goes out once the relay is back."
     }
   },
@@ -1202,7 +1202,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "The pressed bubble keeps its size and place in a hole of the dimmed layer."
     }
   },
@@ -1228,7 +1228,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/03-reactions.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/03-reactions.png",
       "note": "A tap outside or Escape closes; nothing behind receives the tap."
     }
   },
@@ -1280,7 +1280,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/05-reply.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/05-reply.png",
       "note": "A quote card with author and excerpt above the composer, removable without clearing the text."
     }
   },
@@ -1293,7 +1293,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/05-reply.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/05-reply.png",
       "note": "The quote sits in the bubble, two lines at most, media by its kind."
     }
   },
@@ -1410,7 +1410,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/08-info.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/08-info.png",
       "note": "Star toggles set_starred; a star sits in the meta."
     }
   },
@@ -1436,7 +1436,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/07-pinned.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/07-pinned.png",
       "note": "Pin asks 24 hours, 7 days or 30 days; the pinned bar sits under the header."
     }
   },
@@ -1449,7 +1449,7 @@
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/mac-light-run1/07-pinned.png",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/07-pinned.png",
       "note": "The bar cycles through pins and jumps to each; expired or deleted pins leave with RoomInfo.pinned."
     }
   },
