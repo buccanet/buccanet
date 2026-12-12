@@ -94,6 +94,27 @@ impl Client {
         Ok(registered)
     }
 
+    /// Makes sure this device acts as an admin the relay knows: a device made admin a moment ago
+    /// first makes its key, then waits for another admin's device to register it.
+    pub(crate) async fn admin_ready(&self, room_id: &str) -> Result<(), SdkError> {
+        let (admin, keyed) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            (room.admin, room.admin_key.is_some())
+        };
+        if !admin {
+            return Err(SdkError::Invalid("only a room admin can do this".into()));
+        }
+        if !keyed {
+            // Boxed: announcing sends an envelope, whose path can come back to a settings commit.
+            Box::pin(self.announce_admin_keys(room_id)).await?;
+        }
+        if !self.admin_key_registered(room_id).await? {
+            return Err(SdkError::AdminPending);
+        }
+        Ok(())
+    }
+
     /// Registers another admin's keys with the relay.
     pub(crate) async fn register_admin_key(&self, room_id: &str, key: AdminKey) -> Result<(), SdkError> {
         let _: serde_json::Value = self.admin_request(room_id, AdminAction::AddAdminKey { admin: key }).await?;
@@ -123,6 +144,7 @@ impl Client {
     }
 
     async fn commit_admins(&self, room_id: &str, device_id: &str, admin: bool) -> Result<Outcome, SdkError> {
+        self.admin_ready(room_id).await?;
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         let group_id = room.group_id.clone();
@@ -143,6 +165,7 @@ impl Client {
 
     /// Removes a member; an admin leaves the admin list in the same commit and its keys the relay.
     async fn commit_remove(&self, room_id: &str, device_id: &str) -> Result<Outcome, SdkError> {
+        self.admin_ready(room_id).await?;
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         if !room.admin {
@@ -161,6 +184,7 @@ impl Client {
     /// Writes a room's policy and `listed` into its MLS group, its admins unchanged. The relay
     /// orders the commit as it orders a change of admins.
     pub(crate) async fn commit_settings(&self, room_id: &str, edit: SettingsEdit) -> Result<(), SdkError> {
+        self.admin_ready(room_id).await?;
         let merged = self.retrying(|| self.commit_control(room_id, edit)).await?;
         self.deliver(merged).await;
         self.follow_room(room_id).await

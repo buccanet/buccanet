@@ -165,3 +165,47 @@ async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_name
         "the room's links, newest first"
     );
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn groups_follow_their_category_unless_a_room_chose_its_own_level() {
+    let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
+    let quiet = buccanet_sdk::NotificationDefaults { direct: NotificationLevel::Every, groups: NotificationLevel::Off, reactions: false };
+    bob.set_notification_defaults(quiet).await.unwrap();
+    let info = bob.room(&room).await.unwrap();
+    assert_eq!((info.notifications, info.notifications_chosen), (NotificationLevel::Off, false), "a group follows the groups setting");
+    let sent = ada.send_text(&room, "Anyone?").await.unwrap();
+    let held = message_where(&mut bob_events, |message| message.id == sent.id).await;
+    assert!(!bob.notifies(&held).await, "groups set to off stay quiet");
+
+    bob.set_room_notifications(&room, NotificationLevel::Every).await.unwrap();
+    assert!(bob.room(&room).await.unwrap().notifications_chosen, "the room's own choice wins");
+    let again = ada.send_text(&room, "Now?").await.unwrap();
+    let held = message_where(&mut bob_events, |message| message.id == again.id).await;
+    assert!(bob.notifies(&held).await);
+
+    bob.reset_room_notifications(&room).await.unwrap();
+    let info = bob.room(&room).await.unwrap();
+    assert_eq!((info.notifications, info.notifications_chosen), (NotificationLevel::Off, false), "and back to the category");
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn an_admin_who_joined_later_changes_a_setting_and_every_member_sees_it() {
+    let (ada, mut ada_events, bob, mut bob_events, room) = crew().await;
+    ada.set_admin(&room, &bob.device_id(), true).await.unwrap();
+    message_where(&mut bob_events, |message| matches!(&message.system, Some(SystemEvent::AdminAdded { .. }))).await;
+    let edit = SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() };
+    // A device made admin a moment ago waits until another admin's device confirms its key.
+    match bob.set_room_settings(&room, edit).await {
+        Ok(_) => {}
+        Err(buccanet_sdk::SdkError::AdminPending) => {
+            ada.sync().await.unwrap();
+            bob.set_room_settings(&room, edit).await.unwrap();
+        }
+        Err(error) => panic!("{error}"),
+    }
+    let line = |message: &ChatMessage| message.system == Some(SystemEvent::Disappearing { secs: 86_400 });
+    message_where(&mut ada_events, line).await;
+    message_where(&mut bob_events, line).await;
+}

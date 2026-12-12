@@ -169,6 +169,7 @@ impl Client {
     }
 
     async fn commit_add(&self, room_id: &str, request_id: &str) -> Result<Outcome, SdkError> {
+        self.admin_ready(room_id).await?;
         let mut inner = self.inner.lock().await;
         let room = inner.room(room_id)?;
         let opened = room.opened.iter().find(|opened| opened.request_id == request_id).cloned();

@@ -263,12 +263,16 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let me = inner.state.identity.device_id.clone();
     let own_person = inner.own_person_id();
     let persons = inner.known_persons();
+    let defaults = inner.state.prefs.notification_defaults();
     let state = &mut inner.state;
     let Some(room) = state.rooms.get_mut(room_id) else { return Outcome::default() };
     let before = room.members.clone();
     let mut changes = room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
     room.reconcile_members(&leaves, &state.profiles, &persons, &state.photos);
+    if !room.notifications_chosen {
+        room.notifications = defaults.for_room(room);
+    }
     changes.extend(member_changes(&before, &room.members));
     let seq = room.last_seq;
     let mut events: Vec<ClientEvent> = changes.into_iter().map(|change| ClientEvent::Message { message: room.note(seq, change) }).collect();

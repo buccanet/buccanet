@@ -88,6 +88,10 @@ pub struct RoomInfo {
     /// How often the room wakes this device and notifies the person.
     #[serde(default)]
     pub notifications: NotificationLevel,
+    /// The person chose this room's level; otherwise it follows its category's, direct chats or
+    /// groups, which `notification_defaults` gives.
+    #[serde(default)]
+    pub notifications_chosen: bool,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     #[serde(default)]

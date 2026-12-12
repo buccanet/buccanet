@@ -24,6 +24,7 @@ impl RoomState {
             devices: matches!(self.kind, Some(RoomKind::Devices { .. })),
             unread: self.visible().filter(|message| message.seq > self.read_seq && !message.own && message.system.is_none()).count() as u32,
             notifications: self.notifications,
+            notifications_chosen: self.notifications_chosen,
             last_activity_ms,
             last_message: self.last_message(),
             draft: self.draft.clone(),

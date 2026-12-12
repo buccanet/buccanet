@@ -6,6 +6,8 @@ pub const NETWORK_CODE: &str = "network";
 pub const RELAY_UNAVAILABLE_CODE: &str = "relay_unavailable";
 /// The code of a join this device asked for a room it is already in: the app opens the room.
 pub const ALREADY_MEMBER_CODE: &str = "already_member";
+/// This device was made admin a moment ago; its role is being confirmed. Try again shortly.
+pub const ADMIN_PENDING_CODE: &str = "admin_pending";
 
 #[derive(Debug, thiserror::Error)]
 pub enum SdkError {
@@ -26,6 +28,10 @@ pub enum SdkError {
     AlreadyMember(String),
     #[error("invalid input: {0}")]
     Invalid(String),
+    /// This device was made admin a moment ago, and another admin's device has not confirmed its
+    /// admin key with the relay yet; apps say the role is being set up and to try again shortly.
+    #[error("this device's admin role waits for another admin's device to confirm it")]
+    AdminPending,
     #[error("stored state is unreadable: {0}")]
     State(String),
     /// The relay's pace for this device was reached here; the next minute or day opens again.
@@ -72,6 +78,7 @@ impl SdkError {
             SdkError::Network(_) => Some(NETWORK_CODE),
             SdkError::Edge { .. } => Some(RELAY_UNAVAILABLE_CODE),
             SdkError::AlreadyMember(_) => Some(ALREADY_MEMBER_CODE),
+            SdkError::AdminPending => Some(ADMIN_PENDING_CODE),
             _ => self.relay_code(),
         }
     }

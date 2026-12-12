@@ -8,12 +8,31 @@
 use buccanet_protocol::devices::DevicesMessage;
 use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::wake::NotificationLevel;
+use serde::{Deserialize, Serialize};
 
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent};
+use crate::prefs::Pref;
 use crate::room_state::RoomState;
 use crate::time::now_ms;
+
+/// How rooms notify unless they have their own setting: direct chats and groups apart, and
+/// reactions to the person's messages. Every device of the person shares them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NotificationDefaults {
+    pub direct: NotificationLevel,
+    pub groups: NotificationLevel,
+    pub reactions: bool,
+}
+
+impl NotificationDefaults {
+    /// The level of a room that has no setting of its own.
+    pub fn for_room(&self, room: &RoomState) -> NotificationLevel {
+        if room.peer.is_some() { self.direct } else { self.groups }
+    }
+}
 
 impl Inner {
     /// The seconds that must pass between two notifications of the message's room, or nothing
@@ -61,6 +80,27 @@ impl Client {
     pub async fn notifies(&self, message: &ChatMessage) -> bool {
         let Some(cadence) = self.inner.lock().await.notification_cadence(message) else { return false };
         self.live.lock().expect("the live state lock").may_notify(&message.room_id, cadence * 1_000, now_ms())
+    }
+
+    /// How rooms without a setting of their own notify, and whether reactions do.
+    pub async fn notification_defaults(&self) -> NotificationDefaults {
+        self.inner.lock().await.state.prefs.notification_defaults()
+    }
+
+    /// Sets how direct chats and groups notify unless a room has its own setting, and whether
+    /// reactions to the person's messages do, on each of the person's devices.
+    pub async fn set_notification_defaults(&self, defaults: NotificationDefaults) -> Result<(), SdkError> {
+        self.set_pref(Pref::NotifyDirect, serde_json::json!(defaults.direct)).await?;
+        self.set_pref(Pref::NotifyGroups, serde_json::json!(defaults.groups)).await?;
+        self.set_pref(Pref::NotifyReactions, serde_json::json!(defaults.reactions)).await?;
+        self.upkeep_wakes().await
+    }
+
+    /// Gives a room back to the setting of its category, direct chats or groups.
+    pub async fn reset_room_notifications(&self, room_id: &str) -> Result<(), SdkError> {
+        self.inner.lock().await.room(room_id)?;
+        self.set_pref(Pref::RoomNotifications(room_id.into()), serde_json::Value::Null).await?;
+        self.upkeep_wakes().await
     }
 
     /// Silences a member of a room, or hears it again: its messages there notify nobody. The

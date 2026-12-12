@@ -89,6 +89,8 @@ pub struct RoomInfo {
     pub devices: bool,
     /// How often the room wakes this device and notifies the person.
     pub notifications: crate::notifications::NotificationLevel,
+    /// The person chose this room's level; otherwise it follows its category's.
+    pub notifications_chosen: bool,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     pub last_activity_ms: u64,
@@ -303,6 +305,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             peer: r.peer,
             devices: r.devices,
             notifications: r.notifications.into(),
+            notifications_chosen: r.notifications_chosen,
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,

@@ -265,6 +265,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         agent_run: 0,
         pending_commit: None,
         notifications: Default::default(),
+        notifications_chosen: false,
         silenced: Default::default(),
         activity_ms: crate::time::now_ms(),
         outbox: Vec::new(),

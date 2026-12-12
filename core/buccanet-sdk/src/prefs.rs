@@ -12,6 +12,8 @@ use buccanet_protocol::wake::NotificationLevel;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::notifying::NotificationDefaults;
+
 /// A setting as its key names it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pref {
@@ -37,6 +39,12 @@ pub enum Pref {
     KeepArchived,
     /// A member's device the person checked by its safety number.
     Verified(String),
+    /// How direct chats notify, unless a room has its own setting.
+    NotifyDirect,
+    /// How groups notify, unless a room has its own setting.
+    NotifyGroups,
+    /// Whether reactions to the person's messages notify.
+    NotifyReactions,
 }
 
 impl Pref {
@@ -53,6 +61,9 @@ impl Pref {
             Pref::Hidden { room_id, message_id } => format!("hidden/{room_id}/{message_id}"),
             Pref::KeepArchived => "setting/keepArchived".into(),
             Pref::Verified(device) => format!("verified/{device}"),
+            Pref::NotifyDirect => "setting/notify/direct".into(),
+            Pref::NotifyGroups => "setting/notify/groups".into(),
+            Pref::NotifyReactions => "setting/notify/reactions".into(),
         }
     }
 
@@ -71,6 +82,9 @@ impl Pref {
             ["hidden", room, message] => Pref::Hidden { room_id: owned(room), message_id: owned(message) },
             ["setting", "keepArchived"] => Pref::KeepArchived,
             ["verified", device] => Pref::Verified(owned(device)),
+            ["setting", "notify", "direct"] => Pref::NotifyDirect,
+            ["setting", "notify", "groups"] => Pref::NotifyGroups,
+            ["setting", "notify", "reactions"] => Pref::NotifyReactions,
             _ => return None,
         })
     }
@@ -84,9 +98,12 @@ impl Pref {
             | Pref::Star { .. }
             | Pref::Hidden { .. }
             | Pref::KeepArchived
-            | Pref::Verified(_) => value.is_boolean(),
+            | Pref::Verified(_)
+            | Pref::NotifyReactions => value.is_boolean(),
+            Pref::NotifyDirect | Pref::NotifyGroups => serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
             Pref::RoomLists(_) => value.as_array().is_some_and(|ids| ids.len() <= 64 && ids.iter().all(Value::is_string)),
-            Pref::RoomNotifications(_) => serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
+            // None gives the room back to its category's setting.
+            Pref::RoomNotifications(_) => value.is_null() || serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
             Pref::List(_) => value.is_null() || value.as_str().is_some_and(|name| (1..=40).contains(&name.chars().count())),
         }
     }
@@ -143,6 +160,16 @@ impl Prefs {
                 _ => None,
             })
             .collect()
+    }
+
+    /// How direct chats and groups notify unless a room has its own setting, and whether
+    /// reactions notify.
+    pub fn notification_defaults(&self) -> NotificationDefaults {
+        let level = |pref: Pref| {
+            self.entries.get(&pref.key()).and_then(|entry| serde_json::from_value(entry.value.clone()).ok()).unwrap_or_default()
+        };
+        let reactions = self.entries.get(&Pref::NotifyReactions.key()).and_then(|entry| entry.value.as_bool()).unwrap_or(true);
+        NotificationDefaults { direct: level(Pref::NotifyDirect), groups: level(Pref::NotifyGroups), reactions }
     }
 
     /// Whether archived rooms stay archived when a message arrives.

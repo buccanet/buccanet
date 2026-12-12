@@ -90,7 +90,7 @@ pub use buccanet_protocol::wake::{NotificationLevel, Platform};
 pub use client::{Client, ClientHost, JoinPending};
 pub use composing::Compose;
 pub use devices::device_code;
-pub use error::{ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
+pub use error::{ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
     RoomInfo,
@@ -102,6 +102,7 @@ pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};
 pub use media::{AttachmentDraft, AttachmentView, TransferState};
 pub use mentions::mentioned;
+pub use notifying::NotificationDefaults;
 pub use organizing::ChatList;
 pub use relay::{check_invite_relay, check_relay_url};
 pub use reports::Report;

@@ -222,7 +222,7 @@ impl Inner {
             return Outcome::default();
         }
         let id = change.target().to_string();
-        let notice = reaction_notice(room, target, &sender, &change);
+        let notice = reaction_notice(room, target, &sender, &change).filter(|_| self.state.prefs.notification_defaults().reactions);
         let forget: Vec<String> = match change {
             Change::Deletion(_) => target.attachments.iter().map(|attachment| attachment.id.clone()).collect(),
             _ => Vec::new(),
@@ -260,7 +260,9 @@ impl Inner {
 fn reaction_notice(room: &RoomState, target: &ChatMessage, sender: &Sender, change: &Change) -> Option<ClientEvent> {
     let Change::Reaction(reaction) = change else { return None };
     let member = room.member(&sender.device_id)?;
-    let quiet = room.notifications == buccanet_protocol::wake::NotificationLevel::Off || room.is_silenced(member);
+    // A reaction is no mention: a room set to mentions only or off stays quiet.
+    use buccanet_protocol::wake::NotificationLevel::{Mentions, Off};
+    let quiet = matches!(room.notifications, Off | Mentions) || room.is_silenced(member);
     if !target.own || sender.own || reaction.emoji.is_empty() || quiet {
         return None;
     }

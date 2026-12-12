@@ -72,10 +72,15 @@ impl Inner {
         if let Pref::Verified(device) = &pref {
             return self.mark_verified(device, value.as_bool().unwrap_or(false));
         }
+        if matches!(pref, Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions) {
+            return self.follow_notification_defaults();
+        }
+        let defaults = self.state.prefs.notification_defaults();
         let room_id = match &pref {
             Pref::RoomPinned(id) | Pref::RoomArchived(id) | Pref::RoomUnread(id) | Pref::RoomLocked(id) | Pref::RoomLists(id) => id,
             Pref::RoomNotifications(id) | Pref::Star { room_id: id, .. } | Pref::Hidden { room_id: id, .. } => id,
             Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => return Outcome::default(),
+            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions => return Outcome::default(),
         };
         let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
         match pref {
@@ -84,12 +89,30 @@ impl Inner {
             Pref::RoomUnread(_) => room.prefs.marked_unread = value.as_bool().unwrap_or(false),
             Pref::RoomLocked(_) => room.prefs.locked = value.as_bool().unwrap_or(false),
             Pref::RoomLists(_) => room.prefs.lists = serde_json::from_value(value.clone()).unwrap_or_default(),
-            Pref::RoomNotifications(_) => room.notifications = serde_json::from_value(value.clone()).unwrap_or_default(),
+            Pref::RoomNotifications(_) => match serde_json::from_value(value.clone()) {
+                Ok(level) => (room.notifications, room.notifications_chosen) = (level, true),
+                Err(_) => (room.notifications, room.notifications_chosen) = (defaults.for_room(room), false),
+            },
             Pref::Star { message_id, .. } => return mark_star(room, &message_id, value.as_bool().unwrap_or(false)),
             Pref::Hidden { message_id, .. } => toggle(&mut room.marks.hidden, &message_id, value.as_bool().unwrap_or(false)),
             Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => {}
+            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions => {}
         }
         Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
+    }
+
+    /// Gives the rooms without a setting of their own their category's level.
+    fn follow_notification_defaults(&mut self) -> Outcome {
+        let defaults = self.state.prefs.notification_defaults();
+        let mut events = Vec::new();
+        for room in self.state.rooms.values_mut().filter(|room| !room.notifications_chosen) {
+            let level = defaults.for_room(room);
+            if room.notifications != level {
+                room.notifications = level;
+                events.push(ClientEvent::RoomUpdated { room: room.info() });
+            }
+        }
+        Outcome { events, actions: Vec::new() }
     }
 
     /// Shows a member's device as checked, or not, in every room it is in.

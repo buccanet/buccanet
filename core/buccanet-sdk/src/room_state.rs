@@ -134,6 +134,9 @@ pub struct RoomState {
     /// How often the room wakes this device and notifies the person.
     #[serde(default)]
     pub notifications: NotificationLevel,
+    /// The person chose this room's level; otherwise it follows its category's.
+    #[serde(default)]
+    pub notifications_chosen: bool,
     /// Members the person silenced here: person ids, or device ids for members with no card.
     #[serde(default)]
     pub silenced: BTreeSet<String>,
@@ -220,16 +223,19 @@ impl RoomState {
         self.admin && (!self.settings_in_group || self.settings_to_commit(SettingsEdit::default()) != self.settings())
     }
 
-    /// Takes the admins and settings the MLS group carries. A group made before the control has
-    /// one admin, its creator, and keeps the relay's settings until an admin commits them.
-    /// Takes the admins and settings the group carries; returns the setting changes members see.
+    /// Takes the admins and settings the MLS group carries, and returns the setting changes members
+    /// see. A group made before the control has one admin, its creator, and keeps the relay's
+    /// settings until an admin commits them.
     pub fn adopt_control(&mut self, control: Option<RoomControl>, me: &str) -> Vec<SystemEvent> {
         let (admins, settings) = match control {
             Some(control) => (control.admins, control.settings),
             None => (vec![self.admin_id.clone()], None),
         };
+        // A device's first look at a room takes its settings as they are; any later change, the
+        // first settings an admin commits to the group included, shows among the messages.
+        let first_look = self.members.is_empty();
         let changes = match settings {
-            Some(settings) if self.settings_in_group => self.adopt_settings(settings),
+            Some(settings) if !first_look => self.adopt_settings(settings),
             Some(settings) => {
                 self.adopt_settings(settings);
                 Vec::new()
@@ -337,6 +343,7 @@ pub mod tests {
             agent_run: 0,
             pending_commit: None,
             notifications: NotificationLevel::Every,
+            notifications_chosen: false,
             silenced: BTreeSet::new(),
             activity_ms: 0,
             outbox: Vec::new(),
