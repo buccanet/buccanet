@@ -116,6 +116,10 @@ pub struct RoomState {
     /// The other person of a direct chat.
     #[serde(default)]
     pub peer: Option<String>,
+    /// A direct chat whose other person is not a contact: apps show a calm warning with Add and
+    /// Block until the person adds it or answers.
+    #[serde(default)]
+    pub stranger: bool,
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
@@ -357,6 +361,7 @@ pub mod tests {
             details: RoomDetails::default(),
             cold: ColdHistory::default(),
             welcome_owed: false,
+            stranger: false,
         }
     }
 

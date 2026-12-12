@@ -269,6 +269,7 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let before = room.members.clone();
     let mut changes = room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
+    room.stranger = room.peer.as_deref().is_some_and(|peer| !state.contacts.holds(peer));
     room.reconcile_members(&leaves, &state.profiles, &persons, &state.photos);
     if !room.notifications_chosen {
         room.notifications = defaults.for_room(room);

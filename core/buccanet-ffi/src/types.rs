@@ -91,6 +91,8 @@ pub struct RoomInfo {
     pub notifications: crate::notifications::NotificationLevel,
     /// The person chose this room's level; otherwise it follows its category's.
     pub notifications_chosen: bool,
+    /// A direct chat whose other person is not a contact: show a calm warning with Add and Block.
+    pub stranger: bool,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     pub last_activity_ms: u64,
@@ -308,6 +310,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             devices: r.devices,
             notifications: r.notifications.into(),
             notifications_chosen: r.notifications_chosen,
+            stranger: r.stranger,
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,

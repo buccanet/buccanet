@@ -92,6 +92,10 @@ pub struct RoomInfo {
     /// groups, which `notification_defaults` gives.
     #[serde(default)]
     pub notifications_chosen: bool,
+    /// A direct chat whose other person is not a contact: show a calm warning with Add and Block,
+    /// a signal of risk and no claim of fraud.
+    #[serde(default)]
+    pub stranger: bool,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     #[serde(default)]

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::client::{Client, Inner};
 use crate::error::SdkError;
-use crate::events::ClientEvent;
+use crate::events::{ClientEvent, RoomInfo};
 use crate::photos::Photos;
 
 const LINK_PATH: &str = "/contact#";
@@ -151,6 +151,20 @@ impl Inner {
         }
     }
 
+    /// Marks the direct chats whose other person is not a contact, and returns those that changed.
+    pub(crate) fn mark_strangers(&mut self) -> Vec<RoomInfo> {
+        let contacts = &self.state.contacts;
+        let mut changed = Vec::new();
+        for room in self.state.rooms.values_mut() {
+            let stranger = room.peer.as_deref().is_some_and(|peer| !contacts.holds(peer));
+            if room.stranger != stranger {
+                room.stranger = stranger;
+                changed.push(room.info());
+            }
+        }
+        changed
+    }
+
     pub(crate) fn card_for(&self, person_id: &str) -> Result<PersonCard, SdkError> {
         let held = self.state.cards.get(person_id).or_else(|| self.state.contacts.entries.get(person_id).map(|entry| &entry.card));
         held.cloned().ok_or_else(|| SdkError::Invalid("this device has not met that person".into()))
@@ -211,15 +225,17 @@ impl Client {
     }
 
     async fn change_contact(&self, person_id: &str, change: ContactChange) -> Result<Vec<Contact>, SdkError> {
-        let (contacts, entry) = {
+        let (contacts, entry, rooms) = {
             let mut inner = self.inner.lock().await;
             let card = inner.card_for(person_id)?;
             let me = inner.state.identity.device_id.clone();
             inner.state.contacts.change(person_id, card, &me, change);
+            let rooms = inner.mark_strangers();
             self.persist(&inner);
-            (inner.contact_list(), inner.state.contacts.entries.get(person_id).cloned())
+            (inner.contact_list(), inner.state.contacts.entries.get(person_id).cloned(), rooms)
         };
         self.host.on_event(ClientEvent::ContactsUpdated { contacts: contacts.clone() });
+        rooms.into_iter().for_each(|room| self.host.on_event(ClientEvent::RoomUpdated { room }));
         if let Some(entry) = entry {
             self.tell_devices(DevicesMessage::Contacts { entries: vec![(person_id.to_string(), entry)] }).await;
         }
@@ -228,7 +244,7 @@ impl Client {
 
     /// Takes contact changes from another device of the person.
     pub(crate) async fn merge_contacts(&self, entries: Vec<(String, ContactEntry)>) {
-        let contacts = {
+        let (contacts, rooms) = {
             let mut inner = self.inner.lock().await;
             let mut changed = false;
             for (person_id, entry) in entries {
@@ -237,10 +253,12 @@ impl Client {
             if !changed {
                 return;
             }
+            let rooms = inner.mark_strangers();
             self.persist(&inner);
-            inner.contact_list()
+            (inner.contact_list(), rooms)
         };
         self.host.on_event(ClientEvent::ContactsUpdated { contacts });
+        rooms.into_iter().for_each(|room| self.host.on_event(ClientEvent::RoomUpdated { room }));
     }
 
     /// The link that adds this person as a contact: its card, in the fragment.

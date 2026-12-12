@@ -109,3 +109,40 @@ async fn a_group_made_in_one_go_reaches_its_persons_with_its_name_description_an
     ada_run.abort();
     bob_run.abort();
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_direct_chat_with_someone_who_is_not_a_contact_says_so_until_they_are_added() {
+    let ((ada, mut ada_events), (cy, mut cy_events)) = (device("Ada", DeviceKind::Human).await, device("Cy", DeviceKind::Human).await);
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = cy.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    let (_ada_run, _cy_run) = (running(&ada), running(&cy));
+    // Ada's card reaches Cy with her mailbox once her device has opened one.
+    let ada_person = first(&mut cy_events, |event| match event {
+        ClientEvent::RoomUpdated { room } => {
+            room.members.into_iter().find(|member| member.name == "Ada" && member.invitable).and_then(|member| member.person_id)
+        }
+        _ => None,
+    })
+    .await;
+    cy.open_direct(&ada_person).await.unwrap();
+
+    let letter = first(&mut ada_events, |event| match event {
+        ClientEvent::Invited { invitation } => Some(invitation.letter_id),
+        _ => None,
+    })
+    .await;
+    ada.accept_invitation(&letter).await.unwrap();
+    let direct = first(&mut ada_events, |event| match event {
+        ClientEvent::RoomUpdated { room } if room.peer.is_some() && room.stranger => Some(room.room_id),
+        _ => None,
+    })
+    .await;
+    befriend(&ada, &cy).await;
+    first(&mut ada_events, |event| match event {
+        ClientEvent::RoomUpdated { room } if room.room_id == direct && !room.stranger => Some(()),
+        _ => None,
+    })
+    .await;
+}
