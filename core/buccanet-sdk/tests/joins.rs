@@ -3,9 +3,9 @@
 
 mod common;
 
-use buccanet_sdk::{ALREADY_MEMBER_CODE, ClientEvent, DeviceKind, RoomPolicy};
+use buccanet_sdk::{ALREADY_MEMBER_CODE, Client, ClientEvent, DeviceKind, RoomPolicy};
 
-use common::{device, first, running};
+use common::{device, device_at, events, first, relay, running};
 
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
@@ -33,4 +33,32 @@ async fn a_device_asks_to_join_a_room_once_and_never_once_it_is_in() {
     let refused = bob.join(&link).await.unwrap_err();
     assert_eq!(refused.code(), Some(ALREADY_MEMBER_CODE), "a member asks nothing");
     assert!(ada.pending_requests(&room).await.unwrap().is_empty(), "nothing waits once Bob is in");
+}
+
+/// The saved state of a device whose welcome of a new member was cut short in `room_id`.
+fn welcome_cut_short(saved: &[u8], room_id: &str) -> Vec<u8> {
+    let mut state: serde_json::Value = serde_json::from_slice(saved).unwrap();
+    state["rooms"][room_id]["welcomeOwed"] = serde_json::Value::Bool(true);
+    serde_json::to_vec(&state).unwrap()
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn an_admin_that_stopped_while_letting_someone_in_finishes_the_welcome_on_its_next_start() {
+    let (((ada, _), ada_host), (eve, _eve_events)) =
+        (device_at(&relay(), "Ada", DeviceKind::Human).await, device("Eve", DeviceKind::Human).await);
+    let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let pending = eve.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    let saved = welcome_cut_short(&ada_host.saved.lock().unwrap(), &room);
+    drop(ada);
+
+    let (host, mut restarted_events) = events();
+    let ada = Client::restore(&saved, host.clone()).unwrap();
+    let _run = running(&ada);
+    first(&mut restarted_events, |event| matches!(event, ClientEvent::Connection { live: true }).then_some(())).await;
+    let state: serde_json::Value = serde_json::from_slice(&host.saved.lock().unwrap()).unwrap();
+    assert_eq!(state["rooms"][&room]["welcomeOwed"], serde_json::Value::Bool(false), "the welcome went out before the stream opened");
+    eve.sync().await.unwrap();
+    assert_eq!(eve.room(&room).await.unwrap().title.as_deref(), Some("Crew"));
 }
