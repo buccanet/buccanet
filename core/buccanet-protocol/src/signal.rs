@@ -35,6 +35,11 @@ pub enum SignalBody {
     Typing {
         active: bool,
     },
+    /// Recording a voice message, which members see apart from typing. A body of its own, so
+    /// versions without it drop it.
+    Recording {
+        active: bool,
+    },
     /// The last seq of the room's log the sender has read.
     Read {
         seq: u64,

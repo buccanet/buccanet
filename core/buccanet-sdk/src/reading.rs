@@ -42,15 +42,28 @@ impl Client {
     /// Tells a room that the person types, or stopped. Call it on each change of the draft: the
     /// room hears it at a measured pace, and stops showing it a few seconds after the last word.
     pub async fn set_typing(&self, room_id: &str, active: bool) -> Result<(), SdkError> {
+        self.tell_composing(room_id, active, false).await
+    }
+
+    /// Tells a room that the person records a voice message, or stopped; members see it apart
+    /// from typing. Call it when recording starts and when it ends.
+    pub async fn set_recording(&self, room_id: &str, active: bool) -> Result<(), SdkError> {
+        self.tell_composing(room_id, active, true).await
+    }
+
+    async fn tell_composing(&self, room_id: &str, active: bool, voice: bool) -> Result<(), SdkError> {
         let small = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
             inner.state.privacy.share_typing && !room.listed && room.members.len() <= READING_ROOM_MAX
         };
-        let send = small && self.live.lock().expect("the live state lock").typing_to_send(room_id, active, now_ms());
+        // Typing and recording pace apart, so starting to record right after typing tells it.
+        let key = if voice { format!("{room_id}#voice") } else { room_id.to_string() };
+        let send = small && self.live.lock().expect("the live state lock").typing_to_send(&key, active, now_ms());
         if !send {
             return Ok(());
         }
-        self.send_signal(room_id, SignalBody::Typing { active }).await
+        let body = if voice { SignalBody::Recording { active } } else { SignalBody::Typing { active } };
+        self.send_signal(room_id, body).await
     }
 }

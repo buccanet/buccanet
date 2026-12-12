@@ -20,7 +20,7 @@ const ANSWER_ROOM_MAX: usize = 32;
 /// The part of a signal this device takes, given what it shares itself.
 fn reciprocal(body: SignalBody, privacy: &Privacy) -> Option<SignalBody> {
     match body {
-        SignalBody::Typing { .. } if !privacy.share_typing => None,
+        SignalBody::Typing { .. } | SignalBody::Recording { .. } if !privacy.share_typing => None,
         SignalBody::Read { .. } if !privacy.share_read => None,
         SignalBody::Step { .. } if !privacy.share_presence => None,
         SignalBody::Presence { .. } if !privacy.share_presence && !privacy.share_read => None,
@@ -158,6 +158,7 @@ mod tests {
         let no_read = Privacy { share_read: false, ..all };
         assert_eq!(reciprocal(presence, &no_read), Some(SignalBody::Presence { state: PresenceState::Online, read_seq: None }));
         assert_eq!(reciprocal(SignalBody::Typing { active: true }, &Privacy { share_typing: false, ..all }), None);
+        assert_eq!(reciprocal(SignalBody::Recording { active: true }, &Privacy { share_typing: false, ..all }), None);
         assert_eq!(reciprocal(SignalBody::Read { seq: 3 }, &no_read), None);
     }
 }

@@ -30,6 +30,9 @@ pub struct Activity {
     pub device_id: String,
     pub presence: Presence,
     pub typing: bool,
+    /// Recording a voice message, which shows apart from typing; `typing` is true with it.
+    #[serde(default)]
+    pub recording: bool,
     /// The last seq of the room the member read, when it shares it.
     pub read_seq: Option<u64>,
     /// What an agent at work does now, such as `Drafting release notes`, while it shows working.
@@ -42,6 +45,7 @@ struct Heard {
     presence: Option<PresenceState>,
     presence_at: u64,
     typing_until: u64,
+    recording: bool,
     read_seq: Option<u64>,
     step: Option<String>,
 }
@@ -57,7 +61,8 @@ impl Heard {
             _ => Presence::Offline,
         };
         let step = if presence == Presence::Working { self.step.clone() } else { None };
-        Activity { device_id: device_id.to_string(), presence, typing: now < self.typing_until, read_seq: self.read_seq, step }
+        let typing = now < self.typing_until;
+        Activity { device_id: device_id.to_string(), presence, typing, recording: typing && self.recording, read_seq: self.read_seq, step }
     }
 
     /// The next moment this member's activity changes by itself.
@@ -91,7 +96,10 @@ impl Activities {
         let was_offline = heard.view(device_id, now).presence == Presence::Offline;
         let mut returned = false;
         match body {
-            SignalBody::Typing { active } => heard.typing_until = if active { now + TYPING_TTL_MS } else { 0 },
+            SignalBody::Typing { active } => (heard.typing_until, heard.recording) = (if active { now + TYPING_TTL_MS } else { 0 }, false),
+            SignalBody::Recording { active } => {
+                (heard.typing_until, heard.recording) = (if active { now + TYPING_TTL_MS } else { 0 }, active)
+            }
             SignalBody::Read { seq } => heard.read_seq = Some(heard.read_seq.map_or(seq, |known| known.max(seq))),
             SignalBody::Presence { state, read_seq } => {
                 heard.presence = Some(state);
@@ -184,6 +192,8 @@ mod tests {
     fn typing_stops_by_itself_and_read_positions_only_move_forward() {
         let mut activities = Activities::default();
         assert!(activities.heed("room", "bob", SignalBody::Typing { active: true }, 0).unwrap().activity.typing);
+        let recording = activities.heed("room", "bob", SignalBody::Recording { active: true }, 0).unwrap().activity;
+        assert!(recording.typing && recording.recording, "recording shows apart from typing");
         assert_eq!(activities.next_change(0), Some(TYPING_TTL_MS));
         assert!(!activities.expire(TYPING_TTL_MS)[0].1.typing);
         activities.heed("room", "bob", SignalBody::Read { seq: 9 }, 7_000);

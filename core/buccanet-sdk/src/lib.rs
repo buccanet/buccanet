@@ -21,6 +21,7 @@ mod devices;
 mod direct;
 mod disappearing;
 mod drafts;
+mod emoji;
 mod envelopes;
 mod error;
 mod events;
@@ -90,6 +91,7 @@ pub use buccanet_protocol::wake::{NotificationLevel, Platform};
 pub use client::{Client, ClientHost, JoinPending};
 pub use composing::Compose;
 pub use devices::device_code;
+pub use emoji::emoji_only;
 pub use error::{ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError};
 pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,

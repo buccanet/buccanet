@@ -198,6 +198,11 @@ impl BuccanetClient {
         Ok(self.client.set_typing(&room_id, active).await?)
     }
 
+    /// Tells a room that the person records a voice message, or stopped.
+    pub async fn set_recording(&self, room_id: String, active: bool) -> Result<(), BuccanetError> {
+        Ok(self.client.set_recording(&room_id, active).await?)
+    }
+
     /// Away while the app is in the background.
     pub fn set_away(&self, away: bool) {
         self.client.set_away(away);

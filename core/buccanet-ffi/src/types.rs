@@ -255,6 +255,8 @@ pub struct Activity {
     pub device_id: String,
     pub presence: Presence,
     pub typing: bool,
+    /// Recording a voice message, shown apart from typing.
+    pub recording: bool,
     pub read_seq: Option<u64>,
     /// What an agent at work does now, while it shows working.
     pub step: Option<String>,
@@ -268,7 +270,7 @@ impl From<sdk::Activity> for Activity {
             sdk::Presence::Working => Presence::Working,
             sdk::Presence::Offline => Presence::Offline,
         };
-        Self { device_id: a.device_id, presence, typing: a.typing, read_seq: a.read_seq, step: a.step }
+        Self { device_id: a.device_id, presence, typing: a.typing, recording: a.recording, read_seq: a.read_seq, step: a.step }
     }
 }
 

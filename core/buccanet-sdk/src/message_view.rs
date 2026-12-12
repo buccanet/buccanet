@@ -83,6 +83,9 @@ pub struct ChatMessage {
     /// A preview of the text's first link, made by the sender's device.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link_preview: Option<LinkPreview>,
+    /// The message is only emoji, this many (1 to 3), which apps show larger; 0 otherwise.
+    #[serde(default)]
+    pub large_emoji: u32,
     /// A kind of message this version does not show; `text` holds what its sender wrote for
     /// versions like this one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -120,6 +123,7 @@ impl Default for ChatMessage {
             system: None,
             expires_at_ms: None,
             link_preview: None,
+            large_emoji: 0,
             unsupported: false,
         }
     }

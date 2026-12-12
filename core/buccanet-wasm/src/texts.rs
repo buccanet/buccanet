@@ -67,4 +67,10 @@ impl BuccanetClient {
     pub async fn set_typing(&self, room_id: String, active: bool) -> JsResult<()> {
         self.client.set_typing(&room_id, active).await.map_err(sdk_error)
     }
+
+    /// Tells a room that the person records a voice message, or stopped.
+    #[wasm_bindgen(js_name = setRecording)]
+    pub async fn set_recording(&self, room_id: String, active: bool) -> JsResult<()> {
+        self.client.set_recording(&room_id, active).await.map_err(sdk_error)
+    }
 }

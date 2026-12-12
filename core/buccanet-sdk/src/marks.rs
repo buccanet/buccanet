@@ -170,6 +170,8 @@ impl RoomState {
         }
         self.gather(&mut view, &answers, closed);
         view.reactions = if view.deleted { Vec::new() } else { counts(reactions.into_iter()) };
+        let plain = view.attachments.is_empty() && view.poll.is_none() && view.event.is_none() && view.system.is_none();
+        view.large_emoji = if plain && !view.deleted { crate::emoji::emoji_only(&view.text) } else { 0 };
         view.starred = self.marks.starred.contains(&view.id);
         view.reply_to = view.reply_to.take().map(|quote| self.quote(quote));
         view.system = view.system.take().map(|event| self.named(event));

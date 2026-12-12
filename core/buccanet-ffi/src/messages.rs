@@ -53,6 +53,8 @@ pub struct ChatMessage {
     pub expires_at_ms: Option<u64>,
     /// A preview of the text's first link, made by the sender's device.
     pub link_preview: Option<LinkPreview>,
+    /// The message is only emoji, this many (1 to 3), which apps show larger; 0 otherwise.
+    pub large_emoji: u32,
     /// A kind of message this version does not show; `text` holds its fallback.
     pub unsupported: bool,
 }
@@ -199,6 +201,7 @@ impl From<sdk::ChatMessage> for ChatMessage {
             system: m.system.map(Into::into),
             expires_at_ms: m.expires_at_ms,
             link_preview: m.link_preview.map(Into::into),
+            large_emoji: m.large_emoji,
             unsupported: m.unsupported,
         }
     }
@@ -236,6 +239,7 @@ impl From<ChatMessage> for sdk::ChatMessage {
             system: m.system.map(Into::into),
             expires_at_ms: m.expires_at_ms,
             link_preview: m.link_preview.map(Into::into),
+            large_emoji: m.large_emoji,
             unsupported: m.unsupported,
         }
     }
