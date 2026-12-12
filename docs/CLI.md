@@ -95,6 +95,14 @@ Answer in English. Post test results before merging.
 EOF
 ```
 
+### typing
+
+Shows the profile typing in a room for a few seconds (6 by default, `--seconds` to change), as a person writing would. Useful to see how apps show others typing. It needs the profile free of any other process.
+
+```
+bucca typing -p ada 3f9a --seconds 10
+```
+
 ### leave
 
 Leaves a room. Its messages stop and its keys are deleted.

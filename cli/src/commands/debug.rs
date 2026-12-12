@@ -210,6 +210,23 @@ pub async fn leave(name: &str, room: &str) -> CommandResult {
     Ok(())
 }
 
+/// Shows the profile typing in a room for `seconds`, then stopped. The room stops showing typing a
+/// few seconds after the last signal, so the signal goes again while the time runs.
+pub async fn typing(name: &str, room: &str, seconds: u64) -> CommandResult {
+    let Access::Direct(client) = access(name).await? else {
+        return Err("another process owns this profile; stop it to show typing from the command line".into());
+    };
+    let room = resolve_room(&client, room).await?;
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(seconds);
+    while std::time::Instant::now() < until {
+        client.set_typing(&room, true).await?;
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    }
+    client.set_typing(&room, false).await?;
+    println!("Typing shown for {seconds} seconds.");
+    Ok(())
+}
+
 /// Every message a profile keeps for a room.
 const READ_LIMIT: u64 = 1000;
 
