@@ -82,6 +82,9 @@ pub struct RoomInfo {
     /// The other person, when the room is a direct chat.
     #[serde(default)]
     pub peer: Option<String>,
+    /// The other person's name in a direct chat, known from its card before it joins.
+    #[serde(default)]
+    pub peer_name: Option<String>,
     /// The person's own devices room, which apps keep out of the room list.
     #[serde(default)]
     pub devices: bool,
@@ -159,7 +162,8 @@ impl RoomInfo {
             return self.title.clone();
         }
         let peer = self.peer.as_ref()?;
-        self.members.iter().find(|member| member.person_id.as_ref() == Some(peer)).map(|member| member.name.clone())
+        let member = self.members.iter().find(|member| member.person_id.as_ref() == Some(peer)).map(|member| member.name.clone());
+        member.or_else(|| self.peer_name.clone())
     }
 }
 

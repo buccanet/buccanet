@@ -120,6 +120,10 @@ pub struct RoomState {
     /// Block until the person adds it or answers.
     #[serde(default)]
     pub stranger: bool,
+    /// The other person's name in a direct chat, from its card, which names the chat before the
+    /// person joins it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peer_name: Option<String>,
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
@@ -362,6 +366,7 @@ pub mod tests {
             cold: ColdHistory::default(),
             welcome_owed: false,
             stranger: false,
+            peer_name: None,
         }
     }
 

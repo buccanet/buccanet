@@ -93,6 +93,8 @@ pub struct RoomInfo {
     pub notifications_chosen: bool,
     /// A direct chat whose other person is not a contact: show a calm warning with Add and Block.
     pub stranger: bool,
+    /// The other person's name in a direct chat, from its card, to name the chat before it joins.
+    pub peer_name: Option<String>,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     pub last_activity_ms: u64,
@@ -311,6 +313,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             notifications: r.notifications.into(),
             notifications_chosen: r.notifications_chosen,
             stranger: r.stranger,
+            peer_name: r.peer_name,
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,

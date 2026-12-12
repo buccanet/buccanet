@@ -270,6 +270,10 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let mut changes = room.adopt_control(control, &me);
     room.adopt_kind(kind, own_person.as_deref());
     room.stranger = room.peer.as_deref().is_some_and(|peer| !state.contacts.holds(peer));
+    let card = |peer: &str| {
+        state.cards.get(peer).or_else(|| state.contacts.entries.get(peer).map(|entry| &entry.card)).map(|card| card.about.name.clone())
+    };
+    room.peer_name = room.peer.as_deref().and_then(card);
     room.reconcile_members(&leaves, &state.profiles, &persons, &state.photos);
     if !room.notifications_chosen {
         room.notifications = defaults.for_room(room);

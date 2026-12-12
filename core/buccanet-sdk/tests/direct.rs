@@ -21,7 +21,9 @@ async fn a_person_let_into_a_direct_chat_sends_nothing_the_relay_refuses() {
     let ada_id = bob.claim_handle(&handle.name).await.unwrap().remove(0).person_id;
     let (ada_run, bob_run) = (running(&ada), running(&bob));
 
-    let direct = bob.open_direct(&ada_id).await.unwrap().room_id;
+    let opened = bob.open_direct(&ada_id).await.unwrap();
+    assert_eq!(opened.name().as_deref(), Some("Ada"), "the chat has the other person's name before she joins");
+    let direct = opened.room_id;
     let invitation = first(&mut ada_events, |event| match event {
         ClientEvent::Invited { invitation } => Some(invitation),
         _ => None,

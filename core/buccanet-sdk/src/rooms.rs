@@ -331,5 +331,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         cold: Default::default(),
         welcome_owed: false,
         stranger: false,
+        peer_name: None,
     })
 }
