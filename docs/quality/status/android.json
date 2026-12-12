@@ -247,9 +247,9 @@
  },
  {
   "id": "042",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt",
-  "note": "The whole name and faces area opens the room's details; not yet tapped on the emulator after the change."
+  "status": "done",
+  "proof": ".tmp/screens/i6-header-info.png",
+  "note": "A tap on the name and faces opened the room's details."
  },
  {
   "id": "043",
@@ -265,9 +265,9 @@
  },
  {
   "id": "045",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
-  "note": "set_recording follows a held or locked recording and stops when the room closes; X is recording a voice message… shows apart from typing from Activity.recording. Not seen: no CLI can record to show the receiving side."
+  "status": "done",
+  "proof": ".tmp/screens/i3-recording.png",
+  "note": "bucca typing --voice showed Bob Martin is recording a voice message… under the name, apart from typing, and the line came back after its 12 seconds; the app calls set_recording while the person holds or locks a recording."
  },
  {
   "id": "046",
@@ -1105,9 +1105,9 @@
  },
  {
   "id": "191",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ContactCard.kt",
-  "note": "Contact in the attach sheet shares a contact with queue_contact; the card shows face, name, Add while not a contact (add_shared_contact) and Message. Not yet seen on the emulator."
+  "status": "done",
+  "proof": ".tmp/screens/i4-contact-added.png",
+  "note": "bucca share-contact put Ada's card in Night shift: face, name, Add and Message, its fallback text kept out. Add went through add_shared_contact and left only Message; Message opened the direct chat with Ada. Contact in the attach sheet shares one of the person's contacts with queue_contact."
  },
  {
   "id": "194",
@@ -1363,9 +1363,9 @@
  },
  {
   "id": "279",
-  "status": "partial",
-  "proof": ".tmp/screens/i1-stranger.png",
-  "note": "A direct chat with someone not in the contacts opens with Not in your contacts, Add to contacts and Block, Report offered from Block; Add and Block not yet pressed on the emulator."
+  "status": "done",
+  "proof": ".tmp/screens/i5-message-after-add.png",
+  "note": "A direct chat from Ada, not a contact, opened with Not in your contacts, Add to contacts and Block, Report offered from Block; once Ada was added from a card the banner was gone."
  },
  {
   "id": "280",
@@ -1459,9 +1459,9 @@
  },
  {
   "id": "296",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt",
-  "note": "From 600 dp the rooms show beside the open room; drafts live in the core and playback in the session, so a resize keeps them. Not yet seen on a wide window."
+  "status": "done",
+  "proof": ".tmp/screens/i7-two-panes.png",
+  "note": "At 1800 by 2400 the rooms showed beside the open direct chat with its draft field; back at phone size the same room stays open. Drafts live in the core and playback in the session, so a resize keeps them."
  },
  {
   "id": "298",
@@ -1471,9 +1471,9 @@
  },
  {
   "id": "299",
-  "status": "missing",
-  "proof": "app/src/main/java/chat/buccanet/android/Conversations.kt",
-  "note": "Network cut, kill mid send and rotation mid action still to run on the emulator; the outbox and drafts live in the core, which is what these runs check."
+  "status": "done",
+  "proof": ".tmp/screens/i9-rotated.png",
+  "note": "Network cut: the text waited with a clock and Waiting for network, then went when the network came back. App killed with a text waiting: after the restart it reached Ada. Rotation mid draft: the draft stayed in landscape, where the rooms show beside the room, and back in portrait. Telemetry: none is collected."
  },
  {
   "id": "300",
