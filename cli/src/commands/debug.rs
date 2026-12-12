@@ -212,18 +212,38 @@ pub async fn leave(name: &str, room: &str) -> CommandResult {
 
 /// Shows the profile typing in a room for `seconds`, then stopped. The room stops showing typing a
 /// few seconds after the last signal, so the signal goes again while the time runs.
-pub async fn typing(name: &str, room: &str, seconds: u64) -> CommandResult {
+pub async fn typing(name: &str, room: &str, seconds: u64, voice: bool) -> CommandResult {
     let Access::Direct(client) = access(name).await? else {
         return Err("another process owns this profile; stop it to show typing from the command line".into());
     };
     let room = resolve_room(&client, room).await?;
     let until = std::time::Instant::now() + std::time::Duration::from_secs(seconds);
+    let tell = |active: bool| {
+        let (client, room) = (client.clone(), room.clone());
+        async move { if voice { client.set_recording(&room, active).await } else { client.set_typing(&room, active).await } }
+    };
     while std::time::Instant::now() < until {
-        client.set_typing(&room, true).await?;
+        tell(true).await?;
         tokio::time::sleep(std::time::Duration::from_secs(1)).await;
     }
-    client.set_typing(&room, false).await?;
-    println!("Typing shown for {seconds} seconds.");
+    tell(false).await?;
+    println!("{} shown for {seconds} seconds.", if voice { "Recording" } else { "Typing" });
+    Ok(())
+}
+
+/// Shares a contact of the profile in a room as a card, named by its name or person id.
+pub async fn share_contact(name: &str, room: &str, person: &str) -> CommandResult {
+    let Access::Direct(client) = access(name).await? else {
+        return Err("another process owns this profile; stop it to share a contact from the command line".into());
+    };
+    let room = resolve_room(&client, room).await?;
+    let wanted = person.to_lowercase();
+    let contacts = client.contacts().await;
+    let found = contacts.iter().find(|contact| contact.person_id == person || contact.name.to_lowercase() == wanted);
+    let contact = found.ok_or_else(|| format!("{person} is not one of this profile's contacts"))?;
+    client.queue_contact(&room, &contact.person_id).await?;
+    client.flush_outbox().await;
+    println!("Shared {} in the room.", contact.name);
     Ok(())
 }
 

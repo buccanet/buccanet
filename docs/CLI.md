@@ -103,6 +103,16 @@ Shows the profile typing in a room for a few seconds (6 by default, `--seconds` 
 bucca typing -p ada 3f9a --seconds 10
 ```
 
+With `--voice` the room sees the profile recording a voice message instead.
+
+### share-contact
+
+Shares one of the profile's contacts in a room, as the card its contact link carries; members can add the person from it. The contact is named by name or person id.
+
+```
+bucca share-contact -p ada 3f9a Cy
+```
+
 ### leave
 
 Leaves a room. Its messages stop and its keys are deleted.

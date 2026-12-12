@@ -87,6 +87,16 @@ pub enum Command {
         /// How long the room sees the profile typing
         #[arg(long, default_value_t = 6)]
         seconds: u64,
+        /// Show the profile recording a voice message instead
+        #[arg(long)]
+        voice: bool,
+    },
+    /// Share a contact in a room as a card members can add: the person's name or person id
+    ShareContact {
+        #[arg(long, short)]
+        profile: String,
+        room: String,
+        person: String,
     },
     /// Leave a room: its messages stop and its keys are deleted.
     Leave {
@@ -328,7 +338,8 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Use { profile, task, relay } => session::use_command(profile, task, &relay).await,
         Command::Rooms { profile } => session::rooms_command(profile).await,
         Command::Leave { profile, room } => session::leave_command(profile, &room).await,
-        Command::Typing { profile, room, seconds } => debug::typing(&profile, &room, seconds).await,
+        Command::Typing { profile, room, seconds, voice } => debug::typing(&profile, &room, seconds, voice).await,
+        Command::ShareContact { profile, room, person } => debug::share_contact(&profile, &room, &person).await,
         Command::Rules { profile, room, set } => {
             let new_rules = if set { Some(session::message_text(None)?) } else { None };
             session::rules_command(profile, &room, new_rules).await

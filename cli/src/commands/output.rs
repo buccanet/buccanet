@@ -24,7 +24,9 @@ fn activity_line(activity: &Activity) -> String {
         Presence::Offline => "offline",
     };
     let mut line = format!("activity {} {presence}", short(&activity.device_id));
-    if activity.typing {
+    if activity.recording {
+        line.push_str(", recording a voice message");
+    } else if activity.typing {
         line.push_str(", typing");
     }
     if let Some(seq) = activity.read_seq {

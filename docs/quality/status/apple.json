@@ -140,6 +140,58 @@
     "note": "Unchanged from the audit."
   },
   {
+    "id": "021",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Chats are the main screen; Contacts, Devices, Join and New room are bar buttons that open sheets. There is no tab bar on the iPhone and no active state; not built in this wave."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Chats are the main screen; Contacts, Devices, Join and New room are bar buttons that open sheets. There is no tab bar on the iPhone and no active state; not built in this wave."
+    }
+  },
+  {
+    "id": "022",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "iPhone: large titles, swipe back, swipe actions, context menus; no tab bar. Mac: split view, menus, keyboard shortcuts, hover and context menus, focus rings."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "iPhone: large titles, swipe back, swipe actions, context menus; no tab bar. Mac: split view, menus, keyboard shortcuts, hover and context menus, focus rings."
+    }
+  },
+  {
+    "id": "023",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "The list keeps its filter, query, kind and results in state while a room is open; updates change rows by room id."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "The list keeps its filter, query, kind and results in state while a room is open; updates change rows by room id."
+    }
+  },
+  {
+    "id": "024",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
+      "note": "New room opens the people picker at once from the contacts in memory; it sits at the top right with the other bar buttons, out of thumb reach."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/NewGroup/GroupPeopleStep.swift",
+      "note": "New room opens the people picker at once from the contacts in memory; it sits at the top right with the other bar buttons, out of thumb reach."
+    }
+  },
+  {
     "id": "025",
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-02-list.png",
@@ -325,16 +377,120 @@
     }
   },
   {
+    "id": "041",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationHeader.swift",
+      "note": "Back, faces, name and one status line under it that always holds text, so the header keeps its height; it stays above the list."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationHeader.swift",
+      "note": "Back, faces, name and one status line under it that always holds text, so the header keeps its height; it stays above the list."
+    }
+  },
+  {
+    "id": "042",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationView.swift",
+      "note": "The name and its status line are one target that opens the room details, beside the faces that already did; VoiceOver gets a Show details action."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/ConversationView.swift",
+      "note": "The name and its status line are one target that opens the room details, beside the faces that already did; VoiceOver gets a Show details action."
+    }
+  },
+  {
+    "id": "043",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomDetails/RoomDetailsView.swift",
+      "note": "Online shows in the room details from Activity.presence only, expired by the core; the header names typing, recording and work, never online."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomDetails/RoomDetailsView.swift",
+      "note": "Online shows in the room details from Activity.presence only, expired by the core; the header names typing, recording and work, never online."
+    }
+  },
+  {
     "id": "044",
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/wRound/light-normal/01-typing.png",
     "note": "Bob typing with bucca typing shows \"Bob Martin is typing…\" under the title on the iPhone and the Mac, and goes away by itself."
   },
   {
+    "id": "045",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/ConversationModel.swift",
+      "note": "The composer calls setRecording(true) while the microphone records and false when it stops, is sent or thrown away; the line reads \"Bob is recording a voice message…\" apart from typing (unit tested). Not seen live: bucca shows no activity."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/ConversationModel.swift",
+      "note": "The composer calls setRecording(true) while the microphone records and false when it stops, is sent or thrown away; the line reads \"Bob is recording a voice message…\" apart from typing (unit tested). Not seen live: bucca shows no activity."
+    }
+  },
+  {
+    "id": "046",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "Own messages on the trailing side, the others on the leading side, for every kind; SwiftUI mirrors them in right to left languages."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "Own messages on the trailing side, the others on the leading side, for every kind; SwiftUI mirrors them in right to left languages."
+    }
+  },
+  {
+    "id": "047",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/01-stranger-and-large-emoji.png",
+      "note": "Bubbles hug their content and grow to 80 % of the conversation at most (BubbleWidth, unit tested)."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "048",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "The tail, a smaller corner at the top on the sender side, marks the first message of a run only."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Bubbles.swift",
+      "note": "The tail, a smaller corner at the top on the sender side, marks the first message of a run only."
+    }
+  },
+  {
     "id": "049",
     "status": "done",
     "proof": "MacTests/MessagesTests/testRunsBreakAtTheUnreadSeparator",
     "note": "Runs by person, broken by day and by the unread separator."
+  },
+  {
+    "id": "050",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/01-stranger-and-large-emoji.png",
+      "note": "Author names take a colour from the device id among the tints made for each theme (Palette.authorInk, unit tested)."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+    }
   },
   {
     "id": "051",
@@ -1818,6 +1974,71 @@
     }
   },
   {
+    "id": "181",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
+      "note": "The composer uses the system emoji keyboard, which takes the keyboard place and keeps focus and text; the app picker serves reactions only."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/Reactions/ReactionSheets.swift",
+      "note": "The composer uses the system emoji keyboard, which takes the keyboard place and keeps focus and text; the app picker serves reactions only."
+    }
+  },
+  {
+    "id": "182",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/RecentEmoji.swift",
+      "note": "Recent first in the reaction picker, ranked by uses that halve every week, the glyph kept with its skin tone (unit tested)."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Reactions/RecentEmoji.swift",
+      "note": "Recent first in the reaction picker, ranked by uses that halve every week, the glyph kept with its skin tone (unit tested)."
+    }
+  },
+  {
+    "id": "183",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Composer.swift",
+      "note": "The system text fields count and delete graphemes as one; the app never cuts text by itself."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/Composer.swift",
+      "note": "The system text fields count and delete graphemes as one; the app never cuts text by itself."
+    }
+  },
+  {
+    "id": "184",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/01-stranger-and-large-emoji.png",
+      "note": "A message whose largeEmoji is 1 to 3 shows at 48, 40 or 34 points without a bubble; with a quote or an attachment it keeps its bubble (unit tested)."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
+    "id": "191",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/03-contact-card.png",
+      "note": "Contact in the attachment menu picks a contact and sends it with queueContact; the card shows name and kind, Add (addSharedContact) while not a contact, and Message. Bob received the card."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
     "id": "194",
     "ios": {
       "status": "done",
@@ -2130,6 +2351,19 @@
     }
   },
   {
+    "id": "220",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "Rows keyed by message id; each room event still reads the rooms again, without batching."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "Rows keyed by message id; each room event still reads the rooms again, without batching."
+    }
+  },
+  {
     "id": "261",
     "ios": {
       "status": "done",
@@ -2351,6 +2585,19 @@
     }
   },
   {
+    "id": "279",
+    "ios": {
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/light-normal/02-added.png",
+      "note": "RoomInfo.stranger shows \"Not in your contacts\" at the top of the direct chat with Add and Block; Block asks, with Report and block; the banner went once Bob was added."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "",
+      "note": "Same views on the Mac; run live on the iPhone only, the Mac was too loaded for UI runs. Built on the Mac from the same views; not run live there."
+    }
+  },
+  {
     "id": "280",
     "ios": {
       "status": "done",
@@ -2368,6 +2615,71 @@
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-13-offline-list.png",
     "note": "Opens on saved state with the relay away and shows Connecting; the Mac shows it in the window subtitle."
+  },
+  {
+    "id": "283",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "The core keeps the outbox, stable ids and atomic saves; the app hands it every send."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "The core keeps the outbox, stable ids and atomic saves; the app hands it every send."
+    }
+  },
+  {
+    "id": "284",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Stable message ids come from the core; the app keys by them."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Stable message ids come from the core; the app keys by them."
+    }
+  },
+  {
+    "id": "285",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/RoomRow.swift",
+      "note": "Unread counts, mentions and marks are read from RoomInfo; the app keeps no counter of its own."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomRow.swift",
+      "note": "Unread counts, mentions and marks are read from RoomInfo; the app keeps no counter of its own."
+    }
+  },
+  {
+    "id": "286",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Media/MessageAttachments.swift",
+      "note": "Lists key by message, room, attachment and member ids; faces, poll options and album rows no longer key by position."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Media/MessageAttachments.swift",
+      "note": "Lists key by message, room, attachment and member ids; faces, poll options and album rows no longer key by position."
+    }
+  },
+  {
+    "id": "287",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Saving is the core work, atomic on its side."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Saving is the core work, atomic on its side."
+    }
   },
   {
     "id": "288",
@@ -2388,10 +2700,75 @@
     "note": "Anchoring through defaultScrollAnchor for size changes on iOS 18 and macOS 15; iOS 17 and macOS 14 keep the offset only."
   },
   {
+    "id": "291",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/Media/MediaCache.swift",
+      "note": "Decoded images in an NSCache of 300 entries and 64 MB counted in bytes; the bytes stay in the media store."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/Media/MediaCache.swift",
+      "note": "Decoded images in an NSCache of 300 entries and 64 MB counted in bytes; the bytes stay in the media store."
+    }
+  },
+  {
+    "id": "292",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Decoding runs detached; searches run in tasks cancelled when the query changes, and a cancelled search no longer writes its results."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Decoding runs detached; searches run in tasks cancelled when the query changes, and a cancelled search no longer writes its results."
+    }
+  },
+  {
+    "id": "293",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Not measured this wave."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Core/Session.swift",
+      "note": "Not measured this wave."
+    }
+  },
+  {
+    "id": "294",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Theme/Metrics.swift",
+      "note": "Dynamic Type everywhere; Reduce Motion now turns every Motion animation off; labels on ticks, reactions, quotes and cards, and an Actions action on messages. A message is not yet read as one element with author, time and reactions."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Theme/Metrics.swift",
+      "note": "Dynamic Type everywhere; Reduce Motion now turns every Motion animation off; labels on ticks, reactions, quotes and cards, and an Actions action on messages. A message is not yet read as one element with author, time and reactions."
+    }
+  },
+  {
     "id": "295",
     "status": "done",
     "proof": "buccanet-apple/.tmp/screens/ios-09-dark-xl-fr-older.png",
     "note": "Localizable.xcstrings and InfoPlist.xcstrings in English and French, plurals included."
+  },
+  {
+    "id": "296",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Mac and iPad show the list and the conversation side by side; drafts live in the core and voice in a shared player, so resizing keeps both."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Mac and iPad show the list and the conversation side by side; drafts live in the core and voice in a shared player, so resizing keeps both."
+    }
   },
   {
     "id": "298",
@@ -2404,6 +2781,32 @@
       "status": "done",
       "proof": "Shared/Views/Conversation/Bubbles.swift",
       "note": "unsupported messages show their fallback text and \"Update Buccanet to see this message\"."
+    }
+  },
+  {
+    "id": "299",
+    "ios": {
+      "status": "partial",
+      "proof": "UITests/LookWave2UITests.swift",
+      "note": "Offline send and reaction verified earlier (wave 2 offline run); kill mid send and rotation not run this wave."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "UITests/LookWave2UITests.swift",
+      "note": "Offline send and reaction verified earlier (wave 2 offline run); kill mid send and rotation not run this wave."
+    }
+  },
+  {
+    "id": "300",
+    "ios": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Noted: New room, New group, No chats yet and Pick a room still mix room and chat."
+    },
+    "mac": {
+      "status": "partial",
+      "proof": "Shared/Views/RoomListView.swift",
+      "note": "Noted: New room, New group, No chats yet and Pick a room still mix room and chat."
     }
   }
 ]
