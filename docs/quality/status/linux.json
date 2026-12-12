@@ -157,9 +157,9 @@
  },
  {
   "id": "031",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w3-room-menu.png",
-  "note": "Mark as unread and as read in the room's menu; the dot was not screenshotted."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-marked-unread.png",
+  "note": "Mark as unread in the room's menu puts the dot on the row."
  },
  {
   "id": "032",
@@ -217,9 +217,9 @@
  },
  {
   "id": "044",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/w1/ada-tail2.log",
-  "note": "set_typing is sent while the person writes (the other member's CLI logged typing) and others typing replace the header subtitle; I could not make another member type from the CLI, so the shown side is untested live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-typing.png",
+  "note": "bucca typing for 8 seconds showed Ada is typing… in the header."
  },
  {
   "id": "049",
@@ -517,9 +517,9 @@
  },
  {
   "id": "099",
-  "status": "partial",
-  "proof": "",
-  "note": "A quote of a deleted message says it was deleted and an unavailable one does not jump; not seen live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-quote-deleted.png",
+  "note": "When a quoted message is deleted for everyone, the replies quoting it are read again and their quote says This message was deleted at once."
  },
  {
   "id": "100",
@@ -733,9 +733,9 @@
  },
  {
   "id": "135",
-  "status": "partial",
-  "proof": "",
-  "note": "Forwarding keeps captions through the SDK; not tested with media."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-forwarded-photo.png",
+  "note": "A photo forwarded to another room arrived with its picture, marked Forwarded. When message_actions says forward_needs_download, Forward explains that the attachment must be opened once first; the core fetched every attachment on the bench at once, so that path was not reached live."
  },
  {
   "id": "136",
@@ -793,9 +793,9 @@
  },
  {
   "id": "145",
-  "status": "partial",
-  "proof": "",
-  "note": "Sliding left cancels; not tested live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-slide-cancel.png",
+  "note": "Holding the microphone recorded (g10-holding); sliding left before letting go cancelled it and nothing was sent."
  },
  {
   "id": "146",
@@ -853,9 +853,9 @@
  },
  {
   "id": "155",
-  "status": "partial",
-  "proof": "",
-  "note": "Click or drag on the waveform seeks; not screenshotted."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-voice-seek.png",
+  "note": "A click on the waveform of a playing voice message moved its progress there."
  },
  {
   "id": "156",
@@ -865,9 +865,9 @@
  },
  {
   "id": "157",
-  "status": "partial",
-  "proof": "",
-  "note": "The next voice message of the room plays when one ends; not tested live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-voice-next.png",
+  "note": "When a voice message ended, the next one of the room played on its own (g10-voice-first)."
  },
  {
   "id": "158",
@@ -1033,9 +1033,9 @@
  },
  {
   "id": "198",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w5-poll-closed-b.png",
-  "note": "The author closes a poll; polls cannot be edited."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-poll-closed-at-deadline.png",
+  "note": "The poll form takes a deadline (queue_poll_closing); the card says Closes in 3 minutes and a timer reads the poll again at the deadline, when the core gives it closed, with its answers kept (g10-poll-closes-in). Edit on the author's poll changes the question through edit_poll; members see it marked Edited with their votes kept (g10-poll-edited)."
  },
  {
   "id": "199",
@@ -1087,9 +1087,9 @@
  },
  {
   "id": "207",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w5-details.png",
-  "note": "Make admin, Remove as admin and Remove from room for admins; not exercised live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g10-removed-member.png",
+  "note": "From a member's sheet an admin used Remove as admin (g10-remove-admin), Make admin (g10-make-admin) and Remove from room after a confirmation; the member's list emptied (g10-removed-grace). A device just made admin is told Your admin role is being set up. Try again in a moment, inside the details, and the rows go back (g10-admin-pending)."
  },
  {
   "id": "208",
@@ -1130,8 +1130,8 @@
  {
   "id": "214",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/w3-notify-sub.png",
-  "note": "The Mentions only level."
+  "proof": "buccanet-linux/.tmp/screens/g10-room-default.png",
+  "note": "A room without its own level shows Default (Mentions only) after Groups was set to Mentions only; a level of its own then offers Use default (g10-room-use-default), which goes back to the default (g10-room-back-to-default). The room menu offers the same default entry."
  },
  {
   "id": "215",
@@ -1172,8 +1172,8 @@
  {
   "id": "264",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/w5-search-links.png",
-  "note": "Chips for photos and videos, links, files, voice and polls keep the query; an explicit Nothing found."
+  "proof": "buccanet-linux/.tmp/screens/g10-search-kind-empty.png",
+  "note": "A click in the search field shows the kind chips; a chip with no query lists everything of its kind through search_kind, and typing narrows within the kind while the chip stays (g10-search-kind-query)."
  },
  {
   "id": "265",
@@ -1220,8 +1220,8 @@
  {
   "id": "272",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/w3-notify-sub.png",
-  "note": "Every message, Mentions only, at most every 10 minutes or hour, Off."
+  "proof": "buccanet-linux/.tmp/screens/g10-prefs-notifications.png",
+  "note": "Preferences has Notifications: a level for direct chats and one for groups, and a Reactions switch (set_notification_defaults). Turned off, a reaction stayed silent (g10-reaction-silent); on, it notified (g10-reaction-notified)."
  },
  {
   "id": "273",

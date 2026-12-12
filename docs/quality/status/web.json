@@ -218,8 +218,8 @@
  {
   "id": "044",
   "status": "done",
-  "proof": "buccanet-web/.tmp/screens/typing-dark.png",
-  "note": "Typing and agent steps show in a strip the list always keeps free, so no message moves; scrollTop unchanged when typing starts."
+  "proof": "buccanet-web/.tmp/w2/shots/r5-typing.png",
+  "note": "Typing and agent steps show in a strip the list keeps free; seen live with bucca typing."
  },
  {
   "id": "049",
@@ -734,8 +734,8 @@
  {
   "id": "135",
   "status": "done",
-  "proof": "",
-  "note": "forward_message keeps the text, so captions travel with their media."
+  "proof": "buccanet-web/.tmp/w2/shots/r5-forwarded-photo.png",
+  "note": "Forwarding sends a photo's bytes with its caption, marked Forwarded; while the device does not hold a message's attachments, Forward says to open them first."
  },
  {
   "id": "136",
@@ -1034,8 +1034,8 @@
  {
   "id": "198",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
-  "note": "The author closes the poll; it shows closed at every member."
+  "proof": "buccanet-web/.tmp/w2/round5.mjs",
+  "note": "The author closes a poll or sets a deadline with the app's own date and time pickers; the bubble says when it closes and turns closed at the deadline. The author changes the question within 15 minutes, the votes kept and the poll marked edited."
  },
  {
   "id": "199",
@@ -1129,9 +1129,9 @@
  },
  {
   "id": "214",
-  "status": "partial",
-  "proof": "",
-  "note": "Mentions only notifies for mentions, @all and replies; no other priority between groups."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/round5.mjs",
+  "note": "Groups and direct chats have their own default level, mentions only included, and rooms with their own level keep it."
  },
  {
   "id": "215",
@@ -1172,8 +1172,8 @@
  {
   "id": "264",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/shots/gaps-search-kind.png",
-  "note": "Chips narrow search results to photos and videos, files, links, voice or polls and keep the query."
+  "proof": "buccanet-web/.tmp/w2/shots/r5-search-kind.png",
+  "note": "Chips search by kind through searchKind: with no words a kind lists every message of it, the words stay when the kind changes, and an empty result says which kind found nothing."
  },
  {
   "id": "265",
@@ -1220,8 +1220,8 @@
  {
   "id": "272",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/wave3.mjs",
-  "note": "Every message, every 10 minutes, every hour, mentions and replies only, or off, per room."
+  "proof": "buccanet-web/.tmp/w2/shots/r5-notification-defaults.png",
+  "note": "Settings sets one level for direct chats and one for groups, and whether reactions notify; a room shows Default (…) until the person picks its own level, and Default gives it back."
  },
  {
   "id": "273",

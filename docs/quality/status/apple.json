@@ -327,8 +327,8 @@
   {
     "id": "044",
     "status": "done",
-    "proof": "buccanet-apple/.tmp/screens/ios-04-sent.png",
-    "note": "setTyping on each draft change (seen by bucca as typing); others typing shows in the line under the title, so messages never move."
+    "proof": "buccanet-apple/.tmp/screens/wRound/light-normal/01-typing.png",
+    "note": "Bob typing with bucca typing shows \"Bob Martin is typing…\" under the title on the iPhone and the Mac, and goes away by itself."
   },
   {
     "id": "049",
@@ -365,9 +365,9 @@
       "note": "system messages render as centred quiet lines, localised, no bubble or actions."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "system messages render as centred quiet lines, localised, no bubble or actions. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
     }
   },
   {
@@ -1222,14 +1222,14 @@
   {
     "id": "135",
     "ios": {
-      "status": "done",
-      "proof": "Shared/Core/Session+Changes.swift",
-      "note": "forward_message passes the caption and attachments together."
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/MessageSheets.swift",
+      "note": "Forwarding sends attachments with their caption, as the sheet says; forwardNeedsDownload makes Forward explain that the attachments must be opened first. Not run live: the Mac file menu test could not run while the Mac was overloaded."
     },
     "mac": {
-      "status": "done",
-      "proof": "Shared/Core/Session+Changes.swift",
-      "note": "forward_message passes the caption and attachments together."
+      "status": "partial",
+      "proof": "Shared/Views/Conversation/MessageSheets.swift",
+      "note": "Forwarding sends attachments with their caption, as the sheet says; forwardNeedsDownload makes Forward explain that the attachments must be opened first. Not run live: the Mac file menu test could not run while the Mac was overloaded."
     }
   },
   {
@@ -1825,9 +1825,9 @@
       "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/03-poll-composer.png",
+      "note": "Question and 2 to 12 options added and removed in place; Send waits for a valid poll."
     }
   },
   {
@@ -1873,13 +1873,13 @@
     "id": "198",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/Gatherings/PollCard.swift",
-      "note": "The author closes a poll; closed polls keep their results with options disabled. The protocol has no deadline or question edit."
+      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/04b-poll-edited.png",
+      "note": "Close at a set time picks a deadline (queuePollClosing); the poll says \"Closes in 1 day\" and turns closed at closesAtMs, with the controls off and results kept (PollTiming, PollClock, unit tested); Edit on a poll opens a question sheet (editPoll) within the window, shown as Edited with the votes kept."
     },
     "mac": {
-      "status": "done",
+      "status": "partial",
       "proof": "Shared/Views/Gatherings/PollCard.swift",
-      "note": "The author closes a poll; closed polls keep their results with options disabled. The protocol has no deadline or question edit."
+      "note": "Same views; the Mac run reached the composer and could not finish while the Mac was overloaded."
     }
   },
   {
@@ -1942,9 +1942,9 @@
       "note": "Faces, name and a line under it; the timer shows when messages disappear."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Faces, name and a line under it; the timer shows when messages disappear. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Faces, name and a line under it; the timer shows when messages disappear."
     }
   },
   {
@@ -1981,9 +1981,9 @@
       "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
+      "note": "Room details: photo, title, description, members, media links and files, starred, notifications, admin settings, Leave."
     }
   },
   {
@@ -2007,9 +2007,9 @@
       "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Title, photo (square under 64 KB), description and settings through the core, each with a system line."
     }
   },
   {
@@ -2059,9 +2059,9 @@
       "note": "History for new members is an explicit admin setting."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "History for new members is an explicit admin setting. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/01-details.png",
+      "note": "History for new members is an explicit admin setting."
     }
   },
   {
@@ -2080,14 +2080,14 @@
   {
     "id": "214",
     "ios": {
-      "status": "done",
+      "status": "partial",
       "proof": "Shared/Views/RoomNotificationsSection.swift",
-      "note": "A Mentions and replies only level; the core decides with notifies."
+      "note": "Mentions and replies only per room or as the default of a kind; room details show \"Default (…)\" when notificationsChosen is false and \"Use default\" otherwise. Built and unit tested, not yet run live."
     },
     "mac": {
-      "status": "done",
+      "status": "partial",
       "proof": "Shared/Views/RoomNotificationsSection.swift",
-      "note": "A Mentions and replies only level; the core decides with notifies."
+      "note": "Mentions and replies only per room or as the default of a kind; room details show \"Default (…)\" when notificationsChosen is false and \"Use default\" otherwise. Built and unit tested, not yet run live."
     }
   },
   {
@@ -2172,13 +2172,13 @@
     "id": "264",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/core/light-normal/06-shared-links.png",
-      "note": "Media, Files, Voice, Links and Polls from sharedInRoom in the room details, with a search inside the kind; the global search keeps rooms, contacts and messages."
+      "proof": "buccanet-apple/.tmp/screens/wRound/light-normal/03-search-links.png",
+      "note": "Search scopes All, Media, Files, Voice, Links, Polls through searchKind; the query stays, and a kind with an empty field lists everything of it; each kind has its empty state."
     },
     "mac": {
-      "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/wMacGaps/mac-light/06-shared-links.png",
-      "note": "Media, Files, Voice, Links and Polls tabs with a search in the kind, run on the Mac."
+      "status": "partial",
+      "proof": "Shared/Views/RoomList/SearchResultsView.swift",
+      "note": "Same views; not run on the Mac."
     }
   },
   {
@@ -2276,13 +2276,13 @@
     "id": "272",
     "ios": {
       "status": "partial",
-      "proof": "",
-      "note": "Five levels per room; no per-category settings."
+      "proof": "Shared/Views/People/NotificationSettingsView.swift",
+      "note": "Profile, Notifications: Direct chats and Groups levels and a Reactions switch (setNotificationDefaults), and what the system allows read from UNUserNotificationCenter with a way to its settings. Built and unit tested; the live run stopped at this screen."
     },
     "mac": {
       "status": "partial",
-      "proof": "buccanet-apple/.tmp/screens/wave3/m02-notifications-menu.png",
-      "note": ""
+      "proof": "Shared/Views/People/NotificationSettingsView.swift",
+      "note": "Profile, Notifications: Direct chats and Groups levels and a Reactions switch (setNotificationDefaults), and what the system allows read from UNUserNotificationCenter with a way to its settings. Built and unit tested; the live run stopped at this screen."
     }
   },
   {
@@ -2319,9 +2319,9 @@
       "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
+      "note": "Off, 24 hours, 7 days, 90 days; a timer in the header and on messages; MessagesRemoved drops rows in place."
     }
   },
   {

@@ -1034,8 +1034,8 @@
  {
   "id": "198",
   "status": "done",
-  "proof": ".tmp/screens/w5-poll-closed.png",
-  "note": "The author closed the poll; it reads closed and takes no more votes."
+  "proof": ".tmp/screens/h3-poll-closed-by-deadline.png",
+  "note": "A poll can close by itself in 1 hour, 1 day or 1 week through queue_poll_closing; the bubble said Closes in 1 hour, counted down, and read This poll is closed once the deadline passed. Its author edited the question within the window through edit_poll; Bob saw Who takes Saturday? with the options kept, marked Edited."
  },
  {
   "id": "199",
