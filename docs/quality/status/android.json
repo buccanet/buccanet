@@ -120,6 +120,30 @@
   "note": ""
  },
  {
+  "id": "021",
+  "status": "done",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "A navigation bar holds Chats, Contacts and Devices, each with its icon and a filled indicator on the active one; Archived sits atop the chats and Profile at the top right."
+ },
+ {
+  "id": "022",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/../../../../AndroidManifest.xml",
+  "note": "Material components, system back on every screen through BackHandler, predictive back turned on in the manifest, the system photo and document pickers."
+ },
+ {
+  "id": "023",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt",
+  "note": "The room list keeps its scroll, filter, search and kind across screens and rooms in RoomListPosition, and a room moving to the top keeps the reader's place; tabs and the open screen survive rotation."
+ },
+ {
+  "id": "024",
+  "status": "done",
+  "proof": ".tmp/screens/g1-people.png",
+  "note": "New room is the one large button at the bottom right, reached with the thumb, and opens the people step at once with the contacts the app already holds."
+ },
+ {
   "id": "025",
   "status": "done",
   "proof": ".tmp/screens/03-room-list-unread.png",
@@ -216,16 +240,64 @@
   "note": ""
  },
  {
+  "id": "041",
+  "status": "done",
+  "proof": ".tmp/screens/h9-typing.png",
+  "note": "Back, faces, name and one status line whose height stays the same for members, typing, recording or online; the header does not scroll with the messages."
+ },
+ {
+  "id": "042",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationHeader.kt",
+  "note": "The whole name and faces area opens the room's details; not yet tapped on the emulator after the change."
+ },
+ {
+  "id": "043",
+  "status": "done",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "online under the name of a direct chat only from the presence the other person shares, read from Activity, which the core expires."
+ },
+ {
   "id": "044",
   "status": "done",
   "proof": ".tmp/screens/h9-typing.png",
   "note": "bucca typing -p bob showed Bob Martin is typing… under the room name for its 12 seconds, then the name line came back; the messages did not move."
  },
  {
+  "id": "045",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/voice/VoiceComposer.kt",
+  "note": "set_recording follows a held or locked recording and stops when the room closes; X is recording a voice message… shows apart from typing from Activity.recording. Not seen: no CLI can record to show the receiving side."
+ },
+ {
+  "id": "046",
+  "status": "partial",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "Own messages on the end side, others on the start side, texts, media, files, voice and forwarded alike; Compose start and end mirror for right to left, not tried on the emulator."
+ },
+ {
+  "id": "047",
+  "status": "done",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "Bubbles hug their content with a 78 % cap of the conversation width; short emoji and texts stay narrow."
+ },
+ {
+  "id": "048",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/Bubbles.kt",
+  "note": "One tail per run of an author, at the bubble's corner in its colour; the other bubbles of the run keep round corners."
+ },
+ {
   "id": "049",
   "status": "done",
   "proof": ".tmp/screens/04-open-first-unread.png",
   "note": ""
+ },
+ {
+  "id": "050",
+  "status": "done",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "In groups the author's name takes the ink of the tint picked from its device id, the same as its face, stable as members come and go; ContrastTest checks every preset's inks on the background."
  },
  {
   "id": "051",
@@ -1008,6 +1080,36 @@
   "note": "A document from the system picker went as a file row with its icon, name and size; a tap opens it in the app for its type."
  },
  {
+  "id": "181",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/EmojiPicker.kt",
+  "note": "Emoji come from the keyboard's own emoji panel, which takes the keyboard's place with the composer keeping focus and text; reactions use the app's picker sheet. Not filmed on the emulator."
+ },
+ {
+  "id": "182",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/RecentEmoji.kt",
+  "note": "The reaction picker opens with Recent: emoji ranked by count over days since last use (RecentEmojiTest), kept whole with their skin tone. Not yet opened on the emulator."
+ },
+ {
+  "id": "183",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt",
+  "note": "The composer is Compose's text field, which moves and deletes by grapheme, flags, families and skin tones included. Not typed on the emulator, whose adb input cannot enter emoji."
+ },
+ {
+  "id": "184",
+  "status": "done",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "From the core's largeEmoji: one emoji at display size, two and three a step smaller, Great 🎉 at body size."
+ },
+ {
+  "id": "191",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ContactCard.kt",
+  "note": "Contact in the attach sheet shares a contact with queue_contact; the card shows face, name, Add while not a contact (add_shared_contact) and Message. Not yet seen on the emulator."
+ },
+ {
   "id": "194",
   "status": "done",
   "proof": ".tmp/screens/w5-poll-filled.png",
@@ -1152,6 +1254,12 @@
   "note": "Leave room from the details and the row's menu says first what leaving does; Pia left Board, the room went from the list and Ada saw Pia Android left."
  },
  {
+  "id": "220",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt",
+  "note": "Rows keyed by message id; events fold into the timeline's state, which Compose diffs, so a burst updates the rows it touches."
+ },
+ {
   "id": "261",
   "status": "done",
   "proof": ".tmp/screens/w3-search.png",
@@ -1254,6 +1362,12 @@
   "note": "Report with a reason and an optional block reached the relay, which stored it; Block asks first and says what it does; both apart on the sheet."
  },
  {
+  "id": "279",
+  "status": "partial",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "A direct chat with someone not in the contacts opens with Not in your contacts, Add to contacts and Block, Report offered from Block; Add and Block not yet pressed on the emulator."
+ },
+ {
   "id": "280",
   "status": "done",
   "proof": ".tmp/screens/w5-member.png",
@@ -1264,6 +1378,36 @@
   "status": "done",
   "proof": ".tmp/screens/12-offline-pending.png",
   "note": "History and the room list read from the phone; a failed first sync no longer stops the startup."
+ },
+ {
+  "id": "283",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/Conversations.kt",
+  "note": "The core keeps the outbox persistent; the app shows the queued text from it and sends nothing itself."
+ },
+ {
+  "id": "284",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/devices/DeviceDialogs.kt",
+  "note": "Devices are linked and removed through the core's authenticated calls in Devices; each device runs on its own."
+ },
+ {
+  "id": "285",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/RoomList.kt",
+  "note": "Unread counts, mention badges and previews come from RoomInfo; the app keeps no copy of a shared counter."
+ },
+ {
+  "id": "286",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt",
+  "note": "Rooms, messages, attachments, reactions and contacts are keyed by their ids in every list."
+ },
+ {
+  "id": "287",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/Conversations.kt",
+  "note": "The core writes a message, the room's preview and the outbox together; the app reads them back."
  },
  {
   "id": "288",
@@ -1284,15 +1428,57 @@
   "note": "Rows keyed by message id; new rows below do not move the reader."
  },
  {
+  "id": "291",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/MediaFiles.kt",
+  "note": "Decoded thumbnails and pictures stay in a memory cache sized to an eighth of the app's memory; the bytes stay in the core's media store and nothing asks the relay for what the phone holds."
+ },
+ {
+  "id": "292",
+  "status": "done",
+  "proof": "app/src/main/java/chat/buccanet/android/media/ImagePrep.kt",
+  "note": "Decoding, compression, exports and search run off the main thread; leaving a search or a screen cancels its work with its coroutine."
+ },
+ {
+  "id": "293",
+  "status": "missing",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt",
+  "note": "Not measured yet: the Mac's load (over 200) makes timings on the emulator meaningless; to run when it is quiet."
+ },
+ {
+  "id": "294",
+  "status": "partial",
+  "proof": ".tmp/screens/i1-stranger.png",
+  "note": "Each bubble reads as Ada Lovelace. 🎉. 10:19 PM with ticks and reactions, offers the menu, Reply and reactions as actions; controls carry names and roles. TalkBack itself, large text and removed animations still to walk."
+ },
+ {
   "id": "295",
   "status": "done",
   "proof": ".tmp/screens/21-dark-fr-large-list.png",
   "note": "English and French catalogues for every screen, plurals included."
  },
  {
+  "id": "296",
+  "status": "partial",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt",
+  "note": "From 600 dp the rooms show beside the open room; drafts live in the core and playback in the session, so a resize keeps them. Not yet seen on a wide window."
+ },
+ {
   "id": "298",
   "status": "done",
   "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/BubbleBody.kt",
   "note": "A message with unsupported shows its text and Update Buccanet to see this message."
+ },
+ {
+  "id": "299",
+  "status": "missing",
+  "proof": "app/src/main/java/chat/buccanet/android/Conversations.kt",
+  "note": "Network cut, kill mid send and rotation mid action still to run on the emulator; the outbox and drafts live in the core, which is what these runs check."
+ },
+ {
+  "id": "300",
+  "status": "missing",
+  "proof": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt",
+  "note": "The coherence walk of every screen is still to do."
  }
 ]
