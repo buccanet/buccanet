@@ -271,7 +271,7 @@ fn reaction_notice(room: &RoomState, target: &ChatMessage, sender: &Sender, chan
         message_id: target.id.clone(),
         emoji: reaction.emoji.clone(),
         name: member.name.clone(),
-        excerpt: buccanet_protocol::mutation::excerpt(&target.text),
+        excerpt: target.excerpt(),
     })
 }
 

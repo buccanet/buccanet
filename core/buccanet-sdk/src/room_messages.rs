@@ -54,7 +54,7 @@ impl RoomState {
             .map(|message| Quote {
                 id: message.id.clone(),
                 author_name: message.author_name.clone(),
-                excerpt: buccanet_protocol::mutation::excerpt(&message.text),
+                excerpt: message.excerpt(),
                 available: true,
                 deleted: false,
             })

@@ -196,7 +196,7 @@ impl RoomState {
             Some(held) => Quote {
                 id: quote.id,
                 author_name: held.author_name.clone(),
-                excerpt: buccanet_protocol::mutation::excerpt(&held.text),
+                excerpt: held.excerpt(),
                 available: !self.marks.hidden.contains(&held.id),
                 deleted: held.deleted,
             },

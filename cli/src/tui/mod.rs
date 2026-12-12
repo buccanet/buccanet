@@ -1,6 +1,7 @@
 //! `bucca` with no arguments: the developer's own chat client in the terminal.
 
 mod app;
+mod background;
 mod commands;
 mod contacts;
 mod devices;
@@ -24,6 +25,8 @@ use crate::commands::{CommandResult, setup};
 use crate::host::{Events, open_client};
 use crate::profile::{self, Profile};
 use app::App;
+
+type Updates = tokio::sync::mpsc::UnboundedReceiver<background::Update>;
 
 /// Takes the mouse (for the wheel and selection), pastes as one piece, and, where the terminal
 /// can tell them apart, Shift+Enter from Enter.
@@ -57,7 +60,7 @@ async fn redraw_at(at: Option<std::time::Instant>) {
 /// what the device stored: the follower catches up with the relay once it answers, so a relay
 /// out of reach shows as `connecting`. The returned profile holds the lock: keep it for as long
 /// as the UI runs.
-async fn open_app(profile_name: &str, relay: &str) -> Result<(Profile, App, Events), Box<dyn std::error::Error>> {
+async fn open_app(profile_name: &str, relay: &str) -> Result<(Profile, App, Events, Updates), Box<dyn std::error::Error>> {
     if !profile::exists(profile_name) {
         setup::onboard(profile_name, relay).await?;
     }
@@ -66,12 +69,13 @@ async fn open_app(profile_name: &str, relay: &str) -> Result<(Profile, App, Even
     crate::mcp::control::serve_profile(&profile, &client)?;
     let follower = client.clone();
     tokio::spawn(async move { follower.run().await });
-    let app = App::new(client, profile_name.to_string()).await;
-    Ok((profile, app, events))
+    let (background, updates) = background::Background::start(client.clone());
+    let app = App::new(client, background, profile_name.to_string()).await;
+    Ok((profile, app, events, updates))
 }
 
 pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
-    let (_profile, mut app, mut events) = open_app(profile_name, relay).await?;
+    let (_profile, mut app, mut events, mut updates) = open_app(profile_name, relay).await?;
     let mut terminal = ratatui::try_init().map_err(|error| format!("the terminal UI needs an interactive terminal: {error}"))?;
     capture_input();
     let mut keys = EventStream::new();
@@ -83,7 +87,14 @@ pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
         }
         tokio::select! {
             Some(Ok(event)) = keys.next() => keys::on_terminal(&mut app, event).await,
-            Some(event) = events.recv() => app.on_event(event).await,
+            Some(event) = events.recv() => {
+                app.on_event(event).await;
+                // A burst of events reads the rooms once.
+                while let Ok(event) = events.try_recv() {
+                    app.on_event(event).await;
+                }
+            }
+            Some(update) = updates.recv() => app.on_update(update),
             () = redraw_at(app.status.expires_at()) => {}
             () = redraw_at(app.away_at()) => app.went_idle(),
             Ok(newer) = async { update.as_mut().expect("guarded").await }, if update.is_some() => {
@@ -91,6 +102,7 @@ pub async fn run(profile_name: &str, relay: &str) -> CommandResult {
                 app.newer = newer;
             }
         }
+        app.settle().await;
         if let Some(request) = app.external.take() {
             drop(keys);
             external::run(&mut terminal, &mut app, request).await;

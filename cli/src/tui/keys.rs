@@ -35,7 +35,7 @@ async fn on_key(app: &mut App, key: KeyEvent) {
     if edit(app, key) {
         app.focus = Focus::Input;
         app.picked = 0;
-        app.input_changed().await;
+        app.input_changed();
         return;
     }
     let width = app.input_width.get();

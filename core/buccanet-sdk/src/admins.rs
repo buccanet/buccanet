@@ -27,6 +27,14 @@ pub fn new_admin_key() -> Result<OwnAdminKey, SdkError> {
     Ok(OwnAdminKey { key_private, key, request_private, request_key })
 }
 
+/// An admin request for a room, signed with this device's admin key.
+fn sign_admin(inner: &Inner, room_id: &str, action: &AdminAction) -> Result<Signed, SdkError> {
+    let room = inner.room(room_id)?;
+    let key = room.admin_key.as_ref().ok_or_else(|| SdkError::Invalid("only a room admin can do this".into()))?;
+    let payload = serde_json::to_string(action).map_err(|error| SdkError::State(error.to_string()))?;
+    Signed::new(&key.key_private, &key.key, room_id, room.epoch, payload).map_err(crypto_error)
+}
+
 impl Client {
     /// Signs an admin request for a room with this device's admin key, while the state is held.
     pub(crate) async fn signed_request<R: DeserializeOwned>(
@@ -35,17 +43,15 @@ impl Client {
         room_id: &str,
         action: AdminAction,
     ) -> Result<R, SdkError> {
-        let room = inner.room(room_id)?;
-        let key = room.admin_key.as_ref().ok_or_else(|| SdkError::Invalid("only a room admin can do this".into()))?;
-        let payload = serde_json::to_string(&action).map_err(|error| SdkError::State(error.to_string()))?;
-        let signed = Signed::new(&key.key_private, &key.key, room_id, room.epoch, payload).map_err(crypto_error)?;
+        let signed = sign_admin(inner, room_id, &action)?;
         self.relay.admin(room_id, &signed).await
     }
 
-    /// Signs and sends an admin request that changes nothing this device holds.
+    /// Signs and sends an admin request that changes nothing this device holds. The state is held
+    /// only to sign: the relay's answer comes while the device goes on.
     pub(crate) async fn admin_request<R: DeserializeOwned>(&self, room_id: &str, action: AdminAction) -> Result<R, SdkError> {
-        let inner = self.inner.lock().await;
-        self.signed_request(&inner, room_id, action).await
+        let signed = sign_admin(&*self.inner.lock().await, room_id, &action)?;
+        self.relay.admin(room_id, &signed).await
     }
 
     /// Gives this device admin keys for a room it now administers and announces them, so the

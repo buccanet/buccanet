@@ -45,24 +45,21 @@ impl App {
     }
 
     /// Marks the open room read up to its newest message, while the person follows it.
-    pub async fn mark_read_here(&mut self) {
-        let (Some(room), Some(newest)) = (self.room_id(), self.messages.last().map(|message| message.seq)) else { return };
-        if self.scroll_back > 0 || self.room().is_some_and(|room| room.read_seq >= newest) {
+    pub fn mark_read_here(&self) {
+        let newest = self.messages.iter().filter(|message| message.delivery.is_none() || !message.own).map(|message| message.seq).max();
+        let (Some(room), Some(newest)) = (self.room_id(), newest) else { return };
+        if self.scroll_back > 0 || newest == 0 || self.room().is_some_and(|room| room.read_seq >= newest) {
             return;
         }
-        if let Ok(info) = self.client.mark_read(&room, newest).await
-            && let Some(slot) = self.rooms.get_mut(self.selected)
-        {
-            *slot = info;
-        }
+        self.background.mark_read(room, newest);
     }
 
     /// Tells the open room whether a message is being typed; commands do not count.
-    pub async fn input_changed(&mut self) {
+    pub fn input_changed(&self) {
         let Some(room) = self.room_id() else { return };
         let draft = self.input.text();
         let typing = !draft.trim().is_empty() && !draft.starts_with('/');
-        let _ = self.client.set_typing(&room, typing).await;
+        self.background.typing(room, typing);
     }
 
     /// A key from the person: back from away.

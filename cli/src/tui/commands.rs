@@ -18,14 +18,15 @@ pub async fn accept(app: &mut App) {
 }
 
 pub async fn submit(app: &mut App) {
-    let line = app.input.take();
-    let line = line.trim();
+    let written = app.input.take();
+    let line = written.trim();
     if line.is_empty() {
         return;
     }
+    // A message goes as written, its spaces and blank lines kept; a command reads trimmed.
     let (command, rest) = match line.strip_prefix('/') {
         Some(command) => command.split_once(' ').map_or((command, ""), |(command, rest)| (command, rest.trim())),
-        None => return send(app, line).await,
+        None => return send(app, &written).await,
     };
     let outcome = match command {
         "help" => Ok(HELP.to_string()),
@@ -67,8 +68,9 @@ async fn send(app: &mut App, text: &str) {
         app.status.notice("No room yet: /new <title> or /join <link>.");
         return;
     };
-    let _ = app.client.set_typing(&room, false).await;
-    match app.client.send_text(&room, text).await {
+    app.background.typing(room.clone(), false);
+    // The outbox shows the text at once and sends it beside the UI, retrying while offline.
+    match app.client.queue_text(&room, text).await {
         Ok(_) => app.load_messages().await,
         Err(error) => app.status.error(format!("not sent: {error}")),
     }

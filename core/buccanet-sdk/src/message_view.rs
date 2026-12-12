@@ -164,3 +164,15 @@ pub enum Delivery {
     /// Every other member read it.
     Read,
 }
+
+impl ChatMessage {
+    /// What a quote, a notification or a reaction notice shows of this message: its text, or
+    /// what it holds when it has none, such as a photo or a voice message and its length.
+    pub fn excerpt(&self) -> String {
+        if !self.text.trim().is_empty() {
+            return buccanet_protocol::mutation::excerpt(&self.text);
+        }
+        let held = self.attachments.first().map(crate::history::attachment_line);
+        buccanet_protocol::mutation::excerpt(&held.unwrap_or_default())
+    }
+}

@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use buccanet_sdk::{Activity, ChatMessage, Client, ClientEvent, PendingJoin, RoomInfo};
 use ratatui::buffer::Buffer;
 
+use super::background::{Background, Update};
 use super::editor::Editor;
 use super::external::External;
 use super::menu::{self, MenuItem, RoomContext};
@@ -23,6 +24,13 @@ pub enum Focus {
 
 pub struct App {
     pub client: Client,
+    /// The network work that runs beside the UI loop.
+    pub background: Background,
+    /// Events asked to read the rooms again, or who waits to join; done once per loop turn.
+    pub reload_wanted: bool,
+    pub pending_wanted: bool,
+    /// The first answer about who waits to join came in: later ones tell what is new.
+    pub pending_known: bool,
     pub profile: String,
     pub rooms: Vec<RoomInfo>,
     pub selected: usize,
@@ -70,6 +78,8 @@ pub struct App {
     pub selection: Option<Selection>,
 }
 
+/// Messages of the open room kept on screen; older ones stay in `bucca read`.
+const MESSAGES_SHOWN: u32 = 200;
 /// How long a first Ctrl+C waits for the second one.
 const QUIT_WINDOW: Duration = Duration::from_secs(2);
 /// How long `/leave` or `/remove` waits to be run a second time.
@@ -80,9 +90,13 @@ fn local_agents() -> HashMap<String, String> {
 }
 
 impl App {
-    pub async fn new(client: Client, profile: String) -> Self {
+    pub async fn new(client: Client, background: Background, profile: String) -> Self {
         let mut app = Self {
             client,
+            background,
+            reload_wanted: false,
+            pending_wanted: false,
+            pending_known: false,
             profile,
             rooms: Vec::new(),
             selected: 0,
@@ -114,7 +128,7 @@ impl App {
             selection: None,
         };
         app.reload().await;
-        app.refresh_pending().await;
+        app.request_pending();
         app
     }
 
@@ -122,20 +136,60 @@ impl App {
         self.rooms.get(self.selected)
     }
 
-    /// Re-reads who waits to join from the relay. Only the relay knows that a request was decided
-    /// elsewhere: by another admin, by the automatic approval of an open room, or by `bucca approve`.
+    /// The rooms this device administers, where someone may wait to join.
+    fn admin_rooms(&self) -> Vec<String> {
+        self.rooms.iter().filter(|room| room.admin).map(|room| room.room_id.clone()).collect()
+    }
+
+    /// Asks the relay who waits to join, beside the UI loop. Only the relay knows that a request
+    /// was decided elsewhere: by another admin, by the automatic approval of an open room, or by
+    /// `bucca approve`.
+    pub fn request_pending(&self) {
+        self.background.pending(self.admin_rooms());
+    }
+
+    /// Asks the relay who waits to join and waits for the answer, for the commands that act on it.
     pub async fn refresh_pending(&mut self) {
-        let mut pending = Vec::new();
-        for room in self.rooms.iter().filter(|room| room.admin) {
-            match self.client.pending_requests(&room.room_id).await {
-                Ok(requests) => pending.extend(requests),
-                Err(error) => {
-                    self.status.notice(format!("Could not read who waits to join: {}", text::line(&error.to_string())));
-                    return;
+        let asked = self.admin_rooms();
+        let answers = futures::future::join_all(asked.iter().map(|room| self.client.pending_requests(room))).await;
+        let pending = answers.into_iter().collect::<Result<Vec<Vec<PendingJoin>>, _>>();
+        self.on_update(Update::Pending(pending.map(|lists| lists.into_iter().flatten().collect()).map_err(|error| error.to_string())));
+    }
+
+    /// Takes what the network work brought back.
+    pub fn on_update(&mut self, update: Update) {
+        match update {
+            Update::Pending(Ok(pending)) => {
+                if self.pending_known {
+                    self.tell_new_requests(&pending);
+                }
+                (self.pending, self.pending_known) = (pending, true);
+            }
+            Update::Pending(Err(error)) => self.status.notice(format!("Could not read who waits to join: {}", text::line(&error))),
+            Update::Read(info) => {
+                if let Some(slot) = self.rooms.iter_mut().find(|room| room.room_id == info.room_id) {
+                    *slot = *info;
                 }
             }
         }
-        self.pending = pending;
+    }
+
+    fn tell_new_requests(&mut self, pending: &[PendingJoin]) {
+        let new = pending.iter().find(|request| !self.pending.iter().any(|known| known.request_id == request.request_id));
+        if let Some(request) = new {
+            let room = self.room_title(&request.room_id);
+            self.status.notice(format!("{} asks to join {room}. /approve or /reject to decide.", text::line(&request.name)));
+        }
+    }
+
+    /// Reads the rooms again, and asks who waits to join, once for all the events of a loop turn.
+    pub async fn settle(&mut self) {
+        if std::mem::take(&mut self.reload_wanted) {
+            self.reload().await;
+        }
+        if std::mem::take(&mut self.pending_wanted) {
+            self.request_pending();
+        }
     }
 
     /// The requests waiting to join the open room.
@@ -168,12 +222,17 @@ impl App {
         self.load_messages().await;
     }
 
+    /// The open room's latest messages, with what still waits in its outbox after them.
     pub async fn load_messages(&mut self) {
         self.messages = match self.room_id() {
-            Some(room) => self.client.messages(&room, 0).await.unwrap_or_default(),
+            Some(room) => {
+                let mut shown = self.client.messages_page(&room, None, MESSAGES_SHOWN).await.map(|page| page.messages).unwrap_or_default();
+                shown.extend(self.client.outbox(&room).await.unwrap_or_default());
+                shown
+            }
             None => Vec::new(),
         };
-        self.mark_read_here().await;
+        self.mark_read_here();
     }
 
     /// Ctrl+C clears what is being typed; on an empty input it asks for a second press to quit.
@@ -245,7 +304,7 @@ impl App {
             | ClientEvent::MessagesRemoved { .. }
             | ClientEvent::Outgoing { .. }
             | ClientEvent::Delivery { .. }
-            | ClientEvent::MessageUpdated { .. } => self.reload().await,
+            | ClientEvent::MessageUpdated { .. } => self.reload_wanted = true,
             ClientEvent::ChangeRefused { change, reason, .. } => {
                 self.status.notice(format!("Your {change} did not go: {}", text::line(&reason)))
             }
@@ -254,14 +313,14 @@ impl App {
             ClientEvent::ContactsUpdated { contacts } => self.status.notice(format!("{} contacts.", contacts.len())),
             ClientEvent::DevicesUpdated { devices } => self.status.notice(format!("You have {} devices.", devices.len())),
             ClientEvent::Invited { .. } | ClientEvent::JoinRequested { .. } => self.on_request(event).await,
-            ClientEvent::JoinedRoom { .. } | ClientEvent::RoomUpdated { .. } | ClientEvent::LeftRoom { .. } => {
+            ClientEvent::RoomUpdated { .. } => self.reload_wanted = true,
+            ClientEvent::JoinedRoom { .. } | ClientEvent::LeftRoom { .. } => {
                 self.local_agents = local_agents();
-                self.reload().await;
-                self.refresh_pending().await;
+                (self.reload_wanted, self.pending_wanted) = (true, true);
             }
             ClientEvent::HistoryImported { count, shared_by, .. } => {
                 self.status.notice(format!("{} shared {count} earlier messages.", text::line(&shared_by)));
-                self.reload().await;
+                self.reload_wanted = true;
             }
             ClientEvent::JoinRejected { .. } => self.status.notice("Your join request was rejected."),
             ClientEvent::JoinClosed { request_id, .. } => self.pending.retain(|pending| pending.request_id != request_id),
@@ -285,13 +344,8 @@ impl App {
                     text::line(&request.name)
                 ));
             }
-            ClientEvent::JoinRequested { request } => {
-                self.refresh_pending().await;
-                if self.pending.iter().any(|pending| pending.request_id == request.request_id) {
-                    let room = self.room_title(&request.room_id);
-                    self.status.notice(format!("{} asks to join {room}. /approve or /reject to decide.", text::line(&request.name)));
-                }
-            }
+            // The relay's answer tells whether it still waits, and the notice comes with it.
+            ClientEvent::JoinRequested { .. } => self.pending_wanted = true,
             _ => {}
         }
     }

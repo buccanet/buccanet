@@ -61,7 +61,7 @@ impl Client {
             let held =
                 self.cold_messages(&page).await.into_iter().find(|message| message.id == id && !message.deleted && !message.unreadable);
             if let Some(held) = held {
-                let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
+                let excerpt = held.excerpt();
                 return Ok(Some(Quote { id: held.id, author_name: held.author_name, excerpt, available: true, deleted: false }));
             }
         }
@@ -169,6 +169,6 @@ fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
 fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
     let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
     let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
-    let excerpt = buccanet_protocol::mutation::excerpt(&held.text);
+    let excerpt = held.excerpt();
     Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false })
 }

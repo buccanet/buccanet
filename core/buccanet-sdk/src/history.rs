@@ -16,7 +16,7 @@ fn shared_text(message: &ChatMessage) -> String {
     if text.chars().count() > TEXT_MAX_CHARS { message.text.clone() } else { text }
 }
 
-fn attachment_line(attachment: &AttachmentView) -> String {
+pub(crate) fn attachment_line(attachment: &AttachmentView) -> String {
     let duration = attachment.duration_ms.map(|ms| format!(" {}:{:02}", ms / 60_000, ms / 1_000 % 60)).unwrap_or_default();
     match attachment.kind {
         AttachmentKind::Image => "📷 Photo".into(),
@@ -103,7 +103,12 @@ mod tests {
         };
         let message = ChatMessage { attachments: vec![voice], ..ChatMessage::default() };
         assert_eq!(shared_text(&message), "🎤 Voice message 1:11");
-        let captioned = ChatMessage { text: "Listen".into(), ..message };
+        let captioned = ChatMessage { text: "Listen".into(), ..message.clone() };
         assert_eq!(shared_text(&captioned), "🎤 Voice message 1:11\nListen");
+        assert_eq!(
+            (message.excerpt(), captioned.excerpt()),
+            ("🎤 Voice message 1:11".to_string(), "Listen".to_string()),
+            "a quote says what it answers"
+        );
     }
 }
