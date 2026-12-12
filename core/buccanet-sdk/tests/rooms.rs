@@ -155,6 +155,10 @@ async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_name
     let shown = message_where(&mut bob_events, |message| message.id == previewed.id).await;
     assert_eq!(shown.link_preview, Some(preview), "the preview the sender made reaches the room");
     let links = bob.shared_in_room(&room, buccanet_sdk::SharedKind::Links).await.unwrap();
+    let found = bob.search_kind("site", buccanet_sdk::SharedKind::Links).await;
+    assert_eq!(found.iter().map(|hit| hit.message.id.clone()).collect::<Vec<_>>(), vec![previewed.id.clone()], "a filter keeps the query");
+    assert_eq!(bob.search_kind("", buccanet_sdk::SharedKind::Links).await.len(), 2, "an empty query lists every link");
+    assert!(bob.search_kind("site", buccanet_sdk::SharedKind::Polls).await.is_empty(), "no poll says site");
     assert_eq!(
         links.iter().map(|message| message.id.clone()).collect::<Vec<_>>(),
         vec![previewed.id, all.id],

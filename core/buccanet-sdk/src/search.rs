@@ -12,6 +12,7 @@ use crate::client::Client;
 use crate::cold::ColdPage;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, Contact, RoomInfo};
+use crate::gallery::{SharedKind, holds};
 use crate::room_state::RoomState;
 
 /// The most message hits one search returns.
@@ -89,11 +90,30 @@ pub fn matches(text: &str, terms: &[Vec<char>]) -> Option<Vec<TextRange>> {
 }
 
 /// The messages of a room that match, oldest first.
-fn room_hits(room: &RoomState, terms: &[Vec<char>]) -> Vec<SearchHit> {
+/// What a search looks for: words, a kind of content, or both.
+struct Wanted {
+    terms: Vec<Vec<char>>,
+    kind: Option<SharedKind>,
+}
+
+impl Wanted {
+    fn nothing(&self) -> bool {
+        self.terms.is_empty() && self.kind.is_none()
+    }
+
+    /// Where the words match a message of the kind wanted; no range when only a kind is wanted.
+    fn hit(&self, message: &ChatMessage) -> Option<Vec<TextRange>> {
+        if message.deleted || message.unreadable || self.kind.is_some_and(|kind| !holds(message, kind)) {
+            return None;
+        }
+        if self.terms.is_empty() { Some(Vec::new()) } else { matches(&message.text, &self.terms) }
+    }
+}
+
+fn room_hits(room: &RoomState, wanted: &Wanted) -> Vec<SearchHit> {
     let reached = room.reached();
     room.visible()
-        .filter(|message| !message.deleted && !message.unreadable)
-        .filter_map(|message| matches(&message.text, terms).map(|ranges| SearchHit { message: room.view(message, reached), ranges }))
+        .filter_map(|message| wanted.hit(message).map(|ranges| SearchHit { message: room.view(message, reached), ranges }))
         .collect()
 }
 
@@ -104,54 +124,62 @@ impl Client {
         if terms.is_empty() {
             return SearchResults::default();
         }
+        let wanted = Wanted { terms: terms.clone(), kind: None };
         let inner = self.inner.lock().await;
         let named = |name: &Option<String>| name.as_deref().is_some_and(|name| matches(name, &terms).is_some());
         let rooms = inner.state.rooms.values().map(RoomState::info).filter(|room| !room.devices && named(&room.name())).collect();
         let contacts = inner.contact_list().into_iter().filter(|contact| matches(&contact.name, &terms).is_some()).collect();
-        let mut messages: Vec<SearchHit> = inner.state.rooms.values().flat_map(|room| room_hits(room, &terms)).collect();
-        let older: Vec<(String, Vec<ColdPage>)> = inner
-            .state
-            .rooms
-            .values()
-            .filter(|room| !room.cold.pages.is_empty())
-            .map(|room| (room.room_id.clone(), room.cold.pages.clone()))
-            .collect();
         drop(inner);
+        SearchResults { rooms, contacts, messages: self.message_hits(&wanted).await }
+    }
+
+    /// The messages that hold `kind` and match `query` across every room, newest first; an empty
+    /// query lists every message of that kind. The filter keeps the query, for search chips.
+    pub async fn search_kind(&self, query: &str, kind: SharedKind) -> Vec<SearchHit> {
+        self.message_hits(&Wanted { terms: terms(query), kind: Some(kind) }).await
+    }
+
+    /// The messages every room holds that match, newest first, the older pages included.
+    async fn message_hits(&self, wanted: &Wanted) -> Vec<SearchHit> {
+        let (mut messages, older) = {
+            let inner = self.inner.lock().await;
+            let rooms = inner.state.rooms.values();
+            let hot: Vec<SearchHit> = rooms.clone().flat_map(|room| room_hits(room, wanted)).collect();
+            let older: Vec<(String, Vec<ColdPage>)> =
+                rooms.filter(|room| !room.cold.pages.is_empty()).map(|room| (room.room_id.clone(), room.cold.pages.clone())).collect();
+            (hot, older)
+        };
         for (room_id, pages) in older {
-            messages.extend(self.cold_hits(&room_id, &pages, &terms).await);
+            messages.extend(self.cold_hits(&room_id, &pages, wanted).await);
         }
         messages.sort_by(|a, b| b.message.at.cmp(&a.message.at));
         messages.truncate(HITS_MAX);
-        SearchResults { rooms, contacts, messages }
+        messages
     }
 
     /// The messages of one room that match `query`, oldest first, to step through them.
     pub async fn search_room(&self, room_id: &str, query: &str) -> Result<Vec<SearchHit>, SdkError> {
-        let terms = terms(query);
+        let wanted = Wanted { terms: terms(query), kind: None };
         let (hot, pages) = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
-            if terms.is_empty() {
+            if wanted.nothing() {
                 return Ok(Vec::new());
             }
-            (room_hits(room, &terms), room.cold.pages.clone())
+            (room_hits(room, &wanted), room.cold.pages.clone())
         };
-        let mut hits = self.cold_hits(room_id, &pages, &terms).await;
+        let mut hits = self.cold_hits(room_id, &pages, &wanted).await;
         hits.extend(hot);
         Ok(hits)
     }
 
     /// The messages of a room's older pages that match, oldest first.
-    async fn cold_hits(&self, room_id: &str, pages: &[ColdPage], terms: &[Vec<char>]) -> Vec<SearchHit> {
-        let older = self.all_cold_messages(pages).await;
-        let matching: Vec<(ChatMessage, Vec<TextRange>)> = older
-            .into_iter()
-            .filter(|message| !message.deleted && !message.unreadable)
-            .filter_map(|message| matches(&message.text, terms).map(|ranges| (message, ranges)))
-            .collect();
-        let (messages, ranges): (Vec<ChatMessage>, Vec<Vec<TextRange>>) = matching.into_iter().unzip();
-        let shown = self.shown(room_id, messages).await.unwrap_or_default();
-        shown.into_iter().zip(ranges).map(|(message, ranges)| SearchHit { message, ranges }).collect()
+    async fn cold_hits(&self, room_id: &str, pages: &[ColdPage], wanted: &Wanted) -> Vec<SearchHit> {
+        let older: Vec<ChatMessage> =
+            self.all_cold_messages(pages).await.into_iter().filter(|message| wanted.hit(message).is_some()).collect();
+        // Matched again on what shows: some messages leave the list, and their order must not shift.
+        let shown = self.shown(room_id, older).await.unwrap_or_default();
+        shown.into_iter().filter_map(|message| wanted.hit(&message).map(|ranges| SearchHit { message, ranges })).collect()
     }
 
     /// The id of the first message written at or after `at_ms`, else the last one before it, to

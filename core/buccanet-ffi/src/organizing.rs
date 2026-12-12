@@ -117,6 +117,12 @@ impl BuccanetClient {
         Ok(self.client.search_room(&room_id, &query).await?.into_iter().map(Into::into).collect())
     }
 
+    /// The messages holding `kind` that match `query` across every room, newest first; an empty
+    /// query lists every message of that kind.
+    pub async fn search_kind(&self, query: String, kind: crate::gatherings::SharedKind) -> Vec<SearchHit> {
+        self.client.search_kind(&query, kind.into()).await.into_iter().map(Into::into).collect()
+    }
+
     /// The id of the first message at or after `at_ms`, else the last one before it.
     pub async fn message_near(&self, room_id: String, at_ms: u64) -> Result<Option<String>, BuccanetError> {
         Ok(self.client.message_near(&room_id, at_ms).await?)

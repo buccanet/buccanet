@@ -71,6 +71,13 @@ impl BuccanetClient {
         to_js(&self.client.search_room(&room_id, &query).await.map_err(sdk_error)?)
     }
 
+    /// The messages holding `kind` (`media`, `files`, `voice`, `links` or `polls`) that match
+    /// `query` across every room, newest first; an empty query lists every message of that kind.
+    #[wasm_bindgen(js_name = searchKind)]
+    pub async fn search_kind(&self, query: String, kind: JsValue) -> JsResult<JsValue> {
+        to_js(&self.client.search_kind(&query, crate::from_js(kind)?).await)
+    }
+
     /// The id of the first message at or after `atMs`, else the last one before it.
     #[wasm_bindgen(js_name = messageNear)]
     pub async fn message_near(&self, room_id: String, at_ms: f64) -> JsResult<Option<String>> {
