@@ -2,50 +2,50 @@
  {
   "id": "001",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Colours by role (bubbles, read ticks, failure, meta, notes, highlight, agent) in Light, Dark and HighContrast theme dictionaries; danger style for destructive actions."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Colours by role (bubbles, read ticks, failure, meta, notes, highlight, agent) in Light, Dark and HighContrast theme dictionaries; danger style for destructive actions. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "002",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Mica window, WinUI card, layer and acrylic surfaces for bubbles, bars, menus and dialogs, no added shadows."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Mica window, WinUI card, layer and acrylic surfaces for bubbles, bars, menus and dialogs, no added shadows. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "003",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Five levels from the WinUI type ramp (caption, body, body strong, subtitle, title) with meta, author and note styles; they follow the system text size."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Five levels from the WinUI type ramp (caption, body, body strong, subtitle, title) with meta, author and note styles; they follow the system text size. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "004",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Space1 to Space6 on a 4 based scale and padding tokens in XAML; some views built in code still set 8 or 12 inline."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Space1 to Space6 on a 4 based scale and padding tokens in XAML; some views built in code still set 8 or 12 inline. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "005",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Bubble radius 12, joined corners 4 inside a run, pills for chips and the jump button, circular PersonPicture avatars."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Bubble radius 12, joined corners 4 inside a run, pills for chips and the jump button, circular PersonPicture avatars. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "006",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Glyphs.cs",
-  "note": "Segoe Fluent Icons for every command, named by meaning in one class, with tooltips and automation names."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Glyphs.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Segoe Fluent Icons for every command, named by meaning in one class, with tooltips and automation names. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "007",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Bubbles carry no permanent controls; the actions button appears on hover only, header commands are icons."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Bubbles carry no permanent controls; the actions button appears on hover only, header commands are icons. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "008",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Icon buttons have a 40 px minimum hit area; WinUI controls keep their own sizes."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Icon buttons have a 40 px minimum hit area; WinUI controls keep their own sizes. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "009",
@@ -56,56 +56,56 @@
  {
   "id": "010",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml",
-  "note": "Room rows without separators; header borders use the low contrast card stroke."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Room rows without separators; header borders use the low contrast card stroke. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "011",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Every app colour has a light and a dark value; the brand and agent colours were given contrasting light values."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Every app colour has a light and a dark value; the brand and agent colours were given contrasting light values. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "012",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml.cs",
-  "note": "Colours come through ThemeResource; bubbles, wallpaper and waveforms are drawn again on ActualThemeChanged, so a live theme change updates existing rows."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Colours come through ThemeResource; bubbles, wallpaper and waveforms are drawn again on ActualThemeChanged, so a live theme change updates existing rows. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "013",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/Wallpapers.cs",
-  "note": "Per room wallpaper and own bubble colour kept on this device in the app state folder, chosen from the room details."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/Wallpapers.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Per room wallpaper and own bubble colour kept on this device in the app state folder, chosen from the room details. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "014",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/WallpaperDialog.cs",
-  "note": "Quiet wallpapers with light and dark values, opaque bubbles, and a preview of two bubbles before saving."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/WallpaperDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Quiet wallpapers with light and dark values, opaque bubbles, and a preview of two bubbles before saving. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "015",
   "status": "built_untested",
-  "proof": "",
-  "note": "WinUI pressed and pointer over states on every button, chip and row."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "WinUI pressed and pointer over states on every button, chip and row. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "016",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Onboarding/OnboardingView.xaml.cs",
-  "note": "Busy states on onboarding, New room and Join; sending never waits, so the composer has none."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Onboarding/OnboardingView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Busy states on onboarding, New room and Join; sending never waits, so the composer has none. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "017",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "Reaction pills scale 0.85 to 1 in 180 ms, the viewer grows in, flyouts and dialogs animate; new bubbles appear without a transition."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Reaction pills scale 0.85 to 1 in 180 ms, the viewer grows in, flyouts and dialogs animate; new bubbles appear without a transition. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "018",
   "status": "built_untested",
-  "proof": "",
-  "note": "Implicit scale and opacity transitions retarget when interrupted; no custom long animations."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Implicit scale and opacity transitions retarget when interrupted; no custom long animations. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "019",
@@ -116,290 +116,290 @@
  {
   "id": "020",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml",
-  "note": "Fluent controls and theme resources throughout, so the design system stays out of the way."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Fluent controls and theme resources throughout, so the design system stays out of the way. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "021",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.xaml",
-  "note": "NavigationView pane with Rooms, Archived, Starred and Settings, each with a Fluent icon and the selection indicator."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "NavigationView pane with Rooms, Archived, Starred and Settings, each with a Fluent icon and the selection indicator. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "022",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.xaml",
-  "note": "Desktop conventions: Ctrl+F, Ctrl+Shift+F, Ctrl+N, Alt+Up and Alt+Down, Escape, Enter and Shift+Enter, context menus with the Menu key, hover actions, system focus visuals."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Desktop conventions: Ctrl+F, Ctrl+Shift+F, Ctrl+N, Alt+Up and Alt+Down, Escape, Enter and Shift+Enter, context menus with the Menu key, hover actions, system focus visuals. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "023",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs",
-  "note": "The list is brought in line by room id and never rebuilt; filter, archive and search text stay while the person moves between destinations."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The list is brought in line by room id and never rebuilt; filter, archive and search text stay while the person moves between destinations. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "024",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Groups/NewGroupDialog.cs",
-  "note": "New group is the accent button of the list and Ctrl+N; it opens on the people picker at once, read from the contacts the session holds."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Groups/NewGroupDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "New group is the accent button of the list and Ctrl+N; it opens on the people picker at once, read from the contacts the session holds. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "025",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml",
-  "note": "Row with photo, title (the other person for direct chats), contextual time, preview, draft, pin, mute, lock and unread badge; the devices room is left out."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Row with photo, title (the other person for direct chats), contextual time, preview, draft, pin, mute, lock and unread badge; the devices room is left out. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "026",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Pictures.cs",
-  "note": "PersonPicture shows initials, then the room photo or the peer photo once decoded at row size, cached by photo id."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Pictures.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "PersonPicture shows initials, then the room photo or the peer photo once decoded at row size, cached by photo id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "027",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/PreviewTexts.cs",
-  "note": "Preview by kind: text, photo, video, voice, audio, file with a glyph, poll question, event title, what happened, deleted."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/PreviewTexts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Preview by kind: text, photo, video, voice, audio, file with a glyph, poll question, event title, what happened, deleted. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "028",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "You: for own messages and the author first name in groups (PreviewsSayWhoWroteAndWhatItIs)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "You: for own messages and the author first name in groups (PreviewsSayWhoWroteAndWhatItIs). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "029",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs",
-  "note": "Clock today, Yesterday, weekday within a week, short date after, in the regional format; a timer words them again at midnight."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Clock today, Yesterday, weekday within a week, short date after, in the regional format; a timer words them again at midnight. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "030",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs",
-  "note": "InfoBadge with RoomInfo.Unread; the room is marked read with mark_read when its bottom is in view and the window is active."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "InfoBadge with RoomInfo.Unread; the room is marked read with mark_read when its bottom is in view and the window is active. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "031",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
-  "note": "Mark as unread or read from the room context menu (set_marked_unread, mark_read); a dot badge shows the mark."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Mark as unread or read from the room context menu (set_marked_unread, mark_read); a dot badge shows the mark. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "032",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs",
-  "note": "Order from rooms(), applied by room id with KeyedSync so rows move without a rebuild."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Order from rooms(), applied by room id with KeyedSync so rows move without a rebuild. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "033",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
-  "note": "Pin or Unpin (set_room_pinned); the core keeps pinned rooms first and the row shows a pin."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Pin or Unpin (set_room_pinned); the core keeps pinned rooms first and the row shows a pin. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "034",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
-  "note": "Archive and Unarchive, an Archived entry with its count, and the Keep archived setting (set_keep_archived) in the menu."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Archive and Unarchive, an Archived entry with its count, and the Keep archived setting (set_keep_archived) in the menu. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "035",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs",
-  "note": "Five notification levels from the context menu and room details; a muted icon on rooms set to off."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Five notification levels from the context menu and room details; a muted icon on rooms set to off. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "036",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "Chips All, Unread (unread or marked), Groups and each list, filtering in memory (TheUnreadFilterTakesMarkedRoomsToo)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Chips All, Unread (unread or marked), Groups and each list, filtering in memory (TheUnreadFilterTakesMarkedRoomsToo). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "037",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
-  "note": "Create, rename and delete lists from the chips, add rooms from the context menu; ListsUpdated refreshes them."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Create, rename and delete lists from the chips, add rooms from the context menu; ListsUpdated refreshes them. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "038",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "Draft: in the failure colour in place of the preview (ADraftAndALockReplaceThePreview); drafts stay per room."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Draft: in the failure colour in place of the preview (ADraftAndALockReplaceThePreview); drafts stay per room. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "039",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs",
-  "note": "Context menu on right click, Menu key or Shift+F10: pin, archive, mark, notifications, lists, lock."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Context menu on right click, Menu key or Shift+F10: pin, archive, mark, notifications, lists, lock. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "040",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs",
-  "note": "The list is never rebuilt and stays beside the room, so its scroll position and selection hold."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The list is never rebuilt and stays beside the room, so its scroll position and selection hold. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "041",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
-  "note": "Header with back on narrow windows, avatar, name and a status line that keeps one line of height; it sits above the scrolling timeline."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Header with back on narrow windows, avatar, name and a status line that keeps one line of height; it sits above the scrolling timeline. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "042",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
-  "note": "Avatar and name are one button that opens the room details."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Avatar and name are one button that opens the room details. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "043",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/Typing.cs",
-  "note": "online for the other person of a direct chat only from the presence it shares, as Activity reports it (RecordingComesBeforeTypingAndOnlineOnlyInDirectChats)."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/Typing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "online for the other person of a direct chat only from the presence it shares, as Activity reports it (RecordingComesBeforeTypingAndOnlineOnlyInDirectChats). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "044",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
-  "note": "set_typing on each change of the draft and false on send; who types shows in the header subtitle, never in the timeline."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "set_typing on each change of the draft and false on send; who types shows in the header subtitle, never in the timeline. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "045",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "set_recording true when recording starts and false when it stops, is sent or cancelled; the header says who records a voice message apart from typing."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "set_recording true when recording starts and false when it stops, is sent or cancelled; the header says who records a voice message apart from typing. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "046",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "Own messages on the right and others on the left for every kind; the window takes right to left flow from the language, which mirrors the sides."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Own messages on the right and others on the left for every kind; the window takes right to left flow from the language, which mirrors the sides. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "047",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Room.cs",
-  "note": "Bubbles follow their content from 64 px up to 80% of the conversation width, updated as the window resizes."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Room.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Bubbles follow their content from 64 px up to 80% of the conversation width, updated as the window resizes. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "048",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "A tail in the bubble colour on the first bubble of a run, with a square corner where it meets it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A tail in the bubble colour on the first bubble of a run, with a square corner where it meets it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "049",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "Runs of one author within 10 minutes on one day, name once, tighter corners and spacing (ConsecutiveMessagesOfOneAuthorFormARunThatNamesThemOnce)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Runs of one author within 10 minutes on one day, name once, tighter corners and spacing (ConsecutiveMessagesOfOneAuthorFormARunThatNamesThemOnce). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "050",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/AuthorColors.cs",
-  "note": "Author names take one of eight colours from the person id, each with a light and a dark value; high contrast keeps the system colour (AnAuthorKeepsItsColour)."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/AuthorColors.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Author names take one of eight colours from the person id, each with a light and a dark value; high contrast keeps the system colour (AnAuthorKeepsItsColour). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "051",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Time, edited, star, pin, timer and ticks inside the bubble."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Time, edited, star, pin, timer and ticks inside the bubble. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "052",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageInlines.cs",
-  "note": "A spacer the width of the time and ticks ends the last line, so they sit beside short last lines and drop below long ones."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageInlines.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A spacer the width of the time and ticks ends the last line, so they sit beside short last lines and drop below long ones. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "053",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs",
-  "note": "Date separators: Today, Yesterday, weekday, day and month, full date in older years."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimeLabelsTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Date separators: Today, Yesterday, weekday, day and month, full date in older years. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "054",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/SystemTexts.cs",
-  "note": "Messages with system show as centred quiet lines, worded in English and French for every SystemEvent."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/SystemTexts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Messages with system show as centred quiet lines, worded in English and French for every SystemEvent. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "055",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "Unread line where messages of others after the read seq at opening start, kept while the room stays open."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Unread line where messages of others after the read seq at opening start, kept while the room stays open. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "056",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
-  "note": "Opens at a targeted message, else at the first unread (loading older pages up to 600 messages), else at the newest."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Opens at a targeted message, else at the first unread (loading older pages up to 600 messages), else at the newest. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "057",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
-  "note": "Round button at the bottom right when the reader is a viewport away from the end; it reloads the newest page after a jump."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Round button at the bottom right when the reader is a viewport away from the end; it reloads the newest page after a jump. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "058",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
-  "note": "Messages of others arriving while the reader is above count on the button badge; the view only follows when at the bottom."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Messages of others arriving while the reader is above count on the button badge; the view only follows when at the bottom. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "059",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "messages_page of 50 near the top; the ScrollViewer anchors the element in view so the viewport stays put."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "messages_page of 50 near the top; the ScrollViewer anchors the element in view so the viewport stays put. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "060",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "A jump loads message_window when needed, brings the message into view and fades a highlight over 1.5 s."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A jump loads message_window when needed, brings the message into view and fades a highlight over 1.5 s. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "061",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
-  "note": "The composer stays at the bottom of every room."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The composer stays at the bottom of every room. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "062",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "Placeholder names the other person in a direct chat and the room in a group."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Placeholder names the other person in a direct chat and the room in a group. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "063",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
-  "note": "The microphone shows while the field is blank and the send button once there is text."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The microphone shows while the field is blank and the send button once there is text. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "064",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Only blank text is refused; text goes as written (OnlyBlankTextIsRefused)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Only blank text is refused; text goes as written (OnlyBlankTextIsRefused). The session test against a live relay passes on Windows (a text with leading spaces and a line break goes as written). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "065",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
-  "note": "Multi line TextBox that grows to 168 px then scrolls."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Multi line TextBox that grows to 168 px then scrolls. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "066",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "The field text is only set on room changes; caret and selection are kept per room."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The field text is only set on room changes; caret and selection are kept per room. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "067",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "Opening a room focuses the composer."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Opening a room focuses the composer. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "068",
@@ -410,494 +410,494 @@
  {
   "id": "069",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Spell check and Windows dictation in the TextBox; Enter is ignored while an input method composes (EnterSendsShiftEnterBreaksAndCompositionKeepsTheKey)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Spell check and Windows dictation in the TextBox; Enter is ignored while an input method composes (EnterSendsShiftEnterBreaksAndCompositionKeepsTheKey). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "070",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs",
-  "note": "set_draft 400 ms after typing stops and on leaving the room; RoomInfo.Draft restores it after a restart."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "set_draft 400 ms after typing stops and on leaving the room; RoomInfo.Draft restores it after a restart. The session test against a live relay passes on Windows (set_draft keeps the draft, line breaks included, and rooms() returns it). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "071",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
-  "note": "*bold*, _italic_, ~strike~ and `code` at word boundaries, nested, never inside links or code (MarkersStyleWholeWords, StylesNest)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "*bold*, _italic_, ~strike~ and `code` at word boundaries, nested, never inside links or code (MarkersStyleWholeWords, StylesNest). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "072",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "RichTextBlock with text selection; Copy in the menu and Ctrl+C."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "RichTextBlock with text selection; Copy in the menu and Ctrl+C. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "073",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
-  "note": "Web, email and phone links without trailing punctuation or unopened brackets (LinksLeaveOutTheSentencePunctuation)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Web, email and phone links without trailing punctuation or unopened brackets (LinksLeaveOutTheSentencePunctuation). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "074",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.LinkPreview.cs",
-  "note": "With Link previews on in Settings, the device fetches the first link (title, description, thumbnail under 8 KB) after typing stops, shows it above the field and sends it with queue_with_preview; bubbles show linkPreview without reaching the site."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.LinkPreview.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "With Link previews on in Settings, the device fetches the first link (title, description, thumbnail under 8 KB) after typing stops, shows it above the field and sends it with queue_with_preview; bubbles show linkPreview without reaching the site. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "075",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "@ in a group opens members above the field, Up and Down move, Enter or Tab insert (AMentionIsTypedAfterAnAtThatStartsAWord)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "@ in a group opens members above the field, Up and Down move, Enter or Tab insert (AMentionIsTypedAfterAnAtThatStartsAWord). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "076",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs",
-  "note": "Mentions from ChatMessage.mentions render as highlighted links that open the member sheet (MentionsOpenTheirMember)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Mentions from ChatMessage.mentions render as highlighted links that open the member sheet (MentionsOpenTheirMember). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "077",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
-  "note": "queue_text returns the pending message, shown at once and replaced in place by Outgoing (AnOutboxMessageTakesItsPlaceInTheLogOnceSent)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "queue_text returns the pending message, shown at once and replaced in place by Outgoing (AnOutboxMessageTakesItsPlaceInTheLogOnceSent). The session test against a live relay passes on Windows (queue_text returns the pending message and the Outgoing event brings it sent with its seq). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "078",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "The field clears at once and the draft with it; a failure to queue puts the text back."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The field clears at once and the draft with it; a failure to queue puts the text back. The session test against a live relay passes on Windows (the queued text reaches the relay from the outbox). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "079",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "Sends chain on the previous queue call, so rapid sends keep their order."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Sends chain on the previous queue call, so rapid sends keep their order. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "080",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "The field clears before the call, so a second Enter has nothing to send; the core sends each id once."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The field clears before the call, so a second Enter has nothing to send; the core sends each id once. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "081",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Clock tick while pending."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Clock tick while pending. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "082",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "One tick once sent."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "One tick once sent. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "083",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
-  "note": "Two ticks once delivered, from Delivery events (TicksRiseAndNeverFall)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Two ticks once delivered, from Delivery events (TicksRiseAndNeverFall). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "084",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Two ticks in the accent colour once read."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Two ticks in the accent colour once read. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "085",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs",
-  "note": "Attachments show their own transfer state and progress apart from the message ticks."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Attachments show their own transfer state and progress apart from the message ticks. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "086",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageInfoDialog.cs",
-  "note": "Info lists read, delivered and waiting members with receivedAtMs and readAtMs, and follows Delivery events while open."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageInfoDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Info lists read, delivered and waiting members with receivedAtMs and readAtMs, and follows Delivery events while open. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "087",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs",
-  "note": "Privacy for typing, read receipts and presence (set_privacy), reciprocal, from the menu."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Privacy for typing, read receipts and presence (set_privacy), reciprocal, from the menu. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "088",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs",
-  "note": "Ticks only rise, never fall (TicksRiseAndNeverFall)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Ticks only rise, never fall (TicksRiseAndNeverFall). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "089",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Failed marker on the bubble with Not sent, Retry and Discard."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Failed marker on the bubble with Not sent, Retry and Discard. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "090",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
-  "note": "The core resends with backoff and on reconnect; Retry calls retry_message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The core resends with backoff and on reconnect; Retry calls retry_message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "091",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs",
-  "note": "Edit puts the text in the composer with an Editing banner and Cancel; Up in an empty field edits the latest own message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Edit puts the text in the composer with an Editing banner and Cancel; Up in an empty field edits the latest own message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "092",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "edit_message and MessageUpdated replace the bubble of the same id."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "edit_message and MessageUpdated replace the bubble of the same id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "093",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Edited beside the time."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Edited beside the time. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "094",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "Edit is offered only when message_actions allows it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Edit is offered only when message_actions allows it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "095",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
-  "note": "Delete for me hides the message on every device of the person."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Delete for me hides the message on every device of the person. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "096",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/DeleteDialog.cs",
-  "note": "Delete for everyone asks in an in app dialog; the bubble reads This message was deleted."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/DeleteDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Delete for everyone asks in an in app dialog; the bubble reads This message was deleted. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "097",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
-  "note": "Undo bar for 5 seconds after Delete for me (undo_delete_for_me)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Undo bar for 5 seconds after Delete for me (undo_delete_for_me). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "098",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "Every change replaces the message by id with the core state."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Every change replaces the message by id with the core state. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "099",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "A quote whose message was deleted says so and does not jump."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A quote whose message was deleted says so and does not jump. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "100",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "Bubble state from delivery, failure, editedAt, deleted, reactions, pin, star and expiry."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Bubble state from delivery, failure, editedAt, deleted, reactions, pin, star and expiry. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "101",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
-  "note": "Right click, Menu key, Shift+F10 and a hover button open the actions; press and hold on touch raises the same context request."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Right click, Menu key, Shift+F10 and a hover button open the actions; press and hold on touch raises the same context request. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "102",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
-  "note": "Double tap on touch reacts with the first quick emoji."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Double tap on touch reacts with the first quick emoji. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "103",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "React bar on top of the CommandBarFlyout."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "React bar on top of the CommandBarFlyout. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "104",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "The flyout places itself above or below so it stays in the window."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The flyout places itself above or below so it stays in the window. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "105",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/RoomRules.cs",
-  "note": "Six quick reactions."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/RoomRules.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Six quick reactions. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "106",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "More opens a picker with search in English and French (ReactionsAreFoundInEnglishAndFrenchWithoutAccents)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "More opens a picker with search in English and French (ReactionsAreFoundInEnglishAndFrenchWithoutAccents). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "107",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "The person current emoji is highlighted in the bar; no selection animation."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The person current emoji is highlighted in the bar; no selection animation. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "108",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "First pill grows in."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "First pill grows in. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "109",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
-  "note": "The same emoji takes the reaction back with react(room, id, \"\")."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The same emoji takes the reaction back with react(room, id, \"\"). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "110",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
-  "note": "Another emoji replaces it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Another emoji replaces it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "111",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "Pills keep the order each emoji first appeared."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Pills keep the order each emoji first appeared. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "112",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "Each pill shows its count in the regional format."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Each pill shows its count in the regional format. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "113",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "Counts past 9 widen the pill only."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Counts past 9 widen the pill only. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "114",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "At most six pills."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "At most six pills. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "115",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
-  "note": "A pill opens who reacted with a filter per emoji."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A pill opens who reacted with a filter per emoji. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "116",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
-  "note": "The sheet reloads on MessageUpdated of its message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The sheet reloads on MessageUpdated of its message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "117",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs",
-  "note": "The person line takes the reaction back."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The person line takes the reaction back. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "118",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs",
-  "note": "A pill that goes shrinks and fades before it is removed."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A pill that goes shrinks and fades before it is removed. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "119",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "The core merges reactions; the bubble takes its state by id."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The core merges reactions; the bubble takes its state by id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "120",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
-  "note": "ReactionReceived shows a notification; a refused reaction is worded in the notice bar."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "ReactionReceived shows a notification; a refused reaction is worded in the notice bar. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "121",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
-  "note": "The pressed bubble stays in place while the other rows dim to 55%."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The pressed bubble stays in place while the other rows dim to 55%. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "122",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "Actions from message_actions, plus star, info, select and delete by state."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Actions from message_actions, plus star, info, select and delete by state. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "123",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "Escape or a click outside closes the menu."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Escape or a click outside closes the menu. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "124",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
-  "note": "Swipe right on touch replies."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Swipe right on touch replies. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "125",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
-  "note": "Horizontal rails with system manipulation, so vertical pans scroll; mouse and pen do not swipe."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Horizontal rails with system manipulation, so vertical pans scroll; mouse and pen do not swipe. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "126",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs",
-  "note": "Threshold of 56 px with the reply icon fading in and a cap at 80 px; no haptics on Windows."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Threshold of 56 px with the reply icon fading in and a cap at 80 px; no haptics on Windows. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "127",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs",
-  "note": "Quote card above the composer with Cancel; queue_reply sends."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Quote card above the composer with Cancel; queue_reply sends. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "128",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Quote with author and excerpt inside the bubble."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Quote with author and excerpt inside the bubble. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "129",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
-  "note": "A quote jumps with message_window and highlights its message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A quote jumps with message_window and highlights its message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "130",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "Quotes use the core Quote, so they show the message as it now is."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Quotes use the core Quote, so they show the message as it now is. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "131",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
-  "note": "Select enters multi selection with checkboxes and a count in the header."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Select enters multi selection with checkboxes and a count in the header. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "132",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs",
-  "note": "Copy, Forward, Star and Delete act only on the messages that allow it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Copy, Forward, Star and Delete act only on the messages that allow it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "133",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ForwardDialog.cs",
-  "note": "Forward sheet with search and several rooms (forward_message); when forwardNeedsDownload is set the app says to open the attachments first."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ForwardDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Forward sheet with search and several rooms (forward_message); when forwardNeedsDownload is set the app says to open the attachments first. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "134",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Forwarded label."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Forwarded label. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "135",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs",
-  "note": "forward_message copies the message with its caption and attachments."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "forward_message copies the message with its caption and attachments. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "136",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Copy of several messages, oldest first, as plain text (CopiedMessagesGoOldestFirst)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Copy of several messages, oldest first, as plain text (CopiedMessagesGoOldestFirst). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "137",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs",
-  "note": "Star and Unstar with set_starred; a star in the bubble."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Star and Unstar with set_starred; a star in the bubble. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "138",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/StarredDialog.cs",
-  "note": "Starred messages from the menu and from room details, opening each at its place."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/StarredDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Starred messages from the menu and from room details, opening each at its place. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "139",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/PinDialog.cs",
-  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/PinDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "140",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Pinned.cs",
-  "note": "Pinned bar from RoomInfo.pinned that jumps to each pin and cycles with a count."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Pinned.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Pinned bar from RoomInfo.pinned that jumps to each pin and cycles with a count. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "141",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorderButton.cs",
-  "note": "Holding the microphone starts MediaCapture recording at once; Enter or Space records hands free."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorderButton.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Holding the microphone starts MediaCapture recording at once; Enter or Space records hands free. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "142",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Windows asks for the microphone the first time a recording starts; a refusal is worded with where to allow it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Windows asks for the microphone the first time a recording starts; a refusal is worded with where to allow it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "143",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Timer during recording."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Timer during recording. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "144",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
-  "note": "Live waveform from an AudioGraph frame output on the same microphone."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Live waveform from an AudioGraph frame output on the same microphone. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "145",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Slide left 120 px cancels."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Slide left 120 px cancels. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "146",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Slide up 60 px locks."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Slide up 60 px locks. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "147",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Locked wins over cancel once reached; releasing while not locked sends."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Locked wins over cancel once reached; releasing while not locked sends. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "148",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
-  "note": "Pause while locked (LowLagMediaRecording.PauseAsync)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Pause while locked (LowLagMediaRecording.PauseAsync). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "149",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs",
-  "note": "Resume while locked."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Resume while locked. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "150",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs",
-  "note": "Stop to listen before sending."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Stop to listen before sending. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "151",
@@ -914,38 +914,38 @@
  {
   "id": "153",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs",
-  "note": "Voice bubble with play, waveform, length and speed."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Voice bubble with play, waveform, length and speed. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "154",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/WaveformView.cs",
-  "note": "The waveform fills in the accent colour as it plays."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/WaveformView.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The waveform fills in the accent colour as it plays. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "155",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs",
-  "note": "Slider over the waveform for a draggable position, with keyboard steps."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Slider over the waveform for a draggable position, with keyboard steps. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "156",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs",
-  "note": "1x, 1.5x and 2x."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "1x, 1.5x and 2x. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "157",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs",
-  "note": "The next voice messages of the room play in a row."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The next voice messages of the room play in a row. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "158",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/MiniPlayer.cs",
-  "note": "Small player under the room list while the playing message is outside the open room."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/MiniPlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Small player under the room list while the playing message is outside the open room. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "159",
@@ -962,50 +962,50 @@
  {
   "id": "161",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs",
-  "note": "Attach menu: photos and videos, camera, document, poll, event; drag and drop and paste too."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Attach menu: photos and videos, camera, document, poll, event; drag and drop and paste too. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "162",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml",
-  "note": "MenuFlyout opening animation of WinUI."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "MenuFlyout opening animation of WinUI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "163",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPicker.cs",
-  "note": "The system file picker in thumbnail view, not an in app gallery."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPicker.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The system file picker in thumbnail view, not an in app gallery. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "164",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
-  "note": "Several items at once, numbered in the order picked, up to 10."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Several items at once, numbered in the order picked, up to 10. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "165",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
-  "note": "Preview of each item before sending."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Preview of each item before sending. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "166",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs",
-  "note": "Each item keeps its caption; several captions send separate messages."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Each item keeps its caption; several captions send separate messages. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "167",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Crop and rotate stay edits until sending (CropsBecomePixelsWithinThePicture)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Crop and rotate stay edits until sending (CropsBecomePixelsWithinThePicture). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "168",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Drawing in seven colours with undo, rasterized at full resolution (AStrokeColoursThePixelsAlongItsPathOnly)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Drawing in seven colours with undo, rasterized at full resolution (AStrokeColoursThePixelsAlongItsPathOnly). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "169",
@@ -1016,194 +1016,194 @@
  {
   "id": "170",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs",
-  "note": "HD toggle: 3000 px instead of 1600."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "HD toggle: 3000 px instead of 1600. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "171",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs",
-  "note": "BitmapEncoder JPEG at 80%, MediaTranscoder H.264 within attachment_max_bytes from the core, thumbnails under 8 KB, all in Task.Run; attachment_too_large is worded."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "BitmapEncoder JPEG at 80%, MediaTranscoder H.264 within attachment_max_bytes from the core, thumbnails under 8 KB, all in Task.Run; attachment_too_large is worded. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "172",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Tiles reserve the aspect ratio from width and height before bytes arrive (PicturesShrinkToTheirLongestSideAndNeverGrow)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Tiles reserve the aspect ratio from width and height before bytes arrive (PicturesShrinkToTheirLongestSideAndNeverGrow). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "173",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs",
-  "note": "Progress ring from Transfer events, both ways."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Progress ring from Transfer events, both ways. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "174",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs",
-  "note": "The person stops an upload with cancel_upload from the tile and resumes stopped or failed ones with resume_upload."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The person stops an upload with cancel_upload from the tile and resumes stopped or failed ones with resume_upload. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "175",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs",
-  "note": "Album grid of up to four with +N."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Album grid of up to four with +N. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "176",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
-  "note": "Full window viewer that grows in over 200 ms."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Full window viewer that grows in over 200 ms. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "177",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
-  "note": "Wheel, pinch and double tap zoom up to 6x."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Wheel, pinch and double tap zoom up to 6x. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "178",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
-  "note": "Escape, the close button or a swipe down on touch closes it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Escape, the close button or a swipe down on touch closes it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "179",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs",
-  "note": "Videos play in the viewer with MediaPlayerElement and its transport controls."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Videos play in the viewer with MediaPlayerElement and its transport controls. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "180",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/FileCard.cs",
-  "note": "Files with icon, name, size and progress; Save once received."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/FileCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Files with icon, name, size and progress; Save once received. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "181",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Emoji.cs",
-  "note": "An emoji button beside the field opens the picker in a flyout; the choice goes in at the caret and the field keeps its text and focus."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Emoji.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "An emoji button beside the field opens the picker in a flyout; the choice goes in at the caret and the field keeps its text and focus. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "182",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/EmojiRecents.cs",
-  "note": "Recent emoji first, scored by count with a weight halving every week, kept as chosen (FrequentAndRecentEmojiComeFirst); no skin tone chooser of the app."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/EmojiRecents.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Recent emoji first, scored by count with a weight halving every week, kept as chosen (FrequentAndRecentEmojiComeFirst); no skin tone chooser of the app. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "183",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/Graphemes.cs",
-  "note": "Backspace removes a whole grapheme: flags, families and skin tones (BackspaceRemovesAWholeGrapheme)."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/Graphemes.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Backspace removes a whole grapheme: flags, families and skin tones (BackspaceRemovesAWholeGrapheme). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "184",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "largeEmoji 1, 2 or 3 sets the text at 44, 36 or 30 px."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "largeEmoji 1, 2 or 3 sets the text at 44, 36 or 30 px. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "191",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Contacts/ContactCard.cs",
-  "note": "Contact in the attach menu sends a person with queue_contact; the card shows the name, Add with add_shared_contact when not a contact, and Message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Contacts/ContactCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Contact in the attach menu sends a person with queue_contact; the card shows the name, Add with add_shared_contact when not a contact, and Message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "194",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollComposer.cs",
-  "note": "Poll composer with question, 2 to 12 options added and removed in place, and an optional deadline (queue_poll_closing)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollComposer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Poll composer with question, 2 to 12 options added and removed in place, and an optional deadline (queue_poll_closing). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "195",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "Single or multiple choice (PollsNeedAQuestionAndTwoToTwelveDistinctOptions)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Single or multiple choice (PollsNeedAQuestionAndTwoToTwelveDistinctOptions). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "196",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
-  "note": "Bars and counts per option, the person choice marked; the card is drawn again on each update without a transition from the old value."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Bars and counts per option, the person choice marked; the card is drawn again on each update without a transition from the old value. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "197",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
-  "note": "Voters per option in a sheet."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Voters per option in a sheet. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "198",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs",
-  "note": "Closed state at close_poll or at the deadline (closesAtMs, shown closed in place when it passes), Close and Edit question (edit_poll) for the author."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Closed state at close_poll or at the deadline (closesAtMs, shown closed in place when it passes), Close and Edit question (edit_poll) for the author. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "199",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventComposer.cs",
-  "note": "Event composer with CalendarDatePicker and TimePicker, place and description; the card shows the date in the local time zone."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventComposer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Event composer with CalendarDatePicker and TimePicker, place and description; the card shows the date in the local time zone. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "200",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventReminders.cs",
-  "note": "Going, Maybe and Declined with counts; edit or cancel for the author; a reminder 15 minutes before while the app runs."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventReminders.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Going, Maybe and Declined with counts; edit or cancel for the author; a reminder 15 minutes before while the app runs. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "201",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Groups/NewGroupDialog.cs",
-  "note": "New group in three steps (people, name and photo, settings) sent with create_group, which checks everything before the room exists."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Groups/NewGroupDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "New group in three steps (people, name and photo, settings) sent with create_group, which checks everything before the room exists. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "202",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Contacts/PeoplePicker.cs",
-  "note": "People picker with search and several choices: invitable contacts first, then people met in rooms (PeopleTests)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Contacts/PeoplePicker.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "People picker with search and several choices: invitable contacts first, then people met in rooms (PeopleTests). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "203",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml",
-  "note": "Header with photo, trimmed title, timer mark and subtitle; it opens room details."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Header with photo, trimmed title, timer mark and subtitle; it opens room details. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "204",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "Author name once per run in groups, agents in their colour and monospace."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Author name once per run in groups, agents in their colour and monospace. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "205",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
-  "note": "Member sheet from the name in a bubble, a mention or the members list."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Member sheet from the name in a bubble, a mention or the members list. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "206",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
-  "note": "Room details with photo, title, description, members, shared content, starred, notifications, lock and wallpaper."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Room details with photo, title, description, members, shared content, starred, notifications, lock and wallpaper. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "207",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
-  "note": "Admin badges; admins make or dismiss admins and remove members."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Admin badges; admins make or dismiss admins and remove members. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "208",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
-  "note": "Admins rename, describe and change the photo (square crop under 64 KB); each change posts a system line."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Admins rename, describe and change the photo (square crop under 64 KB); each change posts a system line. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "209",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs",
-  "note": "When mayWrite is false the composer becomes Only admins can send messages; reactions, votes and answers still work."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "When mayWrite is false the composer becomes Only admins can send messages; reactions, votes and answers still work. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "210",
@@ -1214,271 +1214,271 @@
  {
   "id": "211",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
-  "note": "Admins let in or decline join requests in room details; JoinClosed takes them down; admin_pending is worded as a role still being set up."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Admins let in or decline join requests in room details; JoinClosed takes them down; admin_pending is worded as a role still being set up. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "212",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
-  "note": "Admin setting for history for new members (share_history)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Admin setting for history for new members (share_history). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "213",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Mentions.cs",
-  "note": "@all and @everyone offered to admins in the picker and highlighted in bubbles."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Mentions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "@all and @everyone offered to admins in the picker and highlighted in bubbles. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "214",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs",
-  "note": "Mentions only level."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Mentions only level. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "215",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Signals.cs",
-  "note": "An @ mark on rows with unreadMentions and an @ button with the count in the room that jumps to firstUnreadMention."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Signals.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "An @ mark on rows with unreadMentions and an @ button with the count in the room that jumps to firstUnreadMention. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "218",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
-  "note": "An announcement room is a group where only admins write."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "An announcement room is a group where only admins write. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "219",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs",
-  "note": "Leave room with an in app confirmation (leave_room)."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Leave room with an in app confirmation (leave_room). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "220",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "Room refreshes run at most twice per burst, and timeline rows are laid out once per idle moment of the UI thread, keyed by message id."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Room refreshes run at most twice per burst, and timeline rows are laid out once per idle moment of the UI thread, keyed by message id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "261",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Search.cs",
-  "note": "One field searches as the person types after 200 ms; Ctrl+F focuses it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Search.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "One field searches as the person types after 200 ms; Ctrl+F focuses it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "262",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Search/SearchResultsView.xaml.cs",
-  "note": "Sections for rooms, contacts and messages."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Search/SearchResultsView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Sections for rooms, contacts and messages. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "263",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs",
-  "note": "TextHighlighter on the UTF-16 ranges of each hit (SearchRangesMarkTheMatchingWords)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "TextHighlighter on the UTF-16 ranges of each hit (SearchRangesMarkTheMatchingWords). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "264",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Search/SearchResultsView.xaml.cs",
-  "note": "Chips filter search by photos and videos, files, voice, links or polls with search_kind, keeping the query."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Search/SearchResultsView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Chips filter search by photos and videos, files, voice, links or polls with search_kind, keeping the query. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "265",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs",
-  "note": "In room search with previous, next, Enter and Shift+Enter, and a 3 of 12 count; Ctrl+Shift+F opens it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "In room search with previous, next, Enter and Shift+Enter, and a 3 of 12 count; Ctrl+Shift+F opens it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "266",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs",
-  "note": "A result outside the loaded window loads message_window around it."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A result outside the loaded window loads message_window around it. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "267",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs",
-  "note": "A date picker jumps with message_near."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "A date picker jumps with message_near. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "268",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/SharedContent.cs",
-  "note": "Room details gather shared photos and videos, files, voice, links and polls across the whole history with shared_in_room."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/SharedContent.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Room details gather shared photos and videos, files, voice, links and polls across the whole history with shared_in_room. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "269",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
-  "note": "One Windows notification per room, grouped and replaced, with the last three lines; notifies decides."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "One Windows notification per room, grouped and replaced, with the last three lines; notifies decides. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "270",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
-  "note": "Reply box and button on the notification; the reply goes through queue_text, also when the notification launched the app."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Reply box and button on the notification; the reply goes through queue_text, also when the notification launched the app. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "271",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs",
-  "note": "RoomUpdated with unread 0 on any device removes the room notifications."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "RoomUpdated with unread 0 on any device removes the room notifications. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "272",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/NotificationsDialog.cs",
-  "note": "Defaults for direct chats, groups and reactions (set_notification_defaults); rooms show whether they follow them and go back with reset_room_notifications; members can be silenced."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/NotificationsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Defaults for direct chats, groups and reactions (set_notification_defaults); rooms show whether they follow them and go back with reset_room_notifications; members can be silenced. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "273",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs",
-  "note": "Lock a room; it opens only after Windows Hello, and previews and notifications say Locked or New message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Lock a room; it opens only after Windows Hello, and previews and notifications say Locked or New message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "274",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs",
-  "note": "Windows Hello (UserConsentVerifier for the window): face, fingerprint or PIN."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Windows Hello (UserConsentVerifier for the window): face, fingerprint or PIN. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "275",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs",
-  "note": "Disappearing off, 24 hours, 7 days, 90 days for admins; a timer in the header and on messages; MessagesRemoved drops rows by id."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Disappearing off, 24 hours, 7 days, 90 days for admins; a timer in the header and on messages; MessagesRemoved drops rows by id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "277",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs",
-  "note": "Typing, read receipts and presence settings."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Typing, read receipts and presence settings. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "278",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/ReportDialog.cs",
-  "note": "Block and Report stay distinct, each confirmed in the app; the report offers to block as well."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/ReportDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Block and Report stay distinct, each confirmed in the app; the report offers to block as well. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "279",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Signals.cs",
-  "note": "When stranger is true an informational bar says Not in your contacts with Add and Block, Block confirming in the app with an option to report; it closes once the person is added."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Signals.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "When stranger is true an informational bar says Not in your contacts with Add and Block, Block confirming in the app with an option to report; it closes once the person is added. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "280",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs",
-  "note": "60 digit safety number in 12 groups, Mark as verified (set_verified), verified marks in members; no key change notice."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "60 digit safety number in 12 groups, Mark as verified (set_verified), verified marks in members; no key change notice. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "282",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs",
-  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background."
+  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background. The session test against a live relay passes on Windows (the device reopens from its sealed state and lists its rooms). The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "283",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/LoadedMessages.cs",
-  "note": "The core keeps the outbox; the app keys every change by message id."
+  "proof": "buccanet-windows/Buccanet.Windows/Core/LoadedMessages.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The core keeps the outbox; the app keys every change by message id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "284",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "Rows keyed by message id through IKeyIndexMapping, rooms by room id, attachments by attachment id."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Rows keyed by message id through IKeyIndexMapping, rooms by room id, attachments by attachment id. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "285",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs",
-  "note": "Unread counts and marks are read from RoomInfo; the app keeps no counter of its own."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Unread counts and marks are read from RoomInfo; the app keeps no counter of its own. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "286",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs",
-  "note": "The core saves its state atomically; the app seals what it is handed with DPAPI and replaces the file whole."
+  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "The core saves its state atomically; the app seals what it is handed with DPAPI and replaces the file whole. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "287",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs",
-  "note": "Stable ids from the core key every list, never an index."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Stable ids from the core key every list, never an index. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "288",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs",
-  "note": "run reconnects with backoff and catches up; the outbox sends on reconnect; Connecting or Offline under the name."
+  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "run reconnects with backoff and catches up; the outbox sends on reconnect; Connecting or Offline under the name. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "289",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineFactory.cs",
-  "note": "ItemsRepeater with a recycling element factory and a keyed collection; ListView for rooms."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineFactory.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "ItemsRepeater with a recycling element factory and a keyed collection; ListView for rooms. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "290",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs",
-  "note": "Rows change in place by key with KeyedSync and the ScrollViewer anchors the viewport (KeyedSyncKeepsRowsThatStayAndPlacesNewOnes)."
+  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Rows change in place by key with KeyedSync and the ScrollViewer anchors the viewport (KeyedSyncKeepsRowsThatStayAndPlacesNewOnes). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "291",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/BoundedCache.cs",
-  "note": "Decoded pictures stay in memory caches bounded by size (64 MB for media, 8 MB for photos), least recently used first out (TheCacheDropsTheLeastRecentlyUsedPastItsBudget); bytes come from the media store."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/BoundedCache.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Decoded pictures stay in memory caches bounded by size (64 MB for media, 8 MB for photos), least recently used first out (TheCacheDropsTheLeastRecentlyUsedPastItsBudget); bytes come from the media store. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "292",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs",
-  "note": "Preparation runs in Task.Run, pictures decode on the decode thread, timeline layout waits for an idle moment, and stale search answers are dropped."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Preparation runs in Task.Run, pictures decode on the decode thread, timeline layout waits for an idle moment, and stale search answers are dropped. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "293",
   "status": "built_untested",
-  "proof": "",
-  "note": "Not measured: the app has not run yet. Sending shows the bubble from queue_text without waiting, and opening reads the device first."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Not measured: the app has not run yet. Sending shows the bubble from queue_text without waiting, and opening reads the device first. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "294",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs",
-  "note": "Accessible names on every control; a message reads author, text, time, ticks and reactions and opens its actions from the keyboard; text scaling, high contrast and fewer animations are followed."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Accessible names on every control; a message reads author, text, time, ticks and reactions and opens its actions from the keyboard; text scaling, high contrast and fewer animations are followed. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "295",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Strings/fr-FR/Resources.resw",
-  "note": "Every visible string in Resources.resw in English and French with accents; times, dates, numbers and sizes in the regional format."
+  "proof": "buccanet-windows/Buccanet.Windows/Strings/fr-FR/Resources.resw ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Every visible string in Resources.resw in English and French with accents; times, dates, numbers and sizes in the regional format. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "296",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.Navigation.cs",
-  "note": "Side by side above 760 px, one pane with a back button below; drafts and voice playback carry across resizes."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.Navigation.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Side by side above 760 px, one pane with a back button below; drafts and voice playback carry across resizes. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "298",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml",
-  "note": "unsupported shows its fallback text with Update Buccanet to see this message."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "unsupported shows its fallback text with Update Buccanet to see this message. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "299",
   "status": "built_untested",
-  "proof": "",
-  "note": "Not exercised: the app has not run. The outbox and catch up come from the core; layout changes keep drafts."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Not exercised: the app has not run. The outbox and catch up come from the core; layout changes keep drafts. The app builds on Windows in CI; the screen itself has not been run."
  },
  {
   "id": "300",
   "status": "built_untested",
-  "proof": "",
-  "note": "Not walked through: the app has not run. Strings, spacing and icons come from one catalogue, the tokens and one glyph list."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
+  "note": "Not walked through: the app has not run. Strings, spacing and icons come from one catalogue, the tokens and one glyph list. The app builds on Windows in CI; the screen itself has not been run."
  }
 ]
