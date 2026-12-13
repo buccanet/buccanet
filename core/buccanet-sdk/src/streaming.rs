@@ -87,6 +87,8 @@ impl Client {
     async fn keep_outbox(&self, mut wake: mpsc::UnboundedReceiver<()>) {
         loop {
             self.flush_outbox().await;
+            // A welcome the relay's pace or the network cut short goes out again while running.
+            self.welcome_owed().await;
             let now = crate::time::now_ms();
             let wait = self.next_retry_ms().await.map_or(OUTBOX_LOOK_AGAIN_MS, |at| at.saturating_sub(now)).clamp(50, OUTBOX_LOOK_AGAIN_MS);
             if let Either::Right((None, _)) = select(Box::pin(sleep_ms(wait)), wake.next()).await {

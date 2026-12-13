@@ -71,8 +71,14 @@ impl Client {
         })
     }
 
-    /// Asks to join from an invite link; the Welcome arrives once an admin approves.
+    /// Asks to join from an invite link; the Welcome arrives once an admin approves. The room
+    /// takes the name the link carries from the moment it is joined.
     pub async fn join(&self, link: &str) -> Result<JoinPending, SdkError> {
+        let title = InviteLink::parse(link)?.title;
+        self.join_invited(link, title).await
+    }
+
+    async fn join_link(&self, link: &str) -> Result<JoinPending, SdkError> {
         let link = InviteLink::parse(link)?;
         let preview = self.relay.preview(&link.token).await?;
         let keys = if link.request_keys.is_empty() { preview.request_keys } else { link.request_keys };
@@ -82,7 +88,10 @@ impl Client {
 
     /// Asks to join from an invitation, keeping the room's name it gave for the moment of joining.
     pub(crate) async fn join_invited(&self, link: &str, title: Option<String>) -> Result<JoinPending, SdkError> {
-        let pending = self.join(link).await?;
+        let pending = self.join_link(link).await?;
+        if title.is_none() {
+            return Ok(pending);
+        }
         let mut inner = self.inner.lock().await;
         if let Some(own) = inner.state.requests.iter_mut().find(|own| own.room_id == pending.room_id) {
             own.title = title;

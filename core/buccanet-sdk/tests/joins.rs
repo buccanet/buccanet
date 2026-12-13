@@ -74,5 +74,41 @@ async fn a_link_shows_the_room_s_name_and_size_before_joining() {
     assert_eq!((preview.room_id, preview.member_count, preview.approval), (room.clone(), 1, true));
     let bare = link.split_once('.').map_or(link.as_str(), |(before, _)| before);
     assert_eq!(bob.preview_invite(bare).await.unwrap().title, None, "an older link without a name still previews");
-    assert!(bob.join(&link).await.is_ok(), "and a named link still joins");
+    let pending = bob.join(&link).await.unwrap();
+    let _ada_run = running(&ada);
+    ada.approve(&room, &pending.request_id).await.unwrap();
+    bob.sync().await.unwrap();
+    assert_eq!(bob.room(&room).await.unwrap().title.as_deref(), Some("Launch crew"), "the joined room has the link's name at once");
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn people_joining_an_open_room_at_once_each_receive_its_name() {
+    let (ada, _ada_events) = device("Ada", DeviceKind::Human).await;
+    let room =
+        ada.create_room(Some("Ten reactions".into()), RoomPolicy { approval: false, ..RoomPolicy::default() }).await.unwrap().room_id;
+    let link = ada.create_invite(&room).await.unwrap();
+    let _ada_run = running(&ada);
+    let mut joiners = Vec::new();
+    for n in 0..8 {
+        joiners.push(device(&format!("Member {n}"), DeviceKind::Human).await);
+    }
+    let asks = joiners.iter().map(|(joiner, _)| joiner.join(&link));
+    for asked in futures::future::join_all(asks).await {
+        asked.unwrap();
+    }
+    let runs: Vec<_> = joiners.iter().map(|(joiner, _)| running(joiner)).collect();
+    for (joiner, events) in &mut joiners {
+        first(events, |event| match event {
+            ClientEvent::RoomUpdated { room: info } | ClientEvent::JoinedRoom { room: info }
+                if info.room_id == room && info.title.is_some() =>
+            {
+                Some(())
+            }
+            _ => None,
+        })
+        .await;
+        assert_eq!(joiner.room(&room).await.unwrap().title.as_deref(), Some("Ten reactions"));
+    }
+    drop(runs);
 }
