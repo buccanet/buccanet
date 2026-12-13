@@ -113,6 +113,9 @@ impl Client {
     /// its signing key, never its name or kind.
     pub async fn register(relay_url: &str, name: &str, kind: DeviceKind, host: Arc<dyn ClientHost>) -> Result<Self, SdkError> {
         check_relay_url(relay_url)?;
+        if !buccanet_protocol::profile::Profile::name_fits(name) {
+            return Err(SdkError::Invalid("a name has 1 to 60 characters".into()));
+        }
         let anonymous = RelayClient::new(relay_url, None);
         let info = anonymous.info().await?;
         let signer = MlsEngine::new_signer()?;

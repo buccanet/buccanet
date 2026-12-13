@@ -119,3 +119,11 @@ async fn people_joining_an_open_room_at_once_each_receive_its_name() {
     }
     drop(runs);
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_device_needs_a_name_members_can_be_told() {
+    let (host, _events) = events();
+    let refused = Client::register(&relay(), "   ", DeviceKind::Human, host).await;
+    assert!(refused.is_err(), "a blank name would make every member refuse the names an admin passes on");
+}

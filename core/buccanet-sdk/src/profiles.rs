@@ -100,7 +100,10 @@ impl Client {
         let profiles: Vec<Profile> = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
-            room.members.iter().filter_map(|member| inner.state.profiles.get(&member.device_id).cloned()).collect()
+            // A profile whose name the protocol refuses would make members refuse the whole share,
+            // and every member let in later would see no one's name: it stays out.
+            let held = room.members.iter().filter_map(|member| inner.state.profiles.get(&member.device_id).cloned());
+            held.filter(|profile| Profile::name_fits(&profile.name)).collect()
         };
         for chunk in profiles.chunks(PROFILES_PER_SHARE) {
             self.send_envelope(room_id, &Envelope::Profiles(chunk.to_vec())).await?;
