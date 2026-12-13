@@ -2100,7 +2100,7 @@
     "mac": {
       "status": "partial",
       "proof": "Shared/Views/Gatherings/PollComposer.swift",
-      "note": "Same views on the Mac. The Mac run stopped at Send: the earliest deadline fell out of the allowed range seconds after it was picked, which turned Send off; a deadline now holds while it lies ahead (unit tested) and the Mac edits it in a field. The live Mac rerun waits for a quiet screen."
+      "note": "Same views on the Mac; the deadline now holds while ahead and snaps into its range (unit tested). The live Mac run stopped at Send, reported off screen at a negative position, with no window snapshots taken, so the cause is not seen yet."
     }
   },
   {
@@ -2748,7 +2748,7 @@
     "mac": {
       "status": "partial",
       "proof": "Shared/Views/Conversation/SpokenMessage.swift",
-      "note": "Same code as the iPhone, unit tested. A live VoiceOver pass on this Mac needs the owner to turn on \"Allow VoiceOver to be controlled with AppleScript\" in VoiceOver Utility; it is off."
+      "note": "Same code as the iPhone, unit tested. The scripted VoiceOver pass did not run: osascript to VoiceOver hung instead of answering, so AppleScript control of VoiceOver is not on yet on this Mac."
     }
   },
   {
