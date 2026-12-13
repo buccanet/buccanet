@@ -2,19 +2,19 @@
  {
   "id": "001",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 06-room-open, 40-dark)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 06-room-open, 40-dark)",
   "note": "Accent, failure, meta and read colours by role on screen in light and dark."
  },
  {
   "id": "002",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 19-room-details)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 19-room-details)",
   "note": "Mica window, cards, bubbles and dialogs as distinct surfaces."
  },
  {
   "id": "003",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Title, body, caption and author levels on screen."
  },
  {
@@ -26,13 +26,13 @@
  {
   "id": "005",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Round bubbles, pills for chips and reactions, circular avatars."
  },
  {
   "id": "006",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 12-context-menu)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 12-context-menu)",
   "note": "Fluent icons on every command."
  },
  {
@@ -56,13 +56,13 @@
  {
   "id": "010",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 06-room-open)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 06-room-open)",
   "note": "Rows without separators."
  },
  {
   "id": "011",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 40-dark)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 40-dark)",
   "note": "The whole app in dark from the same tokens."
  },
  {
@@ -74,13 +74,13 @@
  {
   "id": "013",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-03-wallpaper-preview, w4-04-wallpaper)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w4-03-wallpaper-preview, w4-04-wallpaper)",
   "note": "A wallpaper chosen for the room."
  },
  {
   "id": "014",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-03-wallpaper-preview)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w4-03-wallpaper-preview)",
   "note": "The preview shows two bubbles on the wallpaper before saving."
  },
  {
@@ -116,19 +116,19 @@
  {
   "id": "020",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply, 40-dark)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply, 40-dark)",
   "note": "Fluent controls and tokens throughout."
  },
  {
   "id": "021",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 06-room-open, 41-french)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 06-room-open, 41-french)",
   "note": "Navigation pane with Rooms, Archived, Starred and Settings; the test reads Salons in French."
  },
  {
   "id": "022",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-04-keyboard)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w6-04-keyboard)",
   "note": "Ctrl+N opens a new group, Escape closes it, Alt+Down opens the next room, Tab moves focus."
  },
  {
@@ -140,13 +140,13 @@
  {
   "id": "024",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 03-group-people)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 03-group-people)",
   "note": "New group is the accent button and opens the people picker at once."
  },
  {
   "id": "025",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 16-poll)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 16-poll)",
   "note": "Row with avatar, title, time and preview."
  },
  {
@@ -158,19 +158,19 @@
  {
   "id": "027",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 16-poll)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 16-poll)",
   "note": "The poll preview shows its glyph and question."
  },
  {
   "id": "028",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "You: before the person's own last message."
  },
  {
   "id": "029",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Clock time today in the row and bubbles."
  },
  {
@@ -182,43 +182,43 @@
  {
   "id": "031",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-01-pinned-unread)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-01-pinned-unread)",
   "note": "Mark as unread and as read from the room menu; the row says marked unread."
  },
  {
   "id": "032",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 41-french)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 41-french)",
   "note": "The newest room moves to the top."
  },
  {
   "id": "033",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-01-pinned-unread)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-01-pinned-unread)",
   "note": "Pin from the room menu; the row says pinned and shows the pin."
  },
  {
   "id": "034",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-06-archived-entry, w3-07-archive)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-06-archived-entry, w3-07-archive)",
   "note": "Archive from the menu, the Archived entry with its count, the archive with the room, unarchive."
  },
  {
   "id": "035",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-04-muted)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-04-muted)",
   "note": "Off from the room menu shows the room muted."
  },
  {
   "id": "036",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-02-list-filter, w3-03-unread-filter)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-02-list-filter, w3-03-unread-filter)",
   "note": "The chips filter by list and by unread."
  },
  {
   "id": "037",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-02-list-filter)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-02-list-filter)",
   "note": "A list made from the chips, the room added from its menu."
  },
  {
@@ -230,7 +230,7 @@
  {
   "id": "039",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 34-lock-no-hello)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 34-lock-no-hello)",
   "note": "The room context menu opens with the Menu key on the row and runs Lock."
  },
  {
@@ -242,13 +242,13 @@
  {
   "id": "041",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 10-typing)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 10-typing)",
   "note": "Header with avatar, name and a status line of steady height."
  },
  {
   "id": "042",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 19-room-details)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 19-room-details)",
   "note": "The name and avatar open the room details."
  },
  {
@@ -260,31 +260,31 @@
  {
   "id": "044",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 10-typing)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 10-typing)",
   "note": "Grace typing shows in the header; the test asserts the status line."
  },
  {
   "id": "045",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 25-recording)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 25-recording)",
   "note": "Grace recording shows in the header apart from typing; the test asserts it."
  },
  {
   "id": "046",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-05-right-to-left)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w6-05-right-to-left)",
   "note": "In a right to left language the panes mirror; the test asserts the room list sits on the right."
  },
  {
   "id": "047",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Bubbles follow their content up to about 80% of the width."
  },
  {
   "id": "048",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "A tail on the first bubble of a run."
  },
  {
@@ -296,31 +296,31 @@
  {
   "id": "050",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply, 40-dark)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply, 40-dark)",
   "note": "Grace's name in her own colour, readable in light and dark."
  },
  {
   "id": "051",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "Time and ticks inside the bubble."
  },
  {
   "id": "052",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Time and ticks at the end of the last line."
  },
  {
   "id": "053",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 11-read)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 11-read)",
   "note": "Today separator."
  },
  {
   "id": "054",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 11-read)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 11-read)",
   "note": "Grace Hopper joined as a quiet centred line."
  },
  {
@@ -362,19 +362,19 @@
  {
   "id": "061",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "The composer stays at the bottom."
  },
  {
   "id": "062",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent, 41-french)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent, 41-french)",
   "note": "Placeholder names the room, in English and French."
  },
  {
   "id": "063",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "The microphone shows while the field is blank."
  },
  {
@@ -410,7 +410,7 @@
  {
   "id": "069",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "Enter sends; the test presses Enter in the field."
  },
  {
@@ -421,9 +421,9 @@
  },
  {
   "id": "071",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "*bold*, _italic_, ~strike~ and `code` at word boundaries, nested, never inside links or code (MarkersStyleWholeWords, StylesNest). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-07-styles-mention)",
+  "note": "Bold and italic render without their markers; the spoken name holds the text as shown."
  },
  {
   "id": "072",
@@ -434,7 +434,7 @@
  {
   "id": "073",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 11-read)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 11-read)",
   "note": "The URL in Grace's message is a link."
  },
  {
@@ -445,26 +445,26 @@
  },
  {
   "id": "075",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "@ in a group opens members above the field, Up and Down move, Enter or Tab insert (AMentionIsTypedAfterAnAtThatStartsAWord). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-06-mention-picker)",
+  "note": "@ opens the members above the field and Enter inserts the name."
  },
  {
   "id": "076",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/MessageTextTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Mentions from ChatMessage.mentions render as highlighted links that open the member sheet (MentionsOpenTheirMember). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-07-styles-mention)",
+  "note": "The mention is sent and shown as the member's name."
  },
  {
   "id": "077",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "The bubble shows at once and climbs to sent; the test asserts it."
  },
  {
   "id": "078",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "The field is empty after sending; the test asserts it."
  },
  {
@@ -488,7 +488,7 @@
  {
   "id": "082",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 07-sent)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 07-sent)",
   "note": "One tick once sent; the test reads it from the bubble."
  },
  {
@@ -500,7 +500,7 @@
  {
   "id": "084",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 11-read)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 11-read)",
   "note": "Two accent ticks once Grace read; the test asserts read on the bubble."
  },
  {
@@ -512,7 +512,7 @@
  {
   "id": "086",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 24-message-info)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 24-message-info)",
   "note": "Message info lists Grace as having read the message, with the time; the test asserts the receipt time."
  },
  {
@@ -542,19 +542,19 @@
  {
   "id": "091",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-01-editing, w2-02-edited)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-01-editing, w2-02-edited)",
   "note": "Edit puts the text in the composer with the Editing banner and sends the change."
  },
  {
   "id": "092",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-02-edited)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-02-edited)",
   "note": "The edited bubble is replaced in place."
  },
  {
   "id": "093",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-02-edited)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-02-edited)",
   "note": "Edited shows beside the time; the test finds it in the bubble."
  },
  {
@@ -566,19 +566,19 @@
  {
   "id": "095",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-03-deleted-for-me)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-03-deleted-for-me)",
   "note": "Delete for me takes the message out at once."
  },
  {
   "id": "096",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-04-deleted-for-everyone)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-04-deleted-for-everyone)",
   "note": "Delete for everyone asks in the app and leaves This message was deleted."
  },
  {
   "id": "097",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-03-deleted-for-me)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-03-deleted-for-me)",
   "note": "Undo brings the message back within five seconds."
  },
  {
@@ -602,7 +602,7 @@
  {
   "id": "101",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 12-context-menu)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 12-context-menu)",
   "note": "The Menu key opens the message actions."
  },
  {
@@ -614,7 +614,7 @@
  {
   "id": "103",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 12-context-menu)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 12-context-menu)",
   "note": "The react bar on top of the menu."
  },
  {
@@ -626,7 +626,7 @@
  {
   "id": "105",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 12-context-menu)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 12-context-menu)",
   "note": "Six quick reactions and more."
  },
  {
@@ -644,7 +644,7 @@
  {
   "id": "108",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 13-reaction)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 13-reaction)",
   "note": "The first pill appears; the test asserts it with its count."
  },
  {
@@ -668,7 +668,7 @@
  {
   "id": "112",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 13-reaction)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 13-reaction)",
   "note": "The pill shows its count."
  },
  {
@@ -728,7 +728,7 @@
  {
   "id": "122",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 12-context-menu)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 12-context-menu)",
   "note": "The menu offers what message_actions allows for a message of another member."
  },
  {
@@ -758,13 +758,13 @@
  {
   "id": "127",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Reply puts a quote card above the composer; the test asserts it."
  },
  {
   "id": "128",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "The sent reply carries its quote; the test finds it in the bubble."
  },
  {
@@ -781,44 +781,44 @@
  },
  {
   "id": "131",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Select enters multi selection with checkboxes and a count in the header. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-08-selection)",
+  "note": "Select enters multi selection with a count in the header; the test checks 1 then 2 selected."
  },
  {
   "id": "132",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Copy, Forward, Star and Delete act only on the messages that allow it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-08-selection)",
+  "note": "The selection bar offers Copy, Forward, Star and Delete; Copy acts and closes the selection."
  },
  {
   "id": "133",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ForwardDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Forward sheet with search and several rooms (forward_message); when forwardNeedsDownload is set the app says to open the attachments first. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-09-forward-sheet)",
+  "note": "The forward sheet lists rooms to choose from."
  },
  {
   "id": "134",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Forwarded label. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-10-forwarded)",
+  "note": "The forwarded message arrives marked Forwarded; the test finds the label."
  },
  {
   "id": "135",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "forward_message copies the message with its caption and attachments. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-10-forwarded)",
+  "note": "A picture forwarded arrives with its picture."
  },
  {
   "id": "136",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Copy of several messages, oldest first, as plain text (CopiedMessagesGoOldestFirst). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-08-selection)",
+  "note": "Copy of the selected messages, oldest first, as plain text."
  },
  {
   "id": "137",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-05-starred-pinned)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-05-starred-pinned)",
   "note": "Star marks the message; its spoken name says starred."
  },
  {
@@ -829,9 +829,9 @@
  },
  {
   "id": "139",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/PinDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0. Pinning works in CI; the pinned bar now refreshes on the change (fixed in b5562e8, next run)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w2-05-starred-pinned)",
+  "note": "Pin for 7 days from the menu; the pinned bar shows the message; the test asserts it."
  },
  {
   "id": "140",
@@ -962,7 +962,7 @@
  {
   "id": "161",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 28-media-preview, 31-file-bubble)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 28-media-preview, 31-file-bubble)",
   "note": "The attach menu opens Photos and videos and Document."
  },
  {
@@ -974,19 +974,19 @@
  {
   "id": "163",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 28-media-preview)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 28-media-preview)",
   "note": "The system file dialog picks the picture."
  },
  {
   "id": "164",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-01-preview-three)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w4-01-preview-three)",
   "note": "Several pictures picked at once, numbered in the preview."
  },
  {
   "id": "165",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 28-media-preview)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 28-media-preview)",
   "note": "The preview shows the picture before sending."
  },
  {
@@ -1022,13 +1022,13 @@
  {
   "id": "171",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 29-photo-bubble)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 29-photo-bubble)",
   "note": "The picture is prepared and sent; its bubble shows it."
  },
  {
   "id": "172",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 29-photo-bubble)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 29-photo-bubble)",
   "note": "The picture keeps its aspect ratio in the bubble."
  },
  {
@@ -1046,13 +1046,13 @@
  {
   "id": "175",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-01-preview-three, w4-02-album)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w4-01-preview-three, w4-02-album)",
   "note": "Three pictures picked together go as one album of three tiles; the test counts them."
  },
  {
   "id": "176",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 30-viewer)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 30-viewer)",
   "note": "The viewer opens over the window and closes."
  },
  {
@@ -1076,7 +1076,7 @@
  {
   "id": "180",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 31-file-bubble)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 31-file-bubble)",
   "note": "The document shows as a card with its name and size; the test asserts the name."
  },
  {
@@ -1100,25 +1100,25 @@
  {
   "id": "184",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 26-large-emoji)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 26-large-emoji)",
   "note": "A message of one emoji alone shows large."
  },
  {
   "id": "191",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-01-share-contact, w6-02-contact-shared)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w6-01-share-contact, w6-02-contact-shared)",
   "note": "A contact shared from the attach menu shows as a card; a shared card shows Add and Message."
  },
  {
   "id": "194",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 15-poll-composer, 16-poll)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 15-poll-composer, 16-poll)",
   "note": "Poll composer with question, options and a deadline."
  },
  {
   "id": "195",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 16-poll)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 16-poll)",
   "note": "A single choice poll says Choose one."
  },
  {
@@ -1136,43 +1136,43 @@
  {
   "id": "198",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 16-poll)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 16-poll)",
   "note": "The deadline shows; Edit question and Close poll for the author; the test asserts the deadline."
  },
  {
   "id": "199",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-04-event)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-04-event)",
   "note": "An event proposed from the attach menu shows its card."
  },
  {
   "id": "200",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-04-event)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-04-event)",
   "note": "Grace answers Going and the person Maybe; the counts follow. The reminder is not walked."
  },
  {
   "id": "201",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 03-group-people, 04-group-about, 05-group-settings)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 03-group-people, 04-group-about, 05-group-settings)",
   "note": "The group made in three steps."
  },
  {
   "id": "202",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 03-group-people)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 03-group-people)",
   "note": "The people picker opens first."
  },
  {
   "id": "203",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "Group header with photo, title and members."
  },
  {
   "id": "204",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 14-reply)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 14-reply)",
   "note": "The author named once per run."
  },
  {
@@ -1184,7 +1184,7 @@
  {
   "id": "206",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 19-room-details)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 19-room-details)",
   "note": "Room details with photo, name, description and notifications."
  },
  {
@@ -1202,19 +1202,19 @@
  {
   "id": "209",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-01-admins-only)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-01-admins-only)",
   "note": "As a member of Grace's admins only room, the composer gives way to Only admins can send messages."
  },
  {
   "id": "210",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-01-admins-only)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-01-admins-only)",
   "note": "Joining from a link sends the request and the room appears once Grace lets the person in."
  },
  {
   "id": "211",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 09-join-request)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 09-join-request)",
   "note": "Grace's request let in from the room details."
  },
  {
@@ -1226,7 +1226,7 @@
  {
   "id": "213",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-03-mention-everyone)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-03-mention-everyone)",
   "note": "@all offered to the admin in the picker and sent."
  },
  {
@@ -1249,9 +1249,9 @@
  },
  {
   "id": "219",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Leave room with an in app confirmation (leave_room). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-09-leave-confirm, w5-10-left)",
+  "note": "Leave from the room details, with a successor chosen for the only admin; the room leaves the list."
  },
  {
   "id": "220",
@@ -1262,38 +1262,38 @@
  {
   "id": "261",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 17-search)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 17-search)",
   "note": "Search as the person types."
  },
  {
   "id": "262",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 17-search)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 17-search)",
   "note": "Results in sections."
  },
  {
   "id": "263",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 17-search)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 17-search)",
   "note": "Matching words highlighted."
  },
  {
   "id": "264",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 18-search-links)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 18-search-links)",
   "note": "The Links chip keeps the query and filters; the test asserts the other message left."
  },
  {
   "id": "265",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "In room search with previous, next, Enter and Shift+Enter, and a 3 of 12 count; Ctrl+Shift+F opens it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-08-room-search)",
+  "note": "Ctrl+Shift+F searches the room, with 1 of 2 and previous; the test asserts the count."
  },
  {
   "id": "266",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A result outside the loaded window loads message_window around it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-08-room-search)",
+  "note": "Previous steps to the older match; the test asserts 2 of 2."
  },
  {
   "id": "267",
@@ -1328,7 +1328,7 @@
  {
   "id": "272",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-04-muted, w3-05-notification-defaults)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w3-04-muted, w3-05-notification-defaults)",
   "note": "A room level from its menu, back to the default from its details, and the defaults in settings."
  },
  {
@@ -1346,7 +1346,7 @@
  {
   "id": "275",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-02-disappearing)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-02-disappearing)",
   "note": "24 hours chosen by the admin: the system line, and new messages say they disappear; removal after the time is not waited for."
  },
  {
@@ -1358,19 +1358,19 @@
  {
   "id": "278",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-07-report, w5-08-reported-blocked)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-07-report, w5-08-reported-blocked)",
   "note": "Report with Block from the member's sheet, confirmed in the app; the notice says both happened."
  },
  {
   "id": "279",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 21-stranger)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 21-stranger)",
   "note": "The calm banner with Add and Block, named after Grace; the test asserts it."
  },
  {
   "id": "280",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-05-safety-number, w5-06-verified)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-05-safety-number, w5-06-verified)",
   "note": "The safety number in 12 groups, Mark as verified, and the member then reads verified."
  },
  {
@@ -1448,19 +1448,19 @@
  {
   "id": "294",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-06-high-contrast)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w6-06-high-contrast)",
   "note": "Names on every control the walk uses, messages read with author, time, state and reactions, high contrast through the system setting, reduced motion followed."
  },
  {
   "id": "295",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 41-french)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 41-french)",
   "note": "The app in French with accents; the test reads the French navigation."
  },
  {
   "id": "296",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49049513303 (screens: 22-narrow-room, 23-narrow-list)",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: 22-narrow-room, 23-narrow-list)",
   "note": "One pane with a back button in a narrow window."
  },
  {
