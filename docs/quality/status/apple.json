@@ -410,9 +410,9 @@
       "note": "Online under the name in a direct chat, only from the presence the person shares, expiring as the core says."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomDetails/RoomDetailsView.swift",
-      "note": "Online shows in the room details from Activity.presence only, expired by the core; the header names typing, recording and work, never online."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w6/mac-light/09-online.png",
+      "note": "Online under Bob's name in the Mac header while bucca tail kept him online; it comes only from shared presence."
     }
   },
   {
@@ -1422,9 +1422,9 @@
       "note": "Starred messages in Profile and in the room details; a tap opens the room at the message."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Starred messages in Profile and in the room details; a tap opens the room at the message. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w2/mac-light/14-starred.png",
+      "note": "Starred messages in Profile and in the room details; a tap opens the room at the message."
     }
   },
   {
@@ -2747,8 +2747,8 @@
     },
     "mac": {
       "status": "partial",
-      "proof": "Shared/Theme/Metrics.swift",
-      "note": "Dynamic Type everywhere; Reduce Motion now turns every Motion animation off; labels on ticks, reactions, quotes and cards, and an Actions action on messages. A message is not yet read as one element with author, time and reactions."
+      "proof": "Shared/Views/Conversation/SpokenMessage.swift",
+      "note": "Same code as the iPhone, unit tested; a VoiceOver pass could not be scripted on this Mac because VoiceOver control by AppleScript is off, and turning it on needs the owner in VoiceOver Utility."
     }
   },
   {
