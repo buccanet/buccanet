@@ -1631,9 +1631,9 @@
       "note": "A recording or its preview left unsent stays as the room draft on disk, shows as \"Draft: Voice message 0:06\" in the room list and comes back as a preview until sent or deleted; drafts older than 30 days are dropped."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Core/Media/VoiceDrafts.swift",
-      "note": "Same store and views on the Mac; MediaUITests ran on the iPhone."
+      "status": "done",
+      "proof": "MacTests/MediaTests.swift",
+      "note": "On the Mac, testAVoiceDraftStaysOnDiskUntilSentAndOldOnesGo feeds a recorded file in place of the microphone: the draft stays on disk, comes back in a new session with its length and reads \"Voice message 0:11\" in the room list, goes once sent, and a draft past 30 days is dropped."
     }
   },
   {
