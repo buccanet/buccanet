@@ -271,9 +271,9 @@
  },
  {
   "id": "046",
-  "status": "partial",
-  "proof": ".tmp/screens/i1-stranger.png",
-  "note": "Own messages on the end side, others on the start side, texts, media, files, voice and forwarded alike; Compose start and end mirror for right to left, not tried on the emulator."
+  "status": "done",
+  "proof": ".tmp/screens/j1-rtl-chat.png",
+  "note": "Under the ar-XB pseudo locale the app mirrors: the person's messages move to the other side, the back arrow and the composer flip; the manifest lacked supportsRtl, now set."
  },
  {
   "id": "047",
@@ -1081,21 +1081,21 @@
  },
  {
   "id": "181",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/EmojiPicker.kt",
-  "note": "Emoji come from the keyboard's own emoji panel, which takes the keyboard's place with the composer keeping focus and text; reactions use the app's picker sheet. Not filmed on the emulator."
+  "status": "done",
+  "proof": ".tmp/screens/j2-emoji-panel.png",
+  "note": "From the composer, the keyboard's emoji key swapped the keys for the emoji panel at a similar height; the field kept focus and its text, and the conversation moved once with the keyboard's height, without bouncing."
  },
  {
   "id": "182",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/RecentEmoji.kt",
-  "note": "The reaction picker opens with Recent: emoji ranked by count over days since last use (RecentEmojiTest), kept whole with their skin tone. Not yet opened on the emulator."
+  "status": "done",
+  "proof": ".tmp/screens/j4-recent.png",
+  "note": "On the device, reacting with 😎 from the full picker put a Recent row with 😎 above Smileys the next time the picker opened."
  },
  {
   "id": "183",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/ConversationState.kt",
-  "note": "The composer is Compose's text field, which moves and deletes by grapheme, flags, families and skin tones included. Not typed on the emulator, whose adb input cannot enter emoji."
+  "status": "done",
+  "proof": ".tmp/screens/j3-after-delete.png",
+  "note": "Two family emoji joined by zero width joiners in the field: one backspace from the panel took the last family whole, and a key event took the other whole; no stray joiner or half sequence remained."
  },
  {
   "id": "184",
@@ -1441,15 +1441,15 @@
  },
  {
   "id": "293",
-  "status": "missing",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/conversation/MessageList.kt",
-  "note": "Not measured yet: the Mac's load (over 200) makes timings on the emulator meaningless; to run when it is quiet."
+  "status": "partial",
+  "proof": ".tmp/trace-293-send2.txt",
+  "note": "Measured with atrace on the emulator (software GPU, 2 cores, Mac load 3 to 8), from the input event to the end of the frame that shows the result, with trace moments for a room shown and a text shown. Local feedback: median 20 to 24 ms over 290 inputs. Opening a held room: 168, 171, 177 and 235 ms. Optimistic text: 70, 95, 96, 100, 113, 126, 141, 190 and 200 ms, median about 106 ms, of which the core's queue call takes 43 to 51 ms; over the 100 ms budget on this emulator."
  },
  {
   "id": "294",
-  "status": "partial",
-  "proof": ".tmp/screens/i1-stranger.png",
-  "note": "Each bubble reads as Ada Lovelace. 🎉. 10:19 PM with ticks and reactions, offers the menu, Reply and reactions as actions; controls carry names and roles. TalkBack itself, large text and removed animations still to walk."
+  "status": "done",
+  "proof": ".tmp/screens/j5-talkback.png",
+  "note": "On the device: TalkBack focuses each message as one unit described as author, text, time, state and reactions, with Reply and Reactions as custom actions; at 200% font the chat keeps every message whole and the long title ends in an ellipsis; with animations off every screen still works."
  },
  {
   "id": "295",
@@ -1477,8 +1477,8 @@
  },
  {
   "id": "300",
-  "status": "missing",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/BuccanetApp.kt",
-  "note": "The coherence walk of every screen is still to do."
+  "status": "done",
+  "proof": ".tmp/screens/j6-land-scrolled.png",
+  "note": "Walked every screen: rooms are called room everywhere (salon in French), with direct chat kept for one to one rooms as on the web and Apple apps; icons match their actions across screens. New room no longer covers the list: on a short window it sits in the top bar, which scrolls away so two rooms show in landscape, and on taller windows the floating button folds to its icon once the list scrolls. The manifest gained supportsRtl so right to left languages mirror."
  }
 ]
