@@ -49,9 +49,9 @@
  },
  {
   "id": "009",
-  "status": "missing",
-  "proof": "",
-  "note": "No optical corrections beyond the toolkit metrics."
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; buccanet-windows/Buccanet.Windows/Design/Optics.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
+  "note": "Play triangle, send arrow and count badges carry optical offsets from the design tokens (PlayGlyphOffset, SendGlyphOffset, BadgeValuePadding, RoundButtonBadgeMargin), scaled with the glyph size. Not proven yet: a pixel offset needs a look at the screenshots of the next run."
  },
  {
   "id": "010",
@@ -901,15 +901,15 @@
  },
  {
   "id": "151",
-  "status": "missing",
-  "proof": "",
-  "note": "A voice recording is lost when the person leaves the room."
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Core/VoiceDrafts.cs ; buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Voice.cs ; buccanet-windows/Buccanet.Windows.Tests/Rules/VoiceDraftTests.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
+  "note": "A recording or its preview stays on disk as the room's draft until sent or deleted, shows as \"Draft: Voice message 0:11\" in the room list and comes back on reopening the room. Rule tests cover the store across restarts and the list line. Not provable in CI: the runner has no microphone, so no recording starts."
  },
  {
   "id": "152",
-  "status": "missing",
-  "proof": "",
-  "note": "No handling of a call or a device change during recording."
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; buccanet-windows/Buccanet.Windows/Rules/VoiceStates.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
+  "note": "MediaCapture Failed, RecordLimitationExceeded and a change of the default microphone stop the recording into a preview that keeps what was recorded, with a notice. Rule tests cover the state change. Not provable in CI: the runner has no microphone, so no recording starts."
  },
  {
   "id": "153",
