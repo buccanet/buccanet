@@ -163,6 +163,12 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     let around = ada.message_window(&room, &older.messages[2].id, 1).await.unwrap().unwrap();
     assert_eq!(around.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
 
+    bob.delete_for_everyone(&room, &answered.id).await.unwrap();
+    bob.flush_outbox().await;
+    ada.sync().await.unwrap();
+    ada.set_draft(&room, "Still writing", Some(&answered.id)).await.unwrap();
+    let gone = ada.room(&room).await.unwrap().draft_reply.expect("a reply kept once stays after its message is deleted");
+    assert!(gone.deleted, "and says its message was deleted");
     ada.queue_text(&room, "Sent at last").await.unwrap();
     let sent = ada.room(&room).await.unwrap();
     assert_eq!((sent.draft, sent.draft_reply), (None, None), "sending clears the draft and its reply");

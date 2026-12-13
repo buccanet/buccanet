@@ -21,7 +21,12 @@ impl Client {
         let info = {
             let mut inner = self.inner.lock().await;
             let room = inner.room_mut(room_id)?;
-            let reply = reply_to.map(|id| quoted(room, id)).transpose()?;
+            // The reply already kept stays, even once its message is deleted: the room shows it so.
+            let kept = room.draft_reply.clone().filter(|quote| Some(quote.id.as_str()) == reply_to);
+            let reply = match kept {
+                Some(quote) => Some(quote),
+                None => reply_to.map(|id| quoted(room, id)).transpose()?,
+            };
             let draft = (!text.trim().is_empty()).then(|| text.to_string());
             if (&room.draft, &room.draft_reply) == (&draft, &reply) {
                 return Ok(());
