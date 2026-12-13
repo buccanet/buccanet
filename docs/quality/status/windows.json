@@ -50,8 +50,8 @@
  {
   "id": "009",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; buccanet-windows/Buccanet.Windows/Design/Optics.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
-  "note": "Play triangle, send arrow and count badges carry optical offsets from the design tokens (PlayGlyphOffset, SendGlyphOffset, BadgeValuePadding, RoundButtonBadgeMargin), scaled with the glyph size. Not proven yet: a pixel offset needs a look at the screenshots of the next run."
+  "proof": "buccanet-windows/Buccanet.Windows/Design/Tokens.xaml ; buccanet-windows/Buccanet.Windows/Design/Optics.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358 (screens: w2-01-editing, w4-05-video-bubble, w3-01-pinned-unread) ; https://github.com/buccanet/buccanet-windows/commit/d89be7e",
+  "note": "Optical offsets from the design tokens (PlayGlyphOffset, SendGlyphOffset, BadgeValuePadding, RoundButtonBadgeMargin), scaled with the glyph size. The send arrow (w2-01-editing) and the play triangle (w4-05-video-bubble) look centred. The unread dot was stretched into a tall oval (w3-01-pinned-unread); d89be7e centres it, to be seen in the next run's w3-01 screen."
  },
  {
   "id": "010",
@@ -902,14 +902,14 @@
  {
   "id": "151",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/VoiceDrafts.cs ; buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Voice.cs ; buccanet-windows/Buccanet.Windows.Tests/Rules/VoiceDraftTests.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
-  "note": "A recording or its preview stays on disk as the room's draft until sent or deleted, shows as \"Draft: Voice message 0:11\" in the room list and comes back on reopening the room. Rule tests cover the store across restarts and the list line. Not provable in CI: the runner has no microphone, so no recording starts."
+  "proof": "buccanet-windows/Buccanet.Windows/Core/VoiceDrafts.cs ; buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Voice.cs ; buccanet-windows/Buccanet.Windows.Tests/Rules/VoiceDraftTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358",
+  "note": "A recording or its preview stays on disk as the room's draft until sent or deleted, shows as \"Draft: Voice message 0:11\" in the room list and comes back on reopening the room. Rule tests cover the store across restarts and the list line. Rule tests pass on Windows in that run. Not provable in CI: the runner has no microphone, so no recording starts (outcomes.txt)."
  },
  {
   "id": "152",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; buccanet-windows/Buccanet.Windows/Rules/VoiceStates.cs ; https://github.com/buccanet/buccanet-windows/commit/3db9a9b",
-  "note": "MediaCapture Failed, RecordLimitationExceeded and a change of the default microphone stop the recording into a preview that keeps what was recorded, with a notice. Rule tests cover the state change. Not provable in CI: the runner has no microphone, so no recording starts."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; buccanet-windows/Buccanet.Windows/Rules/VoiceStates.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358",
+  "note": "MediaCapture Failed, RecordLimitationExceeded and a change of the default microphone stop the recording into a preview that keeps what was recorded, with a notice. Rule tests cover the state change. Rule tests pass on Windows in that run. Not provable in CI: the runner has no microphone, so no recording starts (outcomes.txt)."
  },
  {
   "id": "153",
@@ -1070,8 +1070,8 @@
  {
   "id": "179",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Videos play in the viewer with MediaPlayerElement and its transport controls. The app builds on Windows in CI; the screen itself has not been run."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358 (screens: w4-05-video-bubble, w4-06-video-viewer)",
+  "note": "A video made on the runner is sent, its bubble shows the thumbnail, the duration and a play button, and it opens in the viewer (outcomes.txt). Playback is not proven: the viewer screenshot shows the transport controls still loading at 0:00:00 over a black frame."
  },
  {
   "id": "180",
@@ -1148,8 +1148,8 @@
  {
   "id": "200",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-04-event)",
-  "note": "Grace answers Going and the person Maybe; the counts follow. The reminder is not walked."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-04-event) ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358 (outcomes.txt)",
+  "note": "Grace answers Going and the person Maybe; the counts follow. The reminder is not provable on the runner: answering Going a minute before it is due, no reminder showed and the notification history held none (outcomes.txt), as with every toast there."
  },
  {
   "id": "201",
@@ -1346,8 +1346,8 @@
  {
   "id": "275",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-02-disappearing)",
-  "note": "24 hours chosen by the admin: the system line, and new messages say they disappear; removal after the time is not waited for."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49108251358 (screens: w5-01b-disappears-soon, w5-01c-disappeared) ; https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-02-disappearing)",
+  "note": "Grace sets 30 seconds: the system line says so, her message carries the timer mark, and it leaves the room by itself within the wait. The room list kept quoting it after removal in that run; https://github.com/buccanet/buccanet-windows/commit/d89be7e refreshes the list on MessagesRemoved and the walk now asserts the preview goes."
  },
  {
   "id": "277",
