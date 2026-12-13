@@ -227,3 +227,11 @@ async fn a_settings_change_tells_the_admin_s_own_device_once_with_its_note() {
     let seq = notes[0].1;
     assert!(seen.iter().all(|(_, at, system, _)| *at != seq || system.is_some()), "no bare message shares its seq: {seen:?}");
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn the_only_admin_is_told_by_code_to_name_another_before_leaving() {
+    let (ada, _ada_events, _bob, _bob_events, room) = crew().await;
+    let refused = ada.leave_room(&room).await.unwrap_err();
+    assert_eq!(refused.code(), Some(buccanet_sdk::LAST_ADMIN_CODE));
+}

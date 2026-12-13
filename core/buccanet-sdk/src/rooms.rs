@@ -170,7 +170,7 @@ impl Client {
             room.admin && room.admins.len() == 1
         };
         if last_admin {
-            return Err(SdkError::Invalid("you are the only admin of this room: make another member admin before leaving".into()));
+            return Err(SdkError::LastAdmin);
         }
         self.announce_leaving(room_id).await
     }

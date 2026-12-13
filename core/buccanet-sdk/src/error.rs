@@ -10,6 +10,8 @@ pub const ALREADY_MEMBER_CODE: &str = "already_member";
 pub const ADMIN_PENDING_CODE: &str = "admin_pending";
 /// An attachment is larger than a message carries.
 pub const ATTACHMENT_TOO_LARGE_CODE: &str = "attachment_too_large";
+/// The only admin of a room asked to leave it.
+pub const LAST_ADMIN_CODE: &str = "last_admin";
 
 #[derive(Debug, thiserror::Error)]
 pub enum SdkError {
@@ -34,6 +36,10 @@ pub enum SdkError {
     /// admin key with the relay yet; apps say the role is being set up and to try again shortly.
     #[error("this device's admin role waits for another admin's device to confirm it")]
     AdminPending,
+    /// The person is the only admin of the room it wants to leave; apps offer to make another
+    /// member admin first.
+    #[error("you are the only admin of this room: make another member admin before leaving")]
+    LastAdmin,
     /// An attachment is empty or larger than `max_bytes`; apps check the size first with
     /// `attachment_max_bytes` and say so before preparing it.
     #[error("an attachment holds 1 byte to {} MB", max_bytes / 1024 / 1024)]
@@ -86,6 +92,7 @@ impl SdkError {
             SdkError::AlreadyMember(_) => Some(ALREADY_MEMBER_CODE),
             SdkError::AdminPending => Some(ADMIN_PENDING_CODE),
             SdkError::AttachmentTooLarge { .. } => Some(ATTACHMENT_TOO_LARGE_CODE),
+            SdkError::LastAdmin => Some(LAST_ADMIN_CODE),
             _ => self.relay_code(),
         }
     }
