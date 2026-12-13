@@ -31,9 +31,9 @@
  },
  {
   "id": "006",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/04-joined.png",
-  "note": "Header actions, send, jump and ticks use symbolic icons with tooltips; Contacts and Devices stay text buttons in the sidebar footer."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-frequent-picked.png",
+  "note": "Header actions, send, jump, ticks and now Contacts and Devices in the sidebar footer are symbolic icons with tooltips and accessible names."
  },
  {
   "id": "007",
@@ -43,15 +43,15 @@
  },
  {
   "id": "008",
-  "status": "partial",
-  "proof": "",
-  "note": "libadwaita button sizes, no enlarged hit areas beyond them."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-frequent-picked.png",
+  "note": "Small controls (composer emoji, attach, send and mic, context and link card close, recorder and player buttons, voice play, chip remove) take a 44 px hit area from the --hit-area token while drawing a 34 px shape; send and mic draw their accent circle inside the larger target."
  },
  {
   "id": "009",
-  "status": "partial",
-  "proof": "",
-  "note": "Toolkit alignment; the jump icon is centred in its button, no further optical corrections."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-frequent-picked.png",
+  "note": "Optical offsets are tokens in style.css (--optical-play-x, --optical-send-x, --optical-send-y) applied with -gtk-icon-transform to the play and send glyphs."
  },
  {
   "id": "010",
@@ -91,15 +91,15 @@
  },
  {
   "id": "016",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/25-failed-actions.png",
-  "note": "Pending, sent, delivered, read and failed are explicit message states; dialog buttons still lack a busy state."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-busy-create.png",
+  "note": "Dialog buttons that wait on the core show a spinner beside their label, turn insensitive and report Busy to screen readers: Create in New group (seen through a slowed relay, then the room opened, g12-busy-after), Send in the media preview, Send in Forward (which stays open and shows a toast inside on failure), Add on a shared contact and Add on a stranger banner."
  },
  {
   "id": "017",
-  "status": "partial",
-  "proof": "",
-  "note": "The jump button fades in 150 ms; list insertions are not animated."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-arrival-frames.png",
+  "note": "A message that arrives while the room is open fades in and rises 8 px over --motion-arrive (180 ms), frames captured during the insertion; history loads and redraws do not animate, and GTK drops the keyframes when animations are off (reduced motion)."
  },
  {
   "id": "018",
@@ -583,9 +583,9 @@
  },
  {
   "id": "098",
-  "status": "partial",
+  "status": "done",
   "proof": "",
-  "note": "Messages merge by id, keeping the copy that got further; not tested with events out of order."
+  "note": "timeline::tests::copies_heard_in_any_order_end_as_one_message feeds pending, sent, delivered, edited and deleted copies of one message in all 120 orders: each ends as one row, deleted, with the furthest delivery state; the list sorts by sequence after every merge."
  },
  {
   "id": "099",
@@ -602,14 +602,14 @@
  {
   "id": "101",
   "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w2-menu.png",
-  "note": "Right click and the hover button open the actions; long press is wired for touch screens, not tested on one."
+  "proof": "",
+  "note": "Right click and the hover button open the actions; long press is wired for touch screens, untested since the bench has no touch screen."
  },
  {
   "id": "102",
   "status": "partial",
   "proof": "",
-  "note": "A double tap on a touch screen reacts with the first quick emoji; not tested on a touch screen."
+  "note": "A double tap on a touch screen reacts with the first quick emoji; untested since the bench has no touch screen."
  },
  {
   "id": "103",
@@ -638,8 +638,8 @@
  {
   "id": "107",
   "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w2-react-a.png",
-  "note": "The chosen emoji is marked and the pill appears; no haptics on a desktop."
+  "proof": "buccanet-linux/.tmp/screens/g12-ten-reactions.png",
+  "note": "The chosen emoji is marked and the pill appears; a desktop has no haptics."
  },
  {
   "id": "108",
@@ -673,9 +673,9 @@
  },
  {
   "id": "113",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/g6-reactions-live.png",
-  "note": "Counts use tabular figures and the pill widens with them, below the bubble and clear of the time; a count past 9 was not reached live, since a person holds one reaction and two app users were on the bench."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-ten-reactions.png",
+  "note": "Ten bucca members reacted 👍 to one message: the pill read 👍 9 (g12-nine-reactions) then 👍 10, widening with tabular figures below the bubble, clear of the time."
  },
  {
   "id": "114",
@@ -740,20 +740,20 @@
  {
   "id": "124",
   "status": "partial",
-  "proof": "",
-  "note": "A swipe right on a touch screen replies; not tested on a touch screen."
+  "proof": "buccanet-linux/.tmp/screens/g12-swipe-reply.png",
+  "note": "The same drag that replies with the mouse handles touch; a touch swipe is untested since the bench has no touch screen."
  },
  {
   "id": "125",
   "status": "partial",
   "proof": "",
-  "note": "The swipe needs a mostly horizontal drag; not tested on a touch screen."
+  "note": "The drag claims only a mostly horizontal move (|y| under half of x), so vertical scrolling keeps working; untested on a touch screen."
  },
  {
   "id": "126",
-  "status": "partial",
-  "proof": "",
-  "note": "64 pixels to reply; no visual follow of the finger."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-swipe-follow.png",
+  "note": "Dragging a bubble with the mouse moves it with the pointer up to 64 px, then with resistance to 96 px; letting go past 64 px set the reply (g12-swipe-reply) and the bubble settled back over 180 ms. A drag that starts on the text selects it instead (g12-text-select). Unit test conversation::swipe::tests::the_bubble_follows_then_resists_then_stops."
  },
  {
   "id": "127",
@@ -967,15 +967,15 @@
  },
  {
   "id": "162",
-  "status": "partial",
-  "proof": "",
-  "note": "The menu opens with GTK's popover animation."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-menu-frames.png",
+  "note": "The message menu has its own opening motion: opacity and a scale from 0.94 over --motion-menu (150 ms), frames captured as it opened; off under reduced motion like every GTK keyframe."
  },
  {
   "id": "163",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w4-chooser.png",
-  "note": "The system file chooser, filtered to photos and videos; no in app gallery."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-gallery.png",
+  "note": "Photos and videos… opens an in app gallery of recent pictures and videos from the Pictures and Videos folders, newest first, in a virtualized grid (602 items scrolled smoothly, g12-gallery-scrolled). Thumbnails come from and go to the freedesktop cache (380 written with Thumb::URI and Thumb::MTime), decode off the main thread, and stay in a 32 MB memory cache; videos carry a badge. Two picked with Ctrl showed Add 2 (g12-gallery-picked), opened the preview (g12-gallery-preview) and sent as an album (g12-sent-arrival). Browse… opens the system chooser."
  },
  {
   "id": "164",
@@ -997,9 +997,9 @@
  },
  {
   "id": "167",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w4-rotated.png",
-  "note": "Crop and rotate change the working copy; strokes have Undo, a crop does not."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-crop-undone.png",
+  "note": "Crop and rotate push the previous state on a history; Undo pops strokes and then crops: a crop applied (g12-cropped) came back to the full photo with Undo, which then turned insensitive."
  },
  {
   "id": "168",
@@ -1058,14 +1058,14 @@
  {
   "id": "177",
   "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w4-viewer.png",
-  "note": "Double click, Ctrl and the wheel and the keys zoom; pinch is wired, not tested on a touch screen."
+  "proof": "",
+  "note": "Double click, Ctrl and the wheel and the keys zoom; pinch is wired, untested since the bench has no touch screen."
  },
  {
   "id": "178",
   "status": "partial",
   "proof": "",
-  "note": "Escape closes; a swipe down closes on a touch screen, not tested."
+  "note": "Escape closes; a swipe down closes on a touch screen, untested since the bench has no touch screen."
  },
  {
   "id": "179",
@@ -1087,9 +1087,9 @@
  },
  {
   "id": "182",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/g11-emoji-recent.png",
-  "note": "GTK's chooser shows recently used emoji first and keeps the chosen skin tone; it orders by recency only, with no frequency weighting."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-frequent-emoji.png",
+  "note": "Emoji sent in messages and reactions are counted per grapheme with their tone; the emoji button opens Frequently used, ranked by count weighted by a weekly half life (🚀 sent twice came first, 👍🏽 kept its tone), with All emoji… for GTK's chooser. Picking one inserts it at the cursor (g12-frequent-picked)."
  },
  {
   "id": "183",
@@ -1465,9 +1465,9 @@
  },
  {
   "id": "298",
-  "status": "partial",
-  "proof": "",
-  "note": "Unsupported messages show their text with Update Buccanet to see this message; no such message was seen live."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g12-unsupported.png",
+  "note": "A message of a kind this build does not know, sent from a bucca build that writes a sticker kind with fallback text, showed [Sticker: a rocket lifting off] with Update Buccanet to see this message."
  },
  {
   "id": "299",
