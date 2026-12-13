@@ -104,6 +104,7 @@ pub use gatherings::{EventView, PollOption, PollView};
 pub use groups::GroupDraft;
 pub use handles::Handle;
 pub use invites::{agent_join_command, invite_message};
+pub use joining::RoomPreview;
 pub use media::{AttachmentDraft, AttachmentView, TransferState};
 pub use mentions::mentioned;
 pub use notifying::NotificationDefaults;

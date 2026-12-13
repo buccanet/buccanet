@@ -2,7 +2,7 @@
 //! those keys, and the Welcome that arrives once an admin approves.
 
 use buccanet_credentials::context;
-use buccanet_protocol::api::{InvitePreview, JoinRequested, RequestJoin, RequestState, RequestStatus, WatchRequest, codes};
+use buccanet_protocol::api::{JoinRequested, RequestJoin, RequestState, RequestStatus, WatchRequest, codes};
 use buccanet_protocol::crypto::{random, sha256};
 use buccanet_protocol::join_seal::{self, JoinPayload};
 use std::future::Future;
@@ -21,16 +21,31 @@ fn crypto_error(error: impl std::fmt::Display) -> SdkError {
     SdkError::State(format!("crypto: {error}"))
 }
 
+/// A room as a person sees it from an invite link, before joining.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomPreview {
+    pub room_id: String,
+    /// The room's name, from the link; none for an older link or a room without one.
+    pub title: Option<String>,
+    pub member_count: u32,
+    /// An admin decides on each request.
+    pub approval: bool,
+    pub expires_at: String,
+}
+
 impl Client {
     /// A reusable invite link, valid seven days, every join still subject to approval. Its
     /// fragment carries the admins' request keys, which the relay never receives: the keys the
     /// admins announced inside the room that the relay also lists, so a key the relay slipped in
     /// is left out.
     pub async fn create_invite(&self, room_id: &str) -> Result<String, SdkError> {
-        let (access, announced) = {
+        let (access, announced, title) = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
-            (room.access(), room.admin_keys.values().map(|key| key.request_key.clone()).collect::<Vec<_>>())
+            // Direct chats and a person's devices room are named by who is in them: no name goes.
+            let title = room.title.clone().filter(|_| room.kind.is_none());
+            (room.access(), room.admin_keys.values().map(|key| key.request_key.clone()).collect::<Vec<_>>(), title)
         };
         let created = self.relay.create_invite(room_id, &access).await?;
         let view = self.relay.room(room_id, &access).await?;
@@ -38,11 +53,22 @@ impl Client {
         if keys.is_empty() {
             return Err(SdkError::State("no admin of this room has announced its keys yet".into()));
         }
-        Ok(with_keys(&created.url, &keys))
+        Ok(with_keys(&created.url, &keys, title.as_deref()))
     }
 
-    pub async fn preview_invite(&self, link: &str) -> Result<InvitePreview, SdkError> {
-        self.relay.preview(&InviteLink::parse(link)?.token).await
+    /// What a person sees before joining from a link: the room's name the link carries, how many
+    /// are in it, whether an admin decides, and until when the link works. An expired or revoked
+    /// link fails with the code `invite_expired`.
+    pub async fn preview_invite(&self, link: &str) -> Result<RoomPreview, SdkError> {
+        let link = InviteLink::parse(link)?;
+        let seen = self.relay.preview(&link.token).await?;
+        Ok(RoomPreview {
+            room_id: seen.room_id,
+            title: link.title,
+            member_count: seen.member_count,
+            approval: seen.approval,
+            expires_at: seen.expires_at,
+        })
     }
 
     /// Asks to join from an invite link; the Welcome arrives once an admin approves.

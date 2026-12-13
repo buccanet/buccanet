@@ -62,3 +62,17 @@ async fn an_admin_that_stopped_while_letting_someone_in_finishes_the_welcome_on_
     eve.sync().await.unwrap();
     assert_eq!(eve.room(&room).await.unwrap().title.as_deref(), Some("Crew"));
 }
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_link_shows_the_room_s_name_and_size_before_joining() {
+    let ((ada, _ada_events), (bob, _bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = ada.create_room(Some("Launch crew".into()), RoomPolicy::default()).await.unwrap().room_id;
+    let link = ada.create_invite(&room).await.unwrap();
+    let preview = bob.preview_invite(&link).await.unwrap();
+    assert_eq!(preview.title.as_deref(), Some("Launch crew"), "the name travels in the link, the relay never sees it");
+    assert_eq!((preview.room_id, preview.member_count, preview.approval), (room.clone(), 1, true));
+    let bare = link.split_once('.').map_or(link.as_str(), |(before, _)| before);
+    assert_eq!(bob.preview_invite(bare).await.unwrap().title, None, "an older link without a name still previews");
+    assert!(bob.join(&link).await.is_ok(), "and a named link still joins");
+}

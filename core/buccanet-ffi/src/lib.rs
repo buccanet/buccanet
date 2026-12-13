@@ -34,6 +34,16 @@ impl From<sdk::SdkError> for BuccanetError {
     }
 }
 
+/// A room as a person sees it from an invite link, before joining.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RoomPreview {
+    pub room_id: String,
+    pub title: Option<String>,
+    pub member_count: u32,
+    pub approval: bool,
+    pub expires_at: String,
+}
+
 /// Implemented by the app: receives events and persists the device state (Keychain, Keystore, DPAPI…).
 #[uniffi::export(with_foreign)]
 pub trait BuccanetHost: Send + Sync {
@@ -125,6 +135,14 @@ impl BuccanetClient {
 
     pub async fn create_invite(&self, room_id: String) -> Result<String, BuccanetError> {
         Ok(self.client.create_invite(&room_id).await?)
+    }
+
+    /// What a person sees before joining from a link: the room's name, member count, whether an
+    /// admin decides, and until when it works. An expired or revoked link fails with the code
+    /// `invite_expired`.
+    pub async fn preview_invite(&self, link: String) -> Result<RoomPreview, BuccanetError> {
+        let p = self.client.preview_invite(&link).await?;
+        Ok(RoomPreview { room_id: p.room_id, title: p.title, member_count: p.member_count, approval: p.approval, expires_at: p.expires_at })
     }
 
     pub async fn join(&self, link: String) -> Result<JoinPending, BuccanetError> {
