@@ -332,5 +332,6 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         welcome_owed: false,
         stranger: false,
         peer_name: None,
+        invite_links: Vec::new(),
     })
 }

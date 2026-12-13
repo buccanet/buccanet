@@ -124,6 +124,9 @@ pub struct RoomState {
     /// person joins it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub peer_name: Option<String>,
+    /// The invite links this device made here, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invite_links: Vec<crate::invite_links::InviteLinkInfo>,
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
@@ -367,6 +370,7 @@ pub mod tests {
             welcome_owed: false,
             stranger: false,
             peer_name: None,
+            invite_links: Vec::new(),
         }
     }
 

@@ -72,6 +72,13 @@ async fn a_link_shows_the_room_s_name_and_size_before_joining() {
     let preview = bob.preview_invite(&link).await.unwrap();
     assert_eq!(preview.title.as_deref(), Some("Launch crew"), "the name travels in the link, the relay never sees it");
     assert_eq!((preview.room_id, preview.member_count, preview.approval), (room.clone(), 1, true));
+    let made = ada.invite_links(&room).await.unwrap();
+    assert_eq!(made.iter().map(|known| known.link.clone()).collect::<Vec<_>>(), vec![link.clone()], "the admin sees the link it made");
+    let spare = ada.create_invite(&room).await.unwrap();
+    let spare_id = ada.invite_links(&room).await.unwrap().remove(0).invite_id;
+    ada.revoke_invite(&room, &spare_id).await.unwrap();
+    let gone = bob.preview_invite(&spare).await.unwrap_err();
+    assert_eq!(gone.code(), Some("invite_expired"), "a revoked link says so by its code");
     let bare = link.split_once('.').map_or(link.as_str(), |(before, _)| before);
     assert_eq!(bob.preview_invite(bare).await.unwrap().title, None, "an older link without a name still previews");
     let pending = bob.join(&link).await.unwrap();

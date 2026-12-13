@@ -107,6 +107,18 @@ impl BuccanetClient {
         to_js(&self.client.shared_in_room(&room_id, from_js(kind)?).await.map_err(sdk_error)?)
     }
 
+    /// The links this device made for a room that still work, newest first.
+    #[wasm_bindgen(js_name = inviteLinks)]
+    pub async fn invite_links(&self, room_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.invite_links(&room_id).await.map_err(sdk_error)?)
+    }
+
+    /// Revokes a link of the room as its admin.
+    #[wasm_bindgen(js_name = revokeInvite)]
+    pub async fn revoke_invite(&self, room_id: String, invite_id: String) -> JsResult<()> {
+        self.client.revoke_invite(&room_id, &invite_id).await.map_err(sdk_error)
+    }
+
     #[wasm_bindgen(js_name = keepArchived)]
     pub async fn keep_archived(&self) -> bool {
         self.client.keep_archived().await

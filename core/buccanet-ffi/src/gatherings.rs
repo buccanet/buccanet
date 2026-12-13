@@ -335,3 +335,25 @@ impl BuccanetClient {
         self.client.keep_archived().await
     }
 }
+
+/// An invite link this device made for a room.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InviteLinkInfo {
+    pub invite_id: String,
+    pub link: String,
+    pub expires_at: String,
+}
+
+#[uniffi::export(async_runtime = "tokio")]
+impl BuccanetClient {
+    /// The links this device made for a room that still work, newest first.
+    pub async fn invite_links(&self, room_id: String) -> Result<Vec<InviteLinkInfo>, BuccanetError> {
+        let links = self.client.invite_links(&room_id).await?;
+        Ok(links.into_iter().map(|l| InviteLinkInfo { invite_id: l.invite_id, link: l.link, expires_at: l.expires_at }).collect())
+    }
+
+    /// Revokes a link of the room as its admin.
+    pub async fn revoke_invite(&self, room_id: String, invite_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.revoke_invite(&room_id, &invite_id).await?)
+    }
+}

@@ -21,6 +21,9 @@ fn crypto_error(error: impl std::fmt::Display) -> SdkError {
     SdkError::State(format!("crypto: {error}"))
 }
 
+/// The invite links a room keeps, the newest ones.
+const INVITE_LINKS_KEPT: usize = 20;
+
 /// A room as a person sees it from an invite link, before joining.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,7 +56,16 @@ impl Client {
         if keys.is_empty() {
             return Err(SdkError::State("no admin of this room has announced its keys yet".into()));
         }
-        Ok(with_keys(&created.url, &keys, title.as_deref()))
+        let link = with_keys(&created.url, &keys, title.as_deref());
+        let made = crate::invite_links::InviteLinkInfo { invite_id: created.invite_id, link: link.clone(), expires_at: created.expires_at };
+        let mut inner = self.inner.lock().await;
+        if let Ok(room) = inner.room_mut(room_id) {
+            room.invite_links.push(made);
+            let kept = room.invite_links.len().saturating_sub(INVITE_LINKS_KEPT);
+            room.invite_links.drain(..kept);
+            self.persist(&inner);
+        }
+        Ok(link)
     }
 
     /// What a person sees before joining from a link: the room's name the link carries, how many
@@ -316,6 +328,7 @@ fn joined_room(inner: &Inner, room_id: &str, arrival: Arrival, joined: crate::ml
         welcome_owed: false,
         stranger: false,
         peer_name: None,
+        invite_links: Vec::new(),
     })
 }
 
