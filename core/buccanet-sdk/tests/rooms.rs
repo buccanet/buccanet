@@ -217,7 +217,7 @@ async fn a_settings_change_tells_the_admin_s_own_device_once_with_its_note() {
     let edit = SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() };
     ada.set_room_settings(&room, edit).await.unwrap();
     let mut seen = Vec::new();
-    while let Some(event) = common::within(&mut ada_events, std::time::Duration::from_secs(3), |event| Some(event)).await {
+    while let Some(event) = common::within(&mut ada_events, std::time::Duration::from_secs(3), Some).await {
         if let ClientEvent::Message { message } | ClientEvent::MessageUpdated { message } = event {
             seen.push((message.id.clone(), message.seq, message.system.clone(), message.text.clone()));
         }
