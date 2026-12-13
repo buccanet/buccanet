@@ -1351,9 +1351,9 @@
  },
  {
   "id": "277",
-  "status": "partial",
-  "proof": "",
-  "note": "Typing, read receipts and presence are shared both ways from the Privacy dialog, from wave 1; no per contact visibility."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/audience.mjs",
+  "note": "Typing and read positions are switches, shared both ways. Online status and the profile photo each take an audience in the Privacy section, Everyone, My contacts or Nobody (core baa554c), as an in-app radio group with a line saying what the choice made does. Shown live with three people: under My contacts, Eve in a room with a non contact lost Ada's photo while Bob, her contact, kept it; under Nobody, Bob's copy went too."
  },
  {
   "id": "278",
