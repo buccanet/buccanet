@@ -337,21 +337,21 @@
  },
  {
   "id": "057",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Round button at the bottom right when the reader is a viewport away from the end; it reloads the newest page after a jump. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: r-06-jump-count)",
+  "note": "Read from far above, the round button shows; pressing it goes to the newest messages and it goes away."
  },
  {
   "id": "058",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Messages of others arriving while the reader is above count on the button badge; the view only follows when at the bottom. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: r-06-jump-count)",
+  "note": "A reply from Grace arriving while the person reads above counts 1 on the jump button; the view stays where they read."
  },
  {
   "id": "059",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "messages_page of 50 near the top; the ScrollViewer anchors the element in view so the viewport stays put. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: r-05-history-start)",
+  "note": "Sixty messages later, scrolling to the top through UI Automation pages back to the room's first message."
  },
  {
   "id": "060",
@@ -1177,9 +1177,9 @@
  },
  {
   "id": "205",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Member sheet from the name in a bubble, a mention or the members list. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: ad-01-member-sheet)",
+  "note": "Grace's sheet opens from the members list, with the safety number and the actions the person's role allows."
  },
  {
   "id": "206",
@@ -1189,15 +1189,15 @@
  },
  {
   "id": "207",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Admin badges; admins make or dismiss admins and remove members. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: ad-02-admin-badge, ad-05-admin-dismissed)",
+  "note": "Grace made admin from her sheet: the badge in the members list and the line in the room; dismissed, both say so."
  },
  {
   "id": "208",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Admins rename, describe and change the photo (square crop under 64 KB); each change posts a system line. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: ad-03-room-settings, ad-03b-own-setting-lines, ad-04-setting-lines)",
+  "note": "The person renames the room, describes it and gives it a photo from room details, and a fellow admin does the same; each change posts its system line in the person's timeline."
  },
  {
   "id": "209",
