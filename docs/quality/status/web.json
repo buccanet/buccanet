@@ -417,7 +417,7 @@
   "id": "070",
   "status": "done",
   "proof": "buccanet-web/.tmp/w2/draftreply.mjs",
-  "note": "setDraft keeps the text at a 400 ms pause and the answered message at once when a reply is picked or dropped (core 7ede058). After a reload the reply bar and the text come back from RoomInfo.draftReply and send as a reply; a dropped reply stays dropped; a reply whose message was deleted shows the bar's unavailable state, live and after a reload. Never follows into another room (e2e/composer.spec.ts)."
+  "note": "setDraft keeps the text at a 400 ms pause and the answered message at once when a reply is picked or dropped (core 7ede058). After a reload the reply bar and the text come back from RoomInfo.draftReply and send as a reply; a dropped reply stays dropped; a reply whose message was deleted shows the bar's unavailable state, live and after a reload, and keeps it through further saves and reloads (core a810073). Never follows into another room (e2e/composer.spec.ts)."
  },
  {
   "id": "071",
@@ -907,9 +907,9 @@
  },
  {
   "id": "152",
-  "status": "partial",
-  "proof": "",
-  "note": "The browser ends the recording when the microphone goes away; no call interruption on the web."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/micinterrupt.mjs",
+  "note": "The microphone track's mute and ended events and Safari's interrupted audio session pause the recording and say why, so no time without the microphone counts (the timer holds while paused); the person resumes when the microphone is free, and a microphone gone for good cannot resume while what was recorded before can still be reviewed or sent. Shown live by firing the track's events."
  },
  {
   "id": "153",
@@ -973,9 +973,9 @@
  },
  {
   "id": "163",
-  "status": "partial",
-  "proof": "",
-  "note": "The browser's own file chooser stands for the gallery."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/gallery.png",
+  "note": "Beside the browser's file chooser, the paperclip opens the photos and videos this device holds across its rooms (locked rooms aside), newest first, in a grid of thumbnails only (96 px, no original decoded) that draws only the rows in sight past four rows; up to ten go to the preview. The system's own photo library stays behind the browser's chooser."
  },
  {
   "id": "164",
