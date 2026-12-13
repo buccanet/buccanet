@@ -49,9 +49,9 @@
  },
  {
   "id": "009",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/crew-read-dark.png",
-  "note": "Icons replace text glyphs and align on their grid; no per icon optical offsets yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials.mjs",
+  "note": "Glyphs whose weight leans on one side move by optical offset tokens of the theme (--optical-play, --optical-send, in em), applied by the Icon primitive and mirrored with the send arrow in right to left layouts."
  },
  {
   "id": "010",
@@ -91,9 +91,9 @@
  },
  {
   "id": "016",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/flow-offline-pending-dark.png",
-  "note": "Normal, pressed, disabled and busy states exist; Send never waits since the outbox answers at once; no shared success state."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/p-error-state.png",
+  "note": "Button takes a state from useControlState: busy keeps its colors with a spinner and takes no press, success rings in the success token with a check, error rings in danger with a warning and shakes once; disabled stays faded. Adding contacts and saving rules use it."
  },
  {
   "id": "017",
@@ -103,9 +103,9 @@
  },
  {
   "id": "018",
-  "status": "partial",
-  "proof": "",
-  "note": "Entry transitions use CSS transitions with @starting-style, which reverse from where they stand; closing still unmounts without an exit animation."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials.mjs",
+  "note": "Modal, Popover and Menu leave through data-leaving: their exit transition starts from the state they stand in, measured live turning from 0.66 opacity mid entry down to 0.06 within 40 ms, and a press on the menu button while it leaves brings it back."
  },
  {
   "id": "019",
@@ -361,9 +361,9 @@
  },
  {
   "id": "061",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/phone-room-light-fr-FR.png",
-  "note": "Composer pinned under the conversation with safe area padding; no visualViewport handling of the mobile keyboard."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials2.mjs",
+  "note": "The app takes the visual viewport's height, so the composer sits on the keyboard (measured with a 500 px viewport on a 844 px phone) and stays clear of safe areas."
  },
  {
   "id": "062",
@@ -403,9 +403,9 @@
  },
  {
   "id": "068",
-  "status": "partial",
-  "proof": "",
-  "note": "Keyboard closing is left to the browser; the list stays at its foot through its resize handling."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials2.mjs",
+  "note": "When the keyboard closes the space goes back at once; a reader at the foot stays at the latest message and one reading older messages keeps the same top row."
  },
  {
   "id": "069",
@@ -529,9 +529,9 @@
  },
  {
   "id": "089",
-  "status": "partial",
-  "proof": "",
-  "note": "A refused message shows the reason with Retry and Discard on the bubble, and network failures stay pending and retry by themselves; the refused state was not produced against the local relay, so it is built but not observed live."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/p-refused.png",
+  "note": "Produced live: a relay refusal (400 invalid_input) shows its reason on the bubble with Retry and Discard, and Retry sent it; an offline send stays pending without any refusal."
  },
  {
   "id": "090",
@@ -637,9 +637,9 @@
  },
  {
   "id": "107",
-  "status": "partial",
-  "proof": "",
-  "note": "The pill pops in at 0.85 to 1 scale; no flying emoji from the picker to the pill."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials.mjs",
+  "note": "The picked emoji flies from the picker or the reaction bar into its pill and settles, skipped under reduced motion; the picker fades out from where it stands."
  },
  {
   "id": "108",
@@ -1435,9 +1435,9 @@
  },
  {
   "id": "292",
-  "status": "partial",
-  "proof": "",
-  "note": "Photos, thumbnails and video encoding run in workers, and a search that is left no longer updates the page; the core call itself runs to its end."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/partials.mjs",
+  "note": "Thumbnail and media reads wait for idle time, two at a time; a read whose bubble scrolls away before it starts never runs, and a running one's result is dropped. Searches run one at a time and a query typed over before its turn never runs."
  },
  {
   "id": "293",
@@ -1447,15 +1447,15 @@
  },
  {
   "id": "294",
-  "status": "partial",
-  "proof": "",
-  "note": "Controls carry names, roles and states, messages are labelled with author and time, large text and reduced motion are followed; no forced colors pass yet."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/p-forced-colors.png",
+  "note": "Controls carry names, roles and states, messages are labelled with author and time, large text and reduced motion are followed, and a forced colors pass gives bubbles and filled controls an edge and chosen ones the system highlight."
  },
  {
   "id": "295",
-  "status": "partial",
-  "proof": "buccanet-web/.tmp/screens/flow-view-light-fr-FR.png",
-  "note": "Every visible string goes through typed English and French catalogues with plurals, lists and Intl dates; layout uses logical directions; no right to left language in the catalogue yet; SDK error texts stay English."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/p-rtl.png",
+  "note": "Typed English and French catalogues with plurals, lists and Intl dates; logical directions throughout, checked under the ar-XB pseudo bidi locale, which lays the page out from the right; message text takes its own direction and times stay isolated. SDK error texts stay English."
  },
  {
   "id": "296",
@@ -1465,9 +1465,9 @@
  },
  {
   "id": "298",
-  "status": "partial",
-  "proof": "",
-  "note": "Unsupported messages show their text with an update note; not produced live against the local relay."
+  "status": "done",
+  "proof": "buccanet-web/.tmp/w2/shots/p-unsupported.png",
+  "note": "Produced live: a scratch client sent an envelope of an unknown type with fallback text; the web showed the text with Update Buccanet to see this message, and kept working."
  },
  {
   "id": "299",
@@ -1477,8 +1477,8 @@
  },
  {
   "id": "300",
-  "status": "partial",
+  "status": "done",
   "proof": "",
-  "note": "Screens walked in both themes; wording, spacing and icons line up, with the Settings dialog now holding notifications and privacy."
+  "note": "Screens walked again in both themes, in French, with large text, forced colors and right to left; the room search's placeholder was shortened so no text is cut."
  }
 ]
