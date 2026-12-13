@@ -127,8 +127,7 @@ impl Client {
             return Err(SdkError::Invalid("only a room admin can describe it".into()));
         }
         let description = (!description.trim().is_empty()).then(|| description.to_string());
-        self.send_envelope(room_id, &Envelope::RoomMeta { title, description: description.clone() }).await?;
-        self.apply_details(room_id, |room| room.details.description = description).await
+        self.post_room_meta(room_id, Envelope::RoomMeta { title, description }).await
     }
 
     /// Sets a room's photo as its admin, a JPEG, PNG or WebP of 64 KB at most; empty removes it.
@@ -136,8 +135,7 @@ impl Client {
         if !self.inner.lock().await.room(room_id)?.admin {
             return Err(SdkError::Invalid("only a room admin can change its photo".into()));
         }
-        self.send_envelope(room_id, &Envelope::RoomPhoto { bytes: bytes.clone() }).await?;
-        self.apply_details(room_id, |room| room.details.photo = bytes).await
+        self.post_room_meta(room_id, Envelope::RoomPhoto { bytes }).await
     }
 
     /// The image of a room's photo, if it has one.
@@ -147,15 +145,18 @@ impl Client {
         Ok((!photo.is_empty()).then(|| photo.clone()))
     }
 
-    async fn apply_details(&self, room_id: &str, change: impl FnOnce(&mut RoomState)) -> Result<RoomInfo, SdkError> {
-        let info = {
+    /// Posts a title and description, or a photo, then applies it here as the members do, so
+    /// this device's timeline shows the same line about the change as theirs.
+    pub(crate) async fn post_room_meta(&self, room_id: &str, envelope: Envelope) -> Result<RoomInfo, SdkError> {
+        let accepted = self.send_envelope(room_id, &envelope).await?;
+        let (outcome, info) = {
             let mut inner = self.inner.lock().await;
-            change(inner.room_mut(room_id)?);
+            let outcome = on_room_meta(inner.room_mut(room_id)?, accepted.seq, envelope);
             let info = inner.room(room_id)?.info();
             self.persist(&inner);
-            info
+            (outcome, info)
         };
-        self.host.on_event(ClientEvent::RoomUpdated { room: info.clone() });
+        self.deliver(outcome).await;
         Ok(info)
     }
 }

@@ -143,8 +143,7 @@ impl Client {
         if !admin {
             return Err(SdkError::Invalid("only a room admin can rename it".into()));
         }
-        self.send_envelope(room_id, &Envelope::RoomMeta { title: title.clone(), description }).await?;
-        self.updated(room_id, |room| room.title = Some(title)).await
+        self.post_room_meta(room_id, Envelope::RoomMeta { title, description }).await
     }
 
     /// Applies a change this device made to a room and tells the host.

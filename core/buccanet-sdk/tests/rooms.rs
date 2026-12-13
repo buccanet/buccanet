@@ -111,12 +111,28 @@ async fn polls_and_events_gather_one_answer_per_person() {
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
 async fn members_see_what_happened_compare_safety_numbers_and_hear_everyone_named() {
-    let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
+    let (ada, mut ada_events, bob, mut bob_events, room) = crew().await;
     ada.set_room_description(&room, "Weekly sync of the crew").await.unwrap();
     message_where(&mut bob_events, |message| message.system == Some(SystemEvent::DescriptionChanged)).await;
     assert_eq!(bob.room(&room).await.unwrap().description.as_deref(), Some("Weekly sync of the crew"));
     let photo = [&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A][..], &[7u8; 64]].concat();
     ada.set_room_photo(&room, photo.clone()).await.unwrap();
+    ada.rename_room(&room, "Crew sync").await.unwrap();
+    let title = SystemEvent::TitleChanged { title: "Crew sync".into() };
+    for changed in [SystemEvent::DescriptionChanged, SystemEvent::PhotoChanged, title.clone()] {
+        message_where(&mut ada_events, |message| message.system.as_ref() == Some(&changed)).await;
+    }
+    message_where(&mut bob_events, |message| message.system.as_ref() == Some(&title)).await;
+    ada.sync().await.unwrap();
+    let changes = [SystemEvent::DescriptionChanged, SystemEvent::PhotoChanged, title];
+    let noted = ada
+        .messages(&room, 0)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|message| message.system.as_ref().is_some_and(|s| changes.contains(s)))
+        .count();
+    assert_eq!(noted, changes.len(), "the admin's own changes are noted once each");
 
     let (eve, _eve_events) = device("Eve", DeviceKind::Human).await;
     let pending = eve.join(&ada.create_invite(&room).await.unwrap()).await.unwrap();
