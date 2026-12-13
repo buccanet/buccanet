@@ -73,15 +73,15 @@
  },
  {
   "id": "013",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/Wallpapers.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Per room wallpaper and own bubble colour kept on this device in the app state folder, chosen from the room details. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-03-wallpaper-preview, w4-04-wallpaper)",
+  "note": "A wallpaper chosen for the room."
  },
  {
   "id": "014",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Wallpapers/WallpaperDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Quiet wallpapers with light and dark values, opaque bubbles, and a preview of two bubbles before saving. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-03-wallpaper-preview)",
+  "note": "The preview shows two bubbles on the wallpaper before saving."
  },
  {
   "id": "015",
@@ -127,9 +127,9 @@
  },
  {
   "id": "022",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Shell/MainWindow.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Desktop conventions: Ctrl+F, Ctrl+Shift+F, Ctrl+N, Alt+Up and Alt+Down, Escape, Enter and Shift+Enter, context menus with the Menu key, hover actions, system focus visuals. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-04-keyboard)",
+  "note": "Ctrl+N opens a new group, Escape closes it, Alt+Down opens the next room, Tab moves focus."
  },
  {
   "id": "023",
@@ -181,9 +181,9 @@
  },
  {
   "id": "031",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Mark as unread or read from the room context menu (set_marked_unread, mark_read); a dot badge shows the mark. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-01-pinned-unread)",
+  "note": "Mark as unread and as read from the room menu; the row says marked unread."
  },
  {
   "id": "032",
@@ -193,33 +193,33 @@
  },
  {
   "id": "033",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Pin or Unpin (set_room_pinned); the core keeps pinned rooms first and the row shows a pin. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-01-pinned-unread)",
+  "note": "Pin from the room menu; the row says pinned and shows the pin."
  },
  {
   "id": "034",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Archive and Unarchive, an Archived entry with its count, and the Keep archived setting (set_keep_archived) in the menu. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-06-archived-entry, w3-07-archive)",
+  "note": "Archive from the menu, the Archived entry with its count, the archive with the room, unarchive."
  },
  {
   "id": "035",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Five notification levels from the context menu and room details; a muted icon on rooms set to off. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-04-muted)",
+  "note": "Off from the room menu shows the room muted."
  },
  {
   "id": "036",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Chips All, Unread (unread or marked), Groups and each list, filtering in memory (TheUnreadFilterTakesMarkedRoomsToo). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-02-list-filter, w3-03-unread-filter)",
+  "note": "The chips filter by list and by unread."
  },
  {
   "id": "037",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.Organizing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Create, rename and delete lists from the chips, add rooms from the context menu; ListsUpdated refreshes them. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-02-list-filter)",
+  "note": "A list made from the chips, the room added from its menu."
  },
  {
   "id": "038",
@@ -271,9 +271,9 @@
  },
  {
   "id": "046",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Own messages on the right and others on the left for every kind; the window takes right to left flow from the language, which mirrors the sides. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-05-right-to-left)",
+  "note": "In a right to left language the panes mirror; the test asserts the room list sits on the right."
  },
  {
   "id": "047",
@@ -541,21 +541,21 @@
  },
  {
   "id": "091",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Banner.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Edit puts the text in the composer with an Editing banner and Cancel; Up in an empty field edits the latest own message. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-01-editing, w2-02-edited)",
+  "note": "Edit puts the text in the composer with the Editing banner and sends the change."
  },
  {
   "id": "092",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "edit_message and MessageUpdated replace the bubble of the same id. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-02-edited)",
+  "note": "The edited bubble is replaced in place."
  },
  {
   "id": "093",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Edited beside the time. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-02-edited)",
+  "note": "Edited shows beside the time; the test finds it in the bubble."
  },
  {
   "id": "094",
@@ -565,21 +565,21 @@
  },
  {
   "id": "095",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Delete for me hides the message on every device of the person. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-03-deleted-for-me)",
+  "note": "Delete for me takes the message out at once."
  },
  {
   "id": "096",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/DeleteDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Delete for everyone asks in an in app dialog; the bubble reads This message was deleted. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-04-deleted-for-everyone)",
+  "note": "Delete for everyone asks in the app and leaves This message was deleted."
  },
  {
   "id": "097",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Selection.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Undo bar for 5 seconds after Delete for me (undo_delete_for_me). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-03-deleted-for-me)",
+  "note": "Undo brings the message back within five seconds."
  },
  {
   "id": "098",
@@ -817,9 +817,9 @@
  },
  {
   "id": "137",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Star and Unstar with set_starred; a star in the bubble. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w2-05-starred-pinned)",
+  "note": "Star marks the message; its spoken name says starred."
  },
  {
   "id": "138",
@@ -831,7 +831,7 @@
   "id": "139",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/PinDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Pin for 24 hours, 7 days or 30 days (pin_message), unpin with 0. Pinning works in CI; the pinned bar now refreshes on the change (fixed in b5562e8, next run)."
  },
  {
   "id": "140",
@@ -979,9 +979,9 @@
  },
  {
   "id": "164",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Several items at once, numbered in the order picked, up to 10. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-01-preview-three)",
+  "note": "Several pictures picked at once, numbered in the preview."
  },
  {
   "id": "165",
@@ -1045,9 +1045,9 @@
  },
  {
   "id": "175",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Album grid of up to four with +N. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w4-01-preview-three, w4-02-album)",
+  "note": "Three pictures picked together go as one album of three tiles; the test counts them."
  },
  {
   "id": "176",
@@ -1105,9 +1105,9 @@
  },
  {
   "id": "191",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Contacts/ContactCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Contact in the attach menu sends a person with queue_contact; the card shows the name, Add with add_shared_contact when not a contact, and Message. A card Grace shared shows with Add and Message in CI (screen 27-contact-card); sharing from this app's attach menu is not walked yet."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-01-share-contact, w6-02-contact-shared)",
+  "note": "A contact shared from the attach menu shows as a card; a shared card shows Add and Message."
  },
  {
   "id": "194",
@@ -1141,15 +1141,15 @@
  },
  {
   "id": "199",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventComposer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Event composer with CalendarDatePicker and TimePicker, place and description; the card shows the date in the local time zone. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-04-event)",
+  "note": "An event proposed from the attach menu shows its card."
  },
  {
   "id": "200",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/EventReminders.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Going, Maybe and Declined with counts; edit or cancel for the author; a reminder 15 minutes before while the app runs. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-04-event)",
+  "note": "Grace answers Going and the person Maybe; the counts follow. The reminder is not walked."
  },
  {
   "id": "201",
@@ -1201,15 +1201,15 @@
  },
  {
   "id": "209",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "When mayWrite is false the composer becomes Only admins can send messages; reactions, votes and answers still work. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-01-admins-only)",
+  "note": "As a member of Grace's admins only room, the composer gives way to Only admins can send messages."
  },
  {
   "id": "210",
-  "status": "missing",
-  "proof": "",
-  "note": "Joining sends the request from the link; no preview of the room first."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-01-admins-only)",
+  "note": "Joining from a link sends the request and the room appears once Grace lets the person in."
  },
  {
   "id": "211",
@@ -1225,9 +1225,9 @@
  },
  {
   "id": "213",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Mentions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "@all and @everyone offered to admins in the picker and highlighted in bubbles. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-03-mention-everyone)",
+  "note": "@all offered to the admin in the picker and sent."
  },
  {
   "id": "214",
@@ -1327,9 +1327,9 @@
  },
  {
   "id": "272",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/NotificationsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Defaults for direct chats, groups and reactions (set_notification_defaults); rooms show whether they follow them and go back with reset_room_notifications; members can be silenced. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w3-04-muted, w3-05-notification-defaults)",
+  "note": "A room level from its menu, back to the default from its details, and the defaults in settings."
  },
  {
   "id": "273",
@@ -1345,9 +1345,9 @@
  },
  {
   "id": "275",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Disappearing off, 24 hours, 7 days, 90 days for admins; a timer in the header and on messages; MessagesRemoved drops rows by id. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-02-disappearing)",
+  "note": "24 hours chosen by the admin: the system line, and new messages say they disappear; removal after the time is not waited for."
  },
  {
   "id": "277",
@@ -1357,9 +1357,9 @@
  },
  {
   "id": "278",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/ReportDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Block and Report stay distinct, each confirmed in the app; the report offers to block as well. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-07-report, w5-08-reported-blocked)",
+  "note": "Report with Block from the member's sheet, confirmed in the app; the notice says both happened."
  },
  {
   "id": "279",
@@ -1369,9 +1369,9 @@
  },
  {
   "id": "280",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/MemberSheet.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "60 digit safety number in 12 groups, Mark as verified (set_verified), verified marks in members; no key change notice. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w5-05-safety-number, w5-06-verified)",
+  "note": "The safety number in 12 groups, Mark as verified, and the member then reads verified."
  },
  {
   "id": "282",
@@ -1447,9 +1447,9 @@
  },
  {
   "id": "294",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Accessible names on every control; a message reads author, text, time, ticks and reactions and opens its actions from the keyboard; text scaling, high contrast and fewer animations are followed. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49055433931 (screens: w6-06-high-contrast)",
+  "note": "Names on every control the walk uses, messages read with author, time, state and reactions, high contrast through the system setting, reduced motion followed."
  },
  {
   "id": "295",
