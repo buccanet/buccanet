@@ -1442,8 +1442,8 @@
  {
   "id": "293",
   "status": "partial",
-  "proof": ".tmp/trace-293-send2.txt",
-  "note": "Measured with atrace on the emulator (software GPU, 2 cores, Mac load 3 to 8), from the input event to the end of the frame that shows the result, with trace moments for a room shown and a text shown. Local feedback: median 20 to 24 ms over 290 inputs. Opening a held room: 168, 171, 177 and 235 ms. Optimistic text: 70, 95, 96, 100, 113, 126, 141, 190 and 200 ms, median about 106 ms, of which the core's queue call takes 43 to 51 ms; over the 100 ms budget on this emulator."
+  "proof": ".tmp/perf/sched.txt",
+  "note": "Measured with atrace on the emulator (software GPU, 2 cores), on core 3a3e39c, with trace sections around the queue call, the host's save and its seal, write and sync, plus scheduler events. Local feedback: median 13 to 15 ms. Opening a held room: 168 to 235 ms. A send makes 6 saves of the whole state (queue, draft cleared, sync, read mark). Before: sealing through the Keystore took 1 to 20 ms per save, median save 9.0 ms. Now the blob is sealed with a data key the Keystore seals once: sealing 0.2 to 0.6 ms, median save 3.0 to 5.6 ms, fsync 1 to 3 ms with a tail of 16 to 47 ms from the virtual disk. Inside queueText the core runs 2 to 4 ms of CPU; the slow queues (30 to 50 ms) are the thread waiting about 30 ms for a CPU while the main and render threads draw, or asleep in fsync. Optimistic text on screen: 91 to 184 ms, median about 120 ms, unchanged within the emulator's noise, since the critical path is the 2 core CPU contention and the 47 to 52 ms frame that composes the new bubble on the software GPU."
  },
  {
   "id": "294",
