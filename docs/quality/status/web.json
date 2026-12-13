@@ -416,8 +416,8 @@
  {
   "id": "070",
   "status": "done",
-  "proof": "buccanet-web/e2e/composer.spec.ts",
-  "note": "set_draft at a 400 ms pause and at once when the room closes; restored after a reload; never follows into another room."
+  "proof": "buccanet-web/.tmp/w2/draftreply.mjs",
+  "note": "setDraft keeps the text at a 400 ms pause and the answered message at once when a reply is picked or dropped (core 7ede058). After a reload the reply bar and the text come back from RoomInfo.draftReply and send as a reply; a dropped reply stays dropped; a reply whose message was deleted shows the bar's unavailable state, live and after a reload. Never follows into another room (e2e/composer.spec.ts)."
  },
  {
   "id": "071",
@@ -1196,8 +1196,8 @@
  {
   "id": "208",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/wave5.mjs",
-  "note": "Admins change who writes, disappearing time and history; each change shows as a line."
+  "proof": "buccanet-web/.tmp/w2/draftreply.mjs",
+  "note": "Admins change who writes, disappearing time and history, the name, description and photo; each change shows as a line, in the admin's own timeline as in the members' (core 5cf56bb)."
  },
  {
   "id": "209",
