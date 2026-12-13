@@ -1207,9 +1207,9 @@
  },
  {
   "id": "210",
-  "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49056999600 (screens: w5-01-admins-only)",
-  "note": "Joining from a link sends the request and the room appears once Grace lets the person in."
+  "status": "built_untested",
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/JoinDialog.cs ; buccanet-windows/Buccanet.Windows/Rules/InviteSummary.cs ; https://github.com/buccanet/buccanet-windows/commit/c6acb79",
+  "note": "Pasting a link shows the group from preview_invite before joining: the name the link carries, the member count, whether an admin decides, until when the link works, and what joining means; invite_expired reads as an expired or revoked link to ask again for. The wave 5 walk now pastes Grace's link and checks the name and count before asking (screen w5-00-join-preview), not yet run."
  },
  {
   "id": "211",
@@ -1243,9 +1243,9 @@
  },
  {
   "id": "218",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "An announcement room is a group where only admins write. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49108251358 (screens: w5-01-admins-only)",
+  "note": "Grace's Announcements room, where only admins write: the composer gives way to the sentence Only admins can send messages."
  },
  {
   "id": "219",
