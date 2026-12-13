@@ -161,7 +161,7 @@ impl Client {
         }
         let (attachments, poll, event) = (compose.attachments, compose.poll, compose.event);
         room.outbox.push(Outgoing { message: message.clone(), attachments, poll, event, attempts: 0, retry_at_ms: 0 });
-        room.draft = None;
+        (room.draft, room.draft_reply) = (None, None);
         self.persist(&inner);
         Ok(message)
     }
@@ -189,7 +189,7 @@ fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
 }
 
 /// The quote of a message the room holds, for a reply to it.
-fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
+pub(crate) fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
     let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
     let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
     let excerpt = held.excerpt();

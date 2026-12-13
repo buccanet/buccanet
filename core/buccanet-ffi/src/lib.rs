@@ -126,9 +126,10 @@ impl BuccanetClient {
         Ok(self.client.message_window(&room_id, &message_id, radius).await?.map(Into::into))
     }
 
-    /// Keeps the room's draft as written; a blank one clears it. Call it at a measured pace.
-    pub async fn set_draft(&self, room_id: String, text: String) -> Result<(), BuccanetError> {
-        Ok(self.client.set_draft(&room_id, &text).await?)
+    /// Keeps the room's draft as written and the id of the message it answers; a blank text clears
+    /// the text and no id the reply. Call it at a measured pace, and when a reply is picked or dropped.
+    pub async fn set_draft(&self, room_id: String, text: String, reply_to: Option<String>) -> Result<(), BuccanetError> {
+        Ok(self.client.set_draft(&room_id, &text, reply_to.as_deref()).await?)
     }
 
     pub async fn create_room(&self, title: Option<String>, policy: RoomPolicy) -> Result<RoomInfo, BuccanetError> {

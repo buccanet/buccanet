@@ -16,7 +16,7 @@ use crate::change_queue::OutgoingChange;
 use crate::cold::ColdHistory;
 use crate::commits::PendingCommit;
 use crate::delivery::{Position, PositionStep};
-use crate::events::{ChatMessage, MemberInfo, PendingJoin};
+use crate::events::{ChatMessage, MemberInfo, PendingJoin, Quote};
 use crate::marks::Marks;
 use crate::media::MediaState;
 use crate::mls::Leaf;
@@ -167,6 +167,9 @@ pub struct RoomState {
     /// What the person started writing here and has not sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draft: Option<String>,
+    /// The message the draft answers, so the reply comes back with its text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draft_reply: Option<Quote>,
     /// This person's changes to messages, waiting for the relay.
     #[serde(default)]
     pub changes: Vec<OutgoingChange>,
@@ -361,6 +364,7 @@ pub mod tests {
             positions: BTreeMap::new(),
             position_steps: BTreeMap::new(),
             draft: None,
+            draft_reply: None,
             changes: Vec::new(),
             marks: Marks::default(),
             prefs: RoomPrefs::default(),

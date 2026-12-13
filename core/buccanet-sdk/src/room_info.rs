@@ -30,6 +30,7 @@ impl RoomState {
             last_activity_ms,
             last_message: self.last_message(),
             draft: self.draft.clone(),
+            draft_reply: self.draft_reply.clone().map(|quote| self.quote(quote)),
             pinned: self.pinned(),
             pinned_at_ms: self.prefs.pinned_at,
             archived: self.prefs.archived(last_activity_ms),

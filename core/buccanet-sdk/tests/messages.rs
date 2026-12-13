@@ -133,7 +133,8 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
         bob.send_text(&room, &format!("Line {n}")).await.unwrap();
     }
     ada.sync().await.unwrap();
-    ada.set_draft(&room, "Half written,\n  with a second line").await.unwrap();
+    let answered = ada.messages(&room, 0).await.unwrap().into_iter().find(|m| m.text == "Line 3").unwrap();
+    ada.set_draft(&room, "Half written,\n  with a second line", Some(&answered.id)).await.unwrap();
 
     let saved = ada_host.saved.lock().unwrap().clone();
     drop(ada);
@@ -141,6 +142,8 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     let ada = Client::restore(&saved, host).unwrap();
     let info = ada.room(&room).await.unwrap();
     assert_eq!(info.draft.as_deref(), Some("Half written,\n  with a second line"), "the draft comes back as written");
+    let reply = info.draft_reply.expect("the reply comes back with the draft");
+    assert_eq!((reply.id.as_str(), reply.excerpt.as_str(), reply.available), (answered.id.as_str(), "Line 3", true));
 
     // What happened to the room shows among the messages: Bob joining comes first.
     let texts =
@@ -155,7 +158,8 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     assert_eq!(around.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2", "Line 3"]);
 
     ada.queue_text(&room, "Sent at last").await.unwrap();
-    assert_eq!(ada.room(&room).await.unwrap().draft, None, "sending clears the draft");
+    let sent = ada.room(&room).await.unwrap();
+    assert_eq!((sent.draft, sent.draft_reply), (None, None), "sending clears the draft and its reply");
 }
 
 #[tokio::test]

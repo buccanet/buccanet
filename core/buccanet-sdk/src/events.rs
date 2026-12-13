@@ -110,6 +110,9 @@ pub struct RoomInfo {
     /// of the newest message.
     #[serde(default)]
     pub draft: Option<String>,
+    /// The message the draft answers, as this device knows it now.
+    #[serde(default)]
+    pub draft_reply: Option<Quote>,
     /// The messages pinned for the room's members, oldest pin first.
     #[serde(default)]
     pub pinned: Vec<Quote>,

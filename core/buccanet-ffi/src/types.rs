@@ -102,6 +102,8 @@ pub struct RoomInfo {
     pub last_message: Option<ChatMessage>,
     /// What the person started writing here and has not sent.
     pub draft: Option<String>,
+    /// The message the draft answers, so the reply comes back with its text.
+    pub draft_reply: Option<Quote>,
     /// The messages pinned for the room's members, oldest pin first.
     pub pinned: Vec<Quote>,
     /// When the person pinned the room; `rooms()` lists pinned rooms first.
@@ -317,6 +319,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,
+            draft_reply: r.draft_reply.map(Into::into),
             pinned: r.pinned.into_iter().map(Into::into).collect(),
             pinned_at_ms: r.pinned_at_ms,
             archived: r.archived,

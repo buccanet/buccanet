@@ -9,7 +9,7 @@ The core part of wave 1 is on `main` of `buccanet` at commit `1ebb42d`. Each app
 3. `MemberInfo.own` marks this person's devices. `ChatMessage.own` is true for every device of the person.
 4. `rooms()` is sorted most recent first by `lastActivityMs`; `RoomInfo.lastMessage` (outbox first) and `RoomInfo.draft`.
 5. `messages_page(room, before_seq, limit)` with `moreBefore`, and `message_window(room, message_id, radius)`.
-6. `set_draft(room, text)`: call it debounced (about 400 ms) while typing; sending clears it.
+6. `set_draft(room, text, reply_to)`: call it debounced (about 400 ms) while typing, and at once when a reply is picked or dropped; sending clears it. Opening the room restores `draft` and `draft_reply`.
 
 ## What each app builds in wave 1
 

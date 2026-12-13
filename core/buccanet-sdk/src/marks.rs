@@ -193,7 +193,7 @@ impl RoomState {
     }
 
     /// A quote as this device knows its message now: edited, deleted, or as the reply carried it.
-    fn quote(&self, quote: Quote) -> Quote {
+    pub(crate) fn quote(&self, quote: Quote) -> Quote {
         match self.messages.iter().find(|message| message.id == quote.id) {
             Some(held) => Quote {
                 id: quote.id,

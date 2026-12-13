@@ -50,10 +50,11 @@ impl BuccanetClient {
         to_js(&self.client.message_window(&room_id, &message_id, radius).await.map_err(sdk_error)?)
     }
 
-    /// Keeps the room's draft as written; a blank one clears it. Call it at a measured pace.
+    /// Keeps the room's draft as written and the id of the message it answers; a blank text clears
+    /// the text and no id the reply. Call it at a measured pace, and when a reply is picked or dropped.
     #[wasm_bindgen(js_name = setDraft)]
-    pub async fn set_draft(&self, room_id: String, text: String) -> JsResult<()> {
-        self.client.set_draft(&room_id, &text).await.map_err(sdk_error)
+    pub async fn set_draft(&self, room_id: String, text: String, reply_to: Option<String>) -> JsResult<()> {
+        self.client.set_draft(&room_id, &text, reply_to.as_deref()).await.map_err(sdk_error)
     }
 
     /// Records that the person read a room up to `seq`; returns the room with its unread count.

@@ -322,6 +322,7 @@ fn created_room(new: NewRoom) -> Result<RoomState, SdkError> {
         positions: Default::default(),
         position_steps: Default::default(),
         draft: None,
+        draft_reply: None,
         changes: Vec::new(),
         marks: Default::default(),
         prefs: Default::default(),
