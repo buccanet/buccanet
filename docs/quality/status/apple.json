@@ -2099,8 +2099,8 @@
     },
     "mac": {
       "status": "partial",
-      "proof": "Shared/Views/Gatherings/PollCard.swift",
-      "note": "Same views; the Mac run reached the composer and could not finish while the Mac was overloaded."
+      "proof": "Shared/Views/Gatherings/PollComposer.swift",
+      "note": "Same views on the Mac. The Mac run stopped at Send: the earliest deadline fell out of the allowed range seconds after it was picked, which turned Send off; a deadline now holds while it lies ahead (unit tested) and the Mac edits it in a field. The live Mac rerun waits for a quiet screen."
     }
   },
   {
@@ -2748,7 +2748,7 @@
     "mac": {
       "status": "partial",
       "proof": "Shared/Views/Conversation/SpokenMessage.swift",
-      "note": "Same code as the iPhone, unit tested; a VoiceOver pass could not be scripted on this Mac because VoiceOver control by AppleScript is off, and turning it on needs the owner in VoiceOver Utility."
+      "note": "Same code as the iPhone, unit tested. A live VoiceOver pass on this Mac needs the owner to turn on \"Allow VoiceOver to be controlled with AppleScript\" in VoiceOver Utility; it is off."
     }
   },
   {
