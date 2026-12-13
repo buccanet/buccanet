@@ -1208,8 +1208,8 @@
  {
   "id": "210",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/shots/inv-named-fr-light.png",
-  "note": "Invite links and join requests; the /join page names the room from the link's fragment (core d5063ed previewInvite title) with its member count, keeps the count heading for an older link without a name, words invite_expired for an expired or revoked link, and the room joined from a named link shows its name at once."
+  "proof": "buccanet-web/.tmp/w2/invite.mjs",
+  "note": "Invite links and join requests. The /join page names the room from the link's fragment with its member count, keeps the count heading for an older link without a name, and offers Open to a device already in the room. Invite shares the room's newest working link of the device; room info lists the links for admins with Revoke, and a revoked link was refused live with invite_expired in the person's language. The room joined from a named link has its name at once."
  },
  {
   "id": "211",
