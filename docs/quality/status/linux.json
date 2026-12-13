@@ -1208,8 +1208,8 @@
  {
   "id": "210",
   "status": "done",
-  "proof": "",
-  "note": "Invite links, from wave 1."
+  "proof": "buccanet-linux/.tmp/screens/g13-join-preview.png",
+  "note": "Join a room (Ctrl+J) previews the link with preview_invite once typing settles: the group's name from the link, its member count, whether an admin decides, the day the link stops working, and a note that members will see the person's name; Ask to join stays off until the preview holds. A revoked link said This link expired or an admin revoked it (invite_expired, g13-join-revoked), an open room said You join right away (g13-join-open) and joined at once (g13-open-joined), text that is no link said so (g13-join-invalid). The joined room carried the link's name at once (g13-joined)."
  },
  {
   "id": "211",
