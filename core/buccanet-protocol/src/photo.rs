@@ -49,6 +49,12 @@ pub struct Photo {
     /// Ed25519 signature of [`Photo::signed_bytes`] by the device's MLS signing key.
     #[serde(with = "crate::b64")]
     pub signature: Vec<u8>,
+    /// The device sent this photo only to the rooms its person's audience covers, such as rooms of
+    /// contacts. A member passing photos on to someone just let in leaves it out, and the device
+    /// sends it again where the newcomer belongs to that audience. The signature does not cover
+    /// it: it guides the members that pass photos on and proves nothing.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub limited: bool,
 }
 
 /// The format of an image, from its first bytes.
@@ -137,7 +143,7 @@ pub mod tests {
         let (private, public) = new_signing_key().unwrap();
         let image = png(100);
         let signature = sign(&private, &Photo::signed_bytes("dev", 2, &image)).unwrap();
-        let photo = Photo { device_id: "dev".into(), version: 2, bytes: image, signature };
+        let photo = Photo { device_id: "dev".into(), version: 2, bytes: image, signature, limited: false };
         assert!(verify(&public, &photo.content(), &photo.signature).is_ok());
         let tampered = Photo { bytes: png(101), ..photo.clone() };
         assert!(verify(&public, &tampered.content(), &tampered.signature).is_err());

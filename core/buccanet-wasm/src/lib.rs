@@ -381,10 +381,15 @@ impl BuccanetClient {
         self.client.photo(&id).await.map(|bytes| Uint8Array::from(bytes.as_slice()))
     }
 
+    /// What this device shares: `{ shareTyping, shareRead, presence, photo }`, where `presence`
+    /// and `photo` are `"everyone"`, `"contacts"` or `"nobody"`.
     pub async fn privacy(&self) -> JsResult<JsValue> {
         to_js(&self.client.privacy().await)
     }
 
+    /// Changes what this device shares, in the shape `privacy()` returns. The photo and presence
+    /// audiences reach the person's other devices. An object with the former `sharePresence`
+    /// still reads, as `"everyone"` or `"nobody"`.
     #[wasm_bindgen(js_name = setPrivacy)]
     pub async fn set_privacy(&self, privacy: JsValue) -> JsResult<()> {
         self.client.set_privacy(from_js(privacy)?).await;

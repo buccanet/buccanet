@@ -15,6 +15,7 @@ use crate::mls::StorageSnapshot;
 use crate::persons::{Cards, OwnPerson};
 use crate::photos::Photos;
 use crate::prefs::Prefs;
+use crate::privacy::Privacy;
 use crate::profiles::Profiles;
 use crate::room_state::RoomState;
 use crate::trust::Pins;
@@ -163,22 +164,6 @@ pub struct Persisted {
     pub mls: Vec<(String, String)>,
 }
 
-/// What this device shares with the members of its rooms. Each is reciprocal, as in Signal: a
-/// device that does not share its typing, read position or presence sees nobody else's.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Privacy {
-    pub share_typing: bool,
-    pub share_read: bool,
-    pub share_presence: bool,
-}
-
-impl Default for Privacy {
-    fn default() -> Self {
-        Self { share_typing: true, share_read: true, share_presence: true }
-    }
-}
-
 /// A state saved by Buccanet 1: the device's identity and keys carry over; its rooms lived on a
 /// relay protocol that no longer runs, so the device leaves them.
 pub struct Upgraded {
@@ -296,6 +281,7 @@ fn decode_b64(text: &str) -> Result<Vec<u8>, SdkError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::privacy::Audience;
 
     #[test]
     fn a_first_version_state_keeps_its_identity_and_leaves_its_rooms() {
@@ -314,5 +300,24 @@ mod tests {
         assert_eq!(upgraded.old_groups, vec![vec![1, 2]]);
         assert_eq!(upgraded.owners.owners[0].device_id, "o");
         assert_eq!(upgraded.snapshot, vec![(vec![1], vec![2])]);
+    }
+
+    #[test]
+    fn a_state_saved_with_presence_switched_off_keeps_it_off_for_everyone() {
+        let old = serde_json::json!({
+            "version": 2,
+            "identity": { "deviceId": "d", "token": "t", "name": "Ada", "kind": "human", "relayUrl": "https://r", "publicKey": "AAAA" },
+            "relay": null,
+            "certificate": null,
+            "rooms": {},
+            "autoApprove": {},
+            "privacy": { "shareTyping": false, "shareRead": true, "sharePresence": false }
+        });
+        let Decoded::Current(persisted, _) = Persisted::decode(&serde_json::to_vec(&old).unwrap()).unwrap() else {
+            panic!("expected a current state")
+        };
+        let privacy = persisted.privacy;
+        assert!(!privacy.share_typing && privacy.share_read);
+        assert_eq!((privacy.presence, privacy.photo), (Audience::Nobody, Audience::Everyone));
     }
 }

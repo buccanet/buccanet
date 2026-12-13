@@ -142,7 +142,7 @@ Apps that show a conversation use the outbox and read history a page at a time. 
 ## Profile photos
 
 1. `set_photo(bytes)` (`setPhoto`) sets this device's photo, a JPEG, PNG or WebP image of 64 KB at most, and returns its id: the hex SHA-256 of the image. Apps resize the image before the call. `remove_photo()` (`removePhoto`) removes it.
-2. The photo goes to every room of the device. The person's other devices take it as their own.
+2. The photo goes to the rooms of the device that `Privacy.photo` covers (below); the others get a removal. The person's other devices take it as their own.
 3. `MemberInfo.photo` and `Contact.photo` carry the id of a member's photo and of a contact's, `own_photo()` (`ownPhoto`) the id of this device's. `photo(id)` returns the image, or nothing for an id the device does not hold.
 4. A changed photo arrives as `roomUpdated` for each room its device is in, and as `contactsUpdated` when the device belongs to a contact.
 5. The device keeps up to 2 MiB of other devices' images in its state blob and drops the oldest past that. It forgets the photos of devices it shares no room with, as it forgets their profiles.
@@ -153,7 +153,7 @@ Apps that show a conversation use the outbox and read history a page at a time. 
 1. `markRead(roomId, seq)` records how far the person read: it drives `unread` and `readSeq` in each room, and the members who share theirs see it.
 2. `setTyping(roomId, active)`: call it on each change of the draft, true while a message is written and false once sent or cleared. The SDK paces it.
 3. `setAway(away)`: true while the app is out of sight. Agents show `working` through `set_working(room_id, working)`, which the MCP server calls for them, and name the step they are on with `set_step(room_id, step)`, such as `Drafting release notes`: one line of 1 to 80 characters, shown until `set_working(room_id, false)` or for 10 minutes. `set_working(room_id, true)` starts a new task with no step. Both are in the Rust SDK; apps read the step in `Activity.step`.
-4. `privacy()` and `setPrivacy({ shareTyping, shareRead, sharePresence })`: each is on by default and reciprocal, as in Signal.
+4. `privacy()` and `setPrivacy({ shareTyping, shareRead, presence, photo })`. `shareTyping` and `shareRead` are on by default and set for this device. `presence` and `photo` are an `Audience`, `everyone` by default, `contacts` or `nobody`, set for the person: its other devices take them. With `contacts`, a room is covered when each member is a contact's device or one of the person's own. A narrower photo audience sends a removal to the rooms it leaves out, which clears the copies their members hold; a narrower presence audience stops heartbeats there, and members show the person offline once the 190 second window passes. Typing, read positions and presence are reciprocal, as in Signal: a device that hides its typing or read position, or whose presence reaches nobody, sees nobody else's. A state saved with `sharePresence` reads it as `everyone` or `nobody`. Native apps get a `Privacy` record whose `presence` and `photo` are an `Audience` enum: `.everyone` in Swift, `Audience.EVERYONE` in Kotlin, `Audience.Everyone` in C#.
 
 Signals travel sealed to the members online and the relay keeps none of them (`PROTOCOL.md`, "Signals").
 

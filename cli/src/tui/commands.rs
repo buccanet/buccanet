@@ -1,6 +1,6 @@
 //! What the input line does: text is a message, `/word` is a command.
 
-use buccanet_sdk::{MemberInfo, PendingJoin, RoomPolicy, default_rules, invite_message};
+use buccanet_sdk::{Audience, MemberInfo, PendingJoin, Privacy, RoomPolicy, default_rules, invite_message};
 
 use super::app::App;
 use super::external::External;
@@ -28,7 +28,13 @@ pub async fn submit(app: &mut App) {
         Some(command) => command.split_once(' ').map_or((command, ""), |(command, rest)| (command, rest.trim())),
         None => return send(app, &written).await,
     };
-    let outcome = match command {
+    let outcome = run(app, command, rest).await;
+    app.status.notice(outcome.unwrap_or_else(|error| error));
+}
+
+/// Runs one command with what follows it on the line, and returns what to show.
+async fn run(app: &mut App, command: &str, rest: &str) -> Result<String, String> {
+    match command {
         "help" => Ok(HELP.to_string()),
         "quit" | "q" => {
             app.quit = true;
@@ -59,8 +65,7 @@ pub async fn submit(app: &mut App) {
         "accept" => super::contacts::answer(app, rest, true).await,
         "decline" => super::contacts::answer(app, rest, false).await,
         other => Err(format!("Unknown command /{other}. Type / to see the commands.")),
-    };
-    app.status.notice(outcome.unwrap_or_else(|error| error));
+    }
 }
 
 async fn send(app: &mut App, text: &str) {
@@ -230,32 +235,57 @@ async fn decide(app: &mut App, wanted: &str, approve: bool) -> Result<String, St
     Ok(format!("{} {}.", text::line(&request.name), if approve { "joined" } else { "was refused" }))
 }
 
-const PRIVACY_USAGE: &str = "Use /privacy typing|read|presence on|off.";
+const PRIVACY_USAGE: &str = "Use /privacy typing|read on|off, or /privacy presence|photo everyone|contacts|nobody.";
 
-/// `/privacy` says what this device shares; `/privacy <what> on|off` changes it. As in Signal,
-/// a device that does not share something sees nobody else's either.
+/// As in Signal, what this device keeps to itself it does not see from others either.
+const RECIPROCAL: &str = "With typing or read positions off, or presence for nobody, you see nobody else's.";
+
+/// `/privacy` says what this device shares; `/privacy typing|read on|off` and `/privacy
+/// presence|photo everyone|contacts|nobody` change it.
 async fn privacy(app: &mut App, rest: &str) -> Result<String, String> {
     let mut privacy = app.client.privacy().await;
     if !rest.is_empty() {
         let (what, value) = rest.split_once(' ').ok_or(PRIVACY_USAGE)?;
-        let on = match value.trim() {
-            "on" => true,
-            "off" => false,
-            _ => return Err(PRIVACY_USAGE.into()),
-        };
-        match what {
-            "typing" => privacy.share_typing = on,
-            "read" => privacy.share_read = on,
-            "presence" => privacy.share_presence = on,
-            _ => return Err(PRIVACY_USAGE.into()),
-        }
+        change_privacy(&mut privacy, what, value.trim()).ok_or(PRIVACY_USAGE)?;
         app.client.set_privacy(privacy).await;
     }
     let state = |on: bool| if on { "on" } else { "off" };
     Ok(format!(
-        "Typing {}, read positions {}, presence {}. What you do not share, you do not see.",
+        "Typing {}, read positions {}, presence for {}, photo for {}. {RECIPROCAL}",
         state(privacy.share_typing),
         state(privacy.share_read),
-        state(privacy.share_presence)
+        audience_name(privacy.presence),
+        audience_name(privacy.photo)
     ))
+}
+
+/// Applies `/privacy <what> <value>`; none for a setting or value it does not know.
+fn change_privacy(privacy: &mut Privacy, what: &str, value: &str) -> Option<()> {
+    let on = || match value {
+        "on" => Some(true),
+        "off" => Some(false),
+        _ => None,
+    };
+    let audience = || match value {
+        "everyone" => Some(Audience::Everyone),
+        "contacts" => Some(Audience::Contacts),
+        "nobody" => Some(Audience::Nobody),
+        _ => None,
+    };
+    match what {
+        "typing" => privacy.share_typing = on()?,
+        "read" => privacy.share_read = on()?,
+        "presence" => privacy.presence = audience()?,
+        "photo" => privacy.photo = audience()?,
+        _ => return None,
+    }
+    Some(())
+}
+
+fn audience_name(audience: Audience) -> &'static str {
+    match audience {
+        Audience::Everyone => "everyone",
+        Audience::Contacts => "your contacts",
+        Audience::Nobody => "nobody",
+    }
 }

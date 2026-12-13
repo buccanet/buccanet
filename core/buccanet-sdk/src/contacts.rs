@@ -239,6 +239,7 @@ impl Client {
         if let Some(entry) = entry {
             self.tell_devices(DevicesMessage::Contacts { entries: vec![(person_id.to_string(), entry)] }).await;
         }
+        self.contacts_moved().await;
         Ok(contacts)
     }
 
@@ -259,6 +260,14 @@ impl Client {
         };
         self.host.on_event(ClientEvent::ContactsUpdated { contacts });
         rooms.into_iter().for_each(|room| self.host.on_event(ClientEvent::RoomUpdated { room }));
+        self.contacts_moved().await;
+    }
+
+    /// The contacts changed, and with them the rooms a photo limited to contacts reaches.
+    async fn contacts_moved(&self) {
+        if let Err(error) = self.announce_photos().await {
+            tracing::warn!("photo: {error}");
+        }
     }
 
     /// The link that adds this person as a contact: its card, in the fragment.

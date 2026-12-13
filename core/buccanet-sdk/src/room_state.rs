@@ -56,7 +56,7 @@ pub struct OpenedRequest {
     pub payload: JoinPayload,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomState {
     pub room_id: String,
@@ -107,6 +107,12 @@ pub struct RoomState {
     /// The version of this device's photo last sent to the room; 0 before any.
     #[serde(default)]
     pub photo_announced: u64,
+    /// The record last sent was a removal: the room shows no photo of this device.
+    #[serde(default)]
+    pub photo_hidden: bool,
+    /// Members joined after a photo limited to its audience came here: it goes again.
+    #[serde(default)]
+    pub photo_owed: bool,
     /// The kind the MLS group carries: a direct chat, or a person's devices.
     #[serde(default)]
     pub kind: Option<RoomKind>,
@@ -324,57 +330,13 @@ pub mod tests {
         RoomState {
             room_id: "r".into(),
             group_id: vec![1],
-            title: None,
             policy: RoomPolicy { approval: true, max_members: 32, agent_burst: 2 },
-            admin: false,
             start_seq: 1,
-            last_seq: 0,
-            read_seq: 0,
-            epoch: 0,
             access: vec![0; 32],
             member_secret: vec![0; 32],
-            members: vec![],
-            messages: vec![],
-            pending: vec![],
-            opened: vec![],
-            history_imported: false,
-            listed: false,
-            settings_in_group: false,
             post_limit: 120,
-            rules: None,
-            admin_id: String::new(),
-            admins: Vec::new(),
-            sealed: 0,
-            announced: 0,
-            carded: 0,
-            photo_announced: 0,
-            kind: None,
-            expected: Vec::new(),
-            peer: None,
-            admin_key: None,
-            admin_keys: BTreeMap::new(),
-            admin_key_unregistered: false,
-            agent_run: 0,
-            pending_commit: None,
             notifications: NotificationLevel::Every,
-            notifications_chosen: false,
-            silenced: BTreeSet::new(),
-            activity_ms: 0,
-            outbox: Vec::new(),
-            positions: BTreeMap::new(),
-            position_steps: BTreeMap::new(),
-            draft: None,
-            draft_reply: None,
-            changes: Vec::new(),
-            marks: Marks::default(),
-            prefs: RoomPrefs::default(),
-            media: MediaState::default(),
-            details: RoomDetails::default(),
-            cold: ColdHistory::default(),
-            welcome_owed: false,
-            stranger: false,
-            peer_name: None,
-            invite_links: Vec::new(),
+            ..RoomState::default()
         }
     }
 

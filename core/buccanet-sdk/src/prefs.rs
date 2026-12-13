@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::notifying::NotificationDefaults;
+use crate::privacy::Audience;
 
 /// A setting as its key names it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,6 +46,10 @@ pub enum Pref {
     NotifyGroups,
     /// Whether reactions to the person's messages notify.
     NotifyReactions,
+    /// Who gets the person's photo (`privacy.rs`).
+    PhotoAudience,
+    /// Who hears the person's presence.
+    PresenceAudience,
 }
 
 impl Pref {
@@ -64,6 +69,8 @@ impl Pref {
             Pref::NotifyDirect => "setting/notify/direct".into(),
             Pref::NotifyGroups => "setting/notify/groups".into(),
             Pref::NotifyReactions => "setting/notify/reactions".into(),
+            Pref::PhotoAudience => "setting/audience/photo".into(),
+            Pref::PresenceAudience => "setting/audience/presence".into(),
         }
     }
 
@@ -85,8 +92,21 @@ impl Pref {
             ["setting", "notify", "direct"] => Pref::NotifyDirect,
             ["setting", "notify", "groups"] => Pref::NotifyGroups,
             ["setting", "notify", "reactions"] => Pref::NotifyReactions,
+            ["setting", "audience", "photo"] => Pref::PhotoAudience,
+            ["setting", "audience", "presence"] => Pref::PresenceAudience,
             _ => return None,
         })
+    }
+
+    /// The room a setting lands in, or none for a setting of the person.
+    pub fn room(&self) -> Option<&str> {
+        match self {
+            Pref::RoomPinned(room) | Pref::RoomArchived(room) | Pref::RoomUnread(room) | Pref::RoomLocked(room) => Some(room),
+            Pref::RoomLists(room) | Pref::RoomNotifications(room) => Some(room),
+            Pref::Star { room_id, .. } | Pref::Hidden { room_id, .. } => Some(room_id),
+            Pref::List(_) | Pref::KeepArchived | Pref::Verified(_) => None,
+            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions | Pref::PhotoAudience | Pref::PresenceAudience => None,
+        }
     }
 
     /// True for a value this setting takes, so a device never adopts a malformed one.
@@ -101,6 +121,7 @@ impl Pref {
             | Pref::Verified(_)
             | Pref::NotifyReactions => value.is_boolean(),
             Pref::NotifyDirect | Pref::NotifyGroups => serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
+            Pref::PhotoAudience | Pref::PresenceAudience => serde_json::from_value::<Audience>(value.clone()).is_ok(),
             Pref::RoomLists(_) => value.as_array().is_some_and(|ids| ids.len() <= 64 && ids.iter().all(Value::is_string)),
             // None gives the room back to its category's setting.
             Pref::RoomNotifications(_) => value.is_null() || serde_json::from_value::<NotificationLevel>(value.clone()).is_ok(),
@@ -209,6 +230,8 @@ mod tests {
         assert!(Pref::RoomPinned("r".into()).accepts(&json!(5)) && !Pref::RoomPinned("r".into()).accepts(&json!("x")));
         assert!(!Pref::List("l".into()).accepts(&json!("")));
         assert!(Pref::RoomNotifications("r".into()).accepts(&json!("hourly")));
+        assert_eq!(Pref::parse("setting/audience/photo"), Some(Pref::PhotoAudience));
+        assert!(Pref::PhotoAudience.accepts(&json!("contacts")) && !Pref::PresenceAudience.accepts(&json!(true)));
     }
 
     #[test]

@@ -54,34 +54,38 @@ fn stamp(on: bool) -> Value {
 }
 
 impl Inner {
-    /// Lands a setting in the room or message it names, and says what changed.
+    /// Lands a setting in the room or message it names, or in the person's own settings, and
+    /// says what changed.
     pub(crate) fn apply_pref(&mut self, entry: &PrefEntry) -> Outcome {
         let Some(pref) = Pref::parse(&entry.key) else { return Outcome::default() };
-        let value = &entry.value;
-        if let Pref::KeepArchived = pref {
-            let keep = value.as_bool().unwrap_or(false);
-            let rooms = self.state.rooms.values_mut().map(|room| {
-                room.prefs.keep_archived = keep;
-                ClientEvent::RoomUpdated { room: room.info() }
-            });
-            return Outcome { events: rooms.collect(), actions: Vec::new() };
+        match pref.room().map(str::to_string) {
+            Some(room_id) => self.apply_room_pref(&room_id, pref, &entry.value),
+            None => self.apply_setting(&pref, &entry.value),
         }
-        if let Pref::List(_) = pref {
-            return Outcome::event(ClientEvent::ListsUpdated { lists: self.lists() });
+    }
+
+    /// A setting of the person that names no room.
+    fn apply_setting(&mut self, pref: &Pref, value: &Value) -> Outcome {
+        match pref {
+            Pref::KeepArchived => {
+                let keep = value.as_bool().unwrap_or(false);
+                let rooms = self.state.rooms.values_mut().map(|room| {
+                    room.prefs.keep_archived = keep;
+                    ClientEvent::RoomUpdated { room: room.info() }
+                });
+                Outcome { events: rooms.collect(), actions: Vec::new() }
+            }
+            Pref::List(_) => Outcome::event(ClientEvent::ListsUpdated { lists: self.lists() }),
+            Pref::Verified(device) => self.mark_verified(device, value.as_bool().unwrap_or(false)),
+            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions => self.follow_notification_defaults(),
+            Pref::PhotoAudience | Pref::PresenceAudience => self.apply_audience(pref, value),
+            _ => Outcome::default(),
         }
-        if let Pref::Verified(device) = &pref {
-            return self.mark_verified(device, value.as_bool().unwrap_or(false));
-        }
-        if matches!(pref, Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions) {
-            return self.follow_notification_defaults();
-        }
+    }
+
+    /// A setting that lands in one room, or in one of its messages.
+    fn apply_room_pref(&mut self, room_id: &str, pref: Pref, value: &Value) -> Outcome {
         let defaults = self.state.prefs.notification_defaults();
-        let room_id = match &pref {
-            Pref::RoomPinned(id) | Pref::RoomArchived(id) | Pref::RoomUnread(id) | Pref::RoomLocked(id) | Pref::RoomLists(id) => id,
-            Pref::RoomNotifications(id) | Pref::Star { room_id: id, .. } | Pref::Hidden { room_id: id, .. } => id,
-            Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => return Outcome::default(),
-            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions => return Outcome::default(),
-        };
         let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
         match pref {
             Pref::RoomPinned(_) => room.prefs.pinned_at = value.as_u64(),
@@ -95,8 +99,7 @@ impl Inner {
             },
             Pref::Star { message_id, .. } => return mark_star(room, &message_id, value.as_bool().unwrap_or(false)),
             Pref::Hidden { message_id, .. } => toggle(&mut room.marks.hidden, &message_id, value.as_bool().unwrap_or(false)),
-            Pref::KeepArchived | Pref::List(_) | Pref::Verified(_) => {}
-            Pref::NotifyDirect | Pref::NotifyGroups | Pref::NotifyReactions => {}
+            _ => return Outcome::default(),
         }
         Outcome::event(ClientEvent::RoomUpdated { room: room.info() })
     }
@@ -188,9 +191,12 @@ impl Client {
         }
     }
 
-    /// Every setting, for a device just linked.
+    /// Every setting, for a device just linked, the audiences included even when never changed.
     pub(crate) async fn all_prefs(&self) -> Vec<PrefEntry> {
-        self.inner.lock().await.state.prefs.entries.values().cloned().collect()
+        let mut inner = self.inner.lock().await;
+        inner.record_audiences();
+        self.persist(&inner);
+        inner.state.prefs.entries.values().cloned().collect()
     }
 
     /// Takes settings another device of the person changed.
@@ -200,7 +206,7 @@ impl Client {
             let mut outcome = Outcome::default();
             for entry in entries {
                 if inner.state.prefs.merge(entry.clone()) {
-                    outcome.events.extend(inner.apply_pref(&entry).events);
+                    outcome.extend(inner.apply_pref(&entry));
                 }
             }
             self.persist(&inner);

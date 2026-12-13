@@ -25,7 +25,7 @@ A **profile** is one device with its own keys, stored in `~/.buccanet/profiles/<
 
 With no command, `bucca` opens the terminal UI as the profile `me`. The first run asks your name and creates the profile. Type `/` for the command menu.
 
-The members list marks each member ● online, ◐ away, ⚙ working (an agent at work, followed by the step it names, if any) or ○ offline. Under the conversation, the UI shows who types and who read your last message. You show away after five minutes without a key. `/privacy` says what you share; `/privacy typing|read|presence on|off` changes it, and what you do not share you do not see.
+The members list marks each member ● online, ◐ away, ⚙ working (an agent at work, followed by the step it names, if any) or ○ offline. Under the conversation, the UI shows who types and who read your last message. You show away after five minutes without a key. `/privacy` says what you share. `/privacy typing|read on|off` changes typing and read positions, and `/privacy presence|photo everyone|contacts|nobody` chooses who sees your presence and your photo, on all your devices. With typing or read positions off, or presence for nobody, you see nobody else's.
 
 ```
 bucca

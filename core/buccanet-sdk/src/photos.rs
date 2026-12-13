@@ -2,6 +2,14 @@
 //! members' photos, kept once their signature checks against the signing key of the device's
 //! leaf in the room's MLS tree, the key this device pinned for it. The devices of one person
 //! show one photo: a device takes the photo another device of its person chose.
+//!
+//! With an audience narrower than everyone (`privacy.rs`), rooms outside it get a removal signed
+//! one version below the photo, which rooms inside it get. A member keeps the highest version
+//! of each device, so a contact that sits in rooms of both kinds keeps the photo, whichever
+//! record arrives first: the removal after the photo is not newer and is dropped. Trimming
+//! forgets an image past the budget and lets any version in again: a removal arriving after
+//! that clears a photo the budget had dropped already, and a member outside the audience never
+//! held the photo to begin with. Trimming never drops a removal.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,6 +43,32 @@ pub struct Photos {
     /// The highest version a device of this person gave its photo, so this device's next
     /// version counts above every one its other devices used.
     pub clock: u64,
+    /// This device's removal for the rooms its photo audience leaves out, one version below its
+    /// photo or lower; none while the photo goes to every room.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub withheld: Option<Photo>,
+}
+
+/// What this device last sent a room of its photo.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Sent {
+    /// The version sent; 0 before any.
+    pub version: u64,
+    /// That record was a removal.
+    pub hidden: bool,
+    /// Members joined since a photo limited to its audience went there, and no member passes
+    /// such a photo on.
+    pub owed: bool,
+}
+
+/// What a room is owed of this device's photo.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Due {
+    Nothing,
+    Send(Photo),
+    /// The room showed the photo and now falls outside its audience, but no removal is newer
+    /// than what it showed: the photo needs fresh versions first.
+    Remint,
 }
 
 /// What a device does with the photo of another device of its person.
@@ -96,6 +130,27 @@ impl Photos {
         decision
     }
 
+    /// What a room is owed of this device's photo, given whether the photo's audience reaches it.
+    /// A room that never saw a photo of this device has none to remove.
+    pub fn due(&self, me: &str, reached: bool, sent: Sent) -> Due {
+        let Some(own) = self.held.get(me).map(|held| &held.photo) else { return Due::Nothing };
+        if own.removed() {
+            let shown = sent.version != 0 && sent.version < own.version;
+            return if shown { Due::Send(own.clone()) } else { Due::Nothing };
+        }
+        if reached {
+            let owed = sent.version < own.version || sent.owed;
+            return if owed { Due::Send(own.clone()) } else { Due::Nothing };
+        }
+        if sent.version == 0 || sent.hidden {
+            return Due::Nothing;
+        }
+        match &self.withheld {
+            Some(withheld) if withheld.version > sent.version => Due::Send(withheld.clone()),
+            _ => Due::Remint,
+        }
+    }
+
     /// Drops the oldest images of other devices past the budget. Returns the devices dropped.
     pub fn trim(&mut self, me: &str) -> Vec<String> {
         let mut total: usize = self.held.values().map(|held| held.photo.bytes.len()).sum();
@@ -134,7 +189,7 @@ pub fn verified(mls: &MlsEngine, leaves: &[Leaf], photo: &Photo) -> bool {
 /// This device's photo at `version`, signed with its MLS signing key. Empty bytes remove it.
 pub fn sign_own(mls: &MlsEngine, device_id: &str, version: u64, bytes: Vec<u8>) -> Result<Photo, SdkError> {
     let signature = mls.sign(&Photo::signed_bytes(device_id, version, &bytes))?;
-    Ok(Photo { device_id: device_id.to_string(), version, bytes, signature })
+    Ok(Photo { device_id: device_id.to_string(), version, bytes, signature, limited: false })
 }
 
 #[cfg(test)]
@@ -217,5 +272,44 @@ mod tests {
         // The laptop removes its photo before it reads the phone's copy.
         let removal = sign_own(&laptop, "laptop", on_laptop.next_version("laptop"), Vec::new()).unwrap();
         assert!(matches!(on_phone.take_sibling("phone", &removal), SiblingPhoto::Adopt(_)), "the removal wins over the copy");
+    }
+
+    #[test]
+    fn each_room_is_owed_the_record_its_audience_allows() {
+        let ada = engine("ada");
+        let mut own = Photos { withheld: Some(sign_own(&ada, "ada", 2, Vec::new()).unwrap()), ..Photos::default() };
+        own.keep(sign_own(&ada, "ada", 3, image(1, 10)).unwrap());
+        let shown = |version| Sent { version, ..Sent::default() };
+        let send = |due: Due| match due {
+            Due::Send(photo) => photo.version,
+            other => panic!("expected a record, got {other:?}"),
+        };
+        assert_eq!(send(own.due("ada", false, shown(1))), 2, "a room left out that showed an older photo gets the removal");
+        assert_eq!(send(own.due("ada", true, shown(1))), 3, "a room within the audience gets the photo");
+        assert_eq!(own.due("ada", false, Sent::default()), Due::Nothing, "a room that never saw a photo has none to remove");
+        assert_eq!(own.due("ada", false, Sent { version: 2, hidden: true, owed: false }), Due::Nothing);
+        assert_eq!(own.due("ada", true, shown(3)), Due::Nothing);
+        assert_eq!(send(own.due("ada", true, Sent { version: 3, hidden: false, owed: true })), 3, "a newcomer gets it again");
+        assert_eq!(own.due("ada", false, shown(3)), Due::Remint, "the removal is not newer than the photo the room showed");
+    }
+
+    #[test]
+    fn a_contact_in_rooms_of_both_kinds_keeps_the_photo_in_any_order() {
+        let ada = engine("ada");
+        let withheld = sign_own(&ada, "ada", 2, Vec::new()).unwrap();
+        let photo = sign_own(&ada, "ada", 3, image(1, 10)).unwrap();
+        for order in [[&withheld, &photo], [&photo, &withheld]] {
+            let mut contact = Photos::default();
+            order.into_iter().for_each(|record| _ = contact.keep(record.clone()));
+            assert_eq!(contact.id_of("ada"), Some(content_id(&photo.bytes)));
+        }
+        let mut stranger = Photos::default();
+        stranger.keep(withheld.clone());
+        assert_eq!(stranger.id_of("ada"), None);
+        // Past the budget the contact forgets the image; a removal arriving later keeps it hidden.
+        let mut trimmed = Photos::default();
+        trimmed.keep(photo);
+        trimmed.held.remove("ada");
+        assert!(trimmed.keep(withheld) && trimmed.id_of("ada").is_none());
     }
 }

@@ -41,7 +41,11 @@ pub const COMMANDS: [SlashCommand; 23] = [
         args: "add <name, link or @friendName>|remove <name>|link|handle",
         about: "Change your contacts, or copy your contact link or a friend name",
     },
-    SlashCommand { name: "privacy", args: "[typing|read|presence on|off]", about: "What you share; each is shared both ways" },
+    SlashCommand {
+        name: "privacy",
+        args: "[typing|read on|off, presence|photo everyone|contacts|nobody]",
+        about: "What you share and with whom",
+    },
     SlashCommand { name: "help", args: "", about: "Show the keys" },
     SlashCommand { name: "quit", args: "", about: "Leave bucca" },
 ];

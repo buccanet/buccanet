@@ -65,7 +65,7 @@ pub enum Action {
         room_id: String,
         certificate: buccanet_protocol::certificate::DeviceCertificate,
     },
-    /// Sends this device's photo to the rooms that have not seen its current version.
+    /// Sends each room what it is owed of this device's photo (`photo_sharing.rs`).
     AnnouncePhotos,
     /// Acts on what another device of the person said in their devices room.
     Devices {
@@ -88,6 +88,12 @@ impl Outcome {
 
     pub fn error(message: String) -> Self {
         Self::event(ClientEvent::Error { message })
+    }
+
+    /// Adds what another outcome shows and asks for after this one's.
+    pub fn extend(&mut self, other: Outcome) {
+        self.events.extend(other.events);
+        self.actions.extend(other.actions);
     }
 }
 
@@ -252,7 +258,8 @@ pub fn admin_duties(inner: &Inner, room_id: &str) -> Vec<Action> {
     }
 }
 
-/// Rebuilds a room's members and admins from its MLS group and the members' profiles.
+/// Rebuilds a room's members and admins from its MLS group and the members' profiles, and asks
+/// for this device's photo where the change moved what the room is owed.
 pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let Some(group_id) = inner.state.rooms.get(room_id).map(|room| room.group_id.clone()) else { return Outcome::default() };
     let read = inner.mls.members(&group_id).and_then(|leaves| Ok((leaves, inner.mls.control(&group_id)?, inner.mls.kind(&group_id)?)));
@@ -287,7 +294,7 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     let mut events: Vec<ClientEvent> = changes.into_iter().map(|change| ClientEvent::Message { message: room.note(seq, change) }).collect();
     events.push(ClientEvent::RoomUpdated { room: room.info() });
     inner.forget_departed();
-    Outcome { events, actions: Vec::new() }
+    Outcome { events, actions: inner.photo_after_members(room_id, &before) }
 }
 
 /// A request was decided, by this device or another admin: it leaves the room's waiting list,

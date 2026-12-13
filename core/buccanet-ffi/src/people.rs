@@ -129,23 +129,56 @@ impl From<sdk::Invitation> for Invitation {
     }
 }
 
-/// What this device shares; each is reciprocal.
+/// Who receives the person's photo or presence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Audience {
+    Everyone,
+    /// The rooms whose members are all contacts of the person or its own devices.
+    Contacts,
+    /// Only the person's own devices.
+    Nobody,
+}
+
+impl From<sdk::Audience> for Audience {
+    fn from(a: sdk::Audience) -> Self {
+        match a {
+            sdk::Audience::Everyone => Self::Everyone,
+            sdk::Audience::Contacts => Self::Contacts,
+            sdk::Audience::Nobody => Self::Nobody,
+        }
+    }
+}
+
+impl From<Audience> for sdk::Audience {
+    fn from(a: Audience) -> Self {
+        match a {
+            Audience::Everyone => Self::Everyone,
+            Audience::Contacts => Self::Contacts,
+            Audience::Nobody => Self::Nobody,
+        }
+    }
+}
+
+/// What this device shares. Typing and read positions are on or off; the photo and presence go
+/// to an audience the person's devices share. Typing, read positions and presence are
+/// reciprocal: with presence for nobody, the device shows nobody else's.
 #[derive(Debug, Clone, Copy, uniffi::Record)]
 pub struct Privacy {
     pub share_typing: bool,
     pub share_read: bool,
-    pub share_presence: bool,
+    pub presence: Audience,
+    pub photo: Audience,
 }
 
 impl From<sdk::Privacy> for Privacy {
     fn from(p: sdk::Privacy) -> Self {
-        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
+        Self { share_typing: p.share_typing, share_read: p.share_read, presence: p.presence.into(), photo: p.photo.into() }
     }
 }
 
 impl From<Privacy> for sdk::Privacy {
     fn from(p: Privacy) -> Self {
-        Self { share_typing: p.share_typing, share_read: p.share_read, share_presence: p.share_presence }
+        Self { share_typing: p.share_typing, share_read: p.share_read, presence: p.presence.into(), photo: p.photo.into() }
     }
 }
 

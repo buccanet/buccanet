@@ -113,7 +113,7 @@ impl Client {
     async fn announce_arrival(&self, room_id: &str) -> Result<(), SdkError> {
         self.announce_profile(room_id).await?;
         self.announce_card(room_id).await?;
-        self.announce_photo(room_id).await
+        self.announce_photos().await
     }
 
     /// A room whose part this device missed expired on the relay: it can no longer catch up.

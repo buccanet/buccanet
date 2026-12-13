@@ -366,6 +366,8 @@ impl BuccanetClient {
         self.client.privacy().await.into()
     }
 
+    /// Changes what this device shares. The photo and presence audiences reach the person's
+    /// other devices, and a narrower photo audience removes the photo where it no longer goes.
     pub async fn set_privacy(&self, privacy: Privacy) {
         self.client.set_privacy(privacy.into()).await;
     }

@@ -1,7 +1,9 @@
-//! Presence: while its stream is open, a device sends a heartbeat to each small room at its own
-//! random moments, so the rooms of one device do not speak together, and members that stop
-//! hearing it see it offline once the heartbeat window passes. Nothing here asks the relay for
-//! anything: heartbeats go out, and the members' heartbeats come in on the stream.
+//! Presence: while its stream is open, a device sends a heartbeat to each small room within its
+//! presence audience (`privacy.rs`) at its own random moments, so the rooms of one device do not
+//! speak together, and members that stop hearing it see it offline once the heartbeat window
+//! (`PRESENCE_TTL_MS`) passes. A narrower audience therefore takes effect on the members' devices
+//! within that window. Nothing here asks the relay for anything: heartbeats go out, and the
+//! members' heartbeats come in on the stream.
 
 use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::signal::{PresenceState, SignalBody, step_text};
@@ -10,10 +12,11 @@ use futures::channel::mpsc::UnboundedReceiver;
 use futures::future::{Either, select};
 
 use crate::activity::Activity;
-use crate::client::Client;
+use crate::client::{Client, Inner};
 use crate::error::SdkError;
 use crate::events::ClientEvent;
-use crate::state::Privacy;
+use crate::privacy::Privacy;
+use crate::room_state::RoomState;
 use crate::time::{now_ms, sleep_ms};
 
 /// Heartbeats go to rooms of at most this many members that are not listed: in a large public
@@ -48,11 +51,13 @@ impl Client {
         let (rooms, privacy) = {
             let inner = self.inner.lock().await;
             let eligible = inner.state.rooms.values().filter(|room| {
-                !room.listed && room.members.len() <= PRESENCE_ROOM_MAX && !matches!(room.kind, Some(RoomKind::Devices { .. }))
+                !room.listed
+                    && room.members.len() <= PRESENCE_ROOM_MAX
+                    && !matches!(room.kind, Some(RoomKind::Devices { .. }))
+                    && inner.hears_presence(room)
             });
             (eligible.map(|room| room.room_id.clone()).collect::<Vec<_>>(), inner.state.privacy)
         };
-        let rooms = if privacy.share_presence { rooms } else { Vec::new() };
         let due = self.live.lock().expect("the live state lock").due_rooms(&rooms, now);
         for room_id in due {
             if let Err(error) = self.beat(&room_id, privacy, now).await {
@@ -127,12 +132,15 @@ impl Client {
         self.beat_now(room_id, now).await
     }
 
-    /// A heartbeat to one room at once, when this device shares its presence.
+    /// A heartbeat to one room at once, when its members are within the presence audience.
     async fn beat_now(&self, room_id: &str, now: u64) -> Result<(), SdkError> {
-        let privacy = self.inner.lock().await.state.privacy;
-        if !privacy.share_presence {
-            return Ok(());
-        }
+        let privacy = {
+            let inner = self.inner.lock().await;
+            if !inner.hears_presence(inner.room(room_id)?) {
+                return Ok(());
+            }
+            inner.state.privacy
+        };
         self.beat(room_id, privacy, now).await
     }
 
@@ -140,14 +148,12 @@ impl Client {
     pub fn activity(&self, room_id: &str) -> Vec<Activity> {
         self.live.lock().expect("the live state lock").activities.room(room_id, now_ms())
     }
+}
 
-    pub async fn privacy(&self) -> Privacy {
-        self.inner.lock().await.state.privacy
-    }
-
-    pub async fn set_privacy(&self, privacy: Privacy) {
-        let mut inner = self.inner.lock().await;
-        inner.state.privacy = privacy;
-        self.persist(&inner);
+impl Inner {
+    /// True when a room's members are within the presence audience; with nobody, no room is.
+    fn hears_presence(&self, room: &RoomState) -> bool {
+        let privacy = self.state.privacy;
+        privacy.shares_presence() && self.reaches(room, privacy.presence)
     }
 }

@@ -99,11 +99,11 @@ fn profiles_round_trip_and_bound_their_names() {
 #[test]
 fn photos_round_trip_padded_and_bound_their_image() {
     let image = crate::photo::tests::png(PHOTO_MAX_BYTES);
-    let photo = Envelope::Photo(Photo { device_id: "d".into(), version: 3, bytes: image, signature: vec![1; 64] });
+    let photo = Envelope::Photo(Photo { device_id: "d".into(), version: 3, bytes: image, signature: vec![1; 64], limited: false });
     let encoded = photo.encode().unwrap();
     assert_eq!((encoded.len() + PHOTO_PAD_RESERVE) % PHOTO_PAD_BUCKET, 0);
     assert_eq!(Envelope::decode(&encoded).unwrap(), photo);
-    let removed = Envelope::Photo(Photo { device_id: "d".into(), version: 4, bytes: vec![], signature: vec![1; 64] });
+    let removed = Envelope::Photo(Photo { device_id: "d".into(), version: 4, bytes: vec![], signature: vec![1; 64], limited: false });
     assert_eq!(Envelope::decode(&removed.encode().unwrap()).unwrap(), removed);
     let oversized = Envelope::Photo(Photo { bytes: crate::photo::tests::png(PHOTO_MAX_BYTES + 1), ..photo_of(&removed) });
     assert!(matches!(oversized.encode(), Err(EnvelopeError::TooLong("photo"))));
@@ -113,11 +113,23 @@ fn photos_round_trip_padded_and_bound_their_image() {
 
 #[test]
 fn a_client_that_does_not_know_photos_skips_them() {
-    let photo = Photo { device_id: "d".into(), version: 1, bytes: crate::photo::tests::png(40_000), signature: vec![1; 64] };
+    let photo =
+        Photo { device_id: "d".into(), version: 1, bytes: crate::photo::tests::png(40_000), signature: vec![1; 64], limited: false };
     let encoded = String::from_utf8(Envelope::Photo(photo).encode().unwrap()).unwrap();
     // An older client reads the padded envelope as a type it does not know.
     let older = encoded.replacen(r#""type":"photo""#, r#""type":"portrait""#, 1);
     assert_eq!(Envelope::decode(older.as_bytes()).unwrap(), Envelope::Unknown { kind: "portrait".into(), fallback: None });
+}
+
+#[test]
+fn a_limited_photo_says_so_and_an_older_photo_reads_as_open() {
+    let photo = Photo { device_id: "d".into(), version: 1, bytes: crate::photo::tests::png(100), signature: vec![1; 64], limited: true };
+    let encoded = Envelope::Photo(photo.clone()).encode().unwrap();
+    assert_eq!(photo_of(&Envelope::decode(&encoded).unwrap()), photo);
+    let open = Photo { limited: false, ..photo };
+    let encoded = String::from_utf8(Envelope::Photo(open.clone()).encode().unwrap()).unwrap();
+    assert!(!encoded.contains("limited"), "an open photo encodes as older clients wrote it");
+    assert_eq!(photo_of(&Envelope::decode(encoded.as_bytes()).unwrap()), open);
 }
 
 fn photo_of(envelope: &Envelope) -> Photo {
