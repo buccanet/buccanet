@@ -1208,8 +1208,8 @@
  {
   "id": "210",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/JoinDialog.cs ; buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Invites.cs ; https://github.com/buccanet/buccanet-windows/commit/978c750",
-  "note": "Pasting a link shows the group from preview_invite before joining: the name the link carries, the member count, whether an admin decides, until when the link works, and what joining means. Room details list the links this device made, with Revoke for admins; a revoked or expired link reads as such, with the advice to ask for a new one. The wave 5 walk checks the preview (w5-00-join-preview) and revokes the links then pastes one (w5-04c-invite-links, w5-04d-revoked-link); not yet run."
+  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/JoinDialog.cs ; buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Invites.cs ; https://github.com/buccanet/buccanet-windows/commit/2c7fdfd",
+  "note": "Pasting a link shows the group from preview_invite before joining: the name the link carries, the member count, whether an admin decides, until when the link works, and what joining means. Room details list the links this device made, with Revoke for admins; a revoked or expired link reads as such, with the advice to ask for a new one. The wave 5 walk checks the preview (w5-00-join-preview) and revokes the links then pastes one (w5-04c-invite-links, w5-04d-revoked-link); a link to a room the person is in already says so and offers Open (w5-04e-already-in). Not yet run."
  },
  {
   "id": "211",
