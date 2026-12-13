@@ -78,7 +78,7 @@ async fn a_link_shows_the_room_s_name_and_size_before_joining() {
     let spare_id = ada.invite_links(&room).await.unwrap().remove(0).invite_id;
     ada.revoke_invite(&room, &spare_id).await.unwrap();
     let gone = bob.preview_invite(&spare).await.unwrap_err();
-    assert_eq!(gone.code(), Some("invite_expired"), "a revoked link says so by its code");
+    assert_eq!(gone.code(), Some(buccanet_sdk::INVITE_EXPIRED_CODE), "a revoked link says so by its code");
     let bare = link.split_once('.').map_or(link.as_str(), |(before, _)| before);
     assert_eq!(bob.preview_invite(bare).await.unwrap().title, None, "an older link without a name still previews");
     let pending = bob.join(&link).await.unwrap();

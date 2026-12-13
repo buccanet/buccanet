@@ -56,7 +56,8 @@ impl Client {
         let view = self.relay.room(room_id, &access).await?;
         let keys: Vec<Vec<u8>> = view.admins.into_iter().map(|admin| admin.request_key).filter(|key| announced.contains(key)).collect();
         if keys.is_empty() {
-            return Err(SdkError::State("no admin of this room has announced its keys yet".into()));
+            // A room's admins announce their keys a moment after it is made or after a promotion.
+            return Err(SdkError::AdminPending);
         }
         let link = with_keys(&created.url, &keys, title.as_deref());
         let made = crate::invite_links::InviteLinkInfo { invite_id: created.invite_id, link: link.clone(), expires_at: created.expires_at };
