@@ -1424,8 +1424,8 @@
     },
     "mac": {
       "status": "done",
-      "proof": "UITests/MacMediaUITests.swift",
-      "note": "A file forwarded on the Mac reaches the room as the file itself with its caption."
+      "proof": "buccanet-apple/.tmp/screens/wRound/mac-light/02-forwarded-file.png",
+      "note": "A file forwarded from its menu reaches Notes as the file itself, marked forwarded, on the Mac."
     }
   },
   {
@@ -2099,9 +2099,9 @@
       "note": "Single or multiple choice; a single vote replaces the previous in one call."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Single or multiple choice; a single vote replaces the previous in one call. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
+      "note": "A single choice poll voted and replaced on the Mac."
     }
   },
   {
@@ -2112,9 +2112,9 @@
       "note": "Bars and counts animate to the values the core aggregates."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Bars and counts animate to the values the core aggregates. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04-poll.png",
+      "note": "Bars and counts move to Bob's vote on the Mac."
     }
   },
   {
@@ -2138,9 +2138,9 @@
       "note": "Close at a set time picks a deadline (queuePollClosing); the poll says \"Closes in 1 day\" and turns closed at closesAtMs, with the controls off and results kept (PollTiming, PollClock, unit tested); Edit on a poll opens a question sheet (editPoll) within the window, shown as Edited with the votes kept."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/Gatherings/PollComposer.swift",
-      "note": "Same views on the Mac; the deadline now holds while ahead and snaps into its range (unit tested). The live Mac run stopped at Send, reported off screen at a negative position, with no window snapshots taken, so the cause is not seen yet."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/04b-poll-edited.png",
+      "note": "A poll with a deadline says when it closes and its question is edited with the votes kept, on the Mac."
     }
   },
   {
@@ -2151,9 +2151,9 @@
       "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Event card with title, time in the person's zone, place, description and counts; updates replace the card. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/06-event.png",
+      "note": "An event card with Bob's answer, on the Mac."
     }
   },
   {
@@ -2229,9 +2229,9 @@
       "note": "An avatar, a mention or a member row opens the member: private chat or contact, safety number, admin actions, Report, Block."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "An avatar, a mention or a member row opens the member: private chat or contact, safety number, admin actions, Report, Block. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/08-safety-number.png",
+      "note": "Bob's card opens from the room's people with chat, safety number, Report and Block, on the Mac."
     }
   },
   {
@@ -2255,9 +2255,9 @@
       "note": "Admin badge; admin actions show only to admins, the core checks again."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Admin badge; admin actions show only to admins, the core checks again. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/10-read-only.png",
+      "note": "Admin actions and settings show to the admin and go once Bob takes the role back, on the Mac."
     }
   },
   {
@@ -2281,9 +2281,9 @@
       "note": "\"Only admins can send messages\" replaces the composer when mayWrite is false; reactions and votes still work."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "\"Only admins can send messages\" replaces the composer when mayWrite is false; reactions and votes still work. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/10-read-only.png",
+      "note": "\"Only admins can send messages\" replaces the composer once the app is no longer admin, on the Mac."
     }
   },
   {
@@ -2333,9 +2333,9 @@
       "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "@everyone is offered to admins in the picker and highlighted when mentionsAll is set. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/07-everyone.png",
+      "note": "@everyone offered to the admin and highlighted, on the Mac."
     }
   },
   {
@@ -2373,8 +2373,8 @@
     },
     "mac": {
       "status": "partial",
-      "proof": "",
-      "note": "An admins only room serves as an announcement group; no separate announcement type. Built on the Mac from the same views; not run live there."
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/10-read-only.png",
+      "note": "An admins only room serves as an announcement group; no separate announcement type."
     }
   },
   {
@@ -2450,9 +2450,9 @@
       "note": "Search scopes All, Media, Files, Voice, Links, Polls through searchKind; the query stays, and a kind with an empty field lists everything of it; each kind has its empty state."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomList/SearchResultsView.swift",
-      "note": "Same views; not run on the Mac."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wRound/mac-light/03-search-links.png",
+      "note": "The search kept to Links lists every link with the field empty, on the Mac."
     }
   },
   {
@@ -2554,9 +2554,9 @@
       "note": "Profile, Notifications: Direct chats and Groups levels and a Reactions switch (setNotificationDefaults), and what the system allows read from UNUserNotificationCenter with a way to its settings. Built and unit tested; the live run stopped at this screen."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/People/NotificationSettingsView.swift",
-      "note": "Profile, Notifications: Direct chats and Groups levels and a Reactions switch (setNotificationDefaults), and what the system allows read from UNUserNotificationCenter with a way to its settings. Built and unit tested; the live run stopped at this screen."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wRound/mac-light/04b-notification-reactions.png",
+      "note": "Notifications in Profile: Direct chats, Groups and a Reactions switch, on the Mac."
     }
   },
   {
@@ -2619,9 +2619,9 @@
       "note": "Report and Block are separate in the member sheet, each asking first and saying what happens."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Report and Block are separate in the member sheet, each asking first and saying what happens. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/09-block-confirmation.png",
+      "note": "Block asks first and says what happens, on the Mac."
     }
   },
   {
@@ -2645,9 +2645,9 @@
       "note": "60 digits in 12 groups, a QR code and a scanner on the iPhone, Mark as verified on every device of the person."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "60 digits in 12 groups and Mark as verified; no QR on the Mac. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/08-safety-number.png",
+      "note": "Bob's safety number in 12 groups with Mark as verified, on the Mac."
     }
   },
   {
