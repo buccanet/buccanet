@@ -49,9 +49,9 @@
  },
  {
   "id": "009",
-  "status": "partial",
-  "proof": "",
-  "note": "No optical correction on the send arrow or the face stack yet."
+  "status": "done",
+  "proof": ".tmp/screens/k3-send.png",
+  "note": "Optical tokens in ui/theme/Optical.kt: the send arrow, a notched triangle whose weight sits 2.5 units of 24 toward its back, moves 1.5 dp toward the end (RTL aware) in every send button through one SendArrow primitive; the face stack overlaps by a quarter of a face plus one and a half rings, so the visible faces overlap by a quarter of what shows. Seen centred in its button on the emulator."
  },
  {
   "id": "010",
@@ -67,9 +67,9 @@
  },
  {
   "id": "012",
-  "status": "partial",
-  "proof": "app/src/main/res/values/themes.xml",
-  "note": "The window theme is still the dark platform theme, so a light phone can flash before Compose draws."
+  "status": "done",
+  "proof": ".tmp/screens/k1-start-no.png",
+  "note": "The window theme now follows the phone: a light starting window on a light phone and the dark ground on a dark one, from values and values-night, and Terminal's dark ground once Terminal is chosen (setTheme before the first frame, and the next starting window through setSplashScreenTheme from Android 13). Cold starts captured 150 ms after launch: before, a light phone showed a dark grey window; now white, dark, and Terminal's ground as chosen. The window behind Compose also takes the drawn look's ground."
  },
  {
   "id": "013",
@@ -85,27 +85,27 @@
  },
  {
   "id": "015",
-  "status": "partial",
-  "proof": ".tmp/screens/17-message-menu.png",
-  "note": "A held message is tinted while its menu is open; rows ripple. No pressed state token set."
+  "status": "done",
+  "proof": ".tmp/screens/k2-menu.png",
+  "note": "A held message tints with the pressed state layer from the first contact, before the long press: the row measured 0.91 brightness for 8 frames after the finger landed, then cleared when the menu opened, and clears on release or on a scroll. The pressed layer is a token, StateLayer.PRESSED, beside Material's ripples on rows and buttons."
  },
  {
   "id": "016",
-  "status": "partial",
-  "proof": "",
-  "note": "Busy and disabled exist on buttons; selected, error and success are not tokens yet."
+  "status": "done",
+  "proof": ".tmp/screens/k2-menu.png",
+  "note": "The design system names every state in ui/theme/States.kt: pressed and selected layers, disabled through Material, busy as the spinner of ActionButton and SecondaryButton, error and success as StateColors. Success is a new palette accent in every preset, tested to read on the ground at text contrast; verified safety numbers take it, and a refused message's mark takes the error state."
  },
  {
   "id": "017",
-  "status": "partial",
-  "proof": "",
-  "note": "The jump button fades and scales; no duration tokens."
+  "status": "done",
+  "proof": ".tmp/screens/k2-menu.png",
+  "note": "Duration tokens in ui/theme/Motion.kt: MICRO 150 ms for pills, counts and a picked emoji, CONTEXT 200 ms for a message's actions, the jump button, the pinned bar and poll bars, SCREEN 260 ms for the viewer and its zoom, and the recording pulse. Every animation of the app takes one of them."
  },
  {
   "id": "018",
-  "status": "partial",
-  "proof": "",
-  "note": "Material menus and sheets only."
+  "status": "done",
+  "proof": ".tmp/screens/k2-menu.png",
+  "note": "The message menu opens and closes as one animation that runs from where it stands. With animations slowed ten times, Back during the opening stopped the scrim at 0.72 brightness (full is 0.675) and it lightened back from there to 1.0 while the menu shrank from its half open size; while closing it takes no tap and gives Back and the keyboard to the conversation. Reaction pills, counts, the jump button and the viewer use Compose animations that reverse from their current value, and the viewer's drag and swipe to reply spring from where the finger left them."
  },
  {
   "id": "019",
@@ -631,9 +631,9 @@
  },
  {
   "id": "106",
-  "status": "partial",
-  "proof": ".tmp/screens/w2-emoji-search.png",
-  "note": "Full picker by category with search; the search reads the Unicode names, which are English."
+  "status": "done",
+  "proof": ".tmp/screens/k2-fusee.png",
+  "note": "The picker searches each emoji's name and keywords in the app's language, from Emojibase (MIT, built on CLDR) in res/raw and res/raw-fr, plus its Unicode name, all without accents. With the app in French, fusee found 🚀 under Voyages et lieux and lunettes soleil found 😎; closing the picker without a choice reacted with nothing."
  },
  {
   "id": "107",
@@ -909,7 +909,7 @@
   "id": "152",
   "status": "partial",
   "proof": "app/src/main/java/chat/buccanet/android/media/VoiceRecorder.kt",
-  "note": "Losing audio focus pauses the recording, so no silent time is counted. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times."
+  "note": "Losing audio focus pauses the recording, so no silent time is counted. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times. Needs a real phone: an incoming call or another app taking audio focus during a recording."
  },
  {
   "id": "153",
@@ -951,7 +951,7 @@
   "id": "159",
   "status": "partial",
   "proof": "app/src/main/java/chat/buccanet/android/media/Earpiece.kt",
-  "note": "The proximity sensor moves playback to the earpiece and darkens the screen; the emulator has no proximity sensor to test it."
+  "note": "The proximity sensor moves playback to the earpiece and darkens the screen; the emulator has no proximity sensor to test it. Needs a real phone with a proximity sensor."
  },
  {
   "id": "160",
@@ -999,13 +999,13 @@
   "id": "167",
   "status": "partial",
   "proof": "app/src/main/java/chat/buccanet/android/ui/attach/PhotoEditor.kt",
-  "note": "Crop frame with corner handles and quarter turns on a working copy; the turn and crop tools were opened, a crop was not dragged on the emulator."
+  "note": "Crop frame with corner handles and quarter turns on a working copy; the turn and crop tools were opened, a crop was not dragged on the emulator. Needs a real phone: dragging a crop handle is a held drag adb cannot make reliably."
  },
  {
   "id": "168",
   "status": "partial",
   "proof": ".tmp/screens/w4-draw.png",
-  "note": "Six outlined pens, Undo per stroke, Cancel and Done over the photo; adb draws only a dot under this load."
+  "note": "Six outlined pens, Undo per stroke, Cancel and Done over the photo; adb draws only a dot under this load. Needs a real phone: drawing a stroke is a continuous drag adb cannot make."
  },
  {
   "id": "169",
@@ -1059,7 +1059,7 @@
   "id": "177",
   "status": "partial",
   "proof": ".tmp/screens/w4-viewer-zoom.png",
-  "note": "Swiping moved to 2 of 2; pinch and double tap zoom are built but adb cannot pinch or tap twice fast enough here."
+  "note": "Swiping moved to 2 of 2; pinch and double tap zoom are built but adb cannot pinch or tap twice fast enough here. Needs a real phone: pinch and a fast double tap are gestures adb cannot make."
  },
  {
   "id": "178",
@@ -1442,8 +1442,8 @@
  {
   "id": "293",
   "status": "partial",
-  "proof": ".tmp/perf/drafts.txt",
-  "note": "Measured with atrace on the emulator (software GPU, 2 cores), on core 3a3e39c, with trace sections around the queue call, the host's save and its seal, write and sync, plus scheduler events. Local feedback: median 13 to 15 ms. Opening a held room: 168 to 235 ms. A send makes 6 saves of the whole state: 1 keeping the draft typed before it, 1 inside queueText that also clears the draft, and 4 after the bubble is on screen (sealing, credential counters, the relay's acceptance). The app no longer writes the empty draft after a send, and draft writes go through the same ordered queue as the texts, so an older draft cannot land after the queue. Before: sealing through the Keystore took 1 to 20 ms per save, median save 9.0 ms. Now the blob is sealed with a data key the Keystore seals once: sealing 0.2 to 0.6 ms, median save 3.0 to 5.6 ms, fsync 1 to 3 ms with a tail of 16 to 47 ms from the virtual disk. Inside queueText the core runs 2 to 4 ms of CPU; the slow queues (30 to 50 ms) are the thread waiting about 30 ms for a CPU while the main and render threads draw, or asleep in fsync. Optimistic text on screen: 91 to 184 ms, median about 120 ms, unchanged within the emulator's noise, since the critical path is the 2 core CPU contention and the 47 to 52 ms frame that composes the new bubble on the software GPU."
+  "proof": ".tmp/perf/sched.txt",
+  "note": "Measured with atrace on the emulator (software GPU, 2 cores), on core 3a3e39c, with trace sections around the queue call, the host's save and its seal, write and sync, plus scheduler events. Local feedback: median 13 to 15 ms. Opening a held room: 168 to 235 ms. A send makes 6 saves of the whole state (queue, draft cleared, sync, read mark). Before: sealing through the Keystore took 1 to 20 ms per save, median save 9.0 ms. Now the blob is sealed with a data key the Keystore seals once: sealing 0.2 to 0.6 ms, median save 3.0 to 5.6 ms, fsync 1 to 3 ms with a tail of 16 to 47 ms from the virtual disk. Inside queueText the core runs 2 to 4 ms of CPU; the slow queues (30 to 50 ms) are the thread waiting about 30 ms for a CPU while the main and render threads draw, or asleep in fsync. Optimistic text on screen: 91 to 184 ms, median about 120 ms, unchanged within the emulator's noise, since the critical path is the 2 core CPU contention and the 47 to 52 ms frame that composes the new bubble on the software GPU. Needs a real phone: the emulator's software GPU and two shared cores set the critical path."
  },
  {
   "id": "294",
