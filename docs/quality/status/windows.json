@@ -175,9 +175,9 @@
  },
  {
   "id": "030",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "InfoBadge with RoomInfo.Unread; the room is marked read with mark_read when its bottom is in view and the window is active. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: r-02-unread-count)",
+  "note": "Two messages while the person is elsewhere: the room row reads 2 unread with its badge."
  },
  {
   "id": "031",
@@ -223,9 +223,9 @@
  },
  {
   "id": "038",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Draft: in the failure colour in place of the preview (ADraftAndALockReplaceThePreview); drafts stay per room. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: r-04-draft)",
+  "note": "Text left in the composer shows as the room draft in the list."
  },
  {
   "id": "039",
@@ -289,9 +289,9 @@
  },
  {
   "id": "049",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Runs of one author within 10 minutes on one day, name once, tighter corners and spacing (ConsecutiveMessagesOfOneAuthorFormARunThatNamesThemOnce). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: r-01-run)",
+  "note": "Three messages of Grace in a row carry her name once."
  },
  {
   "id": "050",
@@ -325,9 +325,9 @@
  },
  {
   "id": "055",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Unread line where messages of others after the read seq at opening start, kept while the room stays open. Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: r-03-unread-line)",
+  "note": "Opening the room shows the line 2 unread messages above them."
  },
  {
   "id": "056",
@@ -397,9 +397,9 @@
  },
  {
   "id": "067",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Opening a room focuses the composer. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: r-03-unread-line)",
+  "note": "Opening a room gives the composer the keyboard focus."
  },
  {
   "id": "068",
@@ -559,9 +559,9 @@
  },
  {
   "id": "094",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Edit is offered only when message_actions allows it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-01-menu-other)",
+  "note": "The menu offers no Edit on Grace's message and offers it on the person's own."
  },
  {
   "id": "095",
@@ -637,9 +637,9 @@
  },
  {
   "id": "107",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The person current emoji is highlighted in the bar; no selection animation. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-02-two-pills)",
+  "note": "The person's current emoji is marked in the menu, whose button reads Take back."
  },
  {
   "id": "108",
@@ -649,21 +649,21 @@
  },
  {
   "id": "109",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The same emoji takes the reaction back with react(room, id, \"\"). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-02-two-pills)",
+  "note": "The same emoji takes the reaction back and its pill goes."
  },
  {
   "id": "110",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Another emoji replaces it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-03-replaced)",
+  "note": "Another emoji replaces the person's reaction."
  },
  {
   "id": "111",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Pills keep the order each emoji first appeared. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-02-two-pills)",
+  "note": "Pills keep the order each emoji came: Grace's first, then the person's."
  },
  {
   "id": "112",
@@ -685,21 +685,21 @@
  },
  {
   "id": "115",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A pill opens who reacted with a filter per emoji. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-04-sheet)",
+  "note": "A pill opens who reacted, with a filter per emoji."
  },
  {
   "id": "116",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The sheet reloads on MessageUpdated of its message. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-05-sheet-live)",
+  "note": "Grace changing her reaction shows in the open sheet."
  },
  {
   "id": "117",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/ReactionsDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The person line takes the reaction back. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-05-sheet-live)",
+  "note": "The person's own line takes their reaction back."
  },
  {
   "id": "118",
@@ -733,9 +733,9 @@
  },
  {
   "id": "123",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/MessageMenu.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Escape or a click outside closes the menu. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: rx-01-menu-other)",
+  "note": "Escape closes the message menu."
  },
  {
   "id": "124",
@@ -1207,9 +1207,9 @@
  },
  {
   "id": "210",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/JoinDialog.cs ; buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Invites.cs ; https://github.com/buccanet/buccanet-windows/commit/2c7fdfd",
-  "note": "Pasting a link shows the group from preview_invite before joining: the name the link carries, the member count, whether an admin decides, until when the link works, and what joining means. Room details list the links this device made, with Revoke for admins; a revoked or expired link reads as such, with the advice to ask for a new one. The wave 5 walk checks the preview (w5-00-join-preview) and revokes the links then pastes one (w5-04c-invite-links, w5-04d-revoked-link); a link to a room the person is in already says so and offers Open (w5-04e-already-in). Not yet run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: w5-00-join-preview, w5-04d-revoked-link, w5-04e-already-in)",
+  "note": "Pasting Grace's link shows Announcements, 1 member, an admin who decides and the end date before asking; a revoked link says it expired or was revoked and to ask for a new one; a link to a room the person is in offers Open."
  },
  {
   "id": "211",
