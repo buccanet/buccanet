@@ -417,7 +417,7 @@
   "id": "070",
   "status": "done",
   "proof": "buccanet-linux/.tmp/screens/g15-restored.png",
-  "note": "The draft keeps its text and the reply it answers: set_draft(room, text, reply_to) runs at the 400 ms typing pause and at once when a reply is picked or dropped, and a room that opens restores both from draft and draft_reply. On core da1fcda: a reply to Lina's own message, text typed, app killed with SIGKILL and started again, then the reply bar read Reply to You with the text back (g15-before-kill, g15-restored); sent, the bubble quoted You (g15-sent-reply). A reply whose message was deleted turns to This message was deleted. Yours goes without the quote, at once and after a restart (g15-deleted-live, g15-deleted-restored), and sends without the quote (g15-sent-without-quote). The join line before it read You joined (g15-you-joined)."
+  "note": "The draft keeps its text and the reply it answers: set_draft(room, text, reply_to) runs at the 400 ms typing pause and at once when a reply is picked or dropped, and a room that opens restores both from draft and draft_reply. On core da1fcda: a reply to Lina's own message, text typed, app killed with SIGKILL and started again, then the reply bar read Reply to You with the text back (g15-before-kill, g15-restored); sent, the bubble quoted You (g15-sent-reply). A reply whose message was deleted turns to This message was deleted. Yours goes without the quote and keeps its id in the draft: on core a810073, text typed after the delete, app killed and restarted, the bar still read deleted with the whole text (g16-deleted-then-typed, g16-deleted-after-restart); it sends without the quote (g15-sent-without-quote). The join line before it read You joined (g15-you-joined)."
  },
  {
   "id": "071",
