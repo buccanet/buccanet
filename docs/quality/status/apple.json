@@ -111,15 +111,35 @@
   },
   {
     "id": "016",
-    "status": "partial",
-    "proof": "Shared/Theme/Controls.swift",
-    "note": "Busy and disabled states exist; no shared selected, error and success model."
+    "status": "done",
+    "proof": "Shared/Theme/ControlState.swift",
+    "note": "One state model for selected, busy, disabled, error and success, unit tested.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Theme/ControlState.swift",
+      "note": "One state model: selected, busy, disabled, error and success each take one colour, symbol and spoken word (unit tested), used by selection marks, error lines and the copied link."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Theme/ControlState.swift",
+      "note": "One state model: selected, busy, disabled, error and success each take one colour, symbol and spoken word (unit tested), used by selection marks, error lines and the copied link."
+    }
   },
   {
     "id": "017",
-    "status": "partial",
-    "proof": "Shared/Theme/Metrics.swift",
-    "note": "Motion tokens (micro, context, screen) drive the jump button, ticks, send button and list reordering; message insertion is not animated."
+    "status": "done",
+    "proof": "Shared/Views/Conversation/MessageList.swift",
+    "note": "Message insertion rises in, at once under Reduce Motion, unit tested.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "A new message rises and fades in from below; under Reduce Motion it shows at once (MessageInsertion, unit tested)."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "A new message rises and fades in from below; under Reduce Motion it shows at once (MessageInsertion, unit tested)."
+    }
   },
   {
     "id": "018",
@@ -199,9 +219,19 @@
   },
   {
     "id": "026",
-    "status": "partial",
-    "proof": "",
-    "note": "Photo cache is still memory only."
+    "status": "done",
+    "proof": "Shared/Core/PhotoDiskCache.swift",
+    "note": "Photos decoded in memory and kept on disk by id under 20 MB, unit tested.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Core/PhotoDiskCache.swift",
+      "note": "Profile photos are decoded once in memory and kept on disk by id under 20 MB, the photos read longest ago going first (unit tested)."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Core/PhotoDiskCache.swift",
+      "note": "Profile photos are decoded once in memory and kept on disk by id under 20 MB, the photos read longest ago going first (unit tested)."
+    }
   },
   {
     "id": "027",
@@ -606,9 +636,19 @@
   },
   {
     "id": "068",
-    "status": "partial",
+    "status": "done",
     "proof": "Shared/Views/Conversation/MessageList.swift",
-    "note": "Bottom anchor on size changes needs iOS 18 and macOS 15."
+    "note": "The newest line stays in view when the keyboard or composer resizes, by hand before iOS 18 and macOS 15.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "The keyboard and the composer resizing keep the newest line in view on every supported system, by hand before iOS 18 and macOS 15."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "The keyboard and the composer resizing keep the newest line in view on every supported system, by hand before iOS 18 and macOS 15."
+    }
   },
   {
     "id": "069",
@@ -2695,9 +2735,19 @@
   },
   {
     "id": "290",
-    "status": "partial",
+    "status": "done",
     "proof": "Shared/Views/Conversation/MessageList.swift",
-    "note": "Anchoring through defaultScrollAnchor for size changes on iOS 18 and macOS 15; iOS 17 and macOS 14 keep the offset only."
+    "note": "Scroll anchoring on size changes on every supported system, by hand before iOS 18 and macOS 15, unit tested.",
+    "ios": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "iOS 18 and macOS 15 anchor with defaultScrollAnchor for size changes; iOS 17 and macOS 14 go back to the newest line by hand when the height changes while the list holds its foot (ReadingPoint, unit tested)."
+    },
+    "mac": {
+      "status": "done",
+      "proof": "Shared/Views/Conversation/MessageList.swift",
+      "note": "iOS 18 and macOS 15 anchor with defaultScrollAnchor for size changes; iOS 17 and macOS 14 go back to the newest line by hand when the height changes while the list holds its foot (ReadingPoint, unit tested)."
+    }
   },
   {
     "id": "291",
@@ -2748,7 +2798,7 @@
     "mac": {
       "status": "partial",
       "proof": "Shared/Views/Conversation/SpokenMessage.swift",
-      "note": "Same code as the iPhone, unit tested. The scripted VoiceOver pass did not run: osascript to VoiceOver hung instead of answering, so AppleScript control of VoiceOver is not on yet on this Mac."
+      "note": "The Mac UI tree reads a message as one element labelled \"You, 15:45, Lunch at noon\" (author, time, text) with Reply, React, Copy and Forward as its actions in code. VoiceOver turns on and off by AppleScript from the shell, but its spoken phrases came back empty, so what VoiceOver says and its actions menu are not yet heard live."
     }
   },
   {
