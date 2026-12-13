@@ -227,12 +227,16 @@ impl Inner {
             Change::Deletion(_) => target.attachments.iter().map(|attachment| attachment.id.clone()).collect(),
             _ => Vec::new(),
         };
+        let requotes = matches!(change, Change::Edit(_) | Change::Deletion(_));
         let Some(room) = self.state.rooms.get_mut(room_id) else { return Outcome::default() };
         room.apply(seq, &sender, change);
         for attachment in &forget {
             room.media.transfers.remove(attachment);
         }
         let mut outcome = updated(room, &id);
+        if requotes {
+            outcome.events.extend(replies_to(room, &id));
+        }
         outcome.events.extend(notice);
         if !forget.is_empty() {
             outcome.actions.push(crate::processing::Action::ForgetMedia { ids: forget });
@@ -281,4 +285,12 @@ pub fn updated(room: &RoomState, id: &str) -> Outcome {
         Some(message) => Outcome::event(ClientEvent::MessageUpdated { message: room.view(message, room.reached()) }),
         None => Outcome::default(),
     }
+}
+
+/// The replies this device holds that quote a message just edited or deleted, as they now show
+/// it, so apps redraw their quote.
+fn replies_to(room: &RoomState, id: &str) -> Vec<ClientEvent> {
+    let reached = room.reached();
+    let quoting = room.messages.iter().filter(|message| message.reply_to.as_ref().is_some_and(|quote| quote.id == id));
+    quoting.map(|message| ClientEvent::MessageUpdated { message: room.view(message, reached) }).collect()
 }

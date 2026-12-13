@@ -101,6 +101,8 @@ async fn a_reply_quotes_its_message_as_it_now_is_and_pins_belong_to_admins() {
 
     ada.delete_for_everyone(&room, &question.id).await.unwrap();
     updated(&mut bob_events, &question.id, |message| message.deleted).await;
+    // The reply is redrawn at once, without waiting for the room to be read again.
+    updated(&mut bob_events, &answer.id, |message| message.reply_to.as_ref().is_some_and(|quote| quote.deleted)).await;
     let page = bob.messages_page(&room, None, 10).await.unwrap();
     let reply = page.messages.iter().find(|message| message.id == answer.id).unwrap();
     assert!(reply.reply_to.as_ref().unwrap().deleted, "the quote says its message was deleted");
