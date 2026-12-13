@@ -247,6 +247,33 @@ pub async fn share_contact(name: &str, room: &str, person: &str) -> CommandResul
     Ok(())
 }
 
+/// What `room-details` changes; a field left out stays as it is.
+pub struct DetailsEdit {
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub photo: Option<std::path::PathBuf>,
+}
+
+/// Changes a room's title, description or photo as its admin, each as its own change members see.
+pub async fn room_details(name: &str, room: &str, edit: DetailsEdit) -> CommandResult {
+    let Access::Direct(client) = access(name).await? else {
+        return Err("another process owns this profile; stop it to change the room from the command line".into());
+    };
+    let room = resolve_room(&client, room).await?;
+    if let Some(title) = edit.title {
+        client.rename_room(&room, &title).await?;
+    }
+    if let Some(description) = edit.description {
+        client.set_room_description(&room, &description).await?;
+    }
+    if let Some(path) = edit.photo {
+        let bytes = std::fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+        client.set_room_photo(&room, bytes).await?;
+    }
+    println!("The room is changed.");
+    Ok(())
+}
+
 /// Every message a profile keeps for a room.
 const READ_LIMIT: u64 = 1000;
 

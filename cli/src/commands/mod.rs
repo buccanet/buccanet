@@ -98,6 +98,19 @@ pub enum Command {
         room: String,
         person: String,
     },
+    /// Change a room as its admin: its title, its description (empty removes it) or its photo
+    RoomDetails {
+        #[arg(long, short)]
+        profile: String,
+        room: String,
+        #[arg(long)]
+        title: Option<String>,
+        #[arg(long)]
+        description: Option<String>,
+        /// A JPEG, PNG or WebP file of 64 KB at most
+        #[arg(long)]
+        photo: Option<std::path::PathBuf>,
+    },
     /// Leave a room: its messages stop and its keys are deleted.
     Leave {
         #[arg(long, short)]
@@ -340,6 +353,9 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Leave { profile, room } => session::leave_command(profile, &room).await,
         Command::Typing { profile, room, seconds, voice } => debug::typing(&profile, &room, seconds, voice).await,
         Command::ShareContact { profile, room, person } => debug::share_contact(&profile, &room, &person).await,
+        Command::RoomDetails { profile, room, title, description, photo } => {
+            debug::room_details(&profile, &room, debug::DetailsEdit { title, description, photo }).await
+        }
         Command::Rules { profile, room, set } => {
             let new_rules = if set { Some(session::message_text(None)?) } else { None };
             session::rules_command(profile, &room, new_rules).await

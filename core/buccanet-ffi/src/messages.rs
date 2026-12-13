@@ -101,6 +101,8 @@ pub struct Quote {
     /// This device holds the message, so a tap can jump to it.
     pub available: bool,
     pub deleted: bool,
+    /// The message is this person's own, so apps say "You" in place of their name.
+    pub own: bool,
 }
 
 /// How many members reacted with one emoji, and whether this person is one.
@@ -150,13 +152,13 @@ impl From<Delivery> for sdk::Delivery {
 
 impl From<sdk::Quote> for Quote {
     fn from(q: sdk::Quote) -> Self {
-        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted }
+        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own }
     }
 }
 
 impl From<Quote> for sdk::Quote {
     fn from(q: Quote) -> Self {
-        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted }
+        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own }
     }
 }
 

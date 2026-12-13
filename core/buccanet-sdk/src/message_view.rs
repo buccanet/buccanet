@@ -146,6 +146,9 @@ pub struct Quote {
     pub available: bool,
     #[serde(default)]
     pub deleted: bool,
+    /// The message is this person's own, so apps say "You" in place of their name.
+    #[serde(default)]
+    pub own: bool,
 }
 
 /// How many members reacted to a message with one emoji, and whether this person is one.

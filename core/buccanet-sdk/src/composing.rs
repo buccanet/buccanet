@@ -64,7 +64,14 @@ impl Client {
                 self.cold_messages(&page).await.into_iter().find(|message| message.id == id && !message.deleted && !message.unreadable);
             if let Some(held) = held {
                 let excerpt = held.excerpt();
-                return Ok(Some(Quote { id: held.id, author_name: held.author_name, excerpt, available: true, deleted: false }));
+                return Ok(Some(Quote {
+                    id: held.id,
+                    author_name: held.author_name,
+                    excerpt,
+                    available: true,
+                    deleted: false,
+                    own: held.own,
+                }));
             }
         }
         Ok(None)
@@ -193,5 +200,5 @@ pub(crate) fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Qu
     let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
     let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
     let excerpt = held.excerpt();
-    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false })
+    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false, own: held.own })
 }

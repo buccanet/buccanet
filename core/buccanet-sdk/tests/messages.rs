@@ -143,7 +143,7 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     let info = ada.room(&room).await.unwrap();
     assert_eq!(info.draft.as_deref(), Some("Half written,\n  with a second line"), "the draft comes back as written");
     let reply = info.draft_reply.expect("the reply comes back with the draft");
-    assert_eq!((reply.id.as_str(), reply.excerpt.as_str(), reply.available), (answered.id.as_str(), "Line 3", true));
+    assert_eq!((reply.id.as_str(), reply.excerpt.as_str(), reply.available, reply.own), (answered.id.as_str(), "Line 3", true, false));
 
     // What happened to the room shows among the messages: Bob joining comes first.
     let texts =
@@ -160,6 +160,13 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     ada.queue_text(&room, "Sent at last").await.unwrap();
     let sent = ada.room(&room).await.unwrap();
     assert_eq!((sent.draft, sent.draft_reply), (None, None), "sending clears the draft and its reply");
+    let mine = ada.send_text(&room, "Mine").await.unwrap();
+    ada.set_draft(&room, " ", Some(&mine.id)).await.unwrap();
+    let kept = ada.room(&room).await.unwrap();
+    assert!(
+        kept.draft.is_none() && kept.draft_reply.is_some_and(|quote| quote.own),
+        "a reply alone is kept, and says it answers the person's own message"
+    );
 }
 
 #[tokio::test]

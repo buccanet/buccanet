@@ -57,6 +57,7 @@ impl RoomState {
                 excerpt: message.excerpt(),
                 available: true,
                 deleted: false,
+                own: message.own,
             })
             .collect()
     }

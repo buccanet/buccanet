@@ -77,6 +77,7 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
         excerpt: reply.excerpt,
         available: false,
         deleted: false,
+        own: false,
     });
     let attachments = text.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Downloading)).collect();
     let message = ChatMessage {

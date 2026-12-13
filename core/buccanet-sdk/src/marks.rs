@@ -201,6 +201,7 @@ impl RoomState {
                 excerpt: held.excerpt(),
                 available: !self.marks.hidden.contains(&held.id),
                 deleted: held.deleted,
+                own: held.own,
             },
             None => Quote { available: self.holds_cold(&quote.id) && !self.marks.hidden.contains(&quote.id), ..quote },
         }
