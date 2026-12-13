@@ -7,6 +7,7 @@
 mod acting;
 mod activity;
 mod admins;
+mod arrival;
 mod browsing;
 mod change_queue;
 mod changes;

@@ -129,6 +129,12 @@ async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
         (device_at(&common::relay(), "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
     let room = shared_room(&ada, &bob).await;
     bob.sync().await.unwrap();
+    let arrival = bob.messages(&room, 0).await.unwrap().into_iter().find_map(|message| message.system);
+    let me = bob.device_id();
+    assert!(
+        matches!(arrival, Some(buccanet_sdk::SystemEvent::MemberJoined { device_id, .. }) if device_id == me),
+        "the joiner's timeline opens with its own arrival"
+    );
     for n in 1..=5 {
         bob.send_text(&room, &format!("Line {n}")).await.unwrap();
     }
