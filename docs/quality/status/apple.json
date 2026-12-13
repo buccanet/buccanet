@@ -317,9 +317,9 @@
       "note": "Archived entry with count, Keep chats archived."
     },
     "mac": {
-      "status": "partial",
-      "proof": "OrganizingUITests (built, not run)",
-      "note": "Archive entry appeared in the Mac run; archive screen not shot."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/05-archive.png",
+      "note": "Archive takes the room out of the list into the archive screen, opened from its entry, on the Mac."
     }
   },
   {
@@ -343,9 +343,9 @@
       "note": "All, Unread, Groups, lists; local only."
     },
     "mac": {
-      "status": "partial",
-      "proof": "buccanet-apple/.tmp/screens/wave3/m01-room-menu.png",
-      "note": "Chips render; switching not exercised on Mac."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/04-unread-filter.png",
+      "note": "All, Unread and Groups switch the rooms shown, on the Mac."
     }
   },
   {
@@ -356,9 +356,9 @@
       "note": "Create from chips, add from menu, rename and delete from the chip menu."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Built, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/03-own-list.png",
+      "note": "A list made from a room menu (\"Sport\") becomes a chip that shows only its rooms, on the Mac."
     }
   },
   {
@@ -2463,9 +2463,9 @@
       "note": "Older and newer steps with 2 of 3."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Command F built, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/01-room-search.png",
+      "note": "Command F opens the search in the room; it finds the three plans and counts them, on the Mac."
     }
   },
   {
@@ -2489,9 +2489,9 @@
       "note": "Graphical date sheet and message_near."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Built, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/02-room-date.png",
+      "note": "The date button opens a day to go to, on the Mac."
     }
   },
   {
@@ -2567,9 +2567,9 @@
       "note": "Locked in list, search and notifications; cover when the app leaves the front."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Built, not exercised."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wOrganize/mac-light/06-locked.png",
+      "note": "Lock from the room menu covers the room until the system check; taking the lock off needs Touch ID, which a UI test cannot answer."
     }
   },
   {
