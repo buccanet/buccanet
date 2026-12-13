@@ -99,6 +99,14 @@ pub struct OwnRequest {
     pub title: Option<String>,
 }
 
+/// A state as it is saved: its fields, then the MLS storage beside them.
+#[derive(Serialize)]
+struct Saved<'a> {
+    #[serde(flatten)]
+    state: &'a Persisted,
+    mls: Vec<(String, String)>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Persisted {
@@ -149,6 +157,9 @@ pub struct Persisted {
     /// The person's own settings, shared by its devices.
     #[serde(default)]
     pub prefs: Prefs,
+    /// The MLS storage, in a saved state only: a device holds it in its MLS engine, so the field
+    /// stays empty while it runs and `encode` writes the engine's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mls: Vec<(String, String)>,
 }
 
@@ -233,11 +244,12 @@ impl Persisted {
         }
     }
 
+    /// The saved form of the state with the MLS storage: written straight from the state, with no
+    /// copy of it, since a device saves after each change before showing it.
     pub fn encode(&self, snapshot: StorageSnapshot) -> Result<Vec<u8>, SdkError> {
-        let mut copy = self.clone();
-        copy.mls =
+        let mls: Vec<(String, String)> =
             snapshot.iter().map(|(key, value)| (buccanet_protocol::b64::encode(key), buccanet_protocol::b64::encode(value))).collect();
-        serde_json::to_vec(&copy).map_err(|error| SdkError::State(error.to_string()))
+        serde_json::to_vec(&Saved { state: self, mls }).map_err(|error| SdkError::State(error.to_string()))
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Decoded, SdkError> {
