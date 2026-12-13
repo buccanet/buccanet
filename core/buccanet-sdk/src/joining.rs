@@ -35,6 +35,8 @@ pub struct RoomPreview {
     /// An admin decides on each request.
     pub approval: bool,
     pub expires_at: String,
+    /// This device is in the room already: apps offer to open it instead of joining.
+    pub joined: bool,
 }
 
 impl Client {
@@ -74,12 +76,14 @@ impl Client {
     pub async fn preview_invite(&self, link: &str) -> Result<RoomPreview, SdkError> {
         let link = InviteLink::parse(link)?;
         let seen = self.relay.preview(&link.token).await?;
+        let joined = self.inner.lock().await.state.rooms.contains_key(&seen.room_id);
         Ok(RoomPreview {
             room_id: seen.room_id,
             title: link.title,
             member_count: seen.member_count,
             approval: seen.approval,
             expires_at: seen.expires_at,
+            joined,
         })
     }
 

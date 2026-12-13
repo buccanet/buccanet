@@ -42,6 +42,8 @@ pub struct RoomPreview {
     pub member_count: u32,
     pub approval: bool,
     pub expires_at: String,
+    /// This device is in the room already: offer to open it instead of joining.
+    pub joined: bool,
 }
 
 /// Implemented by the app: receives events and persists the device state (Keychain, Keystore, DPAPI…).
@@ -142,7 +144,14 @@ impl BuccanetClient {
     /// `invite_expired`.
     pub async fn preview_invite(&self, link: String) -> Result<RoomPreview, BuccanetError> {
         let p = self.client.preview_invite(&link).await?;
-        Ok(RoomPreview { room_id: p.room_id, title: p.title, member_count: p.member_count, approval: p.approval, expires_at: p.expires_at })
+        Ok(RoomPreview {
+            room_id: p.room_id,
+            title: p.title,
+            member_count: p.member_count,
+            approval: p.approval,
+            expires_at: p.expires_at,
+            joined: p.joined,
+        })
     }
 
     pub async fn join(&self, link: String) -> Result<JoinPending, BuccanetError> {

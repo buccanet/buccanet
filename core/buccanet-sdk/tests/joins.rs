@@ -86,6 +86,7 @@ async fn a_link_shows_the_room_s_name_and_size_before_joining() {
     ada.approve(&room, &pending.request_id).await.unwrap();
     bob.sync().await.unwrap();
     assert_eq!(bob.room(&room).await.unwrap().title.as_deref(), Some("Launch crew"), "the joined room has the link's name at once");
+    assert!(bob.preview_invite(&link).await.unwrap().joined, "a member opening the link again is told it is in already");
 }
 
 #[tokio::test]
