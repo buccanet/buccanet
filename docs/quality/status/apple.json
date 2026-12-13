@@ -2289,14 +2289,14 @@
   {
     "id": "210",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/JoinView.swift",
-      "note": "Invite links and join requests from earlier waves; no preview of the room before joining."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wJoin/light-normal/02-preview.png",
+      "note": "An invite link, pasted or scanned, opens a preview before joining (previewInvite, core cac7ce3): the room name from the link, its member count and whether an admin lets each person in; Open for a room the person is in; \"This invite link expired or was revoked\" for a revoked link; the admin lists the room links with Revoke in the room details. Run live on the iPhone with a link from bucca and a link the app revoked."
     },
     "mac": {
       "status": "partial",
       "proof": "Shared/Views/JoinView.swift",
-      "note": "Invite links and join requests from earlier waves; no preview of the room before joining."
+      "note": "Same views on the Mac; the live run was on the iPhone, the Mac waits for a free screen."
     }
   },
   {
