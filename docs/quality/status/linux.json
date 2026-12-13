@@ -320,8 +320,8 @@
  {
   "id": "054",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
-  "note": "System notes for joins, leaves, admins, title, description, photo and every setting, localised."
+  "proof": "buccanet-linux/.tmp/screens/g15-own-system-lines.png",
+  "note": "System notes for joins, leaves, admins, title, description, photo and every setting, localised. An admin's own rename, description change and photo change leave the same lines in their own timeline (g15-own-system-lines), and a joiner's own arrival reads You joined after the shared history, in the timeline and the room list (g15-you-joined, g15-one-earlier)."
  },
  {
   "id": "055",
@@ -416,8 +416,8 @@
  {
   "id": "070",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/23-restart.png",
-  "note": "set_draft after a 400 ms pause and on every room switch; the draft came back after the app was killed and restarted."
+  "proof": "buccanet-linux/.tmp/screens/g15-restored.png",
+  "note": "The draft keeps its text and the reply it answers: set_draft(room, text, reply_to) runs at the 400 ms typing pause and at once when a reply is picked or dropped, and a room that opens restores both from draft and draft_reply. On core da1fcda: a reply to Lina's own message, text typed, app killed with SIGKILL and started again, then the reply bar read Reply to You with the text back (g15-before-kill, g15-restored); sent, the bubble quoted You (g15-sent-reply). A reply whose message was deleted turns to This message was deleted. Yours goes without the quote, at once and after a restart (g15-deleted-live, g15-deleted-restored), and sends without the quote (g15-sent-without-quote). The join line before it read You joined (g15-you-joined)."
  },
  {
   "id": "071",
