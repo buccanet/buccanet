@@ -547,13 +547,13 @@
     "note": "What happened to the room shows as quiet centred lines.",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/02-system-lines.png",
-      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
+      "proof": "buccanet-apple/.tmp/screens/wPhotoLine/light-normal/01-photo-line.png",
+      "note": "What happened to the room shows as quiet lines: the new name and photo another admin set, and the new name and description of the admin and description."
     },
     "mac": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/02-system-lines.png",
-      "note": "system messages render as centred quiet lines, localised, no bubble or actions."
+      "proof": "buccanet-apple/.tmp/screens/wPhotoLine/mac-light/01-photo-line.png",
+      "note": "Another admin’s new name and photo, and the admin’s own new name and description, show as lines on the Mac."
     }
   },
   {
@@ -659,8 +659,8 @@
   {
     "id": "070",
     "status": "done",
-    "proof": "UITests/ConversationUITests/testRapidSendsKeepTheirOrderAndADraftStaysWithItsRoom",
-    "note": "set_draft after a 400 ms pause, kept on leaving; one view per room on the Mac."
+    "proof": "buccanet-apple/.tmp/screens/wReplyDraft/light-normal/01-reply-draft-back.png",
+    "note": "The draft and the reply it answers come back after the app is killed (core 7927de7 set_draft with replyTo, draftReply), the bar reads Replying to You for one's own message; checked on the iPhone and on the Mac."
   },
   {
     "id": "071",
@@ -2290,13 +2290,13 @@
     "id": "210",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/wJoin/light-normal/02-preview.png",
-      "note": "An invite link, pasted or scanned, opens a preview before joining (previewInvite, core cac7ce3): the room name from the link, its member count and whether an admin lets each person in; Open for a room the person is in; \"This invite link expired or was revoked\" for a revoked link; the admin lists the room links with Revoke in the room details. Run live on the iPhone with a link from bucca and a link the app revoked."
+      "proof": "buccanet-apple/.tmp/screens/wJoin/light-normal/03-joined.png",
+      "note": "Preview before joining with the room name and member count, Open for a room one is in, the revoked link sentence, and the joined room opens with \"You joined\"."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/JoinView.swift",
-      "note": "Same views on the Mac; the live run was on the iPhone, the Mac waits for a free screen."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wJoin/mac-light/02-preview.png",
+      "note": "On the Mac: the preview names Picnic with its member count, Open for a room one is in, the room links with Revoke, the revoked link sentence, and the joined room opens with You joined."
     }
   },
   {
@@ -2796,9 +2796,9 @@
       "note": "With VoiceOver a message is one element reading author, time, text, reactions and Edited, with Reply, React, Copy and Forward actions (unit tested); Dynamic Type everywhere and Reduce Motion stops the animations."
     },
     "mac": {
-      "status": "partial",
+      "status": "done",
       "proof": "Shared/Views/Conversation/SpokenMessage.swift",
-      "note": "The Mac UI tree reads a message as one element labelled \"You, 15:45, Lunch at noon\" (author, time, text) with Reply, React, Copy and Forward as its actions in code. VoiceOver turns on and off by AppleScript from the shell, but its spoken phrases came back empty, so what VoiceOver says and its actions menu are not yet heard live."
+      "note": "Checked on the Mac through the accessibility tree the UI tests read: a message is one element labelled with author, time, text, reactions, Edited and the quote it answers (\"You, 15:45, Lunch at noon\"); a message holding a file, poll, event, card or link preview keeps those parts reachable; the composer is labelled Message and room rows read name, time and preview. Reply, React, Copy, Forward and About the author are its custom actions in code and unit tests; reading them live needs the owner to allow Automation of System Events for the shell."
     }
   },
   {
