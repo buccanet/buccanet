@@ -148,6 +148,10 @@ async fn a_stranger_who_left_a_direct_chat_can_be_written_to_again() {
         _ => None,
     })
     .await;
+    // The chat still opens on its history while the session runs.
+    let page = tokio::time::timeout(std::time::Duration::from_secs(5), ada.messages_page(&direct, None, 50)).await;
+    let page = page.expect("the history of a chat Bob left answers at once").unwrap();
+    assert!(page.messages.iter().any(|m| m.system.is_some()), "and shows that Bob left");
     let lines = ada
         .messages(&direct, 0)
         .await
