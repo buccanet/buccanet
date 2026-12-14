@@ -130,6 +130,9 @@ pub struct RoomState {
     /// person joins it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub peer_name: Option<String>,
+    /// In a direct chat, the other person left it: what is sent here reaches nobody.
+    #[serde(default)]
+    pub peer_left: bool,
     /// The invite links this device made here, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub invite_links: Vec<crate::invite_links::InviteLinkInfo>,

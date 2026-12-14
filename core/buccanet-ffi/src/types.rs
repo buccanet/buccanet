@@ -95,6 +95,8 @@ pub struct RoomInfo {
     pub stranger: bool,
     /// The other person's name in a direct chat, from its card, to name the chat before it joins.
     pub peer_name: Option<String>,
+    /// In a direct chat, the other person left it; `open_direct` starts a fresh chat.
+    pub peer_left: bool,
     /// When the room last had a message, or was created or joined, in milliseconds since the
     /// epoch. `rooms()` lists the most recent first.
     pub last_activity_ms: u64,
@@ -320,6 +322,7 @@ impl From<sdk::RoomInfo> for RoomInfo {
             notifications_chosen: r.notifications_chosen,
             stranger: r.stranger,
             peer_name: r.peer_name,
+            peer_left: r.peer_left,
             last_activity_ms: r.last_activity_ms,
             last_message: r.last_message.map(Into::into),
             draft: r.draft,

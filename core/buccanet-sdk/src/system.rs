@@ -109,6 +109,15 @@ pub fn member_changes(before: &[MemberInfo], after: &[MemberInfo]) -> Vec<System
     events
 }
 
+/// The line a direct chat shows when the other person's last device leaves it. Only that is
+/// news there: devices of either person come and go by themselves.
+pub fn peer_left(before: &[MemberInfo], after: &[MemberInfo], peer: &str) -> Option<SystemEvent> {
+    let of_peer = |member: &&MemberInfo| member.person_id.as_deref() == Some(peer);
+    let last = before.iter().rfind(of_peer)?;
+    (!after.iter().any(|member| of_peer(&member)))
+        .then(|| SystemEvent::MemberLeft { device_id: last.device_id.clone(), name: last.name.clone() })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

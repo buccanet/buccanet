@@ -59,3 +59,44 @@ async fn a_person_let_into_a_direct_chat_sends_nothing_the_relay_refuses() {
     assert!(page.messages.iter().all(|message| message.system.is_none()), "a direct chat shows no joins or admin changes");
     bob_run.abort();
 }
+
+/// When the other person deletes a direct chat, the one who stays reads that they left, and
+/// opening a chat with them again starts a fresh one, since nothing sent in the old one reaches them.
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_direct_chat_the_other_person_left_says_so_and_a_new_one_starts() {
+    let ((ada, mut ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let handle = ada.create_handle().await.unwrap();
+    let ada_id = bob.claim_handle(&handle.name).await.unwrap().remove(0).person_id;
+    let (_ada_run, _bob_run) = (running(&ada), running(&bob));
+    let direct = bob.open_direct(&ada_id).await.unwrap().room_id;
+    let invitation = first(&mut ada_events, |event| match event {
+        ClientEvent::Invited { invitation } => Some(invitation),
+        _ => None,
+    })
+    .await;
+    ada.accept_invitation(&invitation.letter_id).await.unwrap();
+    let ada_device = ada.device_id();
+    first(&mut bob_events, |event| match event {
+        ClientEvent::RoomUpdated { room } if room.room_id == direct => room.members.iter().any(|m| m.device_id == ada_device).then_some(()),
+        _ => None,
+    })
+    .await;
+
+    first(&mut ada_events, |event| match event {
+        ClientEvent::JoinedRoom { room } if room.room_id == direct => Some(()),
+        _ => None,
+    })
+    .await;
+    ada.leave_room(&direct).await.unwrap();
+    let left = first(&mut bob_events, |event| match event {
+        ClientEvent::Message { message } if message.room_id == direct => message.system,
+        _ => None,
+    })
+    .await;
+    assert!(matches!(left, buccanet_sdk::SystemEvent::MemberLeft { ref name, .. } if name == "Ada"), "Bob reads that Ada left");
+    assert!(bob.room(&direct).await.unwrap().peer_left);
+    let fresh = bob.open_direct(&ada_id).await.unwrap();
+    assert_ne!(fresh.room_id, direct, "a new chat starts");
+    assert!(!fresh.peer_left);
+}

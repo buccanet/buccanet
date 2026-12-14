@@ -11,7 +11,7 @@ use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::media_receive::ReceivedChunk;
 use crate::mls::{Incoming, ReviewedCommit};
-use crate::system::member_changes;
+use crate::system::{member_changes, peer_left};
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
@@ -289,6 +289,10 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     // their new devices join by themselves: those changes are no news to show.
     if room.kind.is_none() {
         changes.extend(member_changes(&before, &room.members));
+    }
+    if let Some(left) = room.peer.as_deref().and_then(|peer| peer_left(&before, &room.members, peer)) {
+        room.peer_left = true;
+        changes.push(left);
     }
     let seq = room.last_seq;
     let mut events: Vec<ClientEvent> = changes.into_iter().map(|change| ClientEvent::Message { message: room.note(seq, change) }).collect();

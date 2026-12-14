@@ -85,6 +85,10 @@ pub struct RoomInfo {
     /// The other person's name in a direct chat, known from its card before it joins.
     #[serde(default)]
     pub peer_name: Option<String>,
+    /// In a direct chat, the other person left it. Apps say so where the composer is and offer
+    /// a new chat: `open_direct` starts a fresh one.
+    #[serde(default)]
+    pub peer_left: bool,
     /// The person's own devices room, which apps keep out of the room list.
     #[serde(default)]
     pub devices: bool,

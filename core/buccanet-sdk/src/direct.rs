@@ -46,7 +46,8 @@ enum Fate {
 impl Inner {
     /// The direct chat this device has with a person.
     pub(crate) fn direct_room_with(&self, person_id: &str) -> Option<String> {
-        self.state.rooms.values().find(|room| room.peer.as_deref() == Some(person_id)).map(|room| room.room_id.clone())
+        let open = |room: &&crate::room_state::RoomState| room.peer.as_deref() == Some(person_id) && !room.peer_left;
+        self.state.rooms.values().find(open).map(|room| room.room_id.clone())
     }
 
     fn fate(&mut self, letter_id: &str, letter: &Letter) -> Fate {
