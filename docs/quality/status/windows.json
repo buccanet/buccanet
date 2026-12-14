@@ -1400,8 +1400,8 @@
  {
   "id": "286",
   "status": "done",
-  "proof": "core/buccanet-sdk/tests/messages.rs a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_id ; buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs (KeyedSync)",
-  "note": "A message keeps its id from queueing to the room, across a restart; the app keys every row by that id (KeyedSync rule tests). Proven by the named core tests on a live relay."
+  "proof": "core/buccanet-sdk/tests/messages.rs a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_id ; buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs KeyedSyncKeepsRowsThatStayAndPlacesNewOnes",
+  "note": "A message keeps its id from queueing to the room, across a restart; the app keys every row by that id (KeyedSyncKeepsRowsThatStayAndPlacesNewOnes). Proven by the named core tests on a live relay."
  },
  {
   "id": "287",
