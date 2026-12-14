@@ -1190,8 +1190,8 @@
  {
   "id": "207",
   "status": "done",
-  "proof": ".tmp/screens/w5-info-member.png",
-  "note": "As admin Pia changed the settings; once a member they show read only under Only admins change these settings."
+  "proof": ".tmp/screens/n9-admin-lines.png",
+  "note": "Admins make or dismiss admins from a member's menu in a group, each confirmed in the app: in Harbour team Pia chose Make admin for Bob, confirmed Make Bob Martin an admin?, and the members sheet showed Bob as Admin with the line Bob Martin is now an admin; Dismiss as admin, confirmed, took the role back with the line Bob Martin is no longer an admin. A direct chat's menu offers neither. The earlier note claimed done on settings alone; the role controls did not exist then. As a member, the settings show read only under Only admins change these settings."
  },
  {
   "id": "208",
