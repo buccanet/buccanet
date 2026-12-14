@@ -331,9 +331,9 @@
  },
  {
   "id": "056",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Opens at a targeted message, else at the first unread (loading older pages up to 600 messages), else at the newest. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: r-03-unread-line, r-07-quote-jump, r-06-room-open)",
+  "note": "A room opens at the message a jump aims at (the quote jump), else at its first unread message with the line above it, else at the newest."
  },
  {
   "id": "057",
