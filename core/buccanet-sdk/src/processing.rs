@@ -11,7 +11,8 @@ use crate::envelopes::on_envelope;
 use crate::events::{ChatMessage, ClientEvent, MemberInfo};
 use crate::media_receive::ReceivedChunk;
 use crate::mls::{Incoming, ReviewedCommit};
-use crate::system::{member_changes, peer_left};
+use crate::room_state::RoomState;
+use crate::system::{SystemEvent, member_changes, peer_left};
 use crate::trust::{Proposed, check_commit, pin_new};
 
 #[derive(Debug, PartialEq)]
@@ -290,7 +291,8 @@ pub fn reconcile(inner: &mut Inner, room_id: &str) -> Outcome {
     if room.kind.is_none() {
         changes.extend(member_changes(&before, &room.members));
     }
-    if let Some(left) = room.peer.as_deref().and_then(|peer| peer_left(&before, &room.members, peer)) {
+    let gone = room.peer.as_deref().and_then(|peer| peer_left(&before, &room.members, peer));
+    if let Some(left) = gone.filter(|_| !room.peer_left) {
         room.peer_left = true;
         changes.push(left);
     }
@@ -314,13 +316,31 @@ pub(crate) fn on_decided(inner: &mut Inner, room_id: &str, request_id: &str) -> 
 }
 
 /// A member left: each room admin offers to take its leaf out of the group, and the first
-/// removal the relay orders wins.
-pub fn on_leaving(inner: &Inner, room_id: &str, sender: &str) -> Outcome {
-    let me = inner.state.identity.device_id.as_str();
-    let admin = inner.state.rooms.get(room_id).is_some_and(|room| room.admin && room.member(sender).is_some());
+/// removal the relay orders wins. In a direct chat the other person's last device saying it
+/// leaves is the news itself: the chat shows it at once, even before a removal lands, which
+/// may never come when the device left before this one's admin role was confirmed.
+pub fn on_leaving(inner: &mut Inner, room_id: &str, seq: u64, sender: &str) -> Outcome {
+    let me = inner.state.identity.device_id.clone();
+    let Some(room) = inner.state.rooms.get_mut(room_id) else { return Outcome::default() };
+    let admin = room.admin && room.member(sender).is_some();
     let actions =
         if admin && sender != me { vec![Action::Remove { room_id: room_id.into(), device_id: sender.into() }] } else { Vec::new() };
-    Outcome { events: Vec::new(), actions }
+    let events = peer_said_goodbye(room, seq, sender).map(|note| vec![note, ClientEvent::RoomUpdated { room: room.info() }]);
+    Outcome { events: events.unwrap_or_default(), actions }
+}
+
+/// The line a direct chat shows when the other person's last device says it leaves.
+fn peer_said_goodbye(room: &mut RoomState, seq: u64, sender: &str) -> Option<ClientEvent> {
+    let peer = room.peer.clone()?;
+    let of_peer = |member: &&MemberInfo| member.person_id.as_deref() == Some(peer.as_str());
+    let leaving = room.members.iter().find(|member| member.device_id == sender).filter(of_peer)?.clone();
+    let others = room.members.iter().filter(of_peer).any(|member| member.device_id != sender);
+    if room.peer_left || others {
+        return None;
+    }
+    room.peer_left = true;
+    let note = room.note(seq, SystemEvent::MemberLeft { device_id: leaving.device_id, name: leaving.name });
+    Some(ClientEvent::Message { message: note })
 }
 
 pub fn left(inner: &mut Inner, room_id: &str) -> Outcome {

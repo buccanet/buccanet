@@ -184,12 +184,16 @@ impl Inner {
     }
 
     /// Forgets the cards of persons that share no room with this device and are not contacts.
+    /// The other person of a direct chat this device still holds keeps their card, even once
+    /// they left it: the chat names them and offers a new chat with them.
     pub(crate) fn forget_strangers(&mut self) {
         let met: BTreeSet<String> =
             self.state.rooms.values().flat_map(|room| room.members.iter().map(|member| member.device_id.clone())).collect();
+        let peers: BTreeSet<String> = self.state.rooms.values().filter_map(|room| room.peer.clone()).collect();
         let contacts = &self.state.contacts;
         self.state.cards.retain(|person_id, card| {
             contacts.holds(person_id)
+                || peers.contains(person_id)
                 || verify_chain(&card.chain).is_ok_and(|roster| roster.devices.iter().any(|device| met.contains(&device.device_id)))
         });
     }

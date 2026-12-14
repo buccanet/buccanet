@@ -28,7 +28,7 @@ pub fn on_envelope(inner: &mut Inner, room_id: &str, seq: u64, sender: String, p
         Envelope::Profiles(profiles) => on_profiles(inner, room_id, profiles),
         Envelope::AdminKeys(key) => on_admin_keys(inner, room_id, &sender, key),
         Envelope::AdminHandover(handover) => on_handover(inner, room_id, &sender, handover),
-        Envelope::Leaving => on_leaving(inner, room_id, &sender),
+        Envelope::Leaving => on_leaving(inner, room_id, seq, &sender),
         Envelope::Cards(cards) => on_cards(inner, room_id, cards),
         Envelope::Devices(message) => on_devices(inner, room_id, sender, message),
         Envelope::Photo(photo) => inner.on_photo(room_id, photo),

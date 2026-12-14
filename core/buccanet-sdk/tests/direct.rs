@@ -118,3 +118,43 @@ async fn a_direct_chat_the_other_person_left_says_so_and_a_new_one_starts() {
     bob.leave_room(&direct).await.unwrap();
     assert!(bob.rooms().await.iter().all(|room| room.room_id != direct), "and so is the one Ada left");
 }
+
+/// A person who accepted a stranger's chat and saw them leave can still start a new chat with
+/// them: the card of the other person of a direct chat stays while the chat does.
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_stranger_who_left_a_direct_chat_can_be_written_to_again() {
+    let ((ada, mut ada_events), (bob, _bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let handle = ada.create_handle().await.unwrap();
+    let ada_id = bob.claim_handle(&handle.name).await.unwrap().remove(0).person_id;
+    let (_ada_run, _bob_run) = (running(&ada), running(&bob));
+    let direct = bob.open_direct(&ada_id).await.unwrap().room_id;
+    let invitation = first(&mut ada_events, |event| match event {
+        ClientEvent::Invited { invitation } => Some(invitation),
+        _ => None,
+    })
+    .await;
+    ada.accept_invitation(&invitation.letter_id).await.unwrap();
+    first(&mut ada_events, |event| match event {
+        ClientEvent::JoinedRoom { room } if room.room_id == direct => Some(()),
+        _ => None,
+    })
+    .await;
+    assert!(ada.contacts().await.iter().all(|contact| contact.person_id != invitation.person_id), "Bob is no contact of Ada's");
+
+    bob.leave_room(&direct).await.unwrap();
+    first(&mut ada_events, |event| match event {
+        ClientEvent::RoomUpdated { room } if room.room_id == direct => room.peer_left.then_some(()),
+        _ => None,
+    })
+    .await;
+    let lines = ada
+        .messages(&direct, 0)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|m| matches!(m.system, Some(buccanet_sdk::SystemEvent::MemberLeft { .. })));
+    assert_eq!(lines.count(), 1, "the chat says once that Bob left");
+    let fresh = ada.open_direct(&invitation.person_id).await.unwrap();
+    assert_ne!(fresh.room_id, direct, "Ada starts a new chat with Bob");
+}
