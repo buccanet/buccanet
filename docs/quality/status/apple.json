@@ -181,8 +181,8 @@
     },
     "mac": {
       "status": "done",
-      "proof": "Shared/Views/RoomListView.swift",
-      "note": "iPhone: large titles, swipe back, swipe actions, context menus; no tab bar. Mac: split view, menus, keyboard shortcuts, hover and context menus, focus rings."
+      "proof": "buccanet-apple/.tmp/screens/wKeys/mac-light/03-shortcuts.png",
+      "note": "The keyboard set the web has, in the Mac menus and the iPad hold Command overlay: Command K puts the keyboard in the room search, Command F opens the open room's search, Option Up and Option Down move through the rooms and stay off while the composer holds a draft, Help and Command Slash show the shortcuts, and Escape closes the search and the sheet on top. Run live on the Mac (LookKeysUITests)."
     }
   },
   {
@@ -2346,9 +2346,9 @@
       "note": "With Direct chats set to Mentions and replies only, Bob's chat details read \"Default (Mentions and replies only)\" and the row shows the muted @ (room-muted) beside, and apart from, the mention badge; the rooms read asked for during another read now gets one more read after it, so the level the core sets reaches the screen."
     },
     "mac": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomNotificationsSection.swift",
-      "note": "Mentions and replies only per room or as the default of a kind; room details show \"Default (…)\" when notificationsChosen is false and \"Use default\" otherwise. Built and unit tested, not yet run live."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wRound/mac-light/05-room-default.png",
+      "note": "On the Mac: Bob's chat reads \"Default (Mentions and replies only)\" after the Direct chats default changed, and a level of its own reads Use default (06-room-own-level.png)."
     }
   },
   {
@@ -2372,9 +2372,9 @@
       "note": "Reply privately in a message's actions opens the direct chat with its author, the bar reading \"Replying to Bob Martin · Board\"; the sent reply names Board and a tap on its quote opens Board at the message; Bob received it. In a room where only admins write, the members' notice points to Reply privately (05-announcement-notice.png) and a swipe opens no reply bar."
     },
     "mac": {
-      "status": "partial",
-      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/10-read-only.png",
-      "note": "An admins only room serves as an announcement group; no separate announcement type."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wPrivate/mac-light/03-private-reply.png",
+      "note": "On the Mac: Reply privately from the message menu opens the direct chat with \"Replying to Bob Martin · Board\", the reply names Board and a click on its quote opens Board (04-back-in-board.png); in News, where only admins write, the notice points to Reply privately (05-announcement-notice.png). Direct chats show Contact info with no members list, Delete chat with its question, no invite link, \"Search in this chat\", no @ picker, and the notice with New chat once Bob deleted the chat (06-peer-left.png, 07-new-chat.png)."
     }
   },
   {
@@ -2385,9 +2385,9 @@
       "note": "Leave asks first and says what happens; the room leaves the list."
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Leave asks first and says what happens; the room leaves the list. Built on the Mac from the same views; not run live there."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/w5/mac-light/11-leave.png",
+      "note": "On the Mac: Leave room from the room's More menu asks first and says what happens, and the room leaves the list; Escape first closed the sheets left open, topmost first."
     }
   },
   {
@@ -2602,13 +2602,13 @@
     "id": "277",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/People/PrivacySection.swift",
-      "note": "Typing, read receipts and presence in Privacy, applied by the core to what is sent."
+      "proof": "buccanet-apple/.tmp/screens/wPrivacy/light-normal/01-audiences.png",
+      "note": "Privacy offers Online status and Profile photo as Everyone, My contacts or Nobody, each with its footer, set live on the iPhone. What each audience does was run on the Mac against the live relay through the same session calls (MacTests/PrivacyTests): with My contacts the photo reached Bob, a contact, in a room of the two, and not Claire, no contact, in a room with her; with Nobody, Bob dropped his copy. The system photo picker takes no scripted tap on the simulator, so the photo itself was not picked live."
     },
     "mac": {
       "status": "done",
-      "proof": "Shared/Views/People/PrivacySection.swift",
-      "note": "Typing, read receipts and presence in Privacy, applied by the core to what is sent."
+      "proof": "MacTests/PrivacyTests.swift",
+      "note": "Same pickers on the Mac; the audiences run against the live relay: My contacts reaches a room of contacts and not one with a stranger, and Nobody makes members drop the copy."
     }
   },
   {
