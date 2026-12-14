@@ -37,9 +37,9 @@
  },
  {
   "id": "007",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/28-unread-open.png",
-  "note": "Messages carry no permanent controls except Retry and Discard on a failed one; People and Invite stay in the header as icon buttons."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g16-content-rest.png",
+  "note": "Bubbles carry no controls at rest; the actions button shows on hover or focus and the rest lives in the message menu (g16-content-hover). Retry and Discard show only on a failed message, as its state. Header commands are icons with tooltips."
  },
  {
   "id": "008",
@@ -1009,9 +1009,9 @@
  },
  {
   "id": "169",
-  "status": "missing",
-  "proof": "",
-  "note": "No video trimming."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g16-trim-end.png",
+  "note": "A video in the send sheet opens in the trimmer: a timeline of eight frames across the video with two handles (drag, or Left and Right with Shift for the end), a large frame at the moment the handle points to, and start, end and length (g16-trim-open, g16-trim-start). Nothing encodes until Send, which transcodes only the part kept, with a busy Send. A 21.8 s test video with its time burned in, trimmed to 5.0 to 12.1 s, arrived as 0:07 and played from 0:05 on Grace's side (g16-trim-sent, g16-trim-received, g16-trim-played)."
  },
  {
   "id": "170",
@@ -1352,8 +1352,8 @@
  {
   "id": "277",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/g6-privacy.png",
-  "note": "Privacy in Preferences: typing, read receipts and online status, each reciprocal through set_privacy, plus link previews. With typing off, a member typing no longer showed (g6-typing-off)."
+  "proof": "buccanet-linux/.tmp/screens/g17-contact-sees.png",
+  "note": "Preferences has Your photo (change, remove) and under Privacy a radio list each for Online status and Profile photo: Everyone, My contacts or Nobody, each with a line saying what it does (g17-privacy-contacts); typing and read receipts stay switches. On core 41b476c with the photo set to My contacts: Grace, a contact of Lina in Close friends, saw Lina's photo (g17-contact-sees), and Hedy, not a contact, in Neighbours saw her initials (g17-noncontact-initials). Switched to Nobody (g17-privacy-nobody), Grace's copy went and she saw the initials (g17-contact-removed). Room details show members' photos too (g17-members-photo)."
  },
  {
   "id": "278",
@@ -1441,9 +1441,9 @@
  },
  {
   "id": "293",
-  "status": "partial",
-  "proof": "",
-  "note": "Measured with BUCCANET_TIMINGS on the bench: a held conversation opens in 32 to 85 ms (343 ms the first time after start); an optimistic message shows in 16 to 54 ms (161 ms the first); the message menu takes 51 to 165 ms because it waits on message_actions from the core, over the 50 ms local budget."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g16-menu-first.png",
+  "note": "Measured with BUCCANET_TIMINGS on the Docker bench on a Mac shared with other builds, five cold starts: conversation open median 49 ms (7 to 128 ms), optimistic message median 47 ms (37 to 71 ms), message menu median 23 ms (14 to 79 ms) with the actions fetch at 4 ms; the menu's classes are readied at start. The first menu after a start reached 68 and 79 ms in two of five runs."
  },
  {
   "id": "294",
