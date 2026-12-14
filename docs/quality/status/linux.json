@@ -1243,9 +1243,9 @@
  },
  {
   "id": "218",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/w5-settings-b.png",
-  "note": "An announcement room is a room where only admins write."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g20-quote-origin.png",
+  "note": "An announcement room is a room where only admins write; members see Only admins can send messages. To answer a post, choose Reply privately in its menu. (g20-readonly-notice). Reply privately (open_private_reply, on core 7a778cb) opens the direct chat with the author, the bar reading Replying to Ada Lovelace · Announcements (g20-menu-private, g20-private-bar); the reply goes there only, its quote naming the room (g20-private-sent). On Grace's side the quote read You · Announcements, and a click jumped to the post in Announcements (g20-quote-origin, g20-jumped-back). Direct chats offer no Make admin, Remove or room settings (g20-direct-member, g20-direct-details)."
  },
  {
   "id": "219",
