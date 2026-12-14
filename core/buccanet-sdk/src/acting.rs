@@ -243,8 +243,10 @@ impl Client {
         let may = |change: Change| content && allowed(room, target, &sender, &author_key, &change);
         let target_id = target.id.clone();
         let now = now_iso();
+        // A member who cannot write in the room, as in an announcement room, answers privately.
+        let writes = room.may_write(&self.device_id());
         let actions = MessageActions {
-            reply: content,
+            reply: content && writes,
             copy: content,
             react: may(Change::Reaction(Reaction { target: target_id.clone(), emoji: String::new() })),
             forward: content,

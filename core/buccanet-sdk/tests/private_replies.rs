@@ -76,7 +76,8 @@ async fn a_member_answers_an_announcement_in_a_direct_chat_with_its_author() {
     let mut room = announce().await;
     let (news, announcement) = (room.news.clone(), room.announcement.clone());
     assert!(room.bob.queue_text(&news, "Great").await.is_err(), "only admins write in an announcement room");
-    assert!(room.bob.message_actions(&news, &announcement).await.unwrap().reply_privately);
+    let actions = room.bob.message_actions(&news, &announcement).await.unwrap();
+    assert!(actions.reply_privately && !actions.reply, "a member who cannot write answers privately, never in the room");
     assert!(!room.ada.message_actions(&news, &announcement).await.unwrap().reply_privately, "nobody answers their own message privately");
 
     let sent = room.bob.reply_privately(&news, &announcement, "Can I help with the release?").await.unwrap();
