@@ -1375,39 +1375,39 @@
  },
  {
   "id": "282",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background. The session test against a live relay passes on Windows (the device reopens from its sealed state and lists its rooms). The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "status": "done",
+  "proof": "core/buccanet-sdk/tests/messages.rs a_draft_survives_a_restart_and_history_comes_a_page_at_a_time ; core/buccanet-sdk/tests/media.rs a_long_history_pages_back_to_its_first_message_from_the_store",
+  "note": "Rooms, history and drafts are read from the device's own state: a device restored from its saved state shows its draft and pages its history from its store. The app opens on the saved state before the relay answers. Proven by the named core tests on a live relay."
  },
  {
   "id": "283",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/LoadedMessages.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core keeps the outbox; the app keys every change by message id. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "status": "done",
+  "proof": "core/buccanet-sdk/tests/messages.rs a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_id ; core/buccanet-sdk/tests/changes.rs a_reaction_made_offline_survives_a_restart_and_reaches_the_room",
+  "note": "A text and a reaction are kept in the outbox before they go, survive a restart, and go out under the id they had. Proven by the named core tests on a live relay."
  },
  {
   "id": "284",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Rows keyed by message id through IKeyIndexMapping, rooms by room id, attachments by attachment id. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "status": "done",
+  "proof": "core/buccanet-sdk/tests/organizing.rs settings_and_reading_follow_the_person_across_its_devices ; core/buccanet-sdk/tests/messages.rs a_text_from_another_device_of_the_person_is_its_own ; core/buccanet-sdk/tests/deletion.rs a_device_deleted_beside_another_leaves_its_person_working",
+  "note": "Settings and reading follow a person across its devices, a text from another device of the person is its own, and removing one device leaves the others working. Proven by the named core tests on a live relay."
  },
  {
   "id": "285",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Unread counts and marks are read from RoomInfo; the app keeps no counter of its own. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "No core test names this projection rule as such: reactions converge (changes.rs reactions_count_once_per_person_and_converge) and receipts project (messages.rs a_text_shows_delivered_once_received_and_read_once_read), and the app reads counts from RoomInfo without its own copy, but no single test proves the whole."
  },
  {
   "id": "286",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core saves its state atomically; the app seals what it is handed with DPAPI and replaces the file whole. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "status": "done",
+  "proof": "core/buccanet-sdk/tests/messages.rs a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_id ; buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs (KeyedSync)",
+  "note": "A message keeps its id from queueing to the room, across a restart; the app keys every row by that id (KeyedSync rule tests). Proven by the named core tests on a live relay."
  },
  {
   "id": "287",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Stable ids from the core key every list, never an index. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "No core test simulates a crash between writes; the core saves its state whole, and no test names that."
  },
  {
   "id": "288",
@@ -1431,13 +1431,13 @@
   "id": "291",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Rules/BoundedCache.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Decoded pictures stay in memory caches bounded by size (64 MB for media, 8 MB for photos), least recently used first out (TheCacheDropsTheLeastRecentlyUsedPastItsBudget); bytes come from the media store. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "No core test covers caching; the app's memory caches are rule tested (TheCacheDropsTheLeastRecentlyUsedPastItsBudget), the store and eviction across levels are not."
  },
  {
   "id": "292",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Preparation runs in Task.Run, pictures decode on the decode thread, timeline layout waits for an idle moment, and stale search answers are dropped. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "This is the app's own scheduling (preparation off the UI thread, layout when idle); no core test applies, and none in the app names it."
  },
  {
   "id": "293",
@@ -1467,13 +1467,13 @@
   "id": "298",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "unsupported shows its fallback text with Update Buccanet to see this message. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "The unknown type part is proven in core/buccanet-protocol/src/envelope_tests.rs (an_unknown_type_brings_its_fallback_text, text_round_trips_and_unknown_types_are_tolerated); activation by capability, region or version has no test."
  },
  {
   "id": "299",
   "status": "built_untested",
   "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Not exercised: the app has not run. The outbox and catch up come from the core; layout changes keep drafts. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
+  "note": "Recovery from network loss is proven (messages.rs texts_written_while_the_network_is_down_go_out_in_order_once_it_is_back; joins.rs an_admin_that_stopped_while_letting_someone_in_finishes_the_welcome_on_its_next_start); measured frames, memory and crash telemetry have no test."
  },
  {
   "id": "300",
