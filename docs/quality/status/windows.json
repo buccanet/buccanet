@@ -530,8 +530,8 @@
  {
   "id": "089",
   "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Failed marker on the bubble with Not sent, Retry and Discard. Not provable by taking the relay down: the core keeps a message waiting and retries on network errors, and marks it failed only when the relay refuses it, which the walks have no way to cause. The outage walk proves the waiting state and the send on reconnect instead (081, 090)."
+  "proof": "buccanet-windows/Buccanet.Windows/Rules/DeliveryStates.cs ; buccanet-windows/Buccanet.Windows.Tests/Rules/DeliveryStatesTests.cs",
+  "note": "Failed marker on the bubble with Not sent, Retry and Discard, for a message the relay refused; rule tests check that only a refused message of the person offers them and that receipts leave it refused. Not provable on the runner: a refusal cannot be caused there, since the core retries on network errors and syncs a removal before it sends again."
  },
  {
   "id": "090",
