@@ -46,7 +46,10 @@ impl Client {
 
     /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
     pub async fn queue_reply(&self, room_id: &str, text: &str, reply_to: &str) -> Result<ChatMessage, SdkError> {
-        let stored_quote = self.stored_quote(room_id, reply_to).await?;
+        let stored_quote = match self.stored_quote(room_id, reply_to).await? {
+            Some(quote) => Some(quote),
+            None => self.inner.lock().await.answered_elsewhere(room_id, reply_to),
+        };
         let compose = Compose { reply_to: Some(reply_to.to_string()), stored_quote, ..Compose::default() };
         self.queue_composed(room_id, text, compose).await
     }

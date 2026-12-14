@@ -67,6 +67,21 @@ impl Inner {
         Ok(ReplyTarget { person_id, quote: Quote { origin: Some(origin), ..quote } })
     }
 
+    /// The quote of a message of another room that a text in this direct chat answers, when
+    /// neither the chat nor its draft holds it: the message must be by the chat's other person.
+    /// A reply sent after the app cleared its draft still finds its quote this way.
+    pub(crate) fn answered_elsewhere(&self, room_id: &str, message_id: &str) -> Option<Quote> {
+        let room = self.state.rooms.get(room_id)?;
+        let peer = room.peer.as_deref()?;
+        let held_here = room.messages.iter().any(|message| message.id == message_id);
+        if held_here || room.draft_reply.as_ref().is_some_and(|quote| quote.id == message_id) {
+            return None;
+        }
+        let others = self.state.rooms.keys().filter(|other| other.as_str() != room_id);
+        let mut targets = others.filter_map(|other| self.private_reply_target(other, message_id).ok());
+        targets.find(|target| target.person_id == peer).map(|target| target.quote)
+    }
+
     /// A private reply's quote as this device knows its message now, looked for in the room it
     /// names: available while the device holds it there. Any other quote stays as it is.
     pub(crate) fn origin_quote(&self, quote: Quote) -> Quote {

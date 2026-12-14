@@ -103,7 +103,10 @@ async fn a_private_reply_written_in_the_composer_keeps_its_quote_until_sent() {
     assert_eq!(origin_of(&draft), (news.as_str(), Some("News")));
     room.bob.set_draft(&opened.room_id, "Also", Some(&announcement)).await.unwrap();
     assert!(room.bob.room(&opened.room_id).await.unwrap().draft_reply.is_some(), "typing keeps the quote");
+    // An app may empty the draft as it sends: the answer still finds its quote.
+    room.bob.set_draft(&opened.room_id, "", None).await.unwrap();
     let sent = room.bob.queue_reply(&opened.room_id, "Also, the notes are ready", &announcement).await.unwrap();
+    assert_eq!(origin_of(sent.reply_to.as_ref().expect("the answer quotes the announcement")).0, news);
     assert!(room.bob.room(&opened.room_id).await.unwrap().draft_reply.is_none(), "sending clears the draft");
 
     let held = accept_direct(&mut room, &opened.room_id).await;
