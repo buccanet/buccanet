@@ -530,8 +530,8 @@
  {
   "id": "089",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/25-failed-actions.png",
-  "note": "A refused message shows a red outline, Not sent with the reason as tooltip, Retry and Discard; network trouble keeps it pending under Offline."
+  "proof": "buccanet-linux/.tmp/screens/g19-unsent-toast.png",
+  "note": "A refused message shows a red outline, Not sent with the reason as tooltip, Retry and Discard; network trouble keeps it pending under Offline. On core 5a414c3, a room that removes this device while it is offline hands back what it held: Hedy, offline with a queued text and a draft (g19-offline-queued), was removed by Lina; back online her app said You're no longer in Neighbours. 2 messages weren't sent., with Copy, which copied both texts."
  },
  {
   "id": "090",
@@ -601,15 +601,15 @@
  },
  {
   "id": "101",
-  "status": "partial",
-  "proof": "",
-  "note": "Right click and the hover button open the actions; long press is wired for touch screens, untested since the bench has no touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-long-press.png",
+  "note": "Right click and the hover button open the actions; a long press on a bubble, text included, opens them too (g18-long-press). Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "102",
-  "status": "partial",
-  "proof": "",
-  "note": "A double tap on a touch screen reacts with the first quick emoji; untested since the bench has no touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-double-tap.png",
+  "note": "A double tap on a bubble reacts with 👍, shown at once (g18-double-tap). Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "103",
@@ -638,8 +638,8 @@
  {
   "id": "107",
   "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/g12-ten-reactions.png",
-  "note": "The chosen emoji is marked and the pill appears; a desktop has no haptics."
+  "proof": "buccanet-linux/.tmp/screens/g18-double-tap.png",
+  "note": "The chosen emoji is marked and the pill appears at once (g18-double-tap); a desktop has no haptics to give."
  },
  {
   "id": "108",
@@ -739,15 +739,15 @@
  },
  {
   "id": "124",
-  "status": "partial",
-  "proof": "buccanet-linux/.tmp/screens/g12-swipe-reply.png",
-  "note": "The same drag that replies with the mouse handles touch; a touch swipe is untested since the bench has no touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-swipe-reply.png",
+  "note": "A finger swiping a bubble to the right, from its text too, moves it with the finger (g18-swipe-follow) and replies past 64 px (g18-swipe-reply); with a mouse, a drag on the text still selects it. Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "125",
-  "status": "partial",
-  "proof": "",
-  "note": "The drag claims only a mostly horizontal move (|y| under half of x), so vertical scrolling keeps working; untested on a touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-vertical-pair.png",
+  "note": "The swipe claims only a mostly horizontal move (|y| under half of x): a vertical drag over bubbles scrolled the conversation and replied to nothing (g18-before-vertical, g18-vertical-scrolls). Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "126",
@@ -1057,15 +1057,15 @@
  },
  {
   "id": "177",
-  "status": "partial",
-  "proof": "",
-  "note": "Double click, Ctrl and the wheel and the keys zoom; pinch is wired, untested since the bench has no touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-pinch-focus.png",
+  "note": "A pinch zooms around the point between the fingers (g18-pinch-focus), a drag then moves around the zoomed picture (g18-zoomed-pan), a double tap zooms in and resets (g18-double-tap-zoom, g18-double-tap-reset), and at the picture's own size a sideways swipe moves to the previous or next item (g18-swipe-sideways); Ctrl and the wheel and the keys zoom too. Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "178",
-  "status": "partial",
-  "proof": "",
-  "note": "Escape closes; a swipe down closes on a touch screen, untested since the bench has no touch screen."
+  "status": "done",
+  "proof": "buccanet-linux/.tmp/screens/g18-swipe-down-follow.png",
+  "note": "A finger moving down shrinks, lowers and fades the picture with it (g18-swipe-down-follow); let go short of 140 px it comes back over 180 ms (g18-swipe-down-settled), past it the viewer closes and the conversation is where it was (g18-swipe-down-closed). Escape closes too. Proven with real touch events on the app under a headless mutter on Wayland, sent through its RemoteDesktop API, screenshots from its ScreenCast stream."
  },
  {
   "id": "179",
@@ -1190,8 +1190,8 @@
  {
   "id": "207",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/g10-removed-member.png",
-  "note": "From a member's sheet an admin used Remove as admin (g10-remove-admin), Make admin (g10-make-admin) and Remove from room after a confirmation; the member's list emptied (g10-removed-grace). A device just made admin is told Your admin role is being set up. Try again in a moment, inside the details, and the rows go back (g10-admin-pending)."
+  "proof": "buccanet-linux/.tmp/screens/g19-remove-confirm.png",
+  "note": "From a member's sheet an admin used Remove as admin (g10-remove-admin), Make admin (g10-make-admin) and Remove from room after a confirmation; the member's list emptied (g10-removed-grace). A device just made admin is told Your admin role is being set up. Try again in a moment, inside the details, and the rows go back (g10-admin-pending). An admin removes a member from the member sheet reached from the room's members list, after an in-app confirmation (g19-remove-confirm); the room then showed Hedy Lamarr left (g19-removed-line)."
  },
  {
   "id": "208",
@@ -1232,8 +1232,8 @@
  {
   "id": "214",
   "status": "done",
-  "proof": "buccanet-linux/.tmp/screens/g10-room-default.png",
-  "note": "A room without its own level shows Default (Mentions only) after Groups was set to Mentions only; a level of its own then offers Use default (g10-room-use-default), which goes back to the default (g10-room-back-to-default). The room menu offers the same default entry."
+  "proof": "buccanet-linux/.tmp/screens/g17-mentions-only-crop.png",
+  "note": "A room without its own level shows Default (Mentions only) after Groups was set to Mentions only; a level of its own then offers Use default (g10-room-use-default), which goes back to the default (g10-room-back-to-default). The room menu offers the same default entry. A room set to Mentions only shows a small muted @ beside the muted bell, apart from the blue @ of an unread mention, and its row reads Mentions only to screen readers (g17-mentions-only)."
  },
  {
   "id": "215",
