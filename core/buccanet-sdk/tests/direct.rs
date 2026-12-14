@@ -99,4 +99,10 @@ async fn a_direct_chat_the_other_person_left_says_so_and_a_new_one_starts() {
     let fresh = bob.open_direct(&ada_id).await.unwrap();
     assert_ne!(fresh.room_id, direct, "a new chat starts");
     assert!(!fresh.peer_left);
+
+    // Deleting a chat the other person never joined needs no other admin: it simply goes.
+    bob.leave_room(&fresh.room_id).await.unwrap();
+    assert!(bob.room(&fresh.room_id).await.is_err(), "the unanswered chat is gone");
+    bob.leave_room(&direct).await.unwrap();
+    assert!(bob.rooms().await.iter().all(|room| room.room_id != direct), "and so is the one Ada left");
 }

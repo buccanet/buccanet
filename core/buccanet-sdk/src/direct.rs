@@ -204,4 +204,22 @@ impl Client {
         self.persist(&inner);
         Ok(held)
     }
+
+    /// Deletes a direct chat from this device. With the other person gone, or not joined yet,
+    /// there is nobody to tell, so the room is simply forgotten. Otherwise their device takes the
+    /// admin role first when this one holds it alone, so it can take this device out of the group.
+    pub(crate) async fn leave_direct(&self, room_id: &str) -> Result<(), SdkError> {
+        let (peer_device, sole_admin) = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            let own = inner.own_devices();
+            let peer = room.members.iter().find(|member| !own.contains(&member.device_id)).map(|member| member.device_id.clone());
+            (peer, room.admin && room.admins.len() == 1)
+        };
+        let Some(peer_device) = peer_device else { return self.forget_room(room_id).await };
+        if sole_admin {
+            self.set_admin(room_id, &peer_device, true).await?;
+        }
+        self.announce_leaving(room_id).await
+    }
 }

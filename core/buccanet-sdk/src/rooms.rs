@@ -161,13 +161,16 @@ impl Client {
 
     /// Leaves a room: the members learn it from a sealed message, a room admin removes this
     /// device from the group, and this device forgets the room and its keys at once. The last
-    /// admin cannot leave.
+    /// admin of a group cannot leave; a direct chat is left as `leave_direct` says.
     pub async fn leave_room(&self, room_id: &str) -> Result<(), SdkError> {
-        let last_admin = {
+        let (direct, last_admin) = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
-            room.admin && room.admins.len() == 1
+            (room.peer.is_some(), room.admin && room.admins.len() == 1)
         };
+        if direct {
+            return self.leave_direct(room_id).await;
+        }
         if last_admin {
             return Err(SdkError::LastAdmin);
         }
