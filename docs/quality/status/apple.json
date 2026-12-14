@@ -1420,7 +1420,7 @@
     "ios": {
       "status": "partial",
       "proof": "Shared/Views/Conversation/MessageSheets.swift",
-      "note": "Forwarding sends attachments with their caption, as the sheet says; forwardNeedsDownload makes Forward explain that the attachments must be opened first. Not run live: the Mac file menu test could not run while the Mac was overloaded."
+      "note": "Forwarding attachments with their caption is built from the same views as the Mac; the live forward run is Mac only, nothing forwarded a file on the iPhone yet."
     },
     "mac": {
       "status": "done",
@@ -1927,7 +1927,7 @@
     "ios": {
       "status": "partial",
       "proof": "Shared/Views/Media/FileAttachmentRow.swift",
-      "note": "Same row on the iPhone; the live stop and resume run was on the Mac."
+      "note": "Same row on the iPhone; the stop and resume run was on the Mac only, so the iPhone has not stopped and resumed an upload live yet."
     },
     "mac": {
       "status": "done",
@@ -2341,9 +2341,9 @@
   {
     "id": "214",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/RoomNotificationsSection.swift",
-      "note": "Mentions and replies only per room or as the default of a kind; room details show \"Default (…)\" when notificationsChosen is false and \"Use default\" otherwise. Built and unit tested, not yet run live."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wRound/light-normal/05-room-default.png",
+      "note": "With Direct chats set to Mentions and replies only, Bob's chat details read \"Default (Mentions and replies only)\" and the row shows the muted @ (room-muted) beside, and apart from, the mention badge; the rooms read asked for during another read now gets one more read after it, so the level the core sets reaches the screen."
     },
     "mac": {
       "status": "partial",
@@ -2367,9 +2367,9 @@
   {
     "id": "218",
     "ios": {
-      "status": "partial",
-      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/10-read-only.png",
-      "note": "An admins only room serves as an announcement group; no separate announcement type."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wPrivate/light-normal/03-private-reply.png",
+      "note": "Reply privately in a message's actions opens the direct chat with its author, the bar reading \"Replying to Bob Martin · Board\"; the sent reply names Board and a tap on its quote opens Board at the message; Bob received it. In a room where only admins write, the members' notice points to Reply privately (05-announcement-notice.png) and a swipe opens no reply bar."
     },
     "mac": {
       "status": "partial",
@@ -2511,26 +2511,26 @@
     "id": "269",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/wave3/16-notification.png",
-      "note": "One notification per room, replaced with the latest lines."
+      "proof": "",
+      "note": ""
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same Alerts code; Notification Center not driven."
+      "status": "done",
+      "proof": "MacTests/NotificationTests.swift",
+      "note": "Unit tested on the Mac: a room's one notification holds its title over its latest lines under the room's id, with Reply, and a locked room's says New message alone without Reply. Notification Center itself belongs to the system and cannot be driven by a UI test."
     }
   },
   {
     "id": "270",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/wave3/18-notification-reply.png",
-      "note": "Reply sends through queueText; Claire received it; refusal keeps a draft or failed message."
+      "proof": "",
+      "note": ""
     },
     "mac": {
-      "status": "partial",
-      "proof": "",
-      "note": "Same code, not driven."
+      "status": "done",
+      "proof": "MacTests/NotificationTests.swift",
+      "note": "The handler a notification's Reply calls, run directly against the live relay on the Mac: the text is queued, the relay takes it and the room shows it sent. The banner's reply field belongs to the system and cannot be typed into by a UI test."
     }
   },
   {
@@ -2549,9 +2549,9 @@
   {
     "id": "272",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/People/NotificationSettingsView.swift",
-      "note": "Profile, Notifications: Direct chats and Groups levels and a Reactions switch (setNotificationDefaults), and what the system allows read from UNUserNotificationCenter with a way to its settings. Built and unit tested; the live run stopped at this screen."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wRound/light-normal/04-notification-settings.png",
+      "note": "Profile, Notifications on the iPhone: the Direct chats and Groups levels and the Reactions switch, set live, with what the system allows."
     },
     "mac": {
       "status": "done",
@@ -2576,13 +2576,13 @@
     "id": "274",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/wave3/13-unlocked.png",
-      "note": "deviceOwnerAuthentication; locks again in the background."
+      "proof": "",
+      "note": ""
     },
     "mac": {
       "status": "partial",
-      "proof": "",
-      "note": "Touch ID or password; the system prompt cannot be answered by UI tests."
+      "proof": "Shared/Core/RoomLocks.swift",
+      "note": "Same RoomLocks code as the iPhone, Touch ID or the password through deviceOwnerAuthentication. The system draws that prompt outside the app and no UI test can answer it, so opening a locked room on the Mac is not provable by a test."
     }
   },
   {
