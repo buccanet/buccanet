@@ -531,7 +531,7 @@
   "id": "089",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Failed marker on the bubble with Not sent, Retry and Discard. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Failed marker on the bubble with Not sent, Retry and Discard. Not provable by taking the relay down: the core keeps a message waiting and retries on network errors, and marks it failed only when the relay refuses it, which the walks have no way to cause. The outage walk proves the waiting state and the send on reconnect instead (081, 090)."
  },
  {
   "id": "090",
