@@ -147,6 +147,14 @@ pub struct PendingJoin {
 pub struct JoinPending {
     pub room_id: String,
     pub request_id: String,
+    /// The room's name as the invitation gave it, when it named one.
+    pub title: Option<String>,
+}
+
+impl From<sdk::JoinPending> for JoinPending {
+    fn from(p: sdk::JoinPending) -> Self {
+        Self { room_id: p.room_id, request_id: p.request_id, title: p.title }
+    }
 }
 
 #[derive(Debug, Clone, uniffi::Enum)]

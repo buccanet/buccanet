@@ -106,6 +106,15 @@ pub struct Client {
 pub struct JoinPending {
     pub room_id: String,
     pub request_id: String,
+    /// The room's name as the invitation gave it, when it named one.
+    #[serde(default)]
+    pub title: Option<String>,
+}
+
+impl JoinPending {
+    pub(crate) fn of(own: &crate::state::OwnRequest) -> Self {
+        Self { room_id: own.room_id.clone(), request_id: own.request_id.clone(), title: own.title.clone() }
+    }
 }
 
 impl Client {

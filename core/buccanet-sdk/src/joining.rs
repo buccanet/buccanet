@@ -89,6 +89,12 @@ impl Client {
 
     /// Asks to join from an invite link; the Welcome arrives once an admin approves. The room
     /// takes the name the link carries from the moment it is joined.
+    /// The join requests this device sent that still wait for an admin, oldest first, so an app
+    /// shows them after a restart too. Each leaves once its room arrives or the request is turned down.
+    pub async fn waiting_joins(&self) -> Vec<JoinPending> {
+        self.inner.lock().await.state.requests.iter().map(JoinPending::of).collect()
+    }
+
     pub async fn join(&self, link: &str) -> Result<JoinPending, SdkError> {
         let title = InviteLink::parse(link)?.title;
         self.join_invited(link, title).await
@@ -131,15 +137,16 @@ impl Client {
         if let Some(own) = own
             && self.check_request(&own).await?
         {
-            return Ok(JoinPending { room_id: own.room_id, request_id: own.request_id });
+            return Ok(JoinPending::of(&own));
         }
         // Checking the request may have just let this device in.
         if self.inner.lock().await.state.rooms.contains_key(room_id) {
             return Err(SdkError::AlreadyMember(room_id.into()));
         }
         let own = self.send_request(room_id, request_keys, send).await?;
-        self.follow_request(WatchRequest { request_id: own.request_id.clone(), secret: own.secret }).await?;
-        Ok(JoinPending { room_id: own.room_id, request_id: own.request_id })
+        let pending = JoinPending::of(&own);
+        self.follow_request(WatchRequest { request_id: own.request_id, secret: own.secret }).await?;
+        Ok(pending)
     }
 
     /// Seals a fresh key package, this device's certificate and its profile to the admins'

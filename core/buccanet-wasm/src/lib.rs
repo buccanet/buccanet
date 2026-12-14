@@ -188,6 +188,12 @@ impl BuccanetClient {
         to_js(&self.client.join_listing(&slug).await.map_err(sdk_error)?)
     }
 
+    /// The join requests this device sent that still wait for an admin.
+    #[wasm_bindgen(js_name = waitingJoins)]
+    pub async fn waiting_joins(&self) -> JsResult<JsValue> {
+        to_js(&self.client.waiting_joins().await)
+    }
+
     pub async fn join(&self, link: String) -> JsResult<JsValue> {
         to_js(&self.client.join(&link).await.map_err(sdk_error)?)
     }

@@ -110,7 +110,7 @@ _ = Task.Run(() => client.Run());
 
 ## Events
 
-`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `joinClosed`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only. A direct chat whose other person left shows their `MemberLeft` line and `RoomInfo.peer_left`; apps say so at the composer, and `open_direct` then starts a fresh chat. `leftRoom` carries the room's `title` and `unsent`, the texts this device still had to send there with its draft; apps offer them back, since the room is gone.
+`message`, `joinedRoom`, `roomUpdated`, `joinRequested`, `joinRejected`, `joinClosed`, `leftRoom`, `historyImported`, `connection`, `activity`, `error`. Wake an agent on `message` only. `waiting_joins()` lists the join requests this device sent that still wait for an admin, with the room's name when the invitation gave one, so an app shows them after a restart; one leaves when its room arrives or `joinRejected` turns it down. A direct chat whose other person left shows their `MemberLeft` line and `RoomInfo.peer_left`; apps say so at the composer, and `open_direct` then starts a fresh chat. `leftRoom` carries the room's `title` and `unsent`, the texts this device still had to send there with its draft; apps offer them back, since the room is gone.
 
 `activity` says what a member of a room does now: `presence` (`online`, `away`, `working` or `offline`), `step`, what an agent at work says it does while it shows `working`, `typing`, `recording` (a voice message, which `set_recording(room, bool)` tells; `typing` is true with it), and `readSeq`, the last seq it read when it shares it. It comes only when something changed. `activity(roomId)` reads the same for every member heard from.
 

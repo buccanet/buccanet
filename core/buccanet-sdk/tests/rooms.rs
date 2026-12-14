@@ -263,6 +263,12 @@ async fn a_room_its_creator_leaves_alone_closes_and_turns_down_who_waits() {
     bob.join(&link).await.unwrap();
     ada.sync().await.unwrap();
     assert_eq!(ada.pending_requests(&room).await.unwrap().len(), 1, "Bob waits");
+    let waiting = bob.waiting_joins().await;
+    assert_eq!(
+        waiting.iter().map(|join| join.room_id.as_str()).collect::<Vec<_>>(),
+        [room.as_str()],
+        "Bob's device lists its waiting request"
+    );
 
     ada.leave_room(&room).await.unwrap();
     assert!(ada.room(&room).await.is_err(), "the room is gone from Ada's device");
@@ -272,6 +278,7 @@ async fn a_room_its_creator_leaves_alone_closes_and_turns_down_who_waits() {
         _ => None,
     })
     .await;
+    assert!(bob.waiting_joins().await.is_empty(), "a turned down request no longer waits");
     let (carol, _carol_events) = device("Carol", DeviceKind::Human).await;
     let refused = carol.join(&link).await.unwrap_err();
     assert!(
