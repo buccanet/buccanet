@@ -1244,8 +1244,8 @@
  {
   "id": "218",
   "status": "done",
-  "proof": ".tmp/screens/w5-admins-only.png",
-  "note": "Only admins send messages turns a room into announcements with its line in the room; there is no separate announcement room type."
+  "proof": ".tmp/screens/n2-private-bar.png",
+  "note": "On core 1b44a04, with bucca: Bob turned Signal deck into announcements (room-details --admins-only true); Pia, a member, read Only admins can send messages. You can still react, vote, answer events and reply privately from a message's menu. The menu of Bob's message offered Reply privately and no Reply; it opened the direct chat with Bob with the bar Replying to Bob Martin · Signal deck. Pia sent Nine works; Bob accepted the chat's invitation and read it. The sent bubble's quote reads Bob Martin · Signal deck, and a tap on it opened Signal deck at Shift at nine. A requested message now carries its room, after the direct chat on screen first took the jump and said the message was missing."
  },
  {
   "id": "219",
