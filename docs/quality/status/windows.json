@@ -385,15 +385,15 @@
  },
  {
   "id": "065",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Multi line TextBox that grows to 168 px then scrolls. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: cp-01-composer-grown)",
+  "note": "The field grows with its lines, then stops growing at about 168 px and scrolls."
  },
  {
   "id": "066",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The field text is only set on room changes; caret and selection are kept per room. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: cp-02-caret-kept)",
+  "note": "A caret left in the middle of a draft is where it was after a visit to another room; typing goes in there."
  },
  {
   "id": "067",
@@ -469,9 +469,9 @@
  },
  {
   "id": "079",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Sends chain on the previous queue call, so rapid sends keep their order. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: cp-07-sent)",
+  "note": "Three quick sends appear in the order written."
  },
  {
   "id": "080",
@@ -481,9 +481,9 @@
  },
  {
   "id": "081",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Clock tick while pending. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: ou-01-offline, ou-02-waiting)",
+  "note": "With the relay down, the list says Offline and a text waits with its clock."
  },
  {
   "id": "082",
@@ -673,15 +673,15 @@
  },
  {
   "id": "113",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Counts past 9 widen the pill only. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: cr-02-nine, cr-03-ten)",
+  "note": "The count passing from 9 to 10 widens its pill."
  },
  {
   "id": "114",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "At most six pills. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: cr-01-six-pills)",
+  "note": "Seven guests reacting with seven emoji show six pills."
  },
  {
   "id": "115",
@@ -775,9 +775,9 @@
  },
  {
   "id": "130",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Quotes use the core Quote, so they show the message as it now is. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: ms-05-edited-quote)",
+  "note": "Grace edits the message her reply quotes: the quote shows the new wording."
  },
  {
   "id": "131",
@@ -991,21 +991,21 @@
  },
  {
   "id": "166",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Media.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Each item keeps its caption; several captions send separate messages. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: me-01-captions, me-02-captions-sent)",
+  "note": "Two pictures with a caption each go out as two messages, each with its caption."
  },
  {
   "id": "167",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Crop and rotate stay edits until sending (CropsBecomePixelsWithinThePicture). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: me-04-turned, me-05-turned-sent)",
+  "note": "A wide picture turned a quarter before sending arrives tall."
  },
  {
   "id": "168",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/ComposerAndMediaTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Drawing in seven colours with undo, rasterized at full resolution (AStrokeColoursThePixelsAlongItsPathOnly). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: me-03-drawn)",
+  "note": "A stroke drawn on the picture changes the editor's pixels, and Undo restores them exactly."
  },
  {
   "id": "169",
@@ -1219,9 +1219,9 @@
  },
  {
   "id": "212",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/RoomDetailsDialog.Settings.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Admin setting for history for new members (share_history). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: ad-06-history-lines)",
+  "note": "The admin turns history for new members off and on: each change posts its line."
  },
  {
   "id": "213",
@@ -1232,8 +1232,8 @@
  {
   "id": "214",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: w3-04-muted)",
-  "note": "A room set to mentions only from its menu says so in its row; the visible @ mark follows in commit 4b11328."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: w3-04-muted) ; https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: w3-04a-mentions-only)",
+  "note": "A room set to mentions only from its menu says so in its row, and shows a quiet @ beside where the muted bell goes."
  },
  {
   "id": "215",
@@ -1255,9 +1255,9 @@
  },
  {
   "id": "220",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Room refreshes run at most twice per burst, and timeline rows are laid out once per idle moment of the UI thread, keyed by message id. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: r-05-history-start)",
+  "note": "A burst of sixty messages from Grace follows to the end without stalling the view."
  },
  {
   "id": "261",
@@ -1417,9 +1417,9 @@
  },
  {
   "id": "289",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineFactory.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "ItemsRepeater with a recycling element factory and a keyed collection; ListView for rooms. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: r-05-history-start)",
+  "note": "After sixty messages, fewer message rows are laid out than the room holds."
  },
  {
   "id": "290",
@@ -1441,9 +1441,9 @@
  },
  {
   "id": "293",
-  "status": "built_untested",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Not measured: the app has not run yet. Sending shows the bubble from queue_text without waiting, and opening reads the device first. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49183626475 (screens: pf-01-budgets)",
+  "note": "Measured on the runner: a sent message shows in 533 ms (budget 1500), two room opens take 577 ms (budget 2500), forty messages from Grace show with the field still answering in 2.7 s (budget 20)."
  },
  {
   "id": "294",
