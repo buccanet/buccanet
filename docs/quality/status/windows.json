@@ -133,9 +133,9 @@
  },
  {
   "id": "023",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The list is brought in line by room id and never rebuilt; filter, archive and search text stay while the person moves between destinations. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: w3-09-search-kept)",
+  "note": "Search text in the list is still there after a visit to the archive and back."
  },
  {
   "id": "024",
@@ -235,9 +235,9 @@
  },
  {
   "id": "040",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomListView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The list is never rebuilt and stays beside the room, so its scroll position and selection hold. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ls-01-far-down, ls-02-kept)",
+  "note": "Sixteen rooms: Room 02 chosen far down keeps its place and its selection across a visit to the archive."
  },
  {
   "id": "041",
@@ -253,9 +253,9 @@
  },
  {
   "id": "043",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/Typing.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "online for the other person of a direct chat only from the presence it shares, as Activity reports it (RecordingComesBeforeTypingAndOnlineOnlyInDirectChats). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ls-00-online)",
+  "note": "Grace, a contact, shows online in the direct chat."
  },
  {
   "id": "044",
@@ -427,9 +427,9 @@
  },
  {
   "id": "072",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "RichTextBlock with text selection; Copy in the menu and Ctrl+C. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-06-copied)",
+  "note": "Copy from the message menu puts the text on the clipboard; pasted back, it is the message."
  },
  {
   "id": "073",
@@ -439,9 +439,9 @@
  },
  {
   "id": "074",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.LinkPreview.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "With Link previews on in Settings, the device fetches the first link (title, description, thumbnail under 8 KB) after typing stops, shows it above the field and sends it with queue_with_preview; bubbles show linkPreview without reaching the site. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: lp-01-preview-in-field, lp-02-preview-sent)",
+  "note": "With previews on, a link shows the page title in the field, and the sent message carries the card."
  },
  {
   "id": "075",
@@ -475,9 +475,9 @@
  },
  {
   "id": "080",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The field clears before the call, so a second Enter has nothing to send; the core sends each id once. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-03-rapid-sends)",
+  "note": "Two Enters on one text send it once."
  },
  {
   "id": "081",
@@ -493,9 +493,9 @@
  },
  {
   "id": "083",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Two ticks once delivered, from Delivery events (TicksRiseAndNeverFall). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-04-delivered)",
+  "note": "A message rises to delivered once Grace's device holds it."
  },
  {
   "id": "084",
@@ -517,15 +517,15 @@
  },
  {
   "id": "087",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Privacy for typing, read receipts and presence (set_privacy), reciprocal, from the menu. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: pv-03-no-read-receipts)",
+  "note": "With read receipts off, Grace reading the message leaves it delivered."
  },
  {
   "id": "088",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/LoadedMessagesTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Ticks only rise, never fall (TicksRiseAndNeverFall). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-05-read-stays)",
+  "note": "Read after Grace reads, and still read after her reaction updates the message."
  },
  {
   "id": "089",
@@ -535,9 +535,9 @@
  },
  {
   "id": "090",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core resends with backoff and on reconnect; Retry calls retry_message. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ou-05-back)",
+  "note": "The text queued offline goes out and is delivered once the relay is back."
  },
  {
   "id": "091",
@@ -631,9 +631,9 @@
  },
  {
   "id": "106",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows.Tests/Rules/TimelineTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "More opens a picker with search in English and French (ReactionsAreFoundInEnglishAndFrenchWithoutAccents). Its rule test passes on Windows in CI. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: rx-06-catalogue)",
+  "note": "More opens the whole catalogue; coeur, typed without its accent, finds the hearts and one reacts."
  },
  {
   "id": "107",
@@ -1015,9 +1015,9 @@
  },
  {
   "id": "170",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreviewDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "HD toggle: 3000 px instead of 1600. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: me-07-hd)",
+  "note": "A 4000 by 3000 picture goes out at 1600 by 1200, and at 3000 by 2250 with HD, as Grace receives them."
  },
  {
   "id": "171",
@@ -1033,15 +1033,15 @@
  },
  {
   "id": "173",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Progress ring from Transfer events, both ways. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ou-03-uploading)",
+  "note": "A picture sent offline shows its upload in progress with Stop sending."
  },
  {
   "id": "174",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaParts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The person stops an upload with cancel_upload from the tile and resumes stopped or failed ones with resume_upload. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ou-04-upload-stopped, ou-06-upload-done)",
+  "note": "Stop sending turns the upload to stopped with Retry; back online, Retry sends it."
  },
  {
   "id": "175",
@@ -1057,15 +1057,15 @@
  },
  {
   "id": "177",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Wheel, pinch and double tap zoom up to 6x. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: me-06-zoomed)",
+  "note": "A double click zooms the picture in the viewer."
  },
  {
   "id": "178",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaViewer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Escape, the close button or a swipe down on touch closes it. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: me-06-zoomed)",
+  "note": "Escape closes the viewer."
  },
  {
   "id": "179",
@@ -1081,21 +1081,21 @@
  },
  {
   "id": "181",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Emoji.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "An emoji button beside the field opens the picker in a flyout; the choice goes in at the caret and the field keeps its text and focus. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-07-emoji-recent)",
+  "note": "An emoji found by name in the picker goes into the field at the caret."
  },
  {
   "id": "182",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/EmojiRecents.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Recent emoji first, scored by count with a weight halving every week, kept as chosen (FrequentAndRecentEmojiComeFirst); no skin tone chooser of the app. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-07-emoji-recent)",
+  "note": "Reopened, the picker shows the emoji just used first."
  },
  {
   "id": "183",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Rules/Graphemes.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Backspace removes a whole grapheme: flags, families and skin tones (BackspaceRemovesAWholeGrapheme). The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cp-07-emoji-recent)",
+  "note": "Backspace after a flag removes the whole flag."
  },
  {
   "id": "184",
@@ -1208,8 +1208,8 @@
  {
   "id": "210",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49123181341 (screens: w5-00-join-preview, w5-04d-revoked-link, w5-04e-already-in)",
-  "note": "Pasting Grace's link shows Announcements, 1 member, an admin who decides and the end date before asking; a revoked link says it expired or was revoked and to ask for a new one; a link to a room the person is in offers Open."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: iv-01-invitation, iv-02-accepted, iv-04-dead-invitation, w5-04d-revoked-link, w5-04e-already-in)",
+  "note": "Joining from a link or an invitation shows who and where first; a revoked link or a chat deleted before any answer says it no longer works."
  },
  {
   "id": "211",
@@ -1297,9 +1297,9 @@
  },
  {
   "id": "267",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Search.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A date picker jumps with message_near. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: w3-08-room-search)",
+  "note": "The date picker of the room search goes to the first message of the day chosen."
  },
  {
   "id": "268",
@@ -1352,8 +1352,8 @@
  {
   "id": "277",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: pv-01-privacy-nobody, pv-01-privacy-contacts, pv-01-privacy-everyone, pv-02-photo-for-contacts)",
-  "note": "Online status and profile photo each choose everyone, contacts or nobody, and each choice sticks when the dialog reopens. With the photo for contacts, Grace, a contact, receives it and Hedy, not a contact, does not."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: pv-01-privacy-nobody, pv-01-privacy-contacts, pv-01-privacy-everyone, pv-02-photo-for-contacts)",
+  "note": "Online status and profile photo each choose everyone, contacts or nobody, and the choice sticks; with the photo for contacts, Grace sees it and Hedy does not."
  },
  {
   "id": "278",
@@ -1411,9 +1411,9 @@
  },
  {
   "id": "288",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "run reconnects with backoff and catches up; the outbox sends on reconnect; Connecting or Offline under the name. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ou-01-offline, ou-05-back)",
+  "note": "The list says Offline while the relay is down, and catches up when it returns."
  },
  {
   "id": "289",
