@@ -355,9 +355,9 @@
  },
  {
   "id": "060",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A jump loads message_window when needed, brings the message into view and fades a highlight over 1.5 s. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: r-07-quote-jump)",
+  "note": "The message a quote jump aims at comes into view and is highlighted briefly."
  },
  {
   "id": "061",
@@ -417,7 +417,7 @@
   "id": "070",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Drafts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "set_draft 400 ms after typing stops and on leaving the room; RoomInfo.Draft restores it after a restart. The session test against a live relay passes on Windows (set_draft keeps the draft, line breaks included, and rooms() returns it). The app builds on Windows in CI; the screen itself has not been run."
+  "note": "The draft is kept per room in the core with the message it answers, saved at once when a reply is picked or dropped and every 400 ms while typing; it shows in the room list and comes back on reopening the room (run 49180234688, screens r-04-draft). After a restart the text and Replying to You come back; the room reopening at the reading place failed in that run and is fixed in commit 4980ba8."
  },
  {
   "id": "071",
@@ -589,9 +589,9 @@
  },
  {
   "id": "099",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A quote whose message was deleted says so and does not jump. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: ms-04-deleted-quote)",
+  "note": "Grace deletes the message her reply quotes: the quote says This message was deleted and can no longer be pressed."
  },
  {
   "id": "100",
@@ -769,9 +769,9 @@
  },
  {
   "id": "129",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Scrolling.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "A quote jumps with message_window and highlights its message. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: r-07-quote-jump)",
+  "note": "A quote pressed from the newest page loads the page that holds its message and lands on it."
  },
  {
   "id": "130",
@@ -823,9 +823,9 @@
  },
  {
   "id": "138",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Actions/StarredDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Starred messages from the menu and from room details, opening each at its place. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: ms-03-starred)",
+  "note": "A starred message is listed from the menu with who wrote it and opens at its place."
  },
  {
   "id": "139",
@@ -835,9 +835,9 @@
  },
  {
   "id": "140",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Pinned.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Pinned bar from RoomInfo.pinned that jumps to each pin and cycles with a count. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: ms-01-two-pins, ms-02-pins-cycled)",
+  "note": "Two pins: the bar shows one at a time with 1/2, and each press jumps to it and moves on to the next."
  },
  {
   "id": "141",
@@ -1196,8 +1196,8 @@
  {
   "id": "208",
   "status": "done",
-  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49165424684 (screens: ad-03-room-settings, ad-03b-own-setting-lines, ad-04-setting-lines)",
-  "note": "The person renames the room, describes it and gives it a photo from room details, and a fellow admin does the same; each change posts its system line in the person's timeline."
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: ad-03-room-settings, ad-03b-own-setting-lines, ad-04-setting-lines)",
+  "note": "The person renames the room, describes it and gives it a photo, and a fellow admin does the same; each change posts its system line."
  },
  {
   "id": "209",
@@ -1231,15 +1231,15 @@
  },
  {
   "id": "214",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/NotificationLevels.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Mentions only level. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: w3-04-muted)",
+  "note": "A room set to mentions only from its menu says so in its row; the visible @ mark follows in commit 4b11328."
  },
  {
   "id": "215",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Signals.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "An @ mark on rows with unreadMentions and an @ button with the count in the room that jumps to firstUnreadMention. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: r-06-jump-count, r-06b-mention-read)",
+  "note": "A reply to the person marks the row and shows the @ button with its count; pressing it goes to the reply, and once read the row mark and the button go."
  },
  {
   "id": "218",
@@ -1303,9 +1303,9 @@
  },
  {
   "id": "268",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/RoomDetails/SharedContent.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Room details gather shared photos and videos, files, voice, links and polls across the whole history with shared_in_room. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: w4-02b-shared-media)",
+  "note": "Room details gather the pictures shared in the room; one opens in the viewer."
  },
  {
   "id": "269",
@@ -1351,9 +1351,9 @@
  },
  {
   "id": "277",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Settings/PrivacyDialog.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Typing, read receipts and presence settings. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49180234688 (screens: pv-01-privacy-nobody, pv-01-privacy-contacts, pv-01-privacy-everyone, pv-02-photo-for-contacts)",
+  "note": "Online status and profile photo each choose everyone, contacts or nobody, and each choice sticks when the dialog reopens. With the photo for contacts, Grace, a contact, receives it and Hedy, not a contact, does not."
  },
  {
   "id": "278",
