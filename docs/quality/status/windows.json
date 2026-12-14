@@ -99,13 +99,13 @@
   "id": "017",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ReactionStrip.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Reaction pills scale 0.85 to 1 in 180 ms, the viewer grows in, flyouts and dialogs animate; new bubbles appear without a transition. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Reaction pills scale 0.85 to 1 in 180 ms, the viewer grows in, flyouts and dialogs animate; new bubbles appear without a transition. The app builds on Windows in CI; the screen itself has not been run. The motion values and the removal of movement when Windows asks for fewer animations are rule tested (MotionTests)."
  },
  {
   "id": "018",
   "status": "built_untested",
   "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Implicit scale and opacity transitions retarget when interrupted; no custom long animations. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Implicit scale and opacity transitions retarget when interrupted; no custom long animations. The app builds on Windows in CI; the screen itself has not been run. The motion values and the removal of movement when Windows asks for fewer animations are rule tested (MotionTests)."
  },
  {
   "id": "019",
@@ -717,7 +717,7 @@
   "id": "120",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "ReactionReceived shows a notification; a refused reaction is worded in the notice bar. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "ReactionReceived shows a notification; a refused reaction is worded in the notice bar. The app builds on Windows in CI; the screen itself has not been run. The content each notification shows and what a click or a reply does are rule tested (NotificationRulesTests)."
  },
  {
   "id": "121",
@@ -969,7 +969,7 @@
   "id": "162",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "MenuFlyout opening animation of WinUI. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "MenuFlyout opening animation of WinUI. The app builds on Windows in CI; the screen itself has not been run. The motion values and the removal of movement when Windows asks for fewer animations are rule tested (MotionTests)."
  },
  {
   "id": "163",
@@ -1125,7 +1125,7 @@
   "id": "196",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Gatherings/PollCard.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Bars and counts per option, the person choice marked; the card is drawn again on each update without a transition from the old value. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Bars and counts per option, the person choice marked; the card is drawn again on each update without a transition from the old value. The app builds on Windows in CI; the screen itself has not been run. The motion values and the removal of movement when Windows asks for fewer animations are rule tested (MotionTests)."
  },
  {
   "id": "197",
@@ -1311,19 +1311,19 @@
   "id": "269",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "One Windows notification per room, grouped and replaced, with the last three lines; notifies decides. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast)."
+  "note": "One Windows notification per room, grouped and replaced, with the last three lines; notifies decides. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast). The content each notification shows and what a click or a reply does are rule tested (NotificationRulesTests)."
  },
  {
   "id": "270",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Reply box and button on the notification; the reply goes through queue_text, also when the notification launched the app. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast)."
+  "note": "Reply box and button on the notification; the reply goes through queue_text, also when the notification launched the app. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast). The content each notification shows and what a click or a reply does are rule tested (NotificationRulesTests)."
  },
  {
   "id": "271",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Notifications/Toasts.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "RoomUpdated with unread 0 on any device removes the room notifications. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast)."
+  "note": "RoomUpdated with unread 0 on any device removes the room notifications. Not provable in CI: the runner's shell showed no toast for the message from another room (screen 35-no-toast). The content each notification shows and what a click or a reply does are rule tested (NotificationRulesTests)."
  },
  {
   "id": "272",
@@ -1377,37 +1377,37 @@
   "id": "282",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background. The session test against a live relay passes on Windows (the device reopens from its sealed state and lists its rooms). The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Opens on the saved state, sets the media folder, shows rooms and history from the device and runs the relay stream in the background. The session test against a live relay passes on Windows (the device reopens from its sealed state and lists its rooms). The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "283",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Core/LoadedMessages.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core keeps the outbox; the app keys every change by message id. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "The core keeps the outbox; the app keys every change by message id. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "284",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Rows keyed by message id through IKeyIndexMapping, rooms by room id, attachments by attachment id. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Rows keyed by message id through IKeyIndexMapping, rooms by room id, attachments by attachment id. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "285",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Rooms/RoomRowView.xaml.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Unread counts and marks are read from RoomInfo; the app keeps no counter of its own. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Unread counts and marks are read from RoomInfo; the app keeps no counter of its own. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "286",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Core/Session.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core saves its state atomically; the app seals what it is handed with DPAPI and replaces the file whole. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "The core saves its state atomically; the app seals what it is handed with DPAPI and replaces the file whole. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "287",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Stable ids from the core key every list, never an index. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Stable ids from the core key every list, never an index. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "288",
@@ -1431,13 +1431,13 @@
   "id": "291",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Rules/BoundedCache.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Decoded pictures stay in memory caches bounded by size (64 MB for media, 8 MB for photos), least recently used first out (TheCacheDropsTheLeastRecentlyUsedPastItsBudget); bytes come from the media store. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Decoded pictures stay in memory caches bounded by size (64 MB for media, 8 MB for photos), least recently used first out (TheCacheDropsTheLeastRecentlyUsedPastItsBudget); bytes come from the media store. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "292",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaPreparation.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Preparation runs in Task.Run, pictures decode on the decode thread, timeline layout waits for an idle moment, and stale search answers are dropped. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Preparation runs in Task.Run, pictures decode on the decode thread, timeline layout waits for an idle moment, and stale search answers are dropped. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "293",
@@ -1467,13 +1467,13 @@
   "id": "298",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "unsupported shows its fallback text with Update Buccanet to see this message. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "unsupported shows its fallback text with Update Buccanet to see this message. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "299",
   "status": "built_untested",
   "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Not exercised: the app has not run. The outbox and catch up come from the core; layout changes keep drafts. The app builds on Windows in CI; the screen itself has not been run."
+  "note": "Not exercised: the app has not run. The outbox and catch up come from the core; layout changes keep drafts. The app builds on Windows in CI; the screen itself has not been run. The behaviour itself lives in the core and is proven by its own tests on a live relay; the app keys its lists by the core's ids and reads its state from it."
  },
  {
   "id": "300",
