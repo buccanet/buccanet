@@ -2603,7 +2603,7 @@
     "ios": {
       "status": "done",
       "proof": "buccanet-apple/.tmp/screens/wPrivacy/light-normal/01-audiences.png",
-      "note": "Privacy offers Online status and Profile photo as Everyone, My contacts or Nobody, each with its footer, set live on the iPhone. What each audience does was run on the Mac against the live relay through the same session calls (MacTests/PrivacyTests): with My contacts the photo reached Bob, a contact, in a room of the two, and not Claire, no contact, in a room with her; with Nobody, Bob dropped his copy. The system photo picker takes no scripted tap on the simulator, so the photo itself was not picked live."
+      "note": "Run live on the iPhone: Online status and Profile photo set to My contacts, the photo picked from the library, Bob (a contact the app added) received it and Claire (no contact, in Trio with them) did not; with Nobody (02-nobody.png), Bob dropped his copy. The same audiences also run against the live relay on the Mac (MacTests/PrivacyTests)."
     },
     "mac": {
       "status": "done",
