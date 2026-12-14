@@ -170,8 +170,12 @@ pub enum ClientEvent {
         room_id: String,
         request_id: String,
     },
+    /// This device is out of a room. `unsent` holds the texts it still had to send there, the
+    /// draft included, for the app to offer back.
     LeftRoom {
         room_id: String,
+        title: Option<String>,
+        unsent: Vec<String>,
     },
     HistoryImported {
         room_id: String,
@@ -353,7 +357,7 @@ impl From<sdk::ClientEvent> for ClientEvent {
             sdk::ClientEvent::JoinRequested { request } => ClientEvent::JoinRequested { request: request.into() },
             sdk::ClientEvent::JoinRejected { room_id, request_id } => ClientEvent::JoinRejected { room_id, request_id },
             sdk::ClientEvent::JoinClosed { room_id, request_id } => ClientEvent::JoinClosed { room_id, request_id },
-            sdk::ClientEvent::LeftRoom { room_id } => ClientEvent::LeftRoom { room_id },
+            sdk::ClientEvent::LeftRoom { room_id, title, unsent } => ClientEvent::LeftRoom { room_id, title, unsent },
             sdk::ClientEvent::HistoryImported { room_id, count, shared_by } => ClientEvent::HistoryImported { room_id, count, shared_by },
             sdk::ClientEvent::Connection { live } => ClientEvent::Connection { live },
             sdk::ClientEvent::DeviceUnknown => ClientEvent::DeviceUnknown,

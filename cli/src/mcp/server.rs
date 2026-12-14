@@ -232,8 +232,9 @@ impl Server {
                     self.channel(detail.clone(), json!({ "room_id": request.room_id, "event": "join_requested" }));
                     self.hub.publish_room(&request.room_id, "join_requested", &detail);
                 }
-                ClientEvent::LeftRoom { room_id } => {
-                    self.channel(format!("You were removed from room {room_id}."), json!({ "room_id": room_id, "event": "left" }));
+                ClientEvent::LeftRoom { room_id, unsent, .. } => {
+                    let kept = unsent.iter().map(|text| format!("\nNot sent: {text}")).collect::<String>();
+                    self.channel(format!("You were removed from room {room_id}.{kept}"), json!({ "room_id": room_id, "event": "left" }));
                     self.hub.publish_room(&room_id, "left", "removed from the room");
                 }
                 ClientEvent::Error { message } => tracing::warn!(%message, "sdk"),

@@ -190,7 +190,7 @@ impl Client {
         inner.forget_departed();
         self.persist(&inner);
         drop(inner);
-        self.host.on_event(ClientEvent::LeftRoom { room_id: room_id.into() });
+        self.host.on_event(room.left_event());
         Ok(())
     }
 

@@ -14,6 +14,14 @@ fn written_ms(message: &ChatMessage, now: u64) -> u64 {
 }
 
 impl RoomState {
+    /// What tells the app this device is out of the room, with the texts it never sent there:
+    /// the outbox's, then the draft.
+    pub fn left_event(&self) -> crate::events::ClientEvent {
+        let queued = self.outbox.iter().map(|outgoing| outgoing.message.text.clone());
+        let unsent = queued.chain(self.draft.clone()).filter(|text| !text.trim().is_empty()).collect();
+        crate::events::ClientEvent::LeftRoom { room_id: self.room_id.clone(), title: self.title.clone(), unsent }
+    }
+
     /// Inserts in seq order, after what holds the same seq, ignoring an id already present. The
     /// newest message moves the room's activity forward.
     pub fn store_message(&mut self, message: ChatMessage) {

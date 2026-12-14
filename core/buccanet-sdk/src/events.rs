@@ -201,8 +201,11 @@ pub enum ClientEvent {
     /// declined it, on this device or another. Apps take its card down.
     #[serde(rename_all = "camelCase")]
     JoinClosed { room_id: String, request_id: String },
+    /// This device is out of a room, removed or by its own choice. `unsent` holds the texts it
+    /// still had to send there, the draft included, so the app can offer them back: the room and
+    /// its outbox are gone.
     #[serde(rename_all = "camelCase")]
-    LeftRoom { room_id: String },
+    LeftRoom { room_id: String, title: Option<String>, unsent: Vec<String> },
     #[serde(rename_all = "camelCase")]
     HistoryImported { room_id: String, count: u32, shared_by: String },
     #[serde(rename_all = "camelCase")]

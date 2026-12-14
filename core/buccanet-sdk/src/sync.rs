@@ -82,7 +82,7 @@ impl Client {
                 let members: Vec<&str> = room.members.iter().map(|member| member.device_id.as_str()).collect();
                 live.activities.keep_members(&room.room_id, &members);
             }
-            ClientEvent::LeftRoom { room_id } => live.activities.keep_members(room_id, &[]),
+            ClientEvent::LeftRoom { room_id, .. } => live.activities.keep_members(room_id, &[]),
             _ => {}
         }
     }

@@ -329,7 +329,7 @@ pub fn left(inner: &mut Inner, room_id: &str) -> Outcome {
         }
     }
     inner.forget_departed();
-    let mut outcome = Outcome::event(ClientEvent::LeftRoom { room_id: room_id.into() });
+    let mut outcome = Outcome::event(room.left_event());
     if let Err(error) = inner.mls.delete_group(&room.group_id) {
         outcome.events.push(ClientEvent::Error { message: format!("room {room_id}: secrets not deleted, {error}") });
     }
