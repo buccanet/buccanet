@@ -2,7 +2,7 @@
 
 Copyright 2026 Ilan Ohayon.
 
-The protocol, the SDK, the relay, the web app and the iPhone, Mac and Android apps are open source. Each repository's license follows.
+Every part of Buccanet is open source: the protocol, the SDK, the relay, the web app and the Linux, iPhone, Mac, Android and Windows apps. Each repository's license follows.
 
 | Repository | What | License |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ The protocol, the SDK, the relay, the web app and the iPhone, Mac and Android ap
 | `buccanet-linux` | Linux app | AGPL 3.0 |
 | `buccanet-apple` | iPhone and Mac app | AGPL 3.0 |
 | `buccanet-android` | Android app | AGPL 3.0 |
-| `buccanet-windows` | Windows app | proprietary, all rights reserved |
+| `buccanet-windows` | Windows app | AGPL 3.0 |
 
 Each repository carries its license text in its own `LICENSE` file.
 

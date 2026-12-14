@@ -55,13 +55,12 @@ Docs, comments and commit messages use plain declarative sentences. Write "end t
 
 ## License
 
-Buccanet's open core is licensed under the [Apache License, Version 2.0](LICENSE). By sending a contribution, you agree that it is licensed under the same terms, as section 5 of the license states. Code from the AGPL or proprietary Buccanet repositories never comes into this one. [LICENSING.md](LICENSING.md) maps every Buccanet repository to its license:
+Buccanet's open core is licensed under the [Apache License, Version 2.0](LICENSE). By sending a contribution, you agree that it is licensed under the same terms, as section 5 of the license states. Code from the AGPL Buccanet repositories never comes into this one. [LICENSING.md](LICENSING.md) maps every Buccanet repository to its license:
 
 | Repository | License |
 | --- | --- |
 | `buccanet` (this repository) | Apache 2.0 |
 | `buccanet-relay` | AGPL 3.0 or commercial |
-| `buccanet-web`, `buccanet-linux` | AGPL 3.0 |
-| `buccanet-apple`, `buccanet-android`, `buccanet-windows` | proprietary |
+| `buccanet-web`, `buccanet-linux`, `buccanet-apple`, `buccanet-android`, `buccanet-windows` | AGPL 3.0 |
 
 Please follow the [code of conduct](CODE_OF_CONDUCT.md).

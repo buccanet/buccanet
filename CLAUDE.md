@@ -30,4 +30,4 @@ Functions stay around 40 lines, files around 400. Scratch work goes in `.tmp/`.
 
 ## Licensing
 
-Apache 2.0. Code from the AGPL or proprietary repositories never comes into this one. `LICENSING.md` maps every repository to its license.
+Apache 2.0. Code from the AGPL repositories never comes into this one. `LICENSING.md` maps every repository to its license.

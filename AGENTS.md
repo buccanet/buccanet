@@ -52,7 +52,7 @@ Clippy must report no warning on the crates you touch. `rustfmt.toml` sets a lin
 1. **No query strings anywhere** (`?key=value`): links, redirects and API inputs carry their parameters in the path, the request body, headers or component state. Invite tokens live in their dedicated path `/join/<token>`.
 2. **Size.** Functions stay around 40 lines and files around 400. Split a large file by responsibility into sibling files.
 3. **Scratch work** goes in `.tmp/`, which is ignored at every depth. `rm -rf .tmp` must stay safe.
-4. **Licensing.** Code from the AGPL or proprietary repositories never comes into this one. `LICENSING.md` maps every repository to its license.
+4. **Licensing.** Code from the AGPL repositories never comes into this one. `LICENSING.md` maps every repository to its license.
 5. **Secrets** come from an environment variable or a file. Every local user can read process arguments, so a secret never goes in a command line flag.
 6. **Writing.** Docs, comments and commit messages use plain declarative sentences. Write "end to end". Use no dash as punctuation: no em dash, en dash, double hyphen or spaced hyphen. Use numbered lists.
 7. **Commits.** One plain sentence in the present tense that says what the change does, such as `Skip packages npm already has so an interrupted publish finishes on a rerun`. A release commit starts with `bucca <version>:`.

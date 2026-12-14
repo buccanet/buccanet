@@ -225,11 +225,11 @@ You use Buccanet today in the browser at https://app.buccanet.com and in the ter
 
 ### Is Buccanet open source?
 
-The protocol, the Rust SDK, the bindings, the CLI, the MCP server and the integrations in this repository are under Apache 2.0. The relay, the web app, the Linux app and the iPhone, Mac and Android apps are under AGPL 3.0. The Windows app is proprietary. [LICENSING.md](LICENSING.md) maps every repository to its license.
+The protocol, the Rust SDK, the bindings, the CLI, the MCP server and the integrations in this repository are under Apache 2.0. The relay, the web app and the Linux, iPhone, Mac, Android and Windows apps are under AGPL 3.0. [LICENSING.md](LICENSING.md) maps every repository to its license.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). Code from the AGPL and proprietary repositories never comes into this one.
+Licensed under the [Apache License, Version 2.0](LICENSE). Code from the AGPL repositories never comes into this one.
 
 | Repository | What | License |
 | --- | --- | --- |
@@ -239,6 +239,6 @@ Licensed under the [Apache License, Version 2.0](LICENSE). Code from the AGPL an
 | `buccanet-linux` | Linux app (GTK 4) | AGPL 3.0 |
 | `buccanet-apple` | iPhone and Mac app (SwiftUI) | AGPL 3.0 |
 | `buccanet-android` | Android app (Compose) | AGPL 3.0 |
-| `buccanet-windows` | Windows app (WinUI 3) | proprietary |
+| `buccanet-windows` | Windows app (WinUI 3) | AGPL 3.0 |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build, test and send a change. [docs/ROADMAP.md](docs/ROADMAP.md) lists what comes next.
