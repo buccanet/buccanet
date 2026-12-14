@@ -110,6 +110,12 @@ pub enum Command {
         /// A JPEG, PNG or WebP file of 64 KB at most
         #[arg(long)]
         photo: Option<std::path::PathBuf>,
+        /// Only admins write: true turns the room into announcements, false opens it again
+        #[arg(long)]
+        admins_only: Option<bool>,
+        /// New members receive the latest messages
+        #[arg(long)]
+        share_history: Option<bool>,
     },
     /// Leave a room: its messages stop and its keys are deleted.
     Leave {
@@ -353,8 +359,9 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Leave { profile, room } => session::leave_command(profile, &room).await,
         Command::Typing { profile, room, seconds, voice } => debug::typing(&profile, &room, seconds, voice).await,
         Command::ShareContact { profile, room, person } => debug::share_contact(&profile, &room, &person).await,
-        Command::RoomDetails { profile, room, title, description, photo } => {
-            debug::room_details(&profile, &room, debug::DetailsEdit { title, description, photo }).await
+        Command::RoomDetails { profile, room, title, description, photo, admins_only, share_history } => {
+            let settings = buccanet_sdk::SettingsEdit { admins_only, share_history, ..buccanet_sdk::SettingsEdit::default() };
+            debug::room_details(&profile, &room, debug::DetailsEdit { title, description, photo, settings }).await
         }
         Command::Rules { profile, room, set } => {
             let new_rules = if set { Some(session::message_text(None)?) } else { None };

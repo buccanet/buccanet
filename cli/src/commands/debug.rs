@@ -252,9 +252,11 @@ pub struct DetailsEdit {
     pub title: Option<String>,
     pub description: Option<String>,
     pub photo: Option<std::path::PathBuf>,
+    pub settings: buccanet_sdk::SettingsEdit,
 }
 
-/// Changes a room's title, description or photo as its admin, each as its own change members see.
+/// Changes a room's title, description, photo or settings as its admin, each as its own change
+/// members see.
 pub async fn room_details(name: &str, room: &str, edit: DetailsEdit) -> CommandResult {
     let Access::Direct(client) = access(name).await? else {
         return Err("another process owns this profile; stop it to change the room from the command line".into());
@@ -269,6 +271,9 @@ pub async fn room_details(name: &str, room: &str, edit: DetailsEdit) -> CommandR
     if let Some(path) = edit.photo {
         let bytes = std::fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
         client.set_room_photo(&room, bytes).await?;
+    }
+    if edit.settings != buccanet_sdk::SettingsEdit::default() {
+        client.set_room_settings(&room, edit.settings).await?;
     }
     println!("The room is changed.");
     Ok(())
