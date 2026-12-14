@@ -907,9 +907,9 @@
  },
  {
   "id": "152",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/media/VoiceRecorder.kt",
-  "note": "Losing audio focus pauses the recording, so no silent time is counted. Built and compiled; not yet seen on the emulator, which the overloaded Mac killed five times. Needs a real phone: an incoming call or another app taking audio focus during a recording."
+  "status": "done",
+  "proof": ".tmp/proofs/voice-focus.txt",
+  "note": "VoiceFocusUiTest on the emulator: while a voice message records, the test asks for AUDIOFOCUS_GAIN_TRANSIENT with voice communication usage, as a call does; the recording pauses, its timer stays still over 1.2 seconds, and the notice The recording paused while another app uses the audio. Record on to go on. shows, a notice added in this round. Recording on asks for the audio again."
  },
  {
   "id": "153",
@@ -949,9 +949,9 @@
  },
  {
   "id": "159",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/media/Earpiece.kt",
-  "note": "The proximity sensor moves playback to the earpiece and darkens the screen; the emulator has no proximity sensor to test it."
+  "status": "done",
+  "proof": ".tmp/proofs/proximity.txt",
+  "note": "On the emulator with its console sensor (adb emu sensor set proximity 0, then 5) while an 11 second voice message played: near switched the player's audio from USAGE_MEDIA to USAGE_VOICE_COMMUNICATION, which a phone routes to its earpiece, and took the PROXIMITY_SCREEN_OFF_WAKE_LOCK buccanet:voice that turns the screen off; far switched back to USAGE_MEDIA and released the lock. This emulator exposes no built in earpiece, so setCommunicationDevice found none to pick and the sound stayed on its only output."
  },
  {
   "id": "160",
@@ -997,15 +997,15 @@
  },
  {
   "id": "167",
-  "status": "partial",
-  "proof": "app/src/main/java/chat/buccanet/android/ui/attach/PhotoEditor.kt",
-  "note": "Crop frame with corner handles and quarter turns on a working copy; the turn and crop tools were opened, a crop was not dragged on the emulator."
+  "status": "done",
+  "proof": ".tmp/proofs/editor-gestures.txt",
+  "note": "EditorGesturesUiTest.draggingTheTopLeftCornerInCropsThePhoto on the emulator: Compose injects a drag from the photo's top left corner inward on the crop frame; after Done the item's crop is about left 0.3, top 0.3, right 1, bottom 1, on a working copy, the original untouched. Passed through am instrument, with the gesture injected by Compose rather than adb."
  },
  {
   "id": "168",
-  "status": "partial",
-  "proof": ".tmp/screens/w4-draw.png",
-  "note": "Six outlined pens, Undo per stroke, Cancel and Done over the photo; adb draws only a dot under this load."
+  "status": "done",
+  "proof": ".tmp/proofs/editor-gestures.txt",
+  "note": "EditorGesturesUiTest.aPenStrokeChangesTheExportedPhoto on the emulator: Compose injects a pen stroke across the draw canvas; after Done the photo keeps the drawing, and the photo exported with the item's edit differs from the original. Passed through am instrument."
  },
  {
   "id": "169",
@@ -1057,9 +1057,9 @@
  },
  {
   "id": "177",
-  "status": "partial",
-  "proof": ".tmp/screens/w4-viewer-zoom.png",
-  "note": "Swiping moved to 2 of 2; pinch and double tap zoom are built but adb cannot pinch or tap twice fast enough here."
+  "status": "done",
+  "proof": ".tmp/proofs/editor-gestures.txt",
+  "note": "EditorGesturesUiTest.aPinchZoomsInAndADoubleTapZoomsBackToFit on the emulator: a Compose pinch on the viewer's zoom gestures takes the scale past 2, a double tap brings it back to 1 and another takes it to 2.5. The test found that lifting the last finger ran a zoom step with no centroid and put NaN in the offset, which broke the next double tap; fixed at the gesture. Swiping between media was seen before."
  },
  {
   "id": "178",
