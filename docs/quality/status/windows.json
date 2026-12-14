@@ -1333,15 +1333,15 @@
  },
  {
   "id": "273",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Lock a room; it opens only after Windows Hello, and previews and notifications say Locked or New message. Not provable in CI: Windows Hello is not set up on the runner, and the walk saw the app say how to set it up (screen 34-lock-no-hello)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49257961169 (screens: lk-01-locked, lk-02-opened-after-hello, lk-03-hello-failed, lk-04-hello-canceled)",
+  "note": "A room locked from its menu shows Locked in its row and opens again once Hello confirms; when Hello fails it stays closed with a sentence, and when it is canceled it stays closed quietly. Hello's answer was given at launch, since the runner has no Hello."
  },
  {
   "id": "274",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Lock/ChatLock.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Windows Hello (UserConsentVerifier for the window): face, fingerprint or PIN. Not provable in CI: Windows Hello is not set up on the runner, and the walk saw the app say how to set it up (screen 34-lock-no-hello)."
+  "note": "Windows Hello through UserConsentVerifier for the window. The app's handling of verified, failed and canceled is walked with the answer given at launch (run 49257961169, lk screens); Hello itself cannot run on the runner."
  },
  {
   "id": "275",
