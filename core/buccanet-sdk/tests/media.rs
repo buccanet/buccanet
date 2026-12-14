@@ -137,7 +137,7 @@ async fn a_long_history_pages_back_to_its_first_message_from_the_store() {
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
 async fn a_stopped_upload_resumes_where_it_stopped() {
-    let ((ada, _ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let ((ada, mut ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
     ada.set_media_store(store("ada"));
     bob.set_media_store(store("bob"));
     let room = ada.create_room(Some("Crew".into()), RoomPolicy::default()).await.unwrap().room_id;
@@ -156,6 +156,14 @@ async fn a_stopped_upload_resumes_where_it_stopped() {
     let queued = ada.queue_media(&room, "The report", vec![draft], None).await.unwrap();
     let attachment = queued.attachments[0].id.clone();
     ada.cancel_upload(&room, &attachment).await.unwrap();
+    // The bubble still waiting in the outbox shows the stopped upload at once.
+    first(&mut ada_events, |event| match event {
+        ClientEvent::Outgoing { message } if message.id == queued.id => {
+            message.attachments.first().is_some_and(|a| a.state == TransferState::Failed).then_some(())
+        }
+        _ => None,
+    })
+    .await;
     ada.flush_outbox().await;
     let arrived = message_where(&mut bob_events, |message| message.id == queued.id).await;
     assert_eq!(arrived.attachments[0].state, TransferState::Downloading, "the description arrives while the bytes wait");

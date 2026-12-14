@@ -243,17 +243,24 @@ impl Client {
         Ok(())
     }
 
-    /// Shows again the message that carries an attachment, whatever its state.
+    /// Shows again the message that carries an attachment, whatever its state: a sent one as
+    /// updated, one still in the outbox as outgoing.
     async fn announce_any(&self, room_id: &str, attachment: &str) {
-        let message = {
+        let event = {
             let inner = self.inner.lock().await;
             let Some(room) = inner.state.rooms.get(room_id) else { return };
             let Some(transfer) = room.media.transfers.get(attachment) else { return };
-            let held = room.messages.iter().find(|message| message.id == transfer.message_id);
-            held.map(|message| room.view(message, room.reached()))
+            let id = &transfer.message_id;
+            let sent = room.messages.iter().find(|message| &message.id == id);
+            let sent = sent.map(|message| ClientEvent::MessageUpdated { message: room.view(message, room.reached()) });
+            let waiting = || {
+                let outgoing = room.outbox.iter().find(|outgoing| &outgoing.message.id == id)?;
+                Some(ClientEvent::Outgoing { message: room.view(&outgoing.message, room.reached()) })
+            };
+            sent.or_else(waiting)
         };
-        if let Some(message) = message {
-            self.host.on_event(ClientEvent::MessageUpdated { message });
+        if let Some(event) = event {
+            self.host.on_event(event);
         }
     }
 
