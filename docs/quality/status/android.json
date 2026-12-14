@@ -530,8 +530,8 @@
  {
   "id": "089",
   "status": "done",
-  "proof": "FailedTextUiTest",
-  "note": "Retry and Discard on the bubble; a relay refusal could not be provoked on the emulator."
+  "proof": ".tmp/screens/m10-unsent.png",
+  "note": "On core 5a414c3, offline (airplane mode) in Lantern deck the person queued First queued and Second queued and typed the draft Draft unsent; Bob removed Pia with bucca; back online, the app said You're no longer in Lantern deck. 3 messages weren't sent. with Copy, and Copy put the three texts on the clipboard, pasted back as First queued, Second queued and Draft unsent."
  },
  {
   "id": "090",
