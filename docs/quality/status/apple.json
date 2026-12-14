@@ -1418,9 +1418,9 @@
   {
     "id": "135",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/Conversation/MessageSheets.swift",
-      "note": "Forwarding attachments with their caption is built from the same views as the Mac; the live forward run is Mac only, nothing forwarded a file on the iPhone yet."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wTransfer/light-normal/03-forwarded-with-caption.png",
+      "note": "On the iPhone: a photo picked from the library went out with the caption \"Beach day\", and forwarded to Notes it arrived marked Forwarded with its photo and caption."
     },
     "mac": {
       "status": "done",
@@ -1925,9 +1925,9 @@
   {
     "id": "174",
     "ios": {
-      "status": "partial",
-      "proof": "Shared/Views/Media/FileAttachmentRow.swift",
-      "note": "Same row on the iPhone; the stop and resume run was on the Mac only, so the iPhone has not stopped and resumed an upload live yet."
+      "status": "done",
+      "proof": "buccanet-apple/.tmp/screens/wTransfer/light-normal/04-upload-stopped.png",
+      "note": "On the iPhone: a 6 MB file picked in Files was stopped from its row (\"Stopped. Tap to resume\"), resumed with a tap, and finished as a 6 MB PDF (05b-upload-done.png)."
     },
     "mac": {
       "status": "done",
@@ -2581,8 +2581,8 @@
     },
     "mac": {
       "status": "partial",
-      "proof": "Shared/Core/RoomLocks.swift",
-      "note": "Same RoomLocks code as the iPhone, Touch ID or the password through deviceOwnerAuthentication. The system draws that prompt outside the app and no UI test can answer it, so opening a locked room on the Mac is not provable by a test."
+      "proof": "MacTests/RoomLocksTests.swift",
+      "note": "The system draws the Touch ID and password prompt outside the app and no UI test can answer it, so that step stays unproven. The app's side runs in unit tests with the check behind PersonCheck and a stub answering success, failure, cancel and lockout: the room opens and closes again in the background, a failure says \"Not recognised. Try again.\", a cancel says nothing, a lockout says Unlock now asks for the device passcode and the next check opens the room, and taking a lock off needs the check."
     }
   },
   {
