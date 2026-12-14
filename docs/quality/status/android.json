@@ -416,8 +416,8 @@
  {
   "id": "070",
   "status": "done",
-  "proof": "ConversationUiTest#aDraftStaysWithItsRoom",
-  "note": "set_draft after 400 ms of pause and on leaving; restored after a force stop."
+  "proof": ".tmp/screens/m2-restored.png",
+  "note": "On the emulator, core 5a414c3: in Signal deck the person replied to their own message Mine to quote and typed Answer kept; after a force stop and a relaunch the reply bar read You, Mine to quote, with Answer kept in the field, and sending it gave a bubble quoting You, which Bob received. A draft Draft left replying to Mine to quote came back after the emulator itself crashed. Mine to quote was then deleted for everyone; after a force stop and a relaunch the reply bar said This message is no longer available, with the draft text kept. A reply's quote turned to This message was deleted at once when its message was deleted for everyone."
  },
  {
   "id": "071",
@@ -1209,7 +1209,7 @@
   "id": "210",
   "status": "done",
   "proof": ".tmp/screens/l1-preview-named.png",
-  "note": "A link opening the app shows the room before joining: the name the link carries (Dock watch from a link the app made on core ad6e62d), 2 members, a sentence that the person joins a group room, whether an admin lets people in, the day the link stops working, and Join and Cancel. Join on Bob's link sent the request, Bob approved it with bucca, and Lantern deck appeared in the list. Revoking the link from room details (Invite links, admins only) emptied the list, and opening that link then said: This invite link has expired or was revoked. Ask a member of the room for a new one. A link to a room this device is in already (Lantern deck, core cac7ce3) says You're already in this room, with Open in place of Join, and Open opened the room."
+  "note": "A link opening the app shows the room before joining: the name the link carries (Dock watch from a link the app made on core ad6e62d), 2 members, a sentence that the person joins a group room, whether an admin lets people in, the day the link stops working, and Join and Cancel. Join on Bob's link sent the request, Bob approved it with bucca, and Lantern deck appeared in the list. Revoking the link from room details (Invite links, admins only) emptied the list, and opening that link then said: This invite link has expired or was revoked. Ask a member of the room for a new one."
  },
  {
   "id": "211",
@@ -1352,8 +1352,8 @@
  {
   "id": "277",
   "status": "done",
-  "proof": ".tmp/screens/w5-privacy-on.png",
-  "note": "Typing, read receipts and presence switches in the profile say what each does both ways; Link previews is off until turned on, kept on this phone."
+  "proof": ".tmp/screens/m9-privacy-nobody.png",
+  "note": "Privacy offers Everyone, My contacts and Nobody for who sees when the person is online and who receives their profile photo, each choice with a line saying what it does, on core 5a414c3. With bucca as the others: with the photo on My contacts, Ada (a contact) held Pia's photo in the direct chat and in Signal deck, where every member is Pia's contact, while Eve, a stranger who joined Beacon deck with Bob and Pia, held none. Switching to Nobody removed Ada's copy in every room. Read receipts and typing stay reciprocal switches."
  },
  {
   "id": "278",
