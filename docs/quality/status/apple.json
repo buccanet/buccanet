@@ -831,8 +831,8 @@
   {
     "id": "089",
     "status": "done",
-    "proof": "Shared/Views/Conversation/MessageMenu.swift",
-    "note": "Failed mark beside the bubble with Retry and Discard; not provoked live, since the local relay refuses nothing a person sends."
+    "proof": "buccanet-apple/.tmp/screens/wMembers/light-normal/04-lost-draft.png",
+    "note": "Failed mark beside the bubble with Retry and Discard. When Bob removed the app from Board while a draft waited there, a banner over the list said \"You're no longer in Board. 1 message wasn't sent.\" with Copy (core leftRoom with its unsent texts), run on the iPhone."
   },
   {
     "id": "090",
@@ -1354,8 +1354,8 @@
     "id": "130",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/Conversation/Quotes.swift",
-      "note": "Quotes carry the core message id."
+      "proof": "buccanet-apple/.tmp/screens/wMembers/light-normal/01-quote-deleted.png",
+      "note": "Quotes carry the core message id and follow it: when Bob deleted his message, the app's reply quoting it turned to \"This message was deleted\" while the room was open (MessageUpdated), on the iPhone."
     },
     "mac": {
       "status": "done",
@@ -2251,8 +2251,8 @@
     "id": "207",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/08-safety-number.png",
-      "note": "Admin badge; admin actions show only to admins, the core checks again."
+      "proof": "buccanet-apple/.tmp/screens/wMembers/light-normal/03-bob-removed.png",
+      "note": "Admin badge; admin actions show only to admins and the core checks again. Made admin of Crew by Bob, the app removed him from his card with Remove from the room, which asks first (02-remove-asks.png), and the room shows \"Bob Martin left\". A direct chat offers no role and no removal."
     },
     "mac": {
       "status": "done",
