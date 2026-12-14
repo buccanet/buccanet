@@ -49,9 +49,27 @@ fn changes_to_a_message_round_trip_and_bound_their_fields() {
     }
     assert!(Envelope::Reaction(Reaction { target: target.clone(), emoji: "lol".into() }).encode().is_err());
     assert!(Envelope::Edit(Edit { target, text: " ".into(), at: "x".into(), mentions: vec![], question: None }).encode().is_err());
-    let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Bob".into(), excerpt: "Earlier".into() };
+    let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Bob".into(), excerpt: "Earlier".into(), origin: None };
     let answer = Envelope::Text(Box::new(TextMessage { reply_to: Some(reply), forwarded: true, ..text("Yes", vec![]) }));
     assert_eq!(Envelope::decode(&answer.encode().unwrap()).unwrap(), answer);
+}
+
+#[test]
+fn a_private_reply_names_the_room_of_the_message_it_answers() {
+    let origin = crate::mutation::ReplyOrigin { room_id: "room-1".into(), room_title: Some("News".into()) };
+    let reply = crate::mutation::ReplyTo { id: "seq-3".into(), author_name: "Ada".into(), excerpt: "Release".into(), origin: Some(origin) };
+    let answer = Envelope::Text(Box::new(TextMessage { reply_to: Some(reply.clone()), ..text("Thanks", vec![]) }));
+    let encoded = answer.encode().unwrap();
+    assert_eq!(Envelope::decode(&encoded).unwrap(), answer);
+    // A client from before private replies reads the same text with a plain quote.
+    let older: serde_json::Value = serde_json::from_slice(&encoded).unwrap();
+    assert_eq!(older["body"]["replyTo"]["origin"]["roomTitle"], "News");
+    let plain = r#"{"v":1,"type":"text","body":{"author":{"name":"Bob","kind":"human"},"text":"Thanks","at":"x","replyTo":{"id":"seq-3","authorName":"Ada","excerpt":"Release"}}}"#;
+    let Envelope::Text(read) = Envelope::decode(plain.as_bytes()).unwrap() else { panic!("a text") };
+    assert_eq!(read.reply_to.and_then(|reply| reply.origin), None);
+    let long = crate::mutation::ReplyOrigin { room_id: "r".repeat(crate::mutation::ORIGIN_ROOM_ID_MAX_CHARS + 1), room_title: None };
+    let bad = crate::mutation::ReplyTo { origin: Some(long), ..reply };
+    assert!(Envelope::Text(Box::new(TextMessage { reply_to: Some(bad), ..text("Thanks", vec![]) })).encode().is_err());
 }
 
 #[test]

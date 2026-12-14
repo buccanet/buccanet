@@ -58,10 +58,14 @@ impl Inner {
     /// says what changed.
     pub(crate) fn apply_pref(&mut self, entry: &PrefEntry) -> Outcome {
         let Some(pref) = Pref::parse(&entry.key) else { return Outcome::default() };
-        match pref.room().map(str::to_string) {
-            Some(room_id) => self.apply_room_pref(&room_id, pref, &entry.value),
-            None => self.apply_setting(&pref, &entry.value),
+        let Some(room_id) = pref.room().map(str::to_string) else { return self.apply_setting(&pref, &entry.value) };
+        // A message deleted for the person is no jump target for the private replies that quote it.
+        let hides = matches!(pref, Pref::Hidden { .. });
+        let mut outcome = self.apply_room_pref(&room_id, pref, &entry.value);
+        if hides {
+            outcome.events.extend(self.requote_from(&room_id));
         }
+        outcome
     }
 
     /// A setting of the person that names no room.

@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use buccanet_protocol::api::AdminKey;
 use buccanet_protocol::envelope::{Envelope, RoomRules, SharedMessage};
+use buccanet_protocol::media::Attachment;
 use buccanet_protocol::message::TextMessage;
 use buccanet_protocol::person::PersonCard;
 use buccanet_protocol::profile::Profile;
@@ -64,50 +65,46 @@ fn on_text(inner: &mut Inner, posted: Posted, text: TextMessage) -> Outcome {
     // A shared card that does not check out under the relay's key is left out.
     let certified = inner.relay_keys().map(|keys| keys.certificate_key.clone()).unwrap_or_default();
     let contact = text.contact.filter(|card| card.verify(&certified).is_ok()).map(SharedContact::of);
+    let reply_to = text.reply_to.map(|reply| inner.origin_quote(Quote::carried(reply)));
     let Some(room) = inner.state.rooms.get_mut(posted.room_id) else { return Outcome::default() };
     if !room.may_write(&posted.sender) || !room.within_burst(author.kind) {
         return Outcome::default();
     }
-    let mentions_all = text.mentions_all && room.is_admin(&posted.sender);
-    let expires_at_ms = room.expiry_from(crate::time::now_ms());
-    let mentions = text.mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect();
-    let reply_to = text.reply_to.map(|reply| Quote {
-        id: reply.id,
-        author_name: reply.author_name,
-        excerpt: reply.excerpt,
-        available: false,
-        deleted: false,
-        own: false,
-    });
-    let attachments = text.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Downloading)).collect();
     let message = ChatMessage {
         room_id: posted.room_id.into(),
         id: room.free_message_id(text.id, posted.seq),
         seq: posted.seq,
+        mentions_all: text.mentions_all && room.is_admin(&posted.sender),
         sender_device_id: posted.sender,
         author_name: author.name,
         author_kind: author.kind,
         text: text.text,
         at: text.at,
         own,
-        mentions,
+        mentions: text.mentions.into_iter().filter(|device_id| room.member(device_id).is_some()).collect(),
         reply_to,
         forwarded: text.forwarded,
-        attachments,
-        mentions_all,
+        attachments: text.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Downloading)).collect(),
         poll: text.poll.as_ref().map(PollView::of),
         event: text.event.as_ref().map(EventView::of),
-        expires_at_ms,
+        expires_at_ms: room.expiry_from(crate::time::now_ms()),
         link_preview: text.link_preview,
         contact,
         ..ChatMessage::default()
     };
     room.store_message(message.clone());
-    let actions = inner.expect_attachments(posted.room_id, &message.id, &message.sender_device_id, &text.attachments);
-    let Some(room) = inner.state.rooms.get(posted.room_id) else { return Outcome::default() };
+    keep_text(inner, message, &text.attachments)
+}
+
+/// After a text is stored: the attachments to fetch, the text as apps show it, and the changes
+/// that waited for it.
+fn keep_text(inner: &mut Inner, message: ChatMessage, attachments: &[Attachment]) -> Outcome {
+    let room_id = message.room_id.as_str();
+    let actions = inner.expect_attachments(room_id, &message.id, &message.sender_device_id, attachments);
+    let Some(room) = inner.state.rooms.get(room_id) else { return Outcome::default() };
     let shown = room.view(&message, room.reached());
     let mut outcome = Outcome { events: vec![ClientEvent::Message { message: shown }], actions };
-    outcome.events.extend(inner.adopt_orphans(posted.room_id, &message.id).events);
+    outcome.events.extend(inner.adopt_orphans(room_id, &message.id).events);
     outcome
 }
 
@@ -163,7 +160,9 @@ fn on_room_content(inner: &mut Inner, room_id: &str, sender: String, envelope: E
         Envelope::HistoryShare { title, rules, messages, description, photo, .. }
             if sender != me && sender == room.admin_id && !room.history_imported =>
         {
-            import_history(room, &author.name, &own, SharedHistory { title, rules, messages, description, photo })
+            let mut outcome = import_history(room, &author.name, &own, SharedHistory { title, rules, messages, description, photo });
+            outcome.events.extend(inner.requote_in(room_id));
+            outcome
         }
         _ => Outcome::default(),
     }
@@ -230,6 +229,7 @@ fn import_history(room: &mut RoomState, shared_by: &str, own: &BTreeSet<String>,
             author_kind: shared.author.kind,
             text: shared.text,
             at: shared.at,
+            reply_to: shared.reply_to.map(Quote::carried),
             shared: true,
             ..ChatMessage::default()
         });

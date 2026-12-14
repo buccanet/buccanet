@@ -1,6 +1,7 @@
 //! Writing a message: a text, a reply, a forward, attachments, a poll or an event, checked
 //! against the room's rules and saved in the outbox, which shows it at once and sends it.
 
+use buccanet_protocol::envelope::Author;
 use buccanet_protocol::gathering::{EventInfo, Poll};
 use buccanet_protocol::media::Attachment;
 use buccanet_protocol::message::LinkPreview;
@@ -13,6 +14,7 @@ use crate::media::{AttachmentView, Transfer, TransferState};
 use crate::mentions::mentioned;
 use crate::messaging::check_sendable;
 use crate::outbox::{Outgoing, new_message_id};
+use crate::room_state::RoomState;
 use crate::time::now_iso;
 
 /// What a new text carries besides its words.
@@ -71,6 +73,7 @@ impl Client {
                     available: true,
                     deleted: false,
                     own: held.own,
+                    origin: None,
                 }));
             }
         }
@@ -132,37 +135,7 @@ impl Client {
         if !room.may_write(&device_id) {
             return Err(SdkError::Invalid("only the room's admins write here".into()));
         }
-        let mentions_all = (compose.mentions_all || names_everyone(text)) && room.is_admin(&device_id);
-        let reply_to = match compose.stored_quote {
-            Some(quote) => Some(quote),
-            None => compose.reply_to.as_deref().map(|id| quoted(room, id)).transpose()?,
-        };
-        let expires_at_ms = room.expiry_from(crate::time::now_ms());
-        let message = ChatMessage {
-            room_id: room_id.to_string(),
-            id: new_message_id(),
-            seq: 0,
-            mentions: mentioned(text, &room.members, &device_id),
-            sender_device_id: device_id,
-            author_name: me.name,
-            author_kind: me.kind,
-            text: text.to_string(),
-            at: now_iso(),
-            own: true,
-            shared: false,
-            unreadable: false,
-            delivery: Some(Delivery::Pending),
-            reply_to,
-            forwarded: compose.forwarded,
-            attachments: compose.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Uploading)).collect(),
-            mentions_all,
-            poll: compose.poll.as_ref().map(PollView::of),
-            event: compose.event.as_ref().map(EventView::of),
-            expires_at_ms,
-            link_preview: compose.link_preview.filter(LinkPreview::valid),
-            contact: compose.contact,
-            ..ChatMessage::default()
-        };
+        let message = compose.message(room, me, device_id, text)?;
         for attachment in &compose.attachments {
             room.media.transfers.insert(attachment.id.clone(), uploading(&message, attachment));
         }
@@ -171,6 +144,38 @@ impl Client {
         (room.draft, room.draft_reply) = (None, None);
         self.persist(&inner);
         Ok(message)
+    }
+}
+
+impl Compose {
+    /// The text this device writes in a room, as it waits in the outbox.
+    fn message(&self, room: &RoomState, me: Author, device_id: String, text: &str) -> Result<ChatMessage, SdkError> {
+        let reply_to = match &self.stored_quote {
+            Some(quote) => Some(quote.clone()),
+            None => self.reply_to.as_deref().map(|id| draft_quote(room, id).map_or_else(|| quoted(room, id), Ok)).transpose()?,
+        };
+        Ok(ChatMessage {
+            room_id: room.room_id.clone(),
+            id: new_message_id(),
+            mentions: mentioned(text, &room.members, &device_id),
+            mentions_all: (self.mentions_all || names_everyone(text)) && room.is_admin(&device_id),
+            sender_device_id: device_id,
+            author_name: me.name,
+            author_kind: me.kind,
+            text: text.to_string(),
+            at: now_iso(),
+            own: true,
+            delivery: Some(Delivery::Pending),
+            reply_to,
+            forwarded: self.forwarded,
+            attachments: self.attachments.iter().map(|attachment| AttachmentView::of(attachment, TransferState::Uploading)).collect(),
+            poll: self.poll.as_ref().map(PollView::of),
+            event: self.event.as_ref().map(EventView::of),
+            expires_at_ms: room.expiry_from(crate::time::now_ms()),
+            link_preview: self.link_preview.clone().filter(LinkPreview::valid),
+            contact: self.contact.clone(),
+            ..ChatMessage::default()
+        })
     }
 }
 
@@ -195,10 +200,24 @@ fn uploading(message: &ChatMessage, attachment: &Attachment) -> Transfer {
     }
 }
 
+/// The quote the draft keeps for `id`. A private reply's draft quotes a message of another room
+/// (`open_private_reply`), so the text that answers it takes this quote.
+fn draft_quote(room: &RoomState, id: &str) -> Option<Quote> {
+    room.draft_reply.clone().filter(|quote| quote.id == id)
+}
+
 /// The quote of a message the room holds, for a reply to it.
-pub(crate) fn quoted(room: &crate::room_state::RoomState, id: &str) -> Result<Quote, SdkError> {
+pub(crate) fn quoted(room: &RoomState, id: &str) -> Result<Quote, SdkError> {
     let held = room.visible().find(|message| message.id == id && !message.deleted && !message.unreadable);
     let held = held.ok_or_else(|| SdkError::Invalid("the message to answer is not here".into()))?;
     let excerpt = held.excerpt();
-    Ok(Quote { id: held.id.clone(), author_name: held.author_name.clone(), excerpt, available: true, deleted: false, own: held.own })
+    Ok(Quote {
+        id: held.id.clone(),
+        author_name: held.author_name.clone(),
+        excerpt,
+        available: true,
+        deleted: false,
+        own: held.own,
+        origin: None,
+    })
 }

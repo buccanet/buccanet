@@ -193,7 +193,12 @@ impl RoomState {
     }
 
     /// A quote as this device knows its message now: edited, deleted, or as the reply carried it.
+    /// A private reply's quote names a message of another room, which the device looked for there
+    /// (`private_replies.rs`), so it stays as it is.
     pub(crate) fn quote(&self, quote: Quote) -> Quote {
+        if quote.origin.is_some() {
+            return quote;
+        }
         match self.messages.iter().find(|message| message.id == quote.id) {
             Some(held) => Quote {
                 id: quote.id,
@@ -202,6 +207,7 @@ impl RoomState {
                 available: !self.marks.hidden.contains(&held.id),
                 deleted: held.deleted,
                 own: held.own,
+                origin: None,
             },
             None => Quote { available: self.holds_cold(&quote.id) && !self.marks.hidden.contains(&quote.id), ..quote },
         }

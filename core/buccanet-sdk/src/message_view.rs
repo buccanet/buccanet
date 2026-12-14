@@ -3,6 +3,7 @@
 
 use buccanet_protocol::api::DeviceKind;
 pub use buccanet_protocol::message::LinkPreview;
+use buccanet_protocol::mutation::{ReplyOrigin, ReplyTo};
 use serde::{Deserialize, Serialize};
 
 pub use crate::gatherings::{EventView, PollView};
@@ -149,6 +150,35 @@ pub struct Quote {
     /// The message is this person's own, so apps say "You" in place of their name.
     #[serde(default)]
     pub own: bool,
+    /// For a private reply, the room the message was posted in: apps show "Replying to
+    /// <author> · <room title>", and a tap opens that room at the message while `available`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<QuoteOrigin>,
+}
+
+/// The room of the message a private reply answers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuoteOrigin {
+    pub room_id: String,
+    /// The room's title as this device knows it, else as the replier knew it.
+    #[serde(default)]
+    pub room_title: Option<String>,
+}
+
+impl Quote {
+    /// A quote as a reply carried it, before this device looks for the message.
+    pub fn carried(reply: ReplyTo) -> Self {
+        let origin = reply.origin.map(|origin| QuoteOrigin { room_id: origin.room_id, room_title: origin.room_title });
+        Quote { id: reply.id, author_name: reply.author_name, excerpt: reply.excerpt, available: false, deleted: false, own: false, origin }
+    }
+
+    /// What a reply carries of this quote for the members who do not hold the message.
+    pub fn reply_to(&self) -> ReplyTo {
+        let origin =
+            self.origin.as_ref().map(|origin| ReplyOrigin { room_id: origin.room_id.clone(), room_title: origin.room_title.clone() });
+        ReplyTo { id: self.id.clone(), author_name: self.author_name.clone(), excerpt: self.excerpt.clone(), origin }
+    }
 }
 
 /// How many members reacted to a message with one emoji, and whether this person is one.

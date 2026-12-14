@@ -52,6 +52,16 @@ impl RoomState {
         self.visible().last().map(|message| self.view(message, self.reached()))
     }
 
+    /// True when a message answers one of this person's messages: one the room holds, or for a
+    /// private reply, one of another room as the device found it there.
+    pub fn answers_own(&self, message: &ChatMessage) -> bool {
+        let Some(quote) = message.reply_to.as_ref() else { return false };
+        if quote.origin.is_some() {
+            return quote.own;
+        }
+        self.messages.iter().any(|held| held.id == quote.id && held.own)
+    }
+
     /// The live pinned messages, oldest pin first, as the room's header shows them.
     pub fn pinned(&self) -> Vec<Quote> {
         let now = crate::time::now_ms();
@@ -66,6 +76,7 @@ impl RoomState {
                 available: true,
                 deleted: false,
                 own: message.own,
+                origin: None,
             })
             .collect()
     }

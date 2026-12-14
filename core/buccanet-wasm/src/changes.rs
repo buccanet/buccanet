@@ -1,6 +1,6 @@
-//! What the person does to a message from the web app, and the details behind it: reply, edit,
-//! delete, react, pin, star, forward, the actions a message allows, who reacted and how far each
-//! member got.
+//! What the person does to a message from the web app, and the details behind it: reply, reply
+//! privately, edit, delete, react, pin, star, forward, the actions a message allows, who reacted
+//! and how far each member got.
 
 use wasm_bindgen::prelude::*;
 
@@ -12,6 +12,20 @@ impl BuccanetClient {
     #[wasm_bindgen(js_name = queueReply)]
     pub async fn queue_reply(&self, room_id: String, text: String, reply_to: String) -> JsResult<JsValue> {
         to_js(&self.client.queue_reply(&room_id, &text, &reply_to).await.map_err(sdk_error)?)
+    }
+
+    /// Answers a message of a room in the direct chat with its author, opened or reused, quoting
+    /// it with the room it was posted in. Returns `{ room, message }`: the direct chat and the text.
+    #[wasm_bindgen(js_name = replyPrivately)]
+    pub async fn reply_privately(&self, room_id: String, message_id: String, text: String) -> JsResult<JsValue> {
+        to_js(&self.client.reply_privately(&room_id, &message_id, &text).await.map_err(sdk_error)?)
+    }
+
+    /// Opens the direct chat with a message's author with the message quoted in its draft, and
+    /// returns that room; send the answer with `queueReply(direct, text, messageId)`.
+    #[wasm_bindgen(js_name = openPrivateReply)]
+    pub async fn open_private_reply(&self, room_id: String, message_id: String) -> JsResult<JsValue> {
+        to_js(&self.client.open_private_reply(&room_id, &message_id).await.map_err(sdk_error)?)
     }
 
     /// Puts a text with a preview of its first link in the outbox, answering `replyTo` when set.

@@ -56,6 +56,7 @@ mod photos;
 mod prefs;
 mod presence;
 mod privacy;
+mod private_replies;
 mod processing;
 mod profiles;
 mod reading;
@@ -100,8 +101,8 @@ pub use error::{
     ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, LAST_ADMIN_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError,
 };
 pub use events::{
-    Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, ReactionCount,
-    RoomInfo, SharedContact,
+    Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, QuoteOrigin,
+    ReactionCount, RoomInfo, SharedContact,
 };
 pub use gallery::SharedKind;
 pub use gatherings::{EventView, PollOption, PollView};
@@ -115,6 +116,7 @@ pub use mentions::mentioned;
 pub use notifying::NotificationDefaults;
 pub use organizing::ChatList;
 pub use privacy::{Audience, Privacy};
+pub use private_replies::PrivateReply;
 pub use relay::{check_invite_relay, check_relay_url};
 pub use reports::Report;
 pub use room_details::SettingsEdit;

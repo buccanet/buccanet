@@ -3,7 +3,7 @@
 use buccanet_protocol::envelope::{Author, Envelope, HISTORY_SHARE_MAX_BYTES, HISTORY_SHARE_MAX_MESSAGES, SharedMessage, TEXT_MAX_CHARS};
 use buccanet_protocol::media::AttachmentKind;
 
-use crate::events::ChatMessage;
+use crate::events::{ChatMessage, Quote};
 use crate::media::AttachmentView;
 use crate::room_state::RoomState;
 
@@ -26,11 +26,8 @@ pub(crate) fn attachment_line(attachment: &AttachmentView) -> String {
     }
 }
 
-/// The room's title and rules with its latest messages that fit the size cap, oldest first; no
-/// message when the room's admins turned history sharing off. Only members' own words go: shared
-/// messages are not re-shared, and what happened to the room, deleted or unreadable messages and
-/// those past their time stay out.
-pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
+/// The latest messages a share may carry, oldest first.
+fn shared_messages(room: &RoomState) -> Vec<SharedMessage> {
     let share = room.details.share_history;
     let mut messages: Vec<SharedMessage> = room
         .visible()
@@ -46,9 +43,19 @@ pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
             author: Author { name: message.author_name.clone(), kind: message.author_kind },
             text: shared_text(message),
             at: message.at.clone(),
+            reply_to: message.reply_to.as_ref().map(Quote::reply_to),
         })
         .collect();
     messages.reverse();
+    messages
+}
+
+/// The room's title and rules with its latest messages that fit the size cap, oldest first; no
+/// message when the room's admins turned history sharing off. Only members' own words go: shared
+/// messages are not re-shared, and what happened to the room, deleted or unreadable messages and
+/// those past their time stay out.
+pub fn build_share(room: &RoomState, shared_by: Author) -> Option<Envelope> {
+    let mut messages = shared_messages(room);
     let details = &room.details;
     loop {
         // The cap counts the messages: the photo, at most 64 KB, comes on top of it.

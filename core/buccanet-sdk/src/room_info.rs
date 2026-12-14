@@ -3,7 +3,7 @@
 
 use buccanet_protocol::kind::RoomKind;
 
-use crate::events::{ChatMessage, MemberInfo, RoomInfo};
+use crate::events::{MemberInfo, RoomInfo};
 use crate::room_state::RoomState;
 
 impl RoomState {
@@ -52,12 +52,11 @@ impl RoomState {
     /// oldest first, by id.
     pub fn unread_mentions(&self) -> Vec<String> {
         let own: Vec<&str> = self.members.iter().filter(|member| member.own).map(|member| member.device_id.as_str()).collect();
-        let answers_own = |message: &ChatMessage| {
-            message.reply_to.as_ref().is_some_and(|quote| self.messages.iter().any(|held| held.id == quote.id && held.own))
-        };
         self.visible()
             .filter(|message| message.seq > self.read_seq && !message.own)
-            .filter(|message| message.mentions_all || message.mentions.iter().any(|id| own.contains(&id.as_str())) || answers_own(message))
+            .filter(|message| {
+                message.mentions_all || message.mentions.iter().any(|id| own.contains(&id.as_str())) || self.answers_own(message)
+            })
             .map(|message| message.id.clone())
             .collect()
     }

@@ -61,6 +61,9 @@ pub struct Pin {
     pub until_ms: u64,
 }
 
+/// Longest room id a private reply names.
+pub const ORIGIN_ROOM_ID_MAX_CHARS: usize = 100;
+
 /// What a reply carries of the message it answers, for members who do not hold it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +71,19 @@ pub struct ReplyTo {
     pub id: String,
     pub author_name: String,
     pub excerpt: String,
+    /// The room the answered message was posted in, for a private reply: an answer sent in a
+    /// direct chat to a message of another room. Older clients ignore it and show a plain quote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<ReplyOrigin>,
+}
+
+/// The room of the message a private reply answers, as the replier knew it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyOrigin {
+    pub room_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub room_title: Option<String>,
 }
 
 /// True for a reaction a receiver takes: empty to take one back, else a short run of
@@ -99,7 +115,11 @@ impl Edit {
 
 impl ReplyTo {
     pub(crate) fn valid(&self) -> bool {
-        check_target(&self.id) && self.excerpt.chars().count() <= EXCERPT_MAX_CHARS && self.author_name.chars().count() <= 64
+        let origin = self.origin.as_ref().is_none_or(|origin| {
+            let title = origin.room_title.as_ref().is_none_or(|title| title.chars().count() <= crate::envelope::TITLE_MAX_CHARS);
+            !origin.room_id.is_empty() && origin.room_id.chars().count() <= ORIGIN_ROOM_ID_MAX_CHARS && title
+        });
+        check_target(&self.id) && self.excerpt.chars().count() <= EXCERPT_MAX_CHARS && self.author_name.chars().count() <= 64 && origin
     }
 }
 

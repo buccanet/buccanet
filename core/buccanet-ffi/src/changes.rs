@@ -1,10 +1,11 @@
 //! What the person does to a message, and the details behind it, as foreign languages call them:
-//! reply, edit, delete, react, pin, star, forward, the actions a message allows, who reacted and
-//! how far each member got.
+//! reply, reply privately, edit, delete, react, pin, star, forward, the actions a message allows,
+//! who reacted and how far each member got.
 
 use buccanet_sdk as sdk;
 
 use crate::messages::ChatMessage;
+use crate::types::RoomInfo;
 use crate::{BuccanetClient, BuccanetError};
 
 /// What the person may do on a message now.
@@ -19,6 +20,15 @@ pub struct MessageActions {
     pub edit: bool,
     pub delete_for_everyone: bool,
     pub pin: bool,
+    /// The message can be answered in a direct chat with its author (`reply_privately`).
+    pub reply_privately: bool,
+}
+
+/// A private reply sent: the direct chat it went to, and the text as it waits in the outbox.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PrivateReply {
+    pub room: RoomInfo,
+    pub message: ChatMessage,
 }
 
 /// One member's reaction to a message.
@@ -54,6 +64,7 @@ impl From<sdk::MessageActions> for MessageActions {
             edit: a.edit,
             delete_for_everyone: a.delete_for_everyone,
             pin: a.pin,
+            reply_privately: a.reply_privately,
         }
     }
 }
@@ -126,6 +137,19 @@ impl BuccanetClient {
         to_rooms: Vec<String>,
     ) -> Result<Vec<ChatMessage>, BuccanetError> {
         Ok(messages(self.client.forward_message(&room_id, &message_id, &to_rooms).await?))
+    }
+
+    /// Answers a message of a room in the direct chat with its author, opened or reused, quoting
+    /// it with the room it was posted in.
+    pub async fn reply_privately(&self, room_id: String, message_id: String, text: String) -> Result<PrivateReply, BuccanetError> {
+        let reply = self.client.reply_privately(&room_id, &message_id, &text).await?;
+        Ok(PrivateReply { room: reply.room.into(), message: reply.message.into() })
+    }
+
+    /// Opens the direct chat with a message's author with the message quoted in its draft; send
+    /// the answer with `queue_reply(direct, text, message_id)`.
+    pub async fn open_private_reply(&self, room_id: String, message_id: String) -> Result<RoomInfo, BuccanetError> {
+        Ok(self.client.open_private_reply(&room_id, &message_id).await?.into())
     }
 
     /// What the person may do on a message now.

@@ -33,7 +33,7 @@ impl Client {
     /// Removes the messages past their time in every room, and tells the app which left.
     pub async fn expire_messages(&self) {
         let now = now_ms();
-        let (removed, attachments) = {
+        let (removed, attachments, requoted) = {
             let mut inner = self.inner.lock().await;
             let mut removed = Vec::new();
             let mut attachments = Vec::new();
@@ -44,14 +44,17 @@ impl Client {
                     attachments.extend(media);
                 }
             }
+            // The private replies that quote a message past its time lose their jump target.
+            let requoted: Vec<ClientEvent> = removed.iter().flat_map(|(room_id, _)| inner.requote_from(room_id)).collect();
             if !removed.is_empty() {
                 self.persist(&inner);
             }
-            (removed, attachments)
+            (removed, attachments, requoted)
         };
         for (room_id, ids) in removed {
             self.host.on_event(ClientEvent::MessagesRemoved { room_id, ids });
         }
+        requoted.into_iter().for_each(|event| self.host.on_event(event));
         if !attachments.is_empty() {
             self.deliver(crate::processing::Outcome { events: Vec::new(), actions: vec![Action::ForgetMedia { ids: attachments }] }).await;
         }

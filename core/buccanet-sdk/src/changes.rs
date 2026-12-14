@@ -241,6 +241,9 @@ impl Inner {
         if !forget.is_empty() {
             outcome.actions.push(crate::processing::Action::ForgetMedia { ids: forget });
         }
+        if requotes {
+            outcome.events.extend(self.requote_from(room_id));
+        }
         outcome
     }
 

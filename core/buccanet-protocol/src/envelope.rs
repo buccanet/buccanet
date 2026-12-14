@@ -58,6 +58,9 @@ pub struct SharedMessage {
     pub author: Author,
     pub text: String,
     pub at: String,
+    /// The message it answers, as the text carried it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<crate::mutation::ReplyTo>,
 }
 
 /// What the room admin asks of every member, people and agents alike. A higher version
@@ -224,11 +227,7 @@ impl Envelope {
                 within(title, TITLE_MAX_CHARS, "title")?;
                 within(description.as_deref().unwrap_or_default(), DESCRIPTION_MAX_CHARS, "description")
             }
-            Envelope::RoomPhoto { bytes } => match photo::check_image(bytes) {
-                Err(photo::PhotoError::TooLarge) => Err(EnvelopeError::TooLong("photo")),
-                Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
-                Ok(()) => Ok(()),
-            },
+            Envelope::RoomPhoto { bytes } => check_photo(bytes),
             Envelope::RoomRules(rules) => within(&rules.text, RULES_MAX_CHARS, "rules"),
             Envelope::HistoryShare { title, rules, messages, description, photo, .. } => {
                 within(title.as_deref().unwrap_or_default(), TITLE_MAX_CHARS, "title")?;
@@ -237,10 +236,7 @@ impl Envelope {
                     return Err(EnvelopeError::Invalid("photo"));
                 }
                 within(rules.as_ref().map_or("", |rules| rules.text.as_str()), RULES_MAX_CHARS, "rules")?;
-                if messages.len() > HISTORY_SHARE_MAX_MESSAGES {
-                    return Err(EnvelopeError::TooLong("history share"));
-                }
-                messages.iter().try_for_each(|message| within(&message.text, TEXT_MAX_CHARS, "text"))
+                validate_shared(messages)
             }
             Envelope::Profiles(profiles) if profiles.len() > PROFILES_MAX => Err(EnvelopeError::TooLong("profiles")),
             Envelope::Profiles(profiles) => match profiles.iter().find(|profile| !Profile::name_fits(&profile.name)) {
@@ -248,11 +244,7 @@ impl Envelope {
                 None => Ok(()),
             },
             Envelope::Cards(cards) if cards.len() > CARDS_MAX => Err(EnvelopeError::TooLong("cards")),
-            Envelope::Photo(photo) => match photo::check_image(&photo.bytes) {
-                Err(photo::PhotoError::TooLarge) => Err(EnvelopeError::TooLong("photo")),
-                Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
-                Ok(()) => Ok(()),
-            },
+            Envelope::Photo(photo) => check_photo(&photo.bytes),
             Envelope::AdminHandover(handover) => within(&handover.device_id, 100, "device id"),
             Envelope::AdminKeys(_) | Envelope::Cards(_) | Envelope::Devices(_) | Envelope::Leaving | Envelope::Unknown { .. } => Ok(()),
         }
@@ -363,6 +355,26 @@ impl Envelope {
             }
         })
     }
+}
+
+/// Bounds a photo's image: an envelope error for one too large or of another format.
+fn check_photo(bytes: &[u8]) -> Result<(), EnvelopeError> {
+    match photo::check_image(bytes) {
+        Err(photo::PhotoError::TooLarge) => Err(EnvelopeError::TooLong("photo")),
+        Err(photo::PhotoError::Format) => Err(EnvelopeError::Invalid("photo")),
+        Ok(()) => Ok(()),
+    }
+}
+
+/// Bounds the messages of a history share: their count, texts and replies.
+fn validate_shared(messages: &[SharedMessage]) -> Result<(), EnvelopeError> {
+    if messages.len() > HISTORY_SHARE_MAX_MESSAGES {
+        return Err(EnvelopeError::TooLong("history share"));
+    }
+    if messages.iter().any(|message| message.reply_to.as_ref().is_some_and(|reply| !reply.valid())) {
+        return Err(EnvelopeError::Invalid("reply"));
+    }
+    messages.iter().try_for_each(|message| within(&message.text, TEXT_MAX_CHARS, "text"))
 }
 
 /// Bounds a text's mentions, id, reply and length.

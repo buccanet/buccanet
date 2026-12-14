@@ -29,6 +29,9 @@ pub struct MessageActions {
     pub edit: bool,
     pub delete_for_everyone: bool,
     pub pin: bool,
+    /// The message can be answered in a direct chat with its author (`reply_privately`): another
+    /// person, with a card, not blocked, reachable.
+    pub reply_privately: bool,
 }
 
 /// One member's reaction to a message, for the details sheet.
@@ -255,6 +258,7 @@ impl Client {
             })),
             delete_for_everyone: may(Change::Deletion(Deletion { target: target_id.clone(), at: now })),
             pin: may(Change::Pin(Pin { target: target_id, until_ms: 1 })),
+            reply_privately: inner.private_reply_target(room_id, message_id).is_ok(),
         };
         Ok((actions, attachments))
     }

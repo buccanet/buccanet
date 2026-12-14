@@ -8,14 +8,13 @@ use buccanet_protocol::envelope::{Author, Envelope};
 use buccanet_protocol::gathering::{EventInfo, Poll};
 use buccanet_protocol::media::Attachment;
 use buccanet_protocol::message::TextMessage;
-use buccanet_protocol::mutation::ReplyTo;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
 use crate::composing::Compose;
 use crate::error::SdkError;
-use crate::events::{ChatMessage, ClientEvent, Delivery};
+use crate::events::{ChatMessage, ClientEvent, Delivery, Quote};
 use crate::media::TransferState;
 use crate::time::now_ms;
 
@@ -50,11 +49,7 @@ impl Outgoing {
 
     fn text(&self) -> Envelope {
         let message = &self.message;
-        let reply_to = message.reply_to.as_ref().map(|quote| ReplyTo {
-            id: quote.id.clone(),
-            author_name: quote.author_name.clone(),
-            excerpt: quote.excerpt.clone(),
-        });
+        let reply_to = message.reply_to.as_ref().map(Quote::reply_to);
         Envelope::Text(Box::new(TextMessage {
             id: Some(message.id.clone()),
             author: Author { name: message.author_name.clone(), kind: message.author_kind },

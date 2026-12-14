@@ -103,6 +103,16 @@ pub struct Quote {
     pub deleted: bool,
     /// The message is this person's own, so apps say "You" in place of their name.
     pub own: bool,
+    /// For a private reply, the room the message was posted in: show "Replying to <author> ·
+    /// <room title>", and open that room at the message on a tap while `available`.
+    pub origin: Option<QuoteOrigin>,
+}
+
+/// The room of the message a private reply answers.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct QuoteOrigin {
+    pub room_id: String,
+    pub room_title: Option<String>,
 }
 
 /// How many members reacted with one emoji, and whether this person is one.
@@ -152,13 +162,15 @@ impl From<Delivery> for sdk::Delivery {
 
 impl From<sdk::Quote> for Quote {
     fn from(q: sdk::Quote) -> Self {
-        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own }
+        let origin = q.origin.map(|o| QuoteOrigin { room_id: o.room_id, room_title: o.room_title });
+        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own, origin }
     }
 }
 
 impl From<Quote> for sdk::Quote {
     fn from(q: Quote) -> Self {
-        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own }
+        let origin = q.origin.map(|o| sdk::QuoteOrigin { room_id: o.room_id, room_title: o.room_title });
+        Self { id: q.id, author_name: q.author_name, excerpt: q.excerpt, available: q.available, deleted: q.deleted, own: q.own, origin }
     }
 }
 

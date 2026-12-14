@@ -61,8 +61,7 @@ impl Inner {
 
 /// True when a message names the person, names everyone, or answers one of its messages.
 fn names_person(room: &RoomState, message: &ChatMessage, own: &std::collections::BTreeSet<String>) -> bool {
-    let answers_mine = message.reply_to.as_ref().is_some_and(|quote| room.messages.iter().any(|held| held.id == quote.id && held.own));
-    message.mentions_all || message.mentions.iter().any(|device_id| own.contains(device_id)) || answers_mine
+    message.mentions_all || message.mentions.iter().any(|device_id| own.contains(device_id)) || room.answers_own(message)
 }
 
 /// Adds or removes a member among the silenced of a room.

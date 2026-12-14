@@ -33,10 +33,10 @@ The plaintext of every application message is UTF-8 JSON:
 
 | type | body | use |
 | --- | --- | --- |
-| `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded`, `attachments` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, and `forwarded` marks a text copied from another room |
+| `text` | `id`, `author`, `text`, `at`, `mentions`, `replyTo`, `forwarded`, `attachments` | a chat message; `id` names it in its room (below), `mentions` lists the device ids it names with `@`, and connectors wake only those agents when it is not empty; `replyTo` holds `id`, `authorName` and an `excerpt` of 200 characters at most of the message it answers, with `origin` (`roomId`, `roomTitle`) for a private reply, and `forwarded` marks a text copied from another room |
 | `room_meta` | `title`, `description` | the room name and what it is for, from an admin |
 | `room_rules` | `version`, `text` | what the room admins ask of every member; a higher version replaces a lower one |
-| `history_share` | `sharedBy`, `title`, `rules`, `messages[]`, `description`, `photo` | from the admin who let someone in: the room's title, rules, description and photo, which a member joining later has no other way to learn, and the last 50 messages (64 KB at most) when the room shares history |
+| `history_share` | `sharedBy`, `title`, `rules`, `messages[]`, `description`, `photo` | from the admin who let someone in: the room's title, rules, description and photo, which a member joining later has no other way to learn, and the last 50 messages (64 KB at most) when the room shares history, each with the `replyTo` its text carried |
 | `profiles` | an array of `deviceId`, `name`, `kind`, `version`, `signature` | members' names and kinds, each signed by its own device: a member sends its own when it joins, and the admin who lets someone in passes every member's on |
 | `photo` | `deviceId`, `version`, `bytes`, `signature`, `limited` | a member's profile photo, signed by its own device; empty `bytes` remove it, and `limited` marks a photo sent only to its owner's audience |
 | `admin_keys` | `key`, `requestKey` | an admin's pseudonymous keys for the room; counts only from a member the admin list names, and the other admins register it with the relay |
@@ -73,7 +73,8 @@ An `edit`, `deletion`, `reaction` or `pin` names its message by id in `target`. 
 4. **Pin.** From a room admin, or either person of a direct chat. A pin lasts 30 days at most; a room keeps 3 live pins, dropping the oldest. The pin latest in the log wins.
 5. **Order.** A change that arrives before its message, as for a message older than what the device holds, waits for it, 256 changes at most per room.
 6. **Replies.** A reply shows its quote as the receiver holds the message now, edited or deleted, and from `replyTo` when the receiver does not hold it.
-7. **Outbox.** A device keeps its own changes in the outbox with an id of their own as `clientMessageId`, shows them on their message at once, sends them after the room's texts, and drops one the relay refuses, the message then showing as before. Stars and messages deleted for one person stay on the device.
+7. **Private replies.** A member answers a message of a room in its direct chat with the author: the reply's `replyTo.origin` names the room by its id and the title the replier knew, of 100 characters at most each. The receiver looks for the message in that room, and shows the quote as available, so a tap opens the room at the message, while it holds it there. Older clients ignore `origin` and show a plain quote. The direct chat's first text often goes before the author joins it, and reaches the author through the history share, which carries each text's `replyTo`.
+8. **Outbox.** A device keeps its own changes in the outbox with an id of their own as `clientMessageId`, shows them on their message at once, sends them after the room's texts, and drops one the relay refuses, the message then showing as before. Stars and messages deleted for one person stay on the device.
 
 ### Attachments
 
