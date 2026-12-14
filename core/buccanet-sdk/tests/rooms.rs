@@ -251,3 +251,31 @@ async fn the_only_admin_is_told_by_code_to_name_another_before_leaving() {
     let refused = ada.leave_room(&room).await.unwrap_err();
     assert_eq!(refused.code(), Some(buccanet_sdk::LAST_ADMIN_CODE));
 }
+
+/// A group nobody else joined closes when its creator leaves: the request still waiting is
+/// turned down and the link stops working, so nobody waits on a room no device tends.
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_room_its_creator_leaves_alone_closes_and_turns_down_who_waits() {
+    let ((ada, _ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = ada.create_room(Some("Solo".into()), RoomPolicy { approval: true, ..RoomPolicy::default() }).await.unwrap().room_id;
+    let link = ada.create_invite(&room).await.unwrap();
+    bob.join(&link).await.unwrap();
+    ada.sync().await.unwrap();
+    assert_eq!(ada.pending_requests(&room).await.unwrap().len(), 1, "Bob waits");
+
+    ada.leave_room(&room).await.unwrap();
+    assert!(ada.room(&room).await.is_err(), "the room is gone from Ada's device");
+    bob.sync().await.unwrap();
+    common::first(&mut bob_events, |event| match event {
+        buccanet_sdk::ClientEvent::JoinRejected { room_id, .. } if *room_id == room => Some(()),
+        _ => None,
+    })
+    .await;
+    let (carol, _carol_events) = device("Carol", DeviceKind::Human).await;
+    let refused = carol.join(&link).await.unwrap_err();
+    assert!(
+        refused.code().is_some_and(|code| [buccanet_sdk::INVITE_EXPIRED_CODE, buccanet_sdk::NOT_FOUND_CODE].contains(&code)),
+        "{refused}"
+    );
+}

@@ -160,21 +160,40 @@ impl Client {
     }
 
     /// Leaves a room: the members learn it from a sealed message, a room admin removes this
-    /// device from the group, and this device forgets the room and its keys at once. The last
-    /// admin of a group cannot leave; a direct chat is left as `leave_direct` says.
+    /// device from the group, and this device forgets the room and its keys at once. A direct
+    /// chat is left as `leave_direct` says, and a group this device is alone in is closed. The
+    /// last admin of a group with other members cannot leave.
     pub async fn leave_room(&self, room_id: &str) -> Result<(), SdkError> {
-        let (direct, last_admin) = {
+        let (direct, alone, last_admin) = {
             let inner = self.inner.lock().await;
             let room = inner.room(room_id)?;
-            (room.peer.is_some(), room.admin && room.admins.len() == 1)
+            let group = room.kind.is_none();
+            (room.peer.is_some(), group && room.members.len() <= 1, room.admin && room.admins.len() == 1)
         };
         if direct {
             return self.leave_direct(room_id).await;
+        }
+        if alone {
+            return self.close_room(room_id).await;
         }
         if last_admin {
             return Err(SdkError::LastAdmin);
         }
         self.announce_leaving(room_id).await
+    }
+
+    /// Closes a room nobody else is in: the requests still waiting are turned down and its links
+    /// revoked, so nobody waits on a room that no longer answers, then it is forgotten.
+    async fn close_room(&self, room_id: &str) -> Result<(), SdkError> {
+        let waiting: Vec<String> =
+            self.inner.lock().await.room(room_id)?.pending.iter().map(|request| request.request_id.clone()).collect();
+        for request_id in waiting {
+            if let Err(error) = self.reject(room_id, &request_id).await {
+                tracing::warn!("turning down a request of room {room_id}: {error}");
+            }
+        }
+        self.revoke_all_invites(room_id).await;
+        self.forget_room(room_id).await
     }
 
     /// Tells the members this device leaves, then forgets the room.
