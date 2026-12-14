@@ -505,9 +505,9 @@
  },
  {
   "id": "085",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Media/MediaTile.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Attachments show their own transfer state and progress apart from the message ticks. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: ou-04-upload-stopped)",
+  "note": "A stopped upload shows its own state and Retry on the picture while the message beside it keeps its delivered ticks."
  },
  {
   "id": "086",
@@ -709,9 +709,9 @@
  },
  {
   "id": "119",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/TimelineController.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The core merges reactions; the bubble takes its state by id. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49236802221 (screens: cr-02-nine, cr-03-ten)",
+  "note": "Nine guests and Grace reacting at once merge into one count that reaches 10."
  },
  {
   "id": "120",
