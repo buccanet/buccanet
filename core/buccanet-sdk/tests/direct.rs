@@ -103,6 +103,18 @@ async fn a_direct_chat_the_other_person_left_says_so_and_a_new_one_starts() {
     // Deleting a chat the other person never joined needs no other admin: it simply goes.
     bob.leave_room(&fresh.room_id).await.unwrap();
     assert!(bob.room(&fresh.room_id).await.is_err(), "the unanswered chat is gone");
+    // Ada still holds that chat's invitation: accepting it says the room is gone, and it goes too.
+    let stale = first(&mut ada_events, |event| match event {
+        ClientEvent::Invited { invitation } if invitation.room_id == fresh.room_id => Some(invitation),
+        _ => None,
+    })
+    .await;
+    let refused = ada.accept_invitation(&stale.letter_id).await.unwrap_err();
+    assert!(
+        [buccanet_sdk::INVITE_EXPIRED_CODE, buccanet_sdk::NOT_FOUND_CODE].contains(&refused.code().unwrap_or_default()),
+        "a given up chat cannot be joined: {refused}"
+    );
+    assert!(ada.invitations().await.iter().all(|held| held.letter_id != stale.letter_id), "the dead invitation leaves");
     bob.leave_room(&direct).await.unwrap();
     assert!(bob.rooms().await.iter().all(|room| room.room_id != direct), "and so is the one Ada left");
 }

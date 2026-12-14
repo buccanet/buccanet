@@ -39,4 +39,14 @@ impl Client {
         self.persist(&inner);
         Ok(())
     }
+
+    /// Revokes every live link of a room this device gives up, as far as the relay answers.
+    pub(crate) async fn revoke_all_invites(&self, room_id: &str) {
+        let Ok(links) = self.invite_links(room_id).await else { return };
+        for link in links {
+            if let Err(error) = self.revoke_invite(room_id, &link.invite_id).await {
+                tracing::warn!("revoking a link of room {room_id}: {error}");
+            }
+        }
+    }
 }

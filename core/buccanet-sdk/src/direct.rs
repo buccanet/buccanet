@@ -3,7 +3,7 @@
 //! into a room does the same for a group. An invitation from a contact is taken at once; one from
 //! anyone else waits until the person accepts or declines it.
 
-use buccanet_protocol::api::{DeviceKind, RoomPolicy};
+use buccanet_protocol::api::{DeviceKind, RoomPolicy, codes};
 use buccanet_protocol::kind::RoomKind;
 use buccanet_protocol::letter::{Letter, LetterBody};
 use buccanet_protocol::person::{PersonCard, verify_chain};
@@ -177,11 +177,20 @@ impl Client {
     }
 
     /// Accepts an invitation: asks to join its room, which the inviter's device lets in.
+    /// Asks to join the room of an invitation. An invitation whose room was given up, its link
+    /// revoked or expired, fails with that code and leaves the mailbox, since it can never open.
     pub async fn accept_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
         let held = self.take_invitation(letter_id).await?;
-        self.join_invited(&held.invite, held.invitation.title.clone()).await?;
-        self.answered(letter_id).await;
-        Ok(())
+        let joined = self.join_invited(&held.invite, held.invitation.title.clone()).await;
+        let dead = joined
+            .as_ref()
+            .err()
+            .and_then(SdkError::relay_code)
+            .is_some_and(|code| [codes::INVITE_EXPIRED, codes::NOT_FOUND].contains(&code));
+        if joined.is_ok() || dead {
+            self.answered(letter_id).await;
+        }
+        joined.map(|_| ())
     }
 
     pub async fn decline_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
@@ -206,8 +215,9 @@ impl Client {
     }
 
     /// Deletes a direct chat from this device. With the other person gone, or not joined yet,
-    /// there is nobody to tell, so the room is simply forgotten. Otherwise their device takes the
-    /// admin role first when this one holds it alone, so it can take this device out of the group.
+    /// there is nobody to tell: the room's links are revoked, so an invitation still waiting in
+    /// their mailbox no longer opens it, and the room is forgotten. Otherwise their device takes
+    /// the admin role first when this one holds it alone, so it can take this device out of the group.
     pub(crate) async fn leave_direct(&self, room_id: &str) -> Result<(), SdkError> {
         let (peer_device, sole_admin) = {
             let inner = self.inner.lock().await;
@@ -216,7 +226,10 @@ impl Client {
             let peer = room.members.iter().find(|member| !own.contains(&member.device_id)).map(|member| member.device_id.clone());
             (peer, room.admin && room.admins.len() == 1)
         };
-        let Some(peer_device) = peer_device else { return self.forget_room(room_id).await };
+        let Some(peer_device) = peer_device else {
+            self.revoke_all_invites(room_id).await;
+            return self.forget_room(room_id).await;
+        };
         if sole_admin {
             self.set_admin(room_id, &peer_device, true).await?;
         }
