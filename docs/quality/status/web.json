@@ -530,8 +530,8 @@
  {
   "id": "089",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/shots/p-refused.png",
-  "note": "Produced live: a relay refusal (400 invalid_input) shows its reason on the bubble with Retry and Discard, and Retry sent it; an offline send stays pending without any refusal."
+  "proof": "buccanet-web/.tmp/w2/shots/unsent-notice.png",
+  "note": "Produced live: a relay refusal (400 invalid_input) shows its reason on the bubble with Retry and Discard, and Retry sent it; an offline send stays pending without any refusal. A device removed from a room while offline gets back its queued texts and its draft from leftRoom (core 5a414c3): an in-app notice says how many were not sent, Copy puts them on the clipboard one per line, and it stays until dismissed (.tmp/w2/unsent.mjs). Admins remove a member from the members list, after a confirmation."
  },
  {
   "id": "090",
