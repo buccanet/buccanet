@@ -1244,8 +1244,8 @@
  {
   "id": "218",
   "status": "done",
-  "proof": "buccanet-web/.tmp/w2/shots/w5-admins-only-dark.png",
-  "note": "An admins only room works as an announcement room; members still react and answer polls and events."
+  "proof": "buccanet-web/.tmp/w2/private.mjs",
+  "note": "An announcement room is a room where only admins post (core da17063 private replies). Members read 'Only admins post here. To answer, reply privately from a message's menu.'; Reply privately opens the direct chat with the author with the reply bar 'Replying to <author> · <room>', and the reply leaves there, apart from the room. Its quote names the room, and the author's tap on it opens the announcement at its message. Shown live with Ada and Bob."
  },
  {
   "id": "219",
