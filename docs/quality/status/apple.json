@@ -922,8 +922,8 @@
     "id": "097",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w2/light-normal/09-undo.png",
-      "note": "Undo for 5 seconds calls undo_delete_for_me and the message returns at its seq."
+      "proof": "buccanet-apple/.tmp/screens/wDeleteChat/light-normal/00c-note-under-newest.png",
+      "note": "Undo after Delete for me brings the message back, the oldest message of the conversation included (Timeline.holds, unit tested); the Undo note sits under the newest line, which stays in view."
     },
     "mac": {
       "status": "done",
@@ -2303,8 +2303,8 @@
     "id": "211",
     "ios": {
       "status": "done",
-      "proof": "Shared/Views/JoinRequestRow.swift",
-      "note": "Waiting requests with approve and decline from earlier waves; the core closes a request decided elsewhere."
+      "proof": "buccanet-apple/.tmp/screens/wDeleteChat/light-normal/07-waiting-after-restart.png",
+      "note": "Waiting requests with approve and decline; the core closes a request decided elsewhere, and the list reads the requests again after a leave so none outlives its room. The rooms this device asked to join show under Asked to join with \"Waiting for an admin to let you in\", still there after a restart; when Bob, alone, closed the room, the row went and the app said \"Your request to join was turned down. Ask a member for a new invite if you still want to join.\" (08-join-turned-down.png). Accepting an invitation to a chat Bob deleted says \"This chat no longer exists.\" and drops it (05-chat-gone.png)."
     },
     "mac": {
       "status": "done",
@@ -2381,8 +2381,8 @@
     "id": "219",
     "ios": {
       "status": "done",
-      "proof": "buccanet-apple/.tmp/screens/w5/light-normal/11-leave.png",
-      "note": "Leave asks first and says what happens; the room leaves the list."
+      "proof": "buccanet-apple/.tmp/screens/wDeleteChat/light-normal/00-leave-alone.png",
+      "note": "Leave asks first and says what happens; the room leaves the list. In a group with nobody else it says \"You're the only member. Leaving deletes this room.\" and the room goes. A direct chat offers Delete chat: on a fresh chat Bob never joined and on the chat he left, both leave the list with no refusal (02-fresh-deleted.png, 03-left-deleted.png). The chat Bob left, opened again while the app runs, shows its messages (00b-left-chat-reopened.png)."
     },
     "mac": {
       "status": "done",
