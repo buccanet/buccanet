@@ -531,7 +531,7 @@
   "id": "089",
   "status": "done",
   "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49486177448 (screens: rf-02-not-sent, rf-03-discarded)",
-  "note": "A text the core refuses to send (one character over 16,000) shows Not sent with Retry and Discard; Retry fails the same way and Discard takes it away. Rule tests check only a refused message of the person offers them."
+  "note": "Failed marker on the bubble with Not sent, Retry and Discard: walked in run 49486177448 with a text the core refused to send, Retry failing again and Discard taking it away. Since the composer stops at the core’s limit (core 783132d), no walk reaches it: the relay refuses no post the runner can cause on purpose. A text under the limit stays under the relay’s 100 KB, a stale epoch or a spent presentation is retried, and a room the person left while offline hands its texts back instead. Rule tests check that only a refused message of the person offers Retry and Discard."
  },
  {
   "id": "090",
@@ -717,7 +717,7 @@
   "id": "120",
   "status": "done",
   "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49486177448 (screens: rf-05-notified, rf-04-edit-refused)",
-  "note": "A reaction to the person’s message in a room out of view builds its notification (app trace); a change the core refuses is worded in the notice bar, walked with an edit since a reaction cannot be made to fail from the screen. The runner’s shell shows no toast (notification history empty), so the toast on screen is not proven; the app side is."
+  "note": "A reaction to the person’s message in a room out of view builds its notification (app trace); a change the core refuses is worded in the notice bar, walked in that run with an edit over the limit, which the composer no longer lets through (core 783132d); a reaction cannot be made to fail from the screen. The runner’s shell shows no toast (notification history empty), so the toast on screen is not proven; the app side is."
  },
  {
   "id": "121",
@@ -1465,9 +1465,9 @@
  },
  {
   "id": "298",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.xaml ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The unknown type part is proven in core/buccanet-protocol/src/envelope_tests.rs (an_unknown_type_brings_its_fallback_text, text_round_trips_and_unknown_types_are_tolerated); activation by capability, region or version has no test."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49511098229 (screens: tx-04-unknown-type)",
+  "note": "A message of a type this version does not know (sticker, sent by the walk’s second device through send_unknown_type, core 783132d) shows its fallback text with Update Buccanet to see this message, and the room goes on: the next message arrives and the person’s own is delivered. The unknown type part is also proven in core/buccanet-protocol/src/envelope_tests.rs."
  },
  {
   "id": "299",
