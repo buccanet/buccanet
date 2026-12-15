@@ -28,13 +28,17 @@ impl RoomState {
 
 impl Client {
     /// After a settings commit: the relay takes the group's policy when it changed, and turning
-    /// approval off lets in the requests waiting.
+    /// approval off lets in the requests waiting. The group carries the change already, so a
+    /// relay that cannot take it yet, such as one from before `setPolicy`, fails nothing: the
+    /// admin's next refresh of the room sends it again.
     pub(crate) async fn follow_policy(&self, room_id: &str, before: RoomPolicy) -> Result<(), SdkError> {
         let now = self.inner.lock().await.room(room_id)?.policy;
         if now == before {
             return Ok(());
         }
-        self.share_policy(room_id, now).await?;
+        if let Err(error) = self.share_policy(room_id, now).await {
+            tracing::warn!("policy of room {room_id}: {error}");
+        }
         if before.approval && !now.approval {
             self.admit_waiting(room_id).await;
         }
