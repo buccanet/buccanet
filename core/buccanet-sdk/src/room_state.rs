@@ -139,6 +139,10 @@ pub struct RoomState {
     /// This device's admin keys, while it administers the room.
     #[serde(default)]
     pub admin_key: Option<OwnAdminKey>,
+    /// Request key pairs handed over by the admins before this device, which join requests
+    /// already waiting and links they made are sealed to.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inherited_request_keys: Vec<buccanet_protocol::handover::RequestPair>,
     /// The admin keys each admin announced in the room.
     #[serde(default)]
     pub admin_keys: BTreeMap<String, AdminKey>,

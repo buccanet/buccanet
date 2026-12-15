@@ -250,6 +250,10 @@ async fn the_only_admin_names_a_successor_who_acts_as_admin_once_they_left() {
     let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
     let refused = ada.leave_room(&room).await.unwrap_err();
     assert_eq!(refused.code(), Some(buccanet_sdk::LAST_ADMIN_CODE));
+    // A request waits, sealed to Ada's key, and her link stays out there.
+    let link = ada.create_invite(&room).await.unwrap();
+    let (cleo, _cleo_events) = device("Cleo", DeviceKind::Human).await;
+    cleo.join(&link).await.unwrap();
 
     ada.leave_room_handing_over(&room, &bob.device_id()).await.unwrap();
     let ada_device = ada.device_id();
@@ -264,6 +268,20 @@ async fn the_only_admin_names_a_successor_who_acts_as_admin_once_they_left() {
     let edit = SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() };
     bob.set_room_settings(&room, edit).await.expect("Bob acts as admin with nobody left to confirm him");
     message_where(&mut bob_events, |message| message.system == Some(SystemEvent::Disappearing { secs: 86_400 })).await;
+
+    // Bob opens the request sealed to Ada's key, and one that comes through her link later.
+    let (dan, _dan_events) = device("Dan", DeviceKind::Human).await;
+    dan.join(&link).await.unwrap();
+    let mut asking = std::collections::BTreeSet::new();
+    for _ in 0..50 {
+        let waiting = bob.pending_requests(&room).await.unwrap();
+        asking.extend(waiting.into_iter().map(|request| request.name));
+        if asking.len() == 2 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    }
+    assert_eq!(asking.into_iter().collect::<Vec<_>>(), ["Cleo", "Dan"], "Bob opens both requests");
 }
 
 /// A group nobody else joined closes when its creator leaves: the request still waiting is

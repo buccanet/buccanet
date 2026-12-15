@@ -31,6 +31,20 @@ pub struct HandedKey {
     pub request_private: Vec<u8>,
     #[serde(with = "crate::b64")]
     pub request_key: Vec<u8>,
+    /// The request key pairs of the admins before, so the successor opens the join requests
+    /// already sealed to them and those that come through the links they made.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inherited: Vec<RequestPair>,
+}
+
+/// An HPKE key pair join requests are sealed to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RequestPair {
+    #[serde(with = "crate::b64")]
+    pub private: Vec<u8>,
+    #[serde(with = "crate::b64")]
+    pub public: Vec<u8>,
 }
 
 /// The HPKE info: the label, the room id, a zero byte and the successor's device id.
@@ -57,7 +71,13 @@ mod tests {
     #[test]
     fn a_handover_opens_for_its_room_and_device_only() {
         let (private, public) = crypto::new_hpke_key().unwrap();
-        let key = HandedKey { key_private: vec![1; 32], key: vec![2; 32], request_private: vec![3; 32], request_key: vec![4; 32] };
+        let key = HandedKey {
+            key_private: vec![1; 32],
+            key: vec![2; 32],
+            request_private: vec![3; 32],
+            request_key: vec![4; 32],
+            inherited: Vec::new(),
+        };
         let handover = seal(&public, "room", "bob", &key).unwrap();
         assert_eq!(open(&private, "room", &handover).unwrap(), key);
         assert_eq!(open(&private, "other", &handover), Err(CryptoError::Open));

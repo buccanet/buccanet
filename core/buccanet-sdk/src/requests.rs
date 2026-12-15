@@ -224,13 +224,16 @@ impl Gate {
 /// requests that do not check out, to reject.
 fn open_new(inner: &mut Inner, room_id: &str, waiting: Vec<PendingRequest>) -> Result<(Outcome, Vec<String>), SdkError> {
     let room = inner.room(room_id)?;
-    let Some(key) = room.admin_key.clone() else { return Ok((Outcome::default(), Vec::new())) };
+    let pairs = room.request_pairs();
+    if pairs.is_empty() {
+        return Ok((Outcome::default(), Vec::new()));
+    }
     let known: Vec<String> = room.opened.iter().map(|opened| opened.request_id.clone()).collect();
     let gate = Gate::of(inner, room);
     let (mut outcome, mut invalid) = (Outcome::default(), Vec::new());
     for request in waiting.into_iter().filter(|request| !known.contains(&request.request_id)) {
-        let opened = join_seal::open(&request.sealed, room_id, &key.request_private, &key.request_key);
-        let Ok(payload) = opened else { continue };
+        let opened = pairs.iter().find_map(|pair| join_seal::open(&request.sealed, room_id, &pair.private, &pair.public).ok());
+        let Some(payload) = opened else { continue };
         if let Err(reason) = check_payload(inner, &payload) {
             outcome.events.push(ClientEvent::Error { message: format!("room {room_id}: a join request was turned down, {reason}") });
             invalid.push(request.request_id);

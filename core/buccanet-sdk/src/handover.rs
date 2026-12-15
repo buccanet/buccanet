@@ -5,7 +5,7 @@
 
 use buccanet_protocol::api::AdminAction;
 use buccanet_protocol::envelope::Envelope;
-use buccanet_protocol::handover::{self, AdminHandover, HandedKey};
+use buccanet_protocol::handover::{self, AdminHandover, HandedKey, RequestPair};
 
 use crate::admins::new_admin_key;
 use crate::client::{Client, Inner};
@@ -23,13 +23,28 @@ pub struct Successor {
 
 impl From<OwnAdminKey> for HandedKey {
     fn from(key: OwnAdminKey) -> Self {
-        Self { key_private: key.key_private, key: key.key, request_private: key.request_private, request_key: key.request_key }
+        Self {
+            key_private: key.key_private,
+            key: key.key,
+            request_private: key.request_private,
+            request_key: key.request_key,
+            inherited: Vec::new(),
+        }
     }
 }
 
 impl From<HandedKey> for OwnAdminKey {
     fn from(key: HandedKey) -> Self {
         Self { key_private: key.key_private, key: key.key, request_private: key.request_private, request_key: key.request_key }
+    }
+}
+
+impl crate::room_state::RoomState {
+    /// Every request key pair this device opens join requests with: its own, then those handed
+    /// over to it.
+    pub(crate) fn request_pairs(&self) -> Vec<RequestPair> {
+        let own = self.admin_key.iter().map(|key| RequestPair { private: key.request_private.clone(), public: key.request_key.clone() });
+        own.chain(self.inherited_request_keys.iter().cloned()).collect()
     }
 }
 
@@ -72,7 +87,9 @@ impl Client {
         self.set_admin(room_id, &successor.device_id, true).await?;
         let key = new_admin_key()?;
         let _: serde_json::Value = self.admin_request(room_id, AdminAction::AddAdminKey { admin: key.public() }).await?;
-        let sealed = handover::seal(&successor.invite_key, room_id, &successor.device_id, &key.into())
+        let inherited = self.inner.lock().await.room(room_id)?.request_pairs();
+        let handed = HandedKey { inherited, ..key.into() };
+        let sealed = handover::seal(&successor.invite_key, room_id, &successor.device_id, &handed)
             .map_err(|error| SdkError::State(format!("crypto: {error}")))?;
         self.send_envelope(room_id, &Envelope::AdminHandover(sealed)).await.map(|_| ())
     }
@@ -88,10 +105,12 @@ pub fn on_handover(inner: &mut Inner, room_id: &str, sender: &str, handover: Adm
     if !wanted || (room.admin_key.is_some() && !room.admin_key_unregistered) {
         return Outcome::default();
     }
-    let key: OwnAdminKey = match handover::open(&invite_private, room_id, &handover) {
-        Ok(key) => key.into(),
+    let handed = match handover::open(&invite_private, room_id, &handover) {
+        Ok(handed) => handed,
         Err(error) => return Outcome::error(format!("room {room_id}: the admin key handed over does not open, {error}")),
     };
+    room.inherited_request_keys.extend(handed.inherited.iter().cloned());
+    let key: OwnAdminKey = handed.into();
     room.admin_keys.insert(me, key.public());
     room.admin_key = Some(key);
     room.admin_key_unregistered = false;
