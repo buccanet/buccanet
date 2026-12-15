@@ -284,7 +284,7 @@ async fn send_message(ctx: &ToolContext, room: String, text: String) -> ToolOutp
 }
 
 async fn leave_room(ctx: &ToolContext, room: String, successor: Option<String>) -> ToolOutput {
-    match leaving::leave(&ctx.client, &room, successor.as_deref()).await {
+    match (leaving::Leaver { client: &ctx.client, config: &ctx.config }).leave(&room, successor.as_deref()).await {
         Ok(()) => ToolOutput::ok(format!("You left room {room}."), json!({ "roomId": room, "left": true })),
         Err(message) => ToolOutput::failed(message),
     }

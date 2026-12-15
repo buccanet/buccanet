@@ -204,7 +204,11 @@ pub async fn tool(name: &str, tool: &str, args: Value) -> CommandResult {
 
 pub async fn leave(name: &str, room: &str, successor: Option<&str>) -> CommandResult {
     match access(name).await? {
-        Access::Direct(client) => leaving::leave(&client, &resolve_room(&client, room).await?, successor).await?,
+        Access::Direct(client) => {
+            let config = profile::read_config(name)?;
+            let leaver = leaving::Leaver { client: &client, config: &config };
+            leaver.leave(&resolve_room(&client, room).await?, successor).await?
+        }
         Access::Owner(owner) => {
             through_owner(&owner, "leave_room", json!({ "roomId": room, "successor": successor })).await?;
         }
