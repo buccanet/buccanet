@@ -138,6 +138,12 @@ impl BuccanetClient {
         Ok(self.client.leave_room(&room_id).await?)
     }
 
+    /// Leaves a room this device alone administers, handing the role to `successor_device_id`
+    /// first, so they act as admin once this device is gone; `leave_room` answers `last_admin`.
+    pub async fn leave_room_handing_over(&self, room_id: String, successor_device_id: String) -> Result<(), BuccanetError> {
+        Ok(self.client.leave_room_handing_over(&room_id, &successor_device_id).await?)
+    }
+
     pub async fn set_admin(&self, room_id: String, device_id: String, admin: bool) -> Result<RoomInfo, BuccanetError> {
         Ok(self.client.set_admin(&room_id, &device_id, admin).await?.into())
     }

@@ -246,10 +246,24 @@ async fn a_settings_change_tells_the_admin_s_own_device_once_with_its_note() {
 
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
-async fn the_only_admin_is_told_by_code_to_name_another_before_leaving() {
-    let (ada, _ada_events, _bob, _bob_events, room) = crew().await;
+async fn the_only_admin_names_a_successor_who_acts_as_admin_once_they_left() {
+    let (ada, _ada_events, bob, mut bob_events, room) = crew().await;
     let refused = ada.leave_room(&room).await.unwrap_err();
     assert_eq!(refused.code(), Some(buccanet_sdk::LAST_ADMIN_CODE));
+
+    ada.leave_room_handing_over(&room, &bob.device_id()).await.unwrap();
+    let ada_device = ada.device_id();
+    first(&mut bob_events, |event| match event {
+        ClientEvent::RoomUpdated { room: info } if info.room_id == room => {
+            info.members.iter().all(|member| member.device_id != ada_device).then_some(())
+        }
+        _ => None,
+    })
+    .await;
+    drop(ada);
+    let edit = SettingsEdit { disappearing_secs: Some(86_400), ..SettingsEdit::default() };
+    bob.set_room_settings(&room, edit).await.expect("Bob acts as admin with nobody left to confirm him");
+    message_where(&mut bob_events, |message| message.system == Some(SystemEvent::Disappearing { secs: 86_400 })).await;
 }
 
 /// A group nobody else joined closes when its creator leaves: the request still waiting is

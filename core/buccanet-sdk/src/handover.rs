@@ -42,9 +42,32 @@ impl Inner {
         }
         self.card_for(person_id).ok().map(|card| card.about.invite_key)
     }
+
+    /// The member `device_id` of a room as a successor: another member whose person's invite key
+    /// this device holds, so the admin key handed over opens on their side.
+    pub(crate) fn successor_named(&self, room_id: &str, device_id: &str) -> Result<Successor, SdkError> {
+        let room = self.room(room_id)?;
+        let member = room
+            .members
+            .iter()
+            .find(|member| member.device_id == device_id && member.device_id != self.state.identity.device_id)
+            .ok_or_else(|| SdkError::Invalid(format!("{device_id} is not another member of the room")))?;
+        let invite_key =
+            self.invite_key_of(member).ok_or_else(|| SdkError::Invalid(format!("{} cannot take the role over yet", member.name)))?;
+        Ok(Successor { device_id: device_id.to_string(), invite_key })
+    }
 }
 
 impl Client {
+    /// Leaves a room this device alone administers, handing the role to the member
+    /// `successor_device_id` first, with an admin key the relay knows, so they act as admin once
+    /// this device is gone. `leave_room` answers `last_admin` until a successor is named.
+    pub async fn leave_room_handing_over(&self, room_id: &str, successor_device_id: &str) -> Result<(), SdkError> {
+        let successor = self.inner.lock().await.successor_named(room_id, successor_device_id)?;
+        self.hand_over(room_id, &successor).await?;
+        self.announce_leaving(room_id).await
+    }
+
     /// Makes `successor` an admin of the room and hands it an admin key the relay knows.
     pub(crate) async fn hand_over(&self, room_id: &str, successor: &Successor) -> Result<(), SdkError> {
         self.set_admin(room_id, &successor.device_id, true).await?;

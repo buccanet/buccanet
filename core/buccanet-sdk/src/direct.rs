@@ -226,8 +226,9 @@ impl Client {
 
     /// Deletes a direct chat from this device. With the other person gone, or not joined yet,
     /// there is nobody to tell: the room's links are revoked, so an invitation still waiting in
-    /// their mailbox no longer opens it, and the room is forgotten. Otherwise their device takes
-    /// the admin role first when this one holds it alone, so it can take this device out of the group.
+    /// their mailbox no longer opens it, and the room is forgotten. Otherwise, when this device
+    /// holds the admin role alone, it hands the role over with an admin key the relay knows, so the
+    /// other person acts as admin once this device is gone.
     pub(crate) async fn leave_direct(&self, room_id: &str) -> Result<(), SdkError> {
         let (peer_device, sole_admin) = {
             let inner = self.inner.lock().await;
@@ -241,7 +242,7 @@ impl Client {
             return self.forget_room(room_id).await;
         };
         if sole_admin {
-            self.set_admin(room_id, &peer_device, true).await?;
+            return self.leave_room_handing_over(room_id, &peer_device).await;
         }
         self.announce_leaving(room_id).await
     }
