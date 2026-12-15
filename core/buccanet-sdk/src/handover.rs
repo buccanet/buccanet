@@ -52,8 +52,7 @@ impl Inner {
             .iter()
             .find(|member| member.device_id == device_id && member.device_id != self.state.identity.device_id)
             .ok_or_else(|| SdkError::Invalid(format!("{device_id} is not another member of the room")))?;
-        let invite_key =
-            self.invite_key_of(member).ok_or_else(|| SdkError::Invalid(format!("{} cannot take the role over yet", member.name)))?;
+        let invite_key = self.invite_key_of(member).ok_or_else(|| SdkError::SuccessorNotReady(member.name.clone()))?;
         Ok(Successor { device_id: device_id.to_string(), invite_key })
     }
 }

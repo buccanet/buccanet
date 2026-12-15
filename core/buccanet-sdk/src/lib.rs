@@ -99,7 +99,8 @@ pub use composing::Compose;
 pub use devices::device_code;
 pub use emoji::emoji_only;
 pub use error::{
-    ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, LAST_ADMIN_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE, SdkError,
+    ADMIN_PENDING_CODE, ALREADY_MEMBER_CODE, ATTACHMENT_TOO_LARGE_CODE, LAST_ADMIN_CODE, NETWORK_CODE, RELAY_UNAVAILABLE_CODE,
+    SUCCESSOR_NOT_READY_CODE, SdkError,
 };
 pub use events::{
     Activity, ChatMessage, ClientEvent, Contact, Delivery, DeviceInfo, Invitation, MemberInfo, PendingJoin, Presence, Quote, QuoteOrigin,

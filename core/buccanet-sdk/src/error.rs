@@ -12,6 +12,9 @@ pub const ADMIN_PENDING_CODE: &str = "admin_pending";
 pub const ATTACHMENT_TOO_LARGE_CODE: &str = "attachment_too_large";
 /// The only admin of a room asked to leave it.
 pub const LAST_ADMIN_CODE: &str = "last_admin";
+/// The member named to take the admin role over cannot yet: this device holds no card of their
+/// person to seal the admin key to. Apps let the person pick another member.
+pub const SUCCESSOR_NOT_READY_CODE: &str = "successor_not_ready";
 
 #[derive(Debug, thiserror::Error)]
 pub enum SdkError {
@@ -40,6 +43,10 @@ pub enum SdkError {
     /// member admin first.
     #[error("you are the only admin of this room: make another member admin before leaving")]
     LastAdmin,
+    /// The member named to take the admin role over cannot yet: this device holds no card of
+    /// their person. Apps let the person pick another member.
+    #[error("{0} cannot take the admin role over yet")]
+    SuccessorNotReady(String),
     /// An attachment is empty or larger than `max_bytes`; apps check the size first with
     /// `attachment_max_bytes` and say so before preparing it.
     #[error("an attachment holds 1 byte to {} MB", max_bytes / 1024 / 1024)]
@@ -93,6 +100,7 @@ impl SdkError {
             SdkError::AdminPending => Some(ADMIN_PENDING_CODE),
             SdkError::AttachmentTooLarge { .. } => Some(ATTACHMENT_TOO_LARGE_CODE),
             SdkError::LastAdmin => Some(LAST_ADMIN_CODE),
+            SdkError::SuccessorNotReady(_) => Some(SUCCESSOR_NOT_READY_CODE),
             _ => self.relay_code(),
         }
     }
