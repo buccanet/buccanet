@@ -4,10 +4,12 @@
 
 mod common;
 
+use std::time::Duration;
+
 use buccanet_sdk::{Client, ClientEvent, Delivery, DeviceKind, RoomPolicy};
 use futures::channel::mpsc::UnboundedReceiver;
 
-use common::{device, device_at, events, first, running};
+use common::{device, device_at, events, first, running, within};
 
 /// Bob in a room Ada created.
 async fn shared_room(ada: &Client, bob: &Client) -> String {
@@ -118,6 +120,28 @@ async fn a_text_shows_delivered_once_received_and_read_once_read() {
     let receipt = ada.receipts(&room, &queued.id).await.unwrap().remove(0);
     let (received_at, read_at) = (receipt.received_at_ms.expect("when it was delivered"), receipt.read_at_ms.expect("when it was read"));
     assert!(receipt.read && received_at <= read_at, "message info says when Bob received it and read it");
+    ada_run.abort();
+    bob_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_reply_tells_at_once_that_what_came_before_was_read() {
+    let ((ada, mut ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+
+    let queued = ada.queue_text(&room, "Are you there?").await.unwrap();
+    let seq = sent(&mut ada_events, &queued.id).await.seq;
+    first(&mut bob_events, |event| matches!(event, ClientEvent::Message { message } if message.seq == seq).then_some(())).await;
+    let reply = bob.queue_text(&room, "Yes, here").await.unwrap();
+    sent(&mut bob_events, &reply.id).await;
+    let read = within(&mut ada_events, Duration::from_secs(3), |event| match event {
+        ClientEvent::Delivery { room_id, read_seq, .. } if room_id == room && read_seq >= seq => Some(()),
+        _ => None,
+    })
+    .await;
+    assert!(read.is_some(), "Ada sees her text read as soon as Bob answers, without waiting for his next presence");
     ada_run.abort();
     bob_run.abort();
 }

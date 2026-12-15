@@ -7,6 +7,7 @@ use buccanet_protocol::signal::SignalBody;
 use crate::client::Client;
 use crate::error::SdkError;
 use crate::events::{ClientEvent, RoomInfo};
+use crate::room_state::RoomState;
 use crate::time::now_ms;
 
 /// Typing and read positions go to rooms of at most this many members that are not listed.
@@ -27,7 +28,7 @@ impl Client {
                 return Ok(room.info());
             }
             room.read_seq = seq;
-            let tell = share && !room.listed && room.members.len() <= READING_ROOM_MAX;
+            let tell = tells_read(share, room);
             let info = room.info();
             self.persist(&inner);
             (info, tell)
@@ -37,6 +38,15 @@ impl Client {
             self.send_signal(room_id, SignalBody::Read { seq: info.read_seq }).await?;
         }
         Ok(info)
+    }
+
+    /// Tells a room's members that the person read up to the message they just sent, which moved
+    /// their position past what others wrote before it. A failure only delays the receipt to the
+    /// next presence signal, so it is logged and the sent message stays sent.
+    pub(crate) async fn tell_read_by_sending(&self, room_id: &str, seq: u64) {
+        if let Err(error) = self.send_signal(room_id, SignalBody::Read { seq }).await {
+            tracing::warn!("read in room {room_id}: {error}");
+        }
     }
 
     /// Tells a room that the person types, or stopped. Call it on each change of the draft: the
@@ -66,4 +76,10 @@ impl Client {
         let body = if voice { SignalBody::Recording { active } } else { SignalBody::Typing { active } };
         self.send_signal(room_id, body).await
     }
+}
+
+/// Whether this device tells a room's members how far the person read: when the person shares it,
+/// in rooms that are not listed and small enough for it to matter.
+pub(crate) fn tells_read(share_read: bool, room: &RoomState) -> bool {
+    share_read && !room.listed && room.members.len() <= READING_ROOM_MAX
 }

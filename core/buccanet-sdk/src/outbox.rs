@@ -16,6 +16,7 @@ use crate::composing::Compose;
 use crate::error::SdkError;
 use crate::events::{ChatMessage, ClientEvent, Delivery, Quote};
 use crate::media::TransferState;
+use crate::reading::tells_read;
 use crate::time::now_ms;
 
 /// The first retry after a passing failure, doubled after each one up to the longest.
@@ -208,16 +209,25 @@ impl Client {
 
     /// The relay took a message: it leaves the outbox for the room's messages.
     async fn taken(&self, room_id: &str, outgoing: &Outgoing, accepted: Accepted) -> Result<ChatMessage, SdkError> {
-        let mut inner = self.inner.lock().await;
-        let room = inner.room_mut(room_id)?;
-        room.outbox.retain(|queued| queued.message.id != outgoing.message.id);
-        let stored = ChatMessage { seq: accepted.seq, delivery: None, failure: None, ..outgoing.message.clone() };
-        room.within_burst(stored.author_kind);
-        room.store_message(stored.clone());
-        room.read_seq = room.read_seq.max(accepted.seq);
-        let message = room.view(&stored, room.reached());
-        self.persist(&inner);
+        let (message, caught_up) = {
+            let mut inner = self.inner.lock().await;
+            let share_read = inner.state.privacy.share_read;
+            let room = inner.room_mut(room_id)?;
+            room.outbox.retain(|queued| queued.message.id != outgoing.message.id);
+            let stored = ChatMessage { seq: accepted.seq, delivery: None, failure: None, ..outgoing.message.clone() };
+            room.within_burst(stored.author_kind);
+            room.store_message(stored.clone());
+            // Sending reads what came before: when others wrote since the last position, they hear it now.
+            let caught_up = room.read_seq + 1 < accepted.seq && tells_read(share_read, room);
+            room.read_seq = room.read_seq.max(accepted.seq);
+            let message = room.view(&stored, room.reached());
+            self.persist(&inner);
+            (message, caught_up)
+        };
         self.host.on_event(ClientEvent::Outgoing { message: message.clone() });
+        if caught_up {
+            self.tell_read_by_sending(room_id, accepted.seq).await;
+        }
         Ok(message)
     }
 
