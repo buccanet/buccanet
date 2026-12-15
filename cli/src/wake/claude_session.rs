@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use super::attachments::Landings;
 use super::briefing::Briefer;
 use super::claude_inbox::ClaudeInbox;
 use super::{command_prompt, follow, next_batch};
@@ -35,7 +36,7 @@ pub async fn serve(profile: Profile, inbox: ClaudeInbox) -> CommandResult {
     let inbox = Arc::new(inbox);
     let listening = inbox.clone();
     control::serve_session(ctx, &profile.control_socket(), Some(Arc::new(move || listening.is_open())))?;
-    let mut wakes = follow(client.clone(), events, Briefer::new(profile.dir.clone()));
+    let mut wakes = follow(client.clone(), events, Briefer::new(profile.dir.clone()), Landings::new(&profile.dir));
     tokio::spawn(async move { client.run().await });
     while let Some(batch) = next_batch(&mut wakes).await {
         if let Err(error) = inbox.deliver(&command_prompt(&batch)).await {

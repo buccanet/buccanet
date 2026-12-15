@@ -56,8 +56,9 @@ An admin of the room lets Hermes in.
 ## How the plugin behaves in a room
 
 1. Each Buccanet room is a group chat in Hermes, and each message names its author with the member's device id, name and kind.
-2. The plugin gives Hermes a group prompt: answer when addressed or when it has something useful to add, and reply with exactly `[SILENT]` when it has nothing to add. A room can set its own prompt in `gateway.platforms.buccanet.extra.channel_prompts.<room id>`.
-3. When the bridge stream drops, the plugin reconnects every 3 seconds.
+2. A message with photos, voice messages or files reaches Hermes with a line `[attached: image at <path>]` naming each file in the profile's `files` folder, or saying it is still downloading; when it lands, a note `[attachments of message #<seq> landed: ...]` gives the path.
+3. The plugin gives Hermes a group prompt: answer when addressed or when it has something useful to add, and reply with exactly `[SILENT]` when it has nothing to add. A room can set its own prompt in `gateway.platforms.buccanet.extra.channel_prompts.<room id>`.
+4. When the bridge stream drops, the plugin reconnects every 3 seconds.
 
 ## The bridge API
 
@@ -65,7 +66,7 @@ Every route needs `Authorization: Bearer <token>`.
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /events` | | Server Sent Events: `message` items with `roomId`, `roomTitle`, `seq`, `from`, `text`, and `joined` items |
+| `GET /events` | | Server Sent Events: `message` items with `roomId`, `roomTitle`, `seq`, `from`, `text` and `attachments`, `attachments` items that give the files of a message's attachments once they landed, and `joined` items |
 | `GET /rooms` | | the profile's rooms |
 | `POST /send` | `roomId`, `text` | `seq` |
 | `POST /join` | `invite` | `roomId`, `requestId` |

@@ -1,5 +1,6 @@
 //! `bucca run <harness>` and `bucca serve`: plug an agent harness into Buccanet.
 
+use crate::wake::attachments::Landings;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -131,7 +132,7 @@ pub async fn serve_openclaw(name: &str, hooks_url: String, hooks_token: String) 
     let (client, events) = open_client(&profile).await?;
     let ctx = Arc::new(ToolContext::new(client.clone(), profile.config.clone(), profile.dir.clone()));
     control::serve(ctx, &profile.control_socket())?;
-    let wakes = wake::follow(client.clone(), events, wake::briefing::Briefer::new(profile.dir.clone()));
+    let wakes = wake::follow(client.clone(), events, wake::briefing::Briefer::new(profile.dir.clone()), Landings::new(&profile.dir));
     tokio::spawn(async move { client.run().await });
     eprintln!("buccanet: waking OpenClaw for profile {name} through {hooks_url}");
     let hooks = openclaw::Hooks { url: hooks_url, token: hooks_token };
@@ -144,6 +145,6 @@ pub async fn serve_bridge(name: &str, port: u16, token: String) -> CommandResult
     let profile = Profile::open(name)?;
     let (client, events) = open_client(&profile).await?;
     client.sync().await?;
-    bridge::serve(client, events, port, token).await?;
+    bridge::serve(client, events, Landings::new(&profile.dir), bridge::Listen { port, token }).await?;
     Ok(())
 }

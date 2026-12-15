@@ -15,6 +15,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::broadcast;
 
+use super::attachments::Landings;
 use crate::guard;
 use crate::host::Events;
 
@@ -49,38 +50,55 @@ fn authorized(bridge: &Bridge, headers: &HeaderMap) -> Result<(), StatusCode> {
     same_secret(given, expected.as_bytes()).then_some(()).ok_or(StatusCode::UNAUTHORIZED)
 }
 
-pub async fn serve(client: Client, mut events: Events, port: u16, token: String) -> std::io::Result<()> {
+/// Where the bridge listens on this machine, and the token the harness presents.
+pub struct Listen {
+    pub port: u16,
+    pub token: String,
+}
+
+pub async fn serve(client: Client, events: Events, landings: Landings, listen: Listen) -> std::io::Result<()> {
     let (feed, _) = broadcast::channel(256);
-    let bridge = Bridge { client: client.clone(), token: Arc::from(token), feed: feed.clone() };
+    let bridge = Bridge { client: client.clone(), token: Arc::from(listen.token), feed: feed.clone() };
     tokio::spawn(async move { client.run().await });
-    let relay_client = bridge.client.clone();
-    tokio::spawn(async move {
-        while let Some(event) = events.recv().await {
-            if let Some(value) = feed_item(&relay_client, event).await {
-                let _ = feed.send(value);
-            }
-        }
-    });
+    tokio::spawn(follow(bridge.client.clone(), events, landings, feed));
     let app = Router::new()
         .route("/events", get(stream))
         .route("/rooms", get(rooms))
         .route("/send", post(send))
         .route("/join", post(join))
         .with_state(bridge);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", listen.port)).await?;
     eprintln!("buccanet bridge on http://127.0.0.1:{}", listener.local_addr()?.port());
     axum::serve(listener, app).await
 }
 
-async fn feed_item(client: &Client, event: ClientEvent) -> Option<Value> {
+/// Turns the device's events into the items the harness streams.
+async fn follow(client: Client, mut events: Events, mut landings: Landings, feed: broadcast::Sender<Value>) {
+    while let Some(event) = events.recv().await {
+        if let Some(value) = feed_item(&client, &mut landings, event).await {
+            let _ = feed.send(value);
+        }
+    }
+}
+
+/// A message, with the file of each attachment or why it has none yet; the files of attachments
+/// that landed after their message; a room joined.
+async fn feed_item(client: &Client, landings: &mut Landings, event: ClientEvent) -> Option<Value> {
     match event {
         ClientEvent::Message { message } if !message.own && !message.shared => {
-            let title = client.room(&message.room_id).await.ok().and_then(|room| room.title);
+            let wake = landings.message(client, &message).await;
             Some(json!({
-                "type": "message", "roomId": message.room_id, "roomTitle": title, "seq": message.seq,
+                "type": "message", "roomId": message.room_id, "roomTitle": wake.room_title, "seq": message.seq,
                 "from": { "deviceId": message.sender_device_id, "name": message.author_name, "kind": message.author_kind },
-                "text": message.text,
+                "text": message.text, "attachments": wake.carries,
             }))
+        }
+        ClientEvent::MessageUpdated { message } => {
+            let wake = landings.landed(client, &message).await?;
+            let from = json!({ "deviceId": message.sender_device_id, "name": message.author_name, "kind": message.author_kind });
+            Some(
+                json!({ "type": "attachments", "roomId": message.room_id, "roomTitle": wake.room_title, "seq": message.seq, "from": from, "attachments": wake.carries }),
+            )
         }
         ClientEvent::JoinedRoom { room } => Some(json!({ "type": "joined", "roomId": room.room_id, "roomTitle": room.title })),
         _ => None,

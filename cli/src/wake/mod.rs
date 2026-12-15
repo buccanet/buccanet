@@ -3,6 +3,7 @@
 //! `wake.sock` for the launcher listening there, and a connector that owns the profile itself
 //! (OpenClaw) follows its client directly. Wakes arriving close together become one prompt.
 
+pub mod attachments;
 pub mod bridge;
 pub mod briefing;
 pub mod claude;
@@ -22,26 +23,20 @@ use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
 use crate::host::Events;
 use crate::update;
+use attachments::Landings;
 use briefing::Briefer;
 
 /// Wakes arriving within this window become one prompt.
 const MERGE_WINDOW: Duration = Duration::from_millis(1500);
 
-/// The wakes of a client this process owns: messages from others and rooms joined, each
-/// briefed with the instructions and rules the agent follows.
-pub fn follow(client: Client, mut events: Events, mut briefer: Briefer) -> UnboundedReceiver<Wake> {
+/// The wakes of a client this process owns: messages from others, the files of their
+/// attachments once landed, and rooms joined, each briefed with the instructions and rules the
+/// agent follows.
+pub fn follow(client: Client, mut events: Events, mut briefer: Briefer, mut landings: Landings) -> UnboundedReceiver<Wake> {
     let (sender, receiver) = unbounded_channel();
-    let me = client.device_id();
     tokio::spawn(async move {
         while let Some(event) = events.recv().await {
-            let mut wake = match event {
-                ClientEvent::Message { message } if wakes(&message, &me) => {
-                    let title = client.room(&message.room_id).await.ok().and_then(|room| room.title);
-                    Wake::message(&message, title, &me)
-                }
-                ClientEvent::JoinedRoom { room } => Wake::joined(&room.room_id, room.title.clone()),
-                _ => continue,
-            };
+            let Some(mut wake) = wake_of(&client, &mut landings, event).await else { continue };
             briefer.brief(&client, &mut wake).await;
             if sender.send(wake).is_err() {
                 return;
@@ -49,6 +44,16 @@ pub fn follow(client: Client, mut events: Events, mut briefer: Briefer) -> Unbou
         }
     });
     receiver
+}
+
+/// The wake an event brings, if any.
+async fn wake_of(client: &Client, landings: &mut Landings, event: ClientEvent) -> Option<Wake> {
+    match event {
+        ClientEvent::Message { message } if wakes(&message, &client.device_id()) => Some(landings.message(client, &message).await),
+        ClientEvent::MessageUpdated { message } => landings.landed(client, &message).await,
+        ClientEvent::JoinedRoom { room } => Some(Wake::joined(&room.room_id, room.title.clone())),
+        _ => None,
+    }
 }
 
 /// The prompt a harness with the buccanet MCP tools receives for a batch of wakes.

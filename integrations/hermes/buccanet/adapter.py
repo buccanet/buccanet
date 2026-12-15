@@ -139,7 +139,7 @@ class BuccanetAdapter(BasePlatformAdapter):
         room_id = item.get("roomId", "")
         if item.get("roomTitle"):
             self._titles[room_id] = item["roomTitle"]
-        if item.get("type") != "message" or not self._message_handler:
+        if item.get("type") not in ("message", "attachments") or not self._message_handler:
             return
         author = item.get("from", {})
         source = self.build_source(
@@ -152,7 +152,7 @@ class BuccanetAdapter(BasePlatformAdapter):
             message_id=f"{room_id}:{item.get('seq')}",
         )
         event = MessageEvent(
-            text=item.get("text", ""),
+            text=_with_attachments(item),
             message_type=MessageType.TEXT,
             source=source,
             message_id=uuid.uuid4().hex,
@@ -160,6 +160,19 @@ class BuccanetAdapter(BasePlatformAdapter):
             channel_prompt=resolve_channel_prompt(self.extra, room_id) or GROUP_PROMPT,
         )
         await self.handle_message(event)
+
+
+def _with_attachments(item: dict) -> str:
+    """The text of a bridge item, followed by where each attachment's file is on this machine.
+
+    A message's attachments usually land after it: the bridge then sends an "attachments" item
+    with their files, read here as a short note from the same member.
+    """
+    attached = ", ".join(item.get("attachments") or [])
+    if item.get("type") == "attachments":
+        return f"[attachments of message #{item.get('seq')} landed: {attached}]"
+    text = item.get("text", "")
+    return f"{text}\n[attached: {attached}]" if attached else text
 
 
 def check_requirements() -> bool:

@@ -12,7 +12,9 @@ use serde_json::{Value, json};
 
 use super::cursor::Positions;
 use super::events::{current_positions, missed};
-use super::tools::{ToolContext, ToolOutput, format_message, tool};
+use super::reading::format_message;
+use super::tools::{ToolContext, ToolOutput, tool};
+use crate::attachment_files::AttachmentFiles;
 
 /// Claude in Claude Desktop reaches this server on the user's computer through the app, which drops a call that runs
 /// past about 140 seconds, so a wait ends well before that and the agent simply waits again.
@@ -82,8 +84,9 @@ pub async fn wait_messages(ctx: &ToolContext, args: &Value) -> ToolOutput {
         );
     }
     take_up(ctx, &found).await;
-    let lines: Vec<String> = found.iter().map(|message| format!("room {} {}", message.room_id, format_message(message))).collect();
-    ToolOutput::ok(lines.join("\n"), json!({ "messages": found }))
+    let paths = AttachmentFiles::new(&ctx.profile_dir).paths(&ctx.client, &found).await;
+    let lines: Vec<String> = found.iter().map(|message| format!("room {} {}", message.room_id, format_message(message, &paths))).collect();
+    ToolOutput::ok(lines.join("\n"), json!({ "messages": found, "files": paths }))
 }
 
 /// The agent has read what came and works on it: its rooms see it working until it answers.

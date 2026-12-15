@@ -13,6 +13,7 @@ pub mod events;
 pub mod legacy;
 pub mod message_tools;
 pub mod modern;
+pub mod reading;
 pub mod rpc;
 pub mod seat;
 pub mod server;

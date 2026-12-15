@@ -10,4 +10,4 @@ pub mod secrets;
 pub mod text;
 pub mod wake;
 
-pub use wake::{Author, Wake, wakes};
+pub use wake::{Author, Paths, Wake, attachment_label, wakes};

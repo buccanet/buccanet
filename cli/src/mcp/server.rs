@@ -18,6 +18,7 @@ use crate::commands::CommandResult;
 use crate::commands::output::kind_label;
 use crate::host::{Events, open_client};
 use crate::profile::Profile;
+use crate::wake::attachments::Landings;
 use crate::wake::briefing::Briefer;
 use crate::wake::claude_inbox::ClaudeInbox;
 use crate::wake::{Wake, next_batch, prompt, socket, wakes};
@@ -112,8 +113,9 @@ impl Server {
         let ctx = Arc::new(ToolContext::new(client.clone(), profile.config.clone(), profile.dir.clone()));
         control::serve(ctx.clone(), &profile.control_socket()).map_err(|error| error.to_string())?;
         tokio::spawn(async move { client.run().await });
-        let briefer = Briefer::new(profile.dir.clone());
-        tokio::spawn(self.clone().deliver(events, profile.wake_socket(), briefer, ctx.clone()));
+        let waking =
+            Waking { socket: profile.wake_socket(), briefer: Briefer::new(profile.dir.clone()), landings: Landings::new(&profile.dir) };
+        tokio::spawn(self.clone().deliver(events, waking, ctx.clone()));
         *self.held.lock().expect("held lock") = Some(profile);
         Ok(Backend::Local(ctx))
     }
@@ -181,13 +183,13 @@ impl Server {
     }
 
     /// Wakes the agent with the instructions and rules it follows.
-    async fn briefed_wake(&self, ctx: &ToolContext, socket: &std::path::Path, briefer: &mut Briefer, mut wake: Wake) {
-        briefer.brief(&ctx.client, &mut wake).await;
-        self.wake(socket, wake).await;
+    async fn briefed_wake(&self, ctx: &ToolContext, waking: &mut Waking, mut wake: Wake) {
+        waking.briefer.brief(&ctx.client, &mut wake).await;
+        self.wake(&waking.socket, wake).await;
     }
 
     /// A message meant for the agent: announced on the channel and to event subscribers, then woken on.
-    async fn deliver_message(&self, ctx: &ToolContext, socket: &std::path::Path, briefer: &mut Briefer, message: &ChatMessage) {
+    async fn deliver_message(&self, ctx: &ToolContext, waking: &mut Waking, message: &ChatMessage) {
         let name = text::line(&message.author_name);
         let content = format!("{name} ({}): {}", kind_label(message.author_kind), text::indented(&message.text));
         let meta = json!({
@@ -196,14 +198,14 @@ impl Server {
         });
         self.channel(content, meta);
         self.hub.publish_message(message);
-        let title = ctx.client.room(&message.room_id).await.ok().and_then(|room| room.title);
-        let wake = Wake::message(message, title, &ctx.client.device_id());
-        self.briefed_wake(ctx, socket, briefer, wake).await;
+        let wake = waking.landings.message(&ctx.client, message).await;
+        self.briefed_wake(ctx, waking, wake).await;
     }
 
-    /// Publishes every message to event subscribers, wakes the agent for the ones meant for it,
-    /// and tells a waiting `wait_messages` that something arrived.
-    async fn deliver(self, mut events: Events, socket: std::path::PathBuf, mut briefer: Briefer, ctx: Arc<ToolContext>) {
+    /// Publishes every message to event subscribers, wakes the agent for the ones meant for it
+    /// and for the files of their attachments once landed, and tells a waiting `wait_messages`
+    /// that something arrived.
+    async fn deliver(self, mut events: Events, mut waking: Waking, ctx: Arc<ToolContext>) {
         let me = ctx.client.device_id();
         while let Some(event) = events.recv().await {
             if matches!(event, ClientEvent::Message { .. }) {
@@ -214,32 +216,51 @@ impl Server {
                     self.hub.publish_message(&message);
                 }
                 ClientEvent::Message { message } if !message.own && !message.shared => {
-                    self.deliver_message(&ctx, &socket, &mut briefer, &message).await;
+                    self.deliver_message(&ctx, &mut waking, &message).await;
+                }
+                ClientEvent::MessageUpdated { message } => {
+                    if let Some(wake) = waking.landings.landed(&ctx.client, &message).await {
+                        self.briefed_wake(&ctx, &mut waking, wake).await;
+                    }
                 }
                 ClientEvent::JoinedRoom { room } => {
                     let detail = format!("You are now a member of room {}. Read it with read_messages.", room.room_id);
                     self.channel(detail.clone(), json!({ "room_id": room.room_id, "event": "joined" }));
                     self.hub.publish_room(&room.room_id, "joined", &detail);
-                    self.briefed_wake(&ctx, &socket, &mut briefer, Wake::joined(&room.room_id, room.title.clone())).await;
+                    self.briefed_wake(&ctx, &mut waking, Wake::joined(&room.room_id, room.title.clone())).await;
                 }
-                ClientEvent::JoinRequested { request } => {
-                    let detail = format!(
-                        "{} ({}) asks to join. Request id {}.",
-                        text::line(&request.name),
-                        kind_label(request.kind),
-                        text::line(&request.request_id)
-                    );
-                    self.channel(detail.clone(), json!({ "room_id": request.room_id, "event": "join_requested" }));
-                    self.hub.publish_room(&request.room_id, "join_requested", &detail);
-                }
-                ClientEvent::LeftRoom { room_id, unsent, .. } => {
-                    let kept = unsent.iter().map(|text| format!("\nNot sent: {text}")).collect::<String>();
-                    self.channel(format!("You were removed from room {room_id}.{kept}"), json!({ "room_id": room_id, "event": "left" }));
-                    self.hub.publish_room(&room_id, "left", "removed from the room");
-                }
-                ClientEvent::Error { message } => tracing::warn!(%message, "sdk"),
-                _ => {}
+                other => self.announce(other),
             }
         }
     }
+
+    /// Announces a room event that wakes nobody: a join request, or this device removed.
+    fn announce(&self, event: ClientEvent) {
+        match event {
+            ClientEvent::JoinRequested { request } => {
+                let detail = format!(
+                    "{} ({}) asks to join. Request id {}.",
+                    text::line(&request.name),
+                    kind_label(request.kind),
+                    text::line(&request.request_id)
+                );
+                self.channel(detail.clone(), json!({ "room_id": request.room_id, "event": "join_requested" }));
+                self.hub.publish_room(&request.room_id, "join_requested", &detail);
+            }
+            ClientEvent::LeftRoom { room_id, unsent, .. } => {
+                let kept = unsent.iter().map(|text| format!("\nNot sent: {text}")).collect::<String>();
+                self.channel(format!("You were removed from room {room_id}.{kept}"), json!({ "room_id": room_id, "event": "left" }));
+                self.hub.publish_room(&room_id, "left", "removed from the room");
+            }
+            ClientEvent::Error { message } => tracing::warn!(%message, "sdk"),
+            _ => {}
+        }
+    }
+}
+
+/// Where the agent is woken, and what its wakes carry beyond the message.
+struct Waking {
+    socket: std::path::PathBuf,
+    briefer: Briefer,
+    landings: Landings,
 }

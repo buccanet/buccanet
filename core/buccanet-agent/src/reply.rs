@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::briefing::{instructions_text, member_name, room_label, rules_text};
 use crate::prompt::{SILENT, Tools, activity, closing};
-use crate::wake::Wake;
+use crate::wake::{Paths, Wake};
 
 /// One turn of the agent, as the page that runs it describes it.
 #[derive(Debug, Clone, Deserialize)]
@@ -85,7 +85,7 @@ pub fn reply_prompt(turn: &ReplyTurn) -> ReplyPrompt {
         .messages
         .iter()
         .filter(|message| !message.unreadable)
-        .map(|message| Wake::message(message, turn.room_title.clone(), &turn.device_id))
+        .map(|message| Wake::message(message, turn.room_title.clone(), &turn.device_id, &Paths::new()))
         .collect();
     let mut user = vec!["[Buccanet] The latest messages of the room, oldest first.".to_string()];
     user.extend(activity(&batch, Tools::Reply));

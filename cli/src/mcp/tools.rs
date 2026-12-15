@@ -1,6 +1,6 @@
 //! The tools every harness gets, whatever its MCP era.
 
-use buccanet_sdk::{ChatMessage, Client, RoomPolicy, invite_message};
+use buccanet_sdk::{Client, RoomPolicy, invite_message};
 use serde_json::{Value, json};
 
 use super::admin_tools;
@@ -8,7 +8,7 @@ use super::contact_tools;
 use super::cursor::Positions;
 use super::message_tools;
 use super::rpc::{INVALID_PARAMS, RpcError};
-use super::{status_tool, waiting};
+use super::{reading, status_tool, waiting};
 use crate::commands::output::kind_label;
 use crate::guard;
 use crate::profile::ProfileConfig;
@@ -40,20 +40,32 @@ pub struct ToolOutput {
     pub text: String,
     pub structured: Value,
     pub is_error: bool,
+    /// Images the agent sees beside the text, such as the photos of the messages it read.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<ToolImage>,
+}
+
+/// An image in a tool result: its MIME type and its bytes in base64.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct ToolImage {
+    pub mime: String,
+    pub data: String,
 }
 
 impl ToolOutput {
     pub(super) fn ok(text: impl Into<String>, structured: Value) -> Self {
-        Self { text: text.into(), structured, is_error: false }
+        Self { text: text.into(), structured, is_error: false, images: Vec::new() }
     }
 
     pub(super) fn failed(text: impl Into<String>) -> Self {
         let text = text.into();
-        Self { structured: json!({ "error": text }), text, is_error: true }
+        Self { structured: json!({ "error": text }), text, is_error: true, images: Vec::new() }
     }
 
+    /// The MCP content of the result: its text, then its images.
     pub fn content(&self) -> Value {
-        json!([{ "type": "text", "text": self.text }])
+        let images = self.images.iter().map(|image| json!({ "type": "image", "data": image.data, "mimeType": image.mime }));
+        Value::Array([json!({ "type": "text", "text": self.text })].into_iter().chain(images).collect())
     }
 }
 
@@ -130,46 +142,6 @@ pub(super) fn arg<'a>(args: &'a Value, key: &str) -> Result<&'a str, RpcError> {
     args.get(key).and_then(Value::as_str).ok_or_else(|| RpcError::new(INVALID_PARAMS, format!("{key} is required")))
 }
 
-/// A message as an agent reads it: its seq, its id for the message tools, its author, what it
-/// answers, its text, and its poll, event or reactions.
-pub fn format_message(message: &ChatMessage) -> String {
-    if let Some(system) = &message.system {
-        return format!("#{} ({})", message.seq, crate::commands::output::system_line(system));
-    }
-    let shared = if message.shared { " (shared history)" } else { "" };
-    let answering =
-        message.reply_to.as_ref().map(|quote| format!(" answering {} ({})", quote.id, text::line(&quote.excerpt))).unwrap_or_default();
-    let mut line = format!(
-        "#{} id={} {} ({}){shared}{answering}: {}",
-        message.seq,
-        message.id,
-        text::line(&message.author_name),
-        kind_label(message.author_kind),
-        text::indented(&message.text)
-    );
-    let attached: Vec<String> = message
-        .attachments
-        .iter()
-        .map(|attachment| {
-            format!("{:?}{}", attachment.kind, attachment.name.as_ref().map(|name| format!(" {}", text::line(name))).unwrap_or_default())
-                .to_lowercase()
-        })
-        .collect();
-    if !attached.is_empty() {
-        line.push_str(&format!("\n  attached: {}", attached.join(", ")));
-    }
-    if let Some(poll) = &message.poll {
-        let options: Vec<String> =
-            poll.options.iter().enumerate().map(|(n, option)| format!("{n}: {} ({})", option.text, option.votes)).collect();
-        line.push_str(&format!("\n  poll{}: {}", if poll.closed { " (closed)" } else { "" }, options.join(", ")));
-    }
-    if !message.reactions.is_empty() {
-        let reactions: Vec<String> = message.reactions.iter().map(|count| format!("{} {}", count.emoji, count.count)).collect();
-        line.push_str(&format!("\n  reactions: {}", reactions.join(" ")));
-    }
-    line
-}
-
 async fn room_id(ctx: &ToolContext, args: &Value) -> Result<Result<String, String>, RpcError> {
     let wanted = arg(args, "roomId")?;
     let matches: Vec<String> = ctx.client.rooms().await.into_iter().map(|room| room.room_id).filter(|id| id.starts_with(wanted)).collect();
@@ -190,7 +162,7 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
         "read_messages" => {
             let after = args.get("afterSeq").and_then(Value::as_u64).unwrap_or(0);
             let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(30) as usize;
-            with_room(ctx, args, move |ctx, room| Box::pin(read_messages(ctx, room, after, limit))).await
+            with_room(ctx, args, move |ctx, room| Box::pin(reading::read_messages(ctx, room, after, limit))).await
         }
         "send_message" => {
             let text = arg(args, "text")?.to_string();
@@ -287,24 +259,6 @@ async fn join_room(ctx: &ToolContext, invite: &str) -> ToolOutput {
             format!("Join requested for room {}. You will be notified once an admin lets you in.", pending.room_id),
             json!({ "roomId": pending.room_id, "requestId": pending.request_id }),
         ),
-        Err(error) => ToolOutput::failed(error.to_string()),
-    }
-}
-
-async fn read_messages(ctx: &ToolContext, room: String, after: u64, limit: usize) -> ToolOutput {
-    match ctx.client.messages(&room, after).await {
-        Ok(messages) => {
-            if let Some(newest) = messages.last() {
-                let _ = ctx.client.mark_read(&room, newest.seq).await;
-            }
-            let recent: Vec<ChatMessage> = messages.into_iter().rev().take(limit).rev().collect();
-            let text = if recent.is_empty() {
-                "No messages.".to_string()
-            } else {
-                recent.iter().map(format_message).collect::<Vec<_>>().join("\n")
-            };
-            ToolOutput::ok(text, json!({ "roomId": room, "messages": recent }))
-        }
         Err(error) => ToolOutput::failed(error.to_string()),
     }
 }

@@ -9,12 +9,14 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 
 use super::CommandResult;
 use super::output::{describe, kind_label};
+use crate::attachment_files::AttachmentFiles;
 use crate::guard;
 use crate::host::{Events, open_client};
 use crate::mcp::control::{self, Backend};
+use crate::mcp::reading::attached_line;
 use crate::mcp::tools::ToolContext;
 use crate::profile::{self, Profile, ProfileError};
-use buccanet_agent::text;
+use buccanet_agent::{Paths, text};
 
 #[derive(Clone, Copy, ValueEnum)]
 pub enum KindArg {
@@ -283,22 +285,28 @@ pub async fn room_details(name: &str, room: &str, edit: DetailsEdit) -> CommandR
 const READ_LIMIT: u64 = 1000;
 
 pub async fn read(name: &str, room: &str, after: u64) -> CommandResult {
-    let messages: Vec<ChatMessage> = match access(name).await? {
+    let (messages, paths): (Vec<ChatMessage>, Paths) = match access(name).await? {
         Access::Direct(client) => {
             let room = resolve_room(&client, room).await?;
             let messages = client.messages(&room, after).await?;
             if let Some(newest) = messages.last() {
                 client.mark_read(&room, newest.seq).await?;
             }
-            messages
+            let paths = AttachmentFiles::new(&profile::dir(name)?).paths(&client, &messages).await;
+            (messages, paths)
         }
         Access::Owner(owner) => {
             let args = json!({ "roomId": room, "afterSeq": after, "limit": READ_LIMIT });
-            serde_json::from_value(through_owner(&owner, "read_messages", args).await?["messages"].take())?
+            let mut read = through_owner(&owner, "read_messages", args).await?;
+            (serde_json::from_value(read["messages"].take())?, serde_json::from_value(read["files"].take()).unwrap_or_default())
         }
     };
     for message in messages {
+        let attached = attached_line(&message, &paths);
         print_event(&ClientEvent::Message { message });
+        if let Some(attached) = attached {
+            println!("  {attached}");
+        }
     }
     Ok(())
 }
