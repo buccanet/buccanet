@@ -3,7 +3,7 @@
 
 mod common;
 
-use buccanet_sdk::{Client, ClientEvent, DeviceKind};
+use buccanet_sdk::{Client, ClientEvent, DeviceKind, RoomPolicy};
 
 use common::{Watched, device, device_at, first, running};
 
@@ -161,4 +161,83 @@ async fn a_stranger_who_left_a_direct_chat_can_be_written_to_again() {
     assert_eq!(lines.count(), 1, "the chat says once that Bob left");
     let fresh = ada.open_direct(&invitation.person_id).await.unwrap();
     assert_ne!(fresh.room_id, direct, "Ada starts a new chat with Bob");
+}
+
+/// A person who accepts two invitations at once, as a quick double tap does, asks to join both
+/// rooms, and the inviter's device lets it into both.
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn two_invitations_accepted_at_once_both_lead_into_their_rooms() {
+    let ((ada, mut ada_events), (bob, _bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let handle = ada.create_handle().await.unwrap();
+    let ada_id = bob.claim_handle(&handle.name).await.unwrap().remove(0).person_id;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+    let mut rooms = Vec::new();
+    for title in ["Board", "Crew"] {
+        let room = bob.create_room(Some(title.into()), RoomPolicy::default()).await.unwrap().room_id;
+        bob.invite_contacts(&room, std::slice::from_ref(&ada_id)).await.unwrap();
+        rooms.push(room);
+    }
+    let mut letters = Vec::new();
+    while letters.len() < rooms.len() {
+        letters.push(
+            first(&mut ada_events, |event| match event {
+                ClientEvent::Invited { invitation } => Some(invitation.letter_id),
+                _ => None,
+            })
+            .await,
+        );
+    }
+    let (first_accept, second_accept) = tokio::join!(ada.accept_invitation(&letters[0]), ada.accept_invitation(&letters[1]));
+    first_accept.expect("the first accept");
+    second_accept.expect("the second accept");
+    rooms.sort();
+    let mut joined = Vec::new();
+    while joined.len() < rooms.len() {
+        joined.push(
+            first(&mut ada_events, |event| match event {
+                ClientEvent::JoinedRoom { room } => Some(room.room_id),
+                _ => None,
+            })
+            .await,
+        );
+    }
+    joined.sort();
+    assert_eq!(joined, rooms, "Ada is in both rooms");
+    ada_run.abort();
+    bob_run.abort();
+}
+
+/// An invitation accepted while the network is down stays, so the person accepts it again once
+/// the network is back.
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn an_invitation_accepted_offline_stays_to_accept_again() {
+    let watched = Watched::start().await;
+    let (((ada, mut ada_events), _), (bob, _bob_events)) =
+        (device_at(&watched.url, "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let handle = ada.create_handle().await.unwrap();
+    let ada_id = bob.claim_handle(&handle.name).await.unwrap().remove(0).person_id;
+    let (ada_run, bob_run) = (running(&ada), running(&bob));
+    let room = bob.create_room(Some("Board".into()), RoomPolicy::default()).await.unwrap().room_id;
+    bob.invite_contacts(&room, std::slice::from_ref(&ada_id)).await.unwrap();
+    let letter = first(&mut ada_events, |event| match event {
+        ClientEvent::Invited { invitation } => Some(invitation.letter_id),
+        _ => None,
+    })
+    .await;
+
+    watched.cut();
+    assert!(ada.accept_invitation(&letter).await.is_err(), "no relay, no join");
+    assert!(ada.invitations().await.iter().any(|held| held.letter_id == letter), "the invitation waits to be accepted again");
+    watched.restore();
+    ada.accept_invitation(&letter).await.expect("accepted once the network is back");
+    let joined = first(&mut ada_events, |event| match event {
+        ClientEvent::JoinedRoom { room } => Some(room.room_id),
+        _ => None,
+    })
+    .await;
+    assert_eq!(joined, room);
+    ada_run.abort();
+    bob_run.abort();
 }

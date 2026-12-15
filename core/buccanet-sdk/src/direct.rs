@@ -189,8 +189,18 @@ impl Client {
             .is_some_and(|code| [codes::INVITE_EXPIRED, codes::NOT_FOUND].contains(&code));
         if joined.is_ok() || dead {
             self.answered(letter_id).await;
+        } else {
+            self.keep_invitation(held).await;
         }
         joined.map(|_| ())
+    }
+
+    /// Puts back an invitation whose join failed for a reason that may pass, such as the
+    /// network, so the person can accept it again.
+    async fn keep_invitation(&self, held: HeldInvitation) {
+        let mut inner = self.inner.lock().await;
+        inner.state.invitations.push(held);
+        self.persist(&inner);
     }
 
     pub async fn decline_invitation(&self, letter_id: &str) -> Result<(), SdkError> {
