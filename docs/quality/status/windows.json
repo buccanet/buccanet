@@ -607,9 +607,9 @@
  },
  {
   "id": "102",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Double tap on touch reacts with the first quick emoji. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: tc-01-double-tap)",
+  "note": "Double tap on touch reacts with the first quick emoji; a finger on a bubble selects no text, so the text’s own double tap never takes the gesture. Walked with injected touch."
  },
  {
   "id": "103",
@@ -739,9 +739,9 @@
  },
  {
   "id": "124",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Swipe right on touch replies. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: tc-02-swipe-reply)",
+  "note": "Swipe right on touch replies; a drag down over the bubble scrolls and replies to nothing. Walked with injected touch."
  },
  {
   "id": "125",
@@ -841,9 +841,9 @@
  },
  {
   "id": "141",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorderButton.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Holding the microphone starts MediaCapture recording at once; Enter or Space records hands free. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-01-recording, vo-10-locked)",
+  "note": "Holding the microphone starts recording at once, with the mouse held still for two seconds (the trace shows no capture lost) and under a finger; invoked without a pointer, as Enter or Space do, it records hands free. The recording is recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "142",
@@ -853,27 +853,27 @@
  },
  {
   "id": "143",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Timer during recording. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-01-recording, vo-02-paused)",
+  "note": "Timer during recording: it runs, holds while paused and runs again once resumed; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "144",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Live waveform from an AudioGraph frame output on the same microphone. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-01-recording)",
+  "note": "Live waveform from the AudioGraph frame output: its pixels move while recording; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "145",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Slide left 120 px cancels. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-09-slid-away)",
+  "note": "A finger held on the microphone and slid left 180 px cancels: the recording goes and no message is sent. Walked with injected touch; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "146",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Slide up 60 px locks. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-10-locked)",
+  "note": "A finger held on the microphone and slid up 100 px locks: let go, it keeps recording with Stop, Pause, Delete and Send. Walked with injected touch; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "147",
@@ -883,27 +883,27 @@
  },
  {
   "id": "148",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Pause while locked (LowLagMediaRecording.PauseAsync). Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-02-paused)",
+  "note": "Pause while locked: the timer holds for 1.5 s; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "149",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Resume while locked. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-02-paused, vo-03-preview)",
+  "note": "Resume while locked: the timer runs again; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "150",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Stop to listen before sending. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-03-preview)",
+  "note": "Stop to listen before sending: the preview shows Listen and Send; recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "151",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Core/VoiceDrafts.cs ; buccanet-windows/Buccanet.Windows/Features/Composer/ComposerView.Voice.cs ; buccanet-windows/Buccanet.Windows.Tests/Rules/VoiceDraftTests.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358",
-  "note": "A recording or its preview stays on disk as the room's draft until sent or deleted, shows as \"Draft: Voice message 0:11\" in the room list and comes back on reopening the room. Rule tests cover the store across restarts and the list line. Rule tests pass on Windows in that run. Not provable in CI: the runner has no microphone, so no recording starts (outcomes.txt)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49438818456 (screens: vo-04-voice-draft)",
+  "note": "A recording’s preview stays as the room’s draft: the room list shows Draft: Voice message and the preview comes back on reopening the room. Rule tests cover the store across restarts."
  },
  {
   "id": "152",
