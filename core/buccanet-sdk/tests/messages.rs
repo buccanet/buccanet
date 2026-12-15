@@ -76,7 +76,10 @@ async fn a_queued_text_shows_at_once_survives_a_restart_and_goes_out_under_its_i
     drop(ada);
     let (host, mut ada_events) = events();
     let ada = Client::restore(&saved, host).unwrap();
+    // The text, its place in the outbox and the room's preview are saved in one state, so no restart
+    // shows one without the others (spec 287).
     assert_eq!(ada.outbox(&room).await.unwrap()[0].id, queued.id, "the outbox survives the restart");
+    assert_eq!(ada.room(&room).await.unwrap().last_message.unwrap().id, queued.id, "the preview survives with it");
     let ada_run = running(&ada);
 
     let message = sent(&mut ada_events, &queued.id).await;
