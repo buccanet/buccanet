@@ -159,10 +159,10 @@ pub async fn rules_command(profile: Option<String>, room: &str, new_rules: Optio
     }
 }
 
-pub async fn leave_command(profile: Option<String>, room: &str) -> CommandResult {
+pub async fn leave_command(profile: Option<String>, room: &str, successor: Option<&str>) -> CommandResult {
     match target(profile)? {
-        Target::Profile(name) => debug::leave(&name, room).await,
-        Target::Session(session) => call(&session, "leave_room", json!({ "roomId": room })).await,
+        Target::Profile(name) => debug::leave(&name, room, successor).await,
+        Target::Session(session) => call(&session, "leave_room", json!({ "roomId": room, "successor": successor })).await,
     }
 }
 

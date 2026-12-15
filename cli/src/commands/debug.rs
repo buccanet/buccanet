@@ -13,6 +13,7 @@ use crate::attachment_files::AttachmentFiles;
 use crate::guard;
 use crate::host::{Events, open_client};
 use crate::mcp::control::{self, Backend};
+use crate::mcp::leaving;
 use crate::mcp::reading::attached_line;
 use crate::mcp::tools::ToolContext;
 use crate::profile::{self, Profile, ProfileError};
@@ -201,11 +202,11 @@ pub async fn tool(name: &str, tool: &str, args: Value) -> CommandResult {
     Ok(())
 }
 
-pub async fn leave(name: &str, room: &str) -> CommandResult {
+pub async fn leave(name: &str, room: &str, successor: Option<&str>) -> CommandResult {
     match access(name).await? {
-        Access::Direct(client) => client.leave_room(&resolve_room(&client, room).await?).await?,
+        Access::Direct(client) => leaving::leave(&client, &resolve_room(&client, room).await?, successor).await?,
         Access::Owner(owner) => {
-            through_owner(&owner, "leave_room", json!({ "roomId": room })).await?;
+            through_owner(&owner, "leave_room", json!({ "roomId": room, "successor": successor })).await?;
         }
     }
     println!("You left the room.");

@@ -8,7 +8,7 @@ use super::contact_tools;
 use super::cursor::Positions;
 use super::message_tools;
 use super::rpc::{INVALID_PARAMS, RpcError};
-use super::{reading, status_tool, waiting};
+use super::{leaving, reading, status_tool, waiting};
 use crate::commands::output::kind_label;
 use crate::guard;
 use crate::profile::ProfileConfig;
@@ -93,8 +93,12 @@ pub fn definitions() -> Vec<Value> {
         tool("send_message", "Send a message to a room.", json!({ "roomId": room, "text": { "type": "string" } }), &["roomId", "text"]),
         tool(
             "leave_room",
-            "Leave a room: you stop receiving its messages and its keys are deleted. Rejoining takes a new invite.",
-            json!({ "roomId": room }),
+            "Leave a room: you stop receiving its messages and its keys are deleted. Rejoining takes a new invite. \
+             The only admin of a room names a successor, who becomes admin first.",
+            json!({
+                "roomId": room,
+                "successor": { "type": "string", "description": "The member who takes over as admin: a name or a device id" },
+            }),
             &["roomId"],
         ),
         tool("get_room_rules", "Read your owner's instructions and the rules of a room, in full.", json!({ "roomId": room }), &["roomId"]),
@@ -168,7 +172,10 @@ pub async fn call(ctx: &ToolContext, name: &str, args: &Value) -> Result<ToolOut
             let text = arg(args, "text")?.to_string();
             with_room(ctx, args, move |ctx, room| Box::pin(send_message(ctx, room, text))).await
         }
-        "leave_room" => with_room(ctx, args, |ctx, room| Box::pin(leave_room(ctx, room))).await,
+        "leave_room" => {
+            let successor = args.get("successor").and_then(Value::as_str).map(str::to_string);
+            with_room(ctx, args, move |ctx, room| Box::pin(leave_room(ctx, room, successor))).await
+        }
         "get_room_rules" => with_room(ctx, args, |ctx, room| Box::pin(get_room_rules(ctx, room))).await,
         name if contact_tools::NAMES.contains(&name) => Ok(contact_tools::call(ctx, name, args).await),
         name if message_tools::NAMES.contains(&name) => message_tools::call(ctx, name, args).await,
@@ -276,10 +283,10 @@ async fn send_message(ctx: &ToolContext, room: String, text: String) -> ToolOutp
     }
 }
 
-async fn leave_room(ctx: &ToolContext, room: String) -> ToolOutput {
-    match ctx.client.leave_room(&room).await {
+async fn leave_room(ctx: &ToolContext, room: String, successor: Option<String>) -> ToolOutput {
+    match leaving::leave(&ctx.client, &room, successor.as_deref()).await {
         Ok(()) => ToolOutput::ok(format!("You left room {room}."), json!({ "roomId": room, "left": true })),
-        Err(error) => ToolOutput::failed(error.to_string()),
+        Err(message) => ToolOutput::failed(message),
     }
 }
 

@@ -143,7 +143,7 @@ async fn decide(ctx: &ToolContext, room: String, request: String, approve: bool)
 
 /// The device of the one member `wanted` names: its name, ignoring case, or its device id or a
 /// prefix of it.
-fn member_device(members: &[MemberInfo], wanted: &str) -> Result<String, String> {
+pub(super) fn member_device(members: &[MemberInfo], wanted: &str) -> Result<String, String> {
     let matches: Vec<&MemberInfo> =
         members.iter().filter(|member| member.name.eq_ignore_ascii_case(wanted) || member.device_id.starts_with(wanted)).collect();
     match matches.as_slice() {

@@ -10,6 +10,7 @@ pub mod contact_tools;
 pub mod control;
 pub mod cursor;
 pub mod events;
+pub mod leaving;
 pub mod legacy;
 pub mod message_tools;
 pub mod modern;

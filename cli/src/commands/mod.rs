@@ -106,6 +106,9 @@ pub enum Command {
         #[arg(long, short)]
         profile: Option<String>,
         room: String,
+        /// The member who takes over as admin, by name or device id: the only admin names one
+        #[arg(long)]
+        successor: Option<String>,
     },
     /// Create a room; prints its id.
     Create {
@@ -341,7 +344,7 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Profiles => session::profiles_command().await,
         Command::Use { profile, task, relay } => session::use_command(profile, task, &relay).await,
         Command::Rooms { profile } => session::rooms_command(profile).await,
-        Command::Leave { profile, room } => session::leave_command(profile, &room).await,
+        Command::Leave { profile, room, successor } => session::leave_command(profile, &room, successor.as_deref()).await,
         Command::Typing { profile, room, seconds, voice } => debug::typing(&profile, &room, seconds, voice).await,
         Command::ShareContact { profile, room, person } => debug::share_contact(&profile, &room, &person).await,
         Command::RoomDetails(options) => room_details::run(options).await,

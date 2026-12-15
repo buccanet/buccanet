@@ -115,10 +115,11 @@ bucca share-contact -p ada 3f9a Cy
 
 ### leave
 
-Leaves a room. Its messages stop and its keys are deleted.
+Leaves a room. Its messages stop and its keys are deleted. The only admin of a group names who takes over with `--successor`, a member's name or device id: that member becomes admin, with an admin key the relay knows, before the profile leaves. Without it the command is refused and lists the members who can take over: another person's device whose card the profile holds.
 
 ```
 bucca leave -p agent 3f9a
+bucca leave -p agent 3f9a --successor Bob
 ```
 
 ### admin
