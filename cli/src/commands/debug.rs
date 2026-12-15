@@ -37,7 +37,7 @@ pub(crate) async fn open(name: &str) -> Result<(Profile, Client, Events), Box<dy
     connect(Profile::open(name)?).await
 }
 
-async fn connect(profile: Profile) -> Result<(Profile, Client, Events), Box<dyn std::error::Error>> {
+pub(super) async fn connect(profile: Profile) -> Result<(Profile, Client, Events), Box<dyn std::error::Error>> {
     let (client, events) = open_client(&profile).await?;
     client.sync().await?;
     Ok((profile, client, events))
@@ -246,38 +246,6 @@ pub async fn share_contact(name: &str, room: &str, person: &str) -> CommandResul
     client.queue_contact(&room, &contact.person_id).await?;
     client.flush_outbox().await;
     println!("Shared {} in the room.", contact.name);
-    Ok(())
-}
-
-/// What `room-details` changes; a field left out stays as it is.
-pub struct DetailsEdit {
-    pub title: Option<String>,
-    pub description: Option<String>,
-    pub photo: Option<std::path::PathBuf>,
-    pub settings: buccanet_sdk::SettingsEdit,
-}
-
-/// Changes a room's title, description, photo or settings as its admin, each as its own change
-/// members see.
-pub async fn room_details(name: &str, room: &str, edit: DetailsEdit) -> CommandResult {
-    let Access::Direct(client) = access(name).await? else {
-        return Err("another process owns this profile; stop it to change the room from the command line".into());
-    };
-    let room = resolve_room(&client, room).await?;
-    if let Some(title) = edit.title {
-        client.rename_room(&room, &title).await?;
-    }
-    if let Some(description) = edit.description {
-        client.set_room_description(&room, &description).await?;
-    }
-    if let Some(path) = edit.photo {
-        let bytes = std::fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-        client.set_room_photo(&room, bytes).await?;
-    }
-    if edit.settings != buccanet_sdk::SettingsEdit::default() {
-        client.set_room_settings(&room, edit.settings).await?;
-    }
-    println!("The room is changed.");
     Ok(())
 }
 

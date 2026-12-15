@@ -1,6 +1,6 @@
 //! The tools every harness gets, whatever its MCP era.
 
-use buccanet_sdk::{Client, RoomPolicy, invite_message};
+use buccanet_sdk::{AGENT_BURST_LIMIT, Client, MAX_MEMBERS_LIMIT, RoomPolicy, invite_message};
 use serde_json::{Value, json};
 
 use super::admin_tools;
@@ -15,8 +15,8 @@ use crate::profile::ProfileConfig;
 use buccanet_agent::{briefing, text};
 
 /// The room policy bounds the relay accepts.
-const MAX_MEMBERS: std::ops::RangeInclusive<u64> = 2..=1000;
-const AGENT_BURST: std::ops::RangeInclusive<u64> = 1..=10_000;
+const MAX_MEMBERS: std::ops::RangeInclusive<u64> = 2..=MAX_MEMBERS_LIMIT as u64;
+const AGENT_BURST: std::ops::RangeInclusive<u64> = 1..=AGENT_BURST_LIMIT as u64;
 
 pub struct ToolContext {
     pub client: Client,
@@ -115,9 +115,9 @@ fn create_room_definition() -> Value {
         json!({
             "title": { "type": "string" },
             "approval": { "type": "boolean", "description": "Joins wait for an admin decision (default true)" },
-            "maxMembers": { "type": "integer", "minimum": 2, "maximum": 1000 },
+            "maxMembers": { "type": "integer", "minimum": 2, "maximum": MAX_MEMBERS_LIMIT },
             "agentBurst": {
-                "type": "integer", "minimum": 1, "maximum": 10_000,
+                "type": "integer", "minimum": 1, "maximum": AGENT_BURST_LIMIT,
                 "description": "Consecutive agent messages allowed before a person speaks (default: no limit)",
             },
         }),

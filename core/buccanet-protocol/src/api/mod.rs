@@ -47,6 +47,24 @@ impl Default for RoomPolicy {
     }
 }
 
+/// The members a room holds at most, and the longest agent burst a room sets.
+pub const MAX_MEMBERS_LIMIT: u32 = 1000;
+pub const AGENT_BURST_LIMIT: u32 = 10_000;
+
+impl RoomPolicy {
+    /// Why a relay refuses this policy: `maxMembers` from 2 to [`MAX_MEMBERS_LIMIT`], and
+    /// `agentBurst` from 1 to [`AGENT_BURST_LIMIT`] or [`NO_AGENT_BURST`].
+    pub fn check(&self) -> Result<(), String> {
+        if !(2..=MAX_MEMBERS_LIMIT).contains(&self.max_members) {
+            return Err(format!("maxMembers must be between 2 and {MAX_MEMBERS_LIMIT}."));
+        }
+        if self.agent_burst != NO_AGENT_BURST && !(1..=AGENT_BURST_LIMIT).contains(&self.agent_burst) {
+            return Err(format!("agentBurst must be between 1 and {AGENT_BURST_LIMIT}, or {NO_AGENT_BURST} for no limit."));
+        }
+        Ok(())
+    }
+}
+
 /// An admin's pseudonymous keys for one room: the Ed25519 key that signs its admin requests and
 /// the HPKE key join requests are sealed to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -322,6 +340,10 @@ pub enum AdminAction {
     SetListing(SetListing),
     #[serde(rename = "unlist")]
     Unlist,
+    /// Replaces the relay's copy of the room policy with the one the group now carries, for what
+    /// the relay decides alone: an invite preview's `approval`, its member cap, a listing's seats.
+    #[serde(rename = "setPolicy", rename_all = "camelCase")]
+    SetPolicy { policy: RoomPolicy },
 }
 
 /// Lists the room under a slug, or moves a slug to this room. The slug's owner key signs

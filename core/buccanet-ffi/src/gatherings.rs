@@ -54,21 +54,6 @@ pub struct EventView {
     pub mine: RsvpAnswer,
 }
 
-/// What happened to a room, shown among its messages.
-#[derive(Debug, Clone, uniffi::Enum)]
-pub enum SystemEvent {
-    MemberJoined { device_id: String, name: String },
-    MemberLeft { device_id: String, name: String },
-    AdminAdded { device_id: String, name: String },
-    AdminRemoved { device_id: String, name: String },
-    TitleChanged { title: String },
-    DescriptionChanged,
-    PhotoChanged,
-    AdminsOnly { on: bool },
-    Disappearing { secs: u32 },
-    HistorySharing { on: bool },
-}
-
 /// What the person chose for a new group, step by step.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct GroupDraft {
@@ -84,12 +69,7 @@ pub struct GroupDraft {
 
 impl From<GroupDraft> for sdk::GroupDraft {
     fn from(d: GroupDraft) -> Self {
-        let settings = sdk::SettingsEdit {
-            listed: None,
-            admins_only: d.settings.admins_only,
-            disappearing_secs: d.settings.disappearing_secs,
-            share_history: d.settings.share_history,
-        };
+        let settings = d.settings.into();
         Self { title: d.title, description: d.description, photo: d.photo, policy: d.policy.into(), settings, persons: d.persons }
     }
 }
@@ -122,6 +102,26 @@ pub struct SettingsEdit {
     pub admins_only: Option<bool>,
     pub disappearing_secs: Option<u32>,
     pub share_history: Option<bool>,
+    /// New members wait for an admin's approval.
+    pub approval: Option<bool>,
+    /// The most members the room holds, from 2 to 1000 and no fewer than it holds now.
+    pub max_members: Option<u32>,
+    /// Agent texts in a row before a person writes, from 1 to 10,000, or the largest u32 for no limit.
+    pub agent_burst: Option<u32>,
+}
+
+impl From<SettingsEdit> for sdk::SettingsEdit {
+    fn from(edit: SettingsEdit) -> Self {
+        Self {
+            listed: None,
+            admins_only: edit.admins_only,
+            disappearing_secs: edit.disappearing_secs,
+            share_history: edit.share_history,
+            approval: edit.approval,
+            max_members: edit.max_members,
+            agent_burst: edit.agent_burst,
+        }
+    }
 }
 
 impl From<sdk::EventInfo> for EventInfo {
@@ -199,42 +199,6 @@ impl From<EventView> for sdk::EventView {
     }
 }
 
-impl From<sdk::SystemEvent> for SystemEvent {
-    fn from(e: sdk::SystemEvent) -> Self {
-        use sdk::SystemEvent as S;
-        match e {
-            S::MemberJoined { device_id, name } => SystemEvent::MemberJoined { device_id, name },
-            S::MemberLeft { device_id, name } => SystemEvent::MemberLeft { device_id, name },
-            S::AdminAdded { device_id, name } => SystemEvent::AdminAdded { device_id, name },
-            S::AdminRemoved { device_id, name } => SystemEvent::AdminRemoved { device_id, name },
-            S::TitleChanged { title } => SystemEvent::TitleChanged { title },
-            S::DescriptionChanged => SystemEvent::DescriptionChanged,
-            S::PhotoChanged => SystemEvent::PhotoChanged,
-            S::AdminsOnly { on } => SystemEvent::AdminsOnly { on },
-            S::Disappearing { secs } => SystemEvent::Disappearing { secs },
-            S::HistorySharing { on } => SystemEvent::HistorySharing { on },
-        }
-    }
-}
-
-impl From<SystemEvent> for sdk::SystemEvent {
-    fn from(e: SystemEvent) -> Self {
-        use sdk::SystemEvent as S;
-        match e {
-            SystemEvent::MemberJoined { device_id, name } => S::MemberJoined { device_id, name },
-            SystemEvent::MemberLeft { device_id, name } => S::MemberLeft { device_id, name },
-            SystemEvent::AdminAdded { device_id, name } => S::AdminAdded { device_id, name },
-            SystemEvent::AdminRemoved { device_id, name } => S::AdminRemoved { device_id, name },
-            SystemEvent::TitleChanged { title } => S::TitleChanged { title },
-            SystemEvent::DescriptionChanged => S::DescriptionChanged,
-            SystemEvent::PhotoChanged => S::PhotoChanged,
-            SystemEvent::AdminsOnly { on } => S::AdminsOnly { on },
-            SystemEvent::Disappearing { secs } => S::Disappearing { secs },
-            SystemEvent::HistorySharing { on } => S::HistorySharing { on },
-        }
-    }
-}
-
 #[uniffi::export(async_runtime = "tokio")]
 impl BuccanetClient {
     /// Asks a poll of 2 to 12 options.
@@ -293,15 +257,10 @@ impl BuccanetClient {
         Ok(self.client.create_group(draft.into()).await?.into())
     }
 
-    /// Changes a room's settings as its admin.
+    /// Changes a room's settings as its admin, its approval of new members, member cap and agent
+    /// burst included.
     pub async fn set_room_settings(&self, room_id: String, edit: SettingsEdit) -> Result<RoomInfo, BuccanetError> {
-        let edit = sdk::SettingsEdit {
-            listed: None,
-            admins_only: edit.admins_only,
-            disappearing_secs: edit.disappearing_secs,
-            share_history: edit.share_history,
-        };
-        Ok(self.client.set_room_settings(&room_id, edit).await?.into())
+        Ok(self.client.set_room_settings(&room_id, edit.into()).await?.into())
     }
 
     pub async fn set_room_description(&self, room_id: String, description: String) -> Result<RoomInfo, BuccanetError> {

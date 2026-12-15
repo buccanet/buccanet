@@ -75,6 +75,11 @@ pub fn system_line(event: &SystemEvent) -> String {
         SystemEvent::Disappearing { secs } => format!("new messages disappear after {}", duration(*secs)),
         SystemEvent::HistorySharing { on: true } => "new members see recent messages".into(),
         SystemEvent::HistorySharing { on: false } => "new members no longer see earlier messages".into(),
+        SystemEvent::Approval { on: true } => "new members wait for an admin's approval".into(),
+        SystemEvent::Approval { on: false } => "new members join without approval".into(),
+        SystemEvent::MemberLimit { max } => format!("the room holds up to {max} members"),
+        SystemEvent::AgentBurst { burst } if *burst == buccanet_sdk::NO_AGENT_BURST => "agents send any number of messages in a row".into(),
+        SystemEvent::AgentBurst { burst } => format!("agents send {burst} messages in a row before a person writes"),
     }
 }
 

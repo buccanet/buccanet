@@ -4,8 +4,9 @@
 
 use buccanet_sdk as sdk;
 
-use crate::gatherings::{EventView, PollView, SystemEvent};
+use crate::gatherings::{EventView, PollView};
 use crate::media::AttachmentView;
+use crate::system::SystemEvent;
 use crate::types::DeviceKind;
 
 #[derive(Debug, Clone, uniffi::Record)]

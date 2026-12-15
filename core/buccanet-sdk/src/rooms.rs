@@ -260,13 +260,14 @@ impl Client {
     pub async fn refresh_room(&self, room_id: &str) -> Result<RoomInfo, SdkError> {
         let access = self.inner.lock().await.access(room_id)?;
         let view = self.relay.room(room_id, &access).await?;
-        let (info, unlisted) = {
+        let (info, unlisted, behind) = {
             let mut inner = self.inner.lock().await;
             let room = inner.room_mut(room_id)?;
             if room.group_id != view.group_id {
                 return Err(SdkError::Invalid(format!("the relay maps room {room_id} to another MLS group")));
             }
             let unlisted = room.settings_in_group && room.admin && room.listed && !view.listed;
+            let behind = (room.settings_in_group && room.admin && view.policy != room.policy).then_some(room.policy);
             if !room.settings_in_group {
                 if !room.admin {
                     room.policy = view.policy;
@@ -277,8 +278,14 @@ impl Client {
             reconcile(&mut inner, room_id);
             let info = inner.room(room_id)?.info();
             self.persist(&inner);
-            (info, unlisted)
+            (info, unlisted, behind)
         };
+        // The relay's copy of the policy follows the group's, which an earlier change may not have reached.
+        if let Some(policy) = behind
+            && let Err(error) = self.share_policy(room_id, policy).await
+        {
+            tracing::warn!("policy of room {room_id}: {error}");
+        }
         if unlisted {
             self.commit_settings(room_id, SettingsEdit { listed: Some(false), ..SettingsEdit::default() }).await?;
             return self.room(room_id).await;

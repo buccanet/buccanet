@@ -59,7 +59,8 @@ impl BuccanetClient {
         to_js(&self.client.update_event(&room_id, &message_id, from_js(event)?).await.map_err(sdk_error)?)
     }
 
-    /// Changes a room's settings as its admin: `{adminsOnly?, disappearingSecs?, shareHistory?}`.
+    /// Changes a room's settings as its admin:
+    /// `{adminsOnly?, disappearingSecs?, shareHistory?, approval?, maxMembers?, agentBurst?}`.
     #[wasm_bindgen(js_name = setRoomSettings)]
     pub async fn set_room_settings(&self, room_id: String, edit: JsValue) -> JsResult<JsValue> {
         to_js(&self.client.set_room_settings(&room_id, from_js(edit)?).await.map_err(sdk_error)?)

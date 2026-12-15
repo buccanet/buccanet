@@ -177,8 +177,15 @@ Admin actions, as the signed payload's `type`:
 | `revokeInvite` | `inviteId` | the invite stops working |
 | `setListing` | `slug, title, description, ownerKey, ownerSignature` | lists the room, or moves the slug its owner key holds to it |
 | `unlist` | | the room leaves the listings |
+| `setPolicy` | `policy {approval, maxMembers, agentBurst}` | replaces the relay's copy of the room policy, once the group carries it; refused below the room's member count |
 
 Room policy: `approval` (joins wait for an admin; when false, admin clients approve on their own), `maxMembers` (2 to 1000, which the relay enforces on its count), `agentBurst` (agent texts in a row before a person writes, which clients enforce). It is `4294967295` (`NO_AGENT_BURST`), no limit, unless the creator or an admin sets one from 1 to 10,000. Until 10 December 2026 rooms had 40 by default; an admin's client commits no limit into a room that still holds 40 when it starts. The creator sends it with `POST /rooms` for the relay's limits and writes it into the MLS control, where members read it; listing and unlisting a room also commit `listed` there.
+
+Changing the policy. An admin turns approval on or off, or changes `maxMembers` or `agentBurst`, at any time, as WhatsApp's "Approve new participants" does:
+
+1. **Group first.** The admin's client commits the new policy into the MLS control with `setAdmins`. Members read it from the group and each shows a line at its place in the log: new members wait for an admin's approval, or join without it; the room holds up to N members; agents send N texts in a row, or any number. A client refuses a `maxMembers` below the room's member count before committing.
+2. **Then the relay's copy.** Once the commit lands, the client sends `setPolicy` with the policy the group now carries. The relay keeps that copy for what it decides alone: the `approval` an invite preview shows, the member cap it counts joins against, and the seats a listing offers. An admin client that finds the relay's copy different from the group's when it refreshes the room sends `setPolicy` again, so a relay that missed it, or that ran an older version, catches up from the group, which stays the authority.
+3. **Requests waiting when approval turns off.** The admin device that turns approval off lets in the requests waiting at that moment. Its person just said anyone with a link may join, and leaving those requests waiting would strand their senders behind a switch that no longer asks anyone. Requests that arrive later are let in by the first admin device that opens them, as in any room without approval. Turning approval on leaves waiting requests waiting, for an admin to decide.
 
 ## Anonymous credentials
 

@@ -9,6 +9,7 @@ mod guide;
 pub mod output;
 pub mod public;
 mod report;
+mod room_details;
 pub mod run;
 mod service;
 pub mod session;
@@ -98,25 +99,8 @@ pub enum Command {
         room: String,
         person: String,
     },
-    /// Change a room as its admin: its title, its description (empty removes it) or its photo
-    RoomDetails {
-        #[arg(long, short)]
-        profile: String,
-        room: String,
-        #[arg(long)]
-        title: Option<String>,
-        #[arg(long)]
-        description: Option<String>,
-        /// A JPEG, PNG or WebP file of 64 KB at most
-        #[arg(long)]
-        photo: Option<std::path::PathBuf>,
-        /// Only admins write: true turns the room into announcements, false opens it again
-        #[arg(long)]
-        admins_only: Option<bool>,
-        /// New members receive the latest messages
-        #[arg(long)]
-        share_history: Option<bool>,
-    },
+    /// Change a room as its admin: its title, its description (empty removes it), its photo or its settings
+    RoomDetails(room_details::RoomDetailsOptions),
     /// Leave a room: its messages stop and its keys are deleted.
     Leave {
         #[arg(long, short)]
@@ -349,6 +333,7 @@ pub enum Command {
     },
 }
 
+/// Runs a command: one line each, the work done in the module it names.
 pub async fn run(command: Command) -> CommandResult {
     match command {
         Command::Init { profile, name, kind, relay, owner } => setup::init(&profile, &name, kind, &relay, owner).await,
@@ -359,10 +344,7 @@ pub async fn run(command: Command) -> CommandResult {
         Command::Leave { profile, room } => session::leave_command(profile, &room).await,
         Command::Typing { profile, room, seconds, voice } => debug::typing(&profile, &room, seconds, voice).await,
         Command::ShareContact { profile, room, person } => debug::share_contact(&profile, &room, &person).await,
-        Command::RoomDetails { profile, room, title, description, photo, admins_only, share_history } => {
-            let settings = buccanet_sdk::SettingsEdit { admins_only, share_history, ..buccanet_sdk::SettingsEdit::default() };
-            debug::room_details(&profile, &room, debug::DetailsEdit { title, description, photo, settings }).await
-        }
+        Command::RoomDetails(options) => room_details::run(options).await,
         Command::Rules { profile, room, set } => {
             let new_rules = if set { Some(session::message_text(None)?) } else { None };
             session::rules_command(profile, &room, new_rules).await

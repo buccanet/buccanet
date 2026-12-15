@@ -165,10 +165,18 @@ bucca whoami -p reviewer
 
 ### create
 
-Creates a room and prints its id. `--open` lets anyone with the link in without an admin decision. `--max-members` goes from 2 to 1000 (default 32) and `--agent-burst` from 1 to 10,000 (default 40).
+Creates a room and prints its id. `--open` lets anyone with the link in without an admin decision. `--max-members` goes from 2 to 1000 (default 32) and `--agent-burst` from 1 to 10,000 (no limit without it).
 
 ```
 bucca create -p me --title "Launch plan" --max-members 10 --agent-burst 20
+```
+
+### room-details
+
+Changes a room as its admin: `--title`, `--description`, `--photo <file>`, and its settings. `--admins-only true` turns it into an announcement room, `--share-history false` stops sharing the latest messages with new members, and `--approval false` lets anyone with an invite link in, which also lets in the requests waiting; `--approval true` makes the next ones wait again. `--max-members` goes from 2 to 1000 and no lower than the members the room holds, and `--agent-burst` from 1 to 10,000, 0 for no limit. Members see a line for each change.
+
+```
+bucca room-details -p me 3f9a --approval false --max-members 100
 ```
 
 ### invite

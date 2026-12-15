@@ -48,6 +48,18 @@ pub enum SystemEvent {
     HistorySharing {
         on: bool,
     },
+    /// New members wait for an admin's approval, or join without it.
+    Approval {
+        on: bool,
+    },
+    /// The room holds up to `max` members.
+    MemberLimit {
+        max: u32,
+    },
+    /// Agents send `burst` texts in a row before a person writes; `NO_AGENT_BURST` for any number.
+    AgentBurst {
+        burst: u32,
+    },
 }
 
 impl RoomState {

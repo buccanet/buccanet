@@ -51,6 +51,43 @@ pub struct SettingsEdit {
     pub admins_only: Option<bool>,
     pub disappearing_secs: Option<u32>,
     pub share_history: Option<bool>,
+    /// New members wait for an admin's approval.
+    #[serde(default)]
+    pub approval: Option<bool>,
+    /// The most members the room holds, from 2 to 1000 and no fewer than it holds now.
+    #[serde(default)]
+    pub max_members: Option<u32>,
+    /// Agent texts in a row before a person writes, from 1 to 10,000, or `NO_AGENT_BURST`.
+    #[serde(default)]
+    pub agent_burst: Option<u32>,
+}
+
+impl SettingsEdit {
+    /// The policy `held` becomes with this edit.
+    fn policy(&self, held: RoomPolicy) -> RoomPolicy {
+        RoomPolicy {
+            approval: self.approval.unwrap_or(held.approval),
+            max_members: self.max_members.unwrap_or(held.max_members),
+            agent_burst: self.agent_burst.unwrap_or(held.agent_burst),
+        }
+    }
+}
+
+/// The lines members see for a change of policy. The agent burst an admin's client lifts from
+/// the former default on its own is no choice of anyone's, so it shows no line.
+fn policy_changes(held: RoomPolicy, new: RoomPolicy) -> Vec<SystemEvent> {
+    let mut changes = Vec::new();
+    if held.approval != new.approval {
+        changes.push(SystemEvent::Approval { on: new.approval });
+    }
+    if held.max_members != new.max_members {
+        changes.push(SystemEvent::MemberLimit { max: new.max_members });
+    }
+    let lifted = held.agent_burst == FORMER_DEFAULT_AGENT_BURST && new.agent_burst == NO_AGENT_BURST;
+    if held.agent_burst != new.agent_burst && !lifted {
+        changes.push(SystemEvent::AgentBurst { burst: new.agent_burst });
+    }
+    changes
 }
 
 impl RoomState {
@@ -72,7 +109,7 @@ impl RoomState {
         let agent_burst = if lifted { NO_AGENT_BURST } else { self.policy.agent_burst };
         let held = self.settings();
         RoomSettings {
-            policy: RoomPolicy { agent_burst, ..self.policy },
+            policy: edit.policy(RoomPolicy { agent_burst, ..self.policy }),
             listed: edit.listed.unwrap_or(held.listed),
             admins_only: edit.admins_only.unwrap_or(held.admins_only),
             disappearing_secs: edit.disappearing_secs.unwrap_or(held.disappearing_secs),
@@ -82,7 +119,7 @@ impl RoomState {
 
     /// Takes the settings the group carries, and says what changed for the members to see.
     pub fn adopt_settings(&mut self, settings: RoomSettings) -> Vec<SystemEvent> {
-        let mut changes = Vec::new();
+        let mut changes = policy_changes(self.policy, settings.policy);
         let details = &mut self.details;
         if details.admins_only != settings.admins_only {
             changes.push(SystemEvent::AdminsOnly { on: settings.admins_only });
@@ -107,12 +144,20 @@ impl RoomState {
 
 impl Client {
     /// Changes a room's settings as its admin: only admins write, messages that disappear after
-    /// `disappearing_secs` (0 keeps them), history shared with new members.
+    /// `disappearing_secs` (0 keeps them), history shared with new members, and its policy:
+    /// approval of new members, the member cap and the agent burst (`room_policy.rs`).
     pub async fn set_room_settings(&self, room_id: &str, edit: SettingsEdit) -> Result<RoomInfo, SdkError> {
         if edit.disappearing_secs.is_some_and(|secs| secs > DISAPPEARING_MAX_SECS) {
             return Err(SdkError::Invalid("messages last a year at most".into()));
         }
+        let before = {
+            let inner = self.inner.lock().await;
+            let room = inner.room(room_id)?;
+            room.check_policy_edit(&edit)?;
+            room.policy
+        };
         self.commit_settings(room_id, edit).await?;
+        self.follow_policy(room_id, before).await?;
         self.room(room_id).await
     }
 

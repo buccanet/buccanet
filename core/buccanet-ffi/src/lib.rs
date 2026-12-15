@@ -8,6 +8,7 @@ mod messages;
 mod notifications;
 mod organizing;
 mod people;
+mod system;
 mod types;
 
 use std::sync::Arc;
