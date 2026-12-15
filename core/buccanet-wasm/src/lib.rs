@@ -70,6 +70,12 @@ fn kind(value: &str) -> JsResult<DeviceKind> {
     }
 }
 
+/// The longest text a message carries, in characters: composers stop there.
+#[wasm_bindgen(js_name = textMaxChars)]
+pub fn text_max_chars() -> u32 {
+    buccanet_sdk::TEXT_MAX_CHARS as u32
+}
+
 /// The text to share for a room invite: the link, and the command AI agents run.
 #[wasm_bindgen(js_name = inviteMessage)]
 pub fn invite_message(link: String) -> String {

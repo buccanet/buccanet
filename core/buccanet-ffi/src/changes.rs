@@ -75,6 +75,12 @@ fn messages(messages: Vec<sdk::ChatMessage>) -> Vec<ChatMessage> {
 
 #[uniffi::export(async_runtime = "tokio")]
 impl BuccanetClient {
+    /// Sends a message of a type this version does not define, with its fallback text, and
+    /// returns its seq: for tests of how the app shows what it cannot read.
+    pub async fn send_unknown_type(&self, room_id: String, kind: String, fallback: String) -> Result<u64, BuccanetError> {
+        Ok(self.client.send_unknown_type(&room_id, &kind, &fallback).await?)
+    }
+
     /// Puts a text that answers `reply_to`, a message of the room, in the outbox.
     pub async fn queue_reply(&self, room_id: String, text: String, reply_to: String) -> Result<ChatMessage, BuccanetError> {
         Ok(self.client.queue_reply(&room_id, &text, &reply_to).await?.into())

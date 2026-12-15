@@ -87,7 +87,7 @@ pub use acting::{MessageActions, ReactionDetail, Receipt};
 pub use browsing::MessagePage;
 pub use buccanet_protocol::api::codes::{INVITE_EXPIRED as INVITE_EXPIRED_CODE, NOT_FOUND as NOT_FOUND_CODE};
 pub use buccanet_protocol::api::{DeviceKind, ListingView, NO_AGENT_BURST, RoomPolicy};
-pub use buccanet_protocol::envelope::RoomRules;
+pub use buccanet_protocol::envelope::{RoomRules, TEXT_MAX_CHARS};
 pub use buccanet_protocol::gathering::{EventInfo, RsvpAnswer};
 pub use buccanet_protocol::media::{ATTACHMENT_MAX_BYTES, AttachmentKind};
 pub use buccanet_protocol::message::LinkPreview;

@@ -171,7 +171,7 @@ pub enum EnvelopeError {
     Json(#[from] serde_json::Error),
     #[error("envelope version {0} is not supported")]
     Version(u32),
-    #[error("cannot encode an unknown envelope")]
+    #[error("an unknown envelope cannot take a type this version knows")]
     UnknownType,
     #[error("{0} is too long")]
     TooLong(&'static str),
@@ -288,10 +288,25 @@ impl Envelope {
             Envelope::PollClose(close) => ("poll_close", serde_json::to_value(close)?),
             Envelope::Rsvp(rsvp) => ("rsvp", serde_json::to_value(rsvp)?),
             Envelope::EventUpdate(update) => ("event_update", serde_json::to_value(update)?),
-            Envelope::Unknown { .. } => return Err(EnvelopeError::UnknownType),
+            Envelope::Unknown { kind, fallback } => return Self::encode_unknown(kind, fallback.as_deref()),
         };
         let raw = RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body };
         Ok(serde_json::to_vec(&raw)?)
+    }
+
+    /// An envelope of a type a later client may define, with the text older clients show in its
+    /// place. Tests send one to see how clients show what they cannot read; a type this version
+    /// knows is refused, since it would decode as that type.
+    fn encode_unknown(kind: &str, fallback: Option<&str>) -> Result<Vec<u8>, EnvelopeError> {
+        let body = match fallback {
+            Some(text) => serde_json::json!({ "fallbackText": text }),
+            None => serde_json::json!({}),
+        };
+        let bytes = serde_json::to_vec(&RawEnvelope { v: ENVELOPE_VERSION, kind: kind.to_string(), body })?;
+        match Self::decode(&bytes) {
+            Ok(Envelope::Unknown { kind: decoded, .. }) if decoded == kind => Ok(bytes),
+            _ => Err(EnvelopeError::UnknownType),
+        }
     }
 
     /// A photo envelope, padded with JSON whitespace to its size bucket: decoders, older ones

@@ -151,6 +151,26 @@ async fn a_reply_tells_at_once_that_what_came_before_was_read() {
 
 #[tokio::test]
 #[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
+async fn a_type_from_a_later_version_shows_its_fallback_and_the_room_goes_on() {
+    let ((ada, _ada_events), (bob, mut bob_events)) = (device("Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);
+    let room = shared_room(&ada, &bob).await;
+    let bob_run = running(&bob);
+
+    assert!(ada.send_unknown_type(&room, "text", "posing as a text").await.is_err(), "a known type is refused");
+    let seq = ada.send_unknown_type(&room, "sticker", "A sticker of a cat").await.unwrap();
+    let shown = first(&mut bob_events, |event| match event {
+        ClientEvent::Message { message } if message.seq == seq => Some(message),
+        _ => None,
+    })
+    .await;
+    assert!(shown.unsupported && shown.text == "A sticker of a cat", "Bob reads the fallback, marked as unsupported");
+    let after = ada.send_text(&room, "Still here").await.unwrap();
+    first(&mut bob_events, |event| matches!(event, ClientEvent::Message { message } if message.seq == after.seq).then_some(())).await;
+    bob_run.abort();
+}
+
+#[tokio::test]
+#[ignore = "needs a local relay named by BUCCANET_TEST_RELAY"]
 async fn a_draft_survives_a_restart_and_history_comes_a_page_at_a_time() {
     let (((ada, _), ada_host), (bob, _bob_events)) =
         (device_at(&common::relay(), "Ada", DeviceKind::Human).await, device("Bob", DeviceKind::Human).await);

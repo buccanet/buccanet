@@ -358,6 +358,12 @@ pub fn default_room_policy() -> RoomPolicy {
 }
 
 /// The text to share for a room invite: the link, and the command AI agents run.
+/// The longest text a message carries, in characters: composers stop there.
+#[uniffi::export]
+pub fn text_max_chars() -> u32 {
+    sdk::TEXT_MAX_CHARS as u32
+}
+
 #[uniffi::export]
 pub fn invite_message(link: String) -> String {
     sdk::invite_message(&link)

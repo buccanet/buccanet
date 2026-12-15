@@ -27,6 +27,15 @@ pub(crate) fn check_sendable(kind: DeviceKind, text: &str, attachments: bool) ->
 }
 
 impl Client {
+    /// Sends a message of a type this version does not define, with the text older clients show
+    /// in its place, and returns its seq. It exists for tests of how apps show what they cannot
+    /// read; a type this version knows is refused.
+    #[doc(hidden)]
+    pub async fn send_unknown_type(&self, room_id: &str, kind: &str, fallback: &str) -> Result<u64, SdkError> {
+        let envelope = Envelope::Unknown { kind: kind.to_string(), fallback: Some(fallback.to_string()) };
+        Ok(self.send_envelope(room_id, &envelope).await?.seq)
+    }
+
     pub(crate) async fn send_envelope(&self, room_id: &str, envelope: &Envelope) -> Result<Accepted, SdkError> {
         self.send_envelope_as(room_id, envelope, &uuid::Uuid::new_v4().to_string()).await
     }

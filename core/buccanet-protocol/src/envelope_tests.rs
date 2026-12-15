@@ -81,6 +81,14 @@ fn an_unknown_type_brings_its_fallback_text() {
 }
 
 #[test]
+fn an_unknown_type_encodes_for_tests_but_never_as_a_known_one() {
+    let sticker = Envelope::Unknown { kind: "sticker".into(), fallback: Some("[sticker]".into()) };
+    assert_eq!(Envelope::decode(&sticker.encode().unwrap()).unwrap(), sticker);
+    let posing = Envelope::Unknown { kind: "text".into(), fallback: Some("not a text".into()) };
+    assert!(matches!(posing.encode(), Err(EnvelopeError::UnknownType)), "a known type is refused");
+}
+
+#[test]
 fn rules_round_trip_alone_and_inside_a_history_share() {
     let rules = RoomRules { version: 2, text: "Only the OCR project.".into() };
     let alone = Envelope::RoomRules(rules.clone());
