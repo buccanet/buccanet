@@ -721,9 +721,9 @@
  },
  {
   "id": "121",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/ConversationView.Actions.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "The pressed bubble stays in place while the other rows dim to 55%. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49462507544 (screens: tc-03-held-menu)",
+  "note": "Held under a finger, the message opens its menu while the other rows dim to 0.55 and the held one stays at full opacity; they come back once the menu closes (the walk reads both in the app trace). Walked with injected touch."
  },
  {
   "id": "122",
@@ -745,15 +745,15 @@
  },
  {
   "id": "125",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Horizontal rails with system manipulation, so vertical pans scroll; mouse and pen do not swipe. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49462507544 (screens: tc-02-swipe-reply, tc-03b-mouse-selects, tc-03c-pen)",
+  "note": "Horizontal rails with system manipulation for a finger only: a drag down over the bubble scrolls and replies to nothing, and the mouse and an injected pen dragged across the text select it without swiping (outcomes.txt)."
  },
  {
   "id": "126",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Conversation/MessageBubble.Input.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691",
-  "note": "Threshold of 56 px with the reply icon fading in and a cap at 80 px; no haptics on Windows. The app builds on Windows in CI; the screen itself has not been run."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49462507544 (screens: tc-02-swipe-reply)",
+  "note": "Threshold of 56 px with the reply icon fading in and a cap at 80 px: a 50 px swipe stops at 44 px with the icon at 0.79 and replies to nothing; a 120 px swipe is held at 80 px with the icon whole and replies. No haptics on Windows."
  },
  {
   "id": "127",
@@ -849,7 +849,7 @@
   "id": "142",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Windows asks for the microphone the first time a recording starts; a refusal is worded with where to allow it. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "Windows asks for the microphone the first time a recording starts; a refusal is worded with where to allow it. Not provable on the runner: it has no microphone, so Windows never asks for one and no device can fail or change; the walks record from a sound file instead."
  },
  {
   "id": "143",
@@ -877,9 +877,9 @@
  },
  {
   "id": "147",
-  "status": "built_untested",
-  "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecordBar.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Locked wins over cancel once reached; releasing while not locked sends. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "status": "done",
+  "proof": "https://github.com/buccanet/buccanet-windows/actions/runs/49462507544 (screens: vo-11-locked-wins)",
+  "note": "Locked wins over cancel once reached: a finger slid up to lock, then left past the cancel distance, leaves the recording going. Letting go while not locked sends (the mouse hold step). Recorded from a sound file the app reads in place of the runner’s missing microphone."
  },
  {
   "id": "148",
@@ -909,43 +909,43 @@
   "id": "152",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceRecorder.cs ; buccanet-windows/Buccanet.Windows/Rules/VoiceStates.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49108251358",
-  "note": "MediaCapture Failed, RecordLimitationExceeded and a change of the default microphone stop the recording into a preview that keeps what was recorded, with a notice. Rule tests cover the state change. Rule tests pass on Windows in that run. Not provable in CI: the runner has no microphone, so no recording starts (outcomes.txt)."
+  "note": "An AudioGraph error, the recording limit and a change of the default microphone stop the recording into a preview that keeps what was recorded, with a notice. Rule tests cover the state change. Not provable on the runner: it has no microphone, so Windows never asks for one and no device can fail or change; the walks record from a sound file instead."
  },
  {
   "id": "153",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Voice bubble with play, waveform, length and speed. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "Voice bubble with play, waveform, length and speed; a sent voice message shows as this bubble (screen vo-04b-voice-bubble). Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "154",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/WaveformView.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "The waveform fills in the accent colour as it plays. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "The waveform fills in the accent colour as it plays. Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "155",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoiceBubble.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Slider over the waveform for a draggable position, with keyboard steps. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "Slider over the waveform for a draggable position, with keyboard steps. Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "156",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "1x, 1.5x and 2x. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "1x, 1.5x and 2x. Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "157",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/VoicePlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "The next voice messages of the room play in a row. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "The next voice messages of the room play in a row. Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "158",
   "status": "built_untested",
   "proof": "buccanet-windows/Buccanet.Windows/Features/Voice/MiniPlayer.cs ; https://github.com/buccanet/buccanet-windows/actions/runs/49026898691 ; https://github.com/buccanet/buccanet-windows/actions/runs/49049513303",
-  "note": "Small player under the room list while the playing message is outside the open room. Not provable in CI: the runner has no microphone, and the walk saw the app say so in its notice (screen 32-voice)."
+  "note": "Small player under the room list while the playing message is outside the open room. Not provable on the runner: it has no audio output, so a voice message cannot play there; the walk sees the app say it cannot play (screen vo-05-cannot-play, run 49462507544)."
  },
  {
   "id": "159",
